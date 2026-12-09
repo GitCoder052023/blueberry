@@ -1,0 +1,705 @@
+"""Cardiovascular core of the Blueberry physiology world.
+
+A closed-loop, lumped-parameter (0-D) model of the human circulation, integrated
+with a fixed-step RK4 scheme inside numba-compiled code.
+
+Components
+----------
+* Four cardiac chambers (LA, LV, RA, RV): time-varying elastance with a nonlinear
+  end-diastolic pressure-volume relation (EDPVR).
+    P_tm = e(t) * Ees * (V - Vd) + (1 - e(t)) * P0 * (exp(lam * (V - V0)) - 1)
+  Structure after Suga & Sagawa (time-varying elastance) and Smith et al. 2004
+  (Med Eng Phys 26:131, minimal closed-loop model with pericardium).
+* Four valves: forward flow is a state with inertance; pressure loss is
+  viscous + Bernoulli (orifice) so stenosis can be represented by an effective
+  orifice area (EOA). A separate regurgitant orifice gives backward leak.
+    L dQ/dt = dP - R Q - B Q|Q|,  B = 3.98e-4 / EOA^2  [mmHg / (mL/s)^2, EOA in cm^2]
+  (simplified Bernoulli: dP[mmHg] = 3.98 v^2, v[m/s] = 0.01 Q[mL/s] / EOA[cm^2]).
+* Pericardium: shared exponential pressure on all four chambers as a function of
+  total cardiac volume plus effusion volume (tamponade physiology emerges).
+* Intrathoracic pressure varies with respiration and acts on the heart, the
+  thoracic aorta, the pulmonary vessels and the thoracic great veins.
+* Systemic circulation: aortic root -> systemic arteries -> four parallel organ
+  beds (cerebral, renal, splanchnic, other) -> thoracic great veins -> RA, plus a
+  coronary branch from the aortic root to the RA with systolic compression.
+* Pulmonary circulation: pulmonary arteries -> capillaries -> veins -> LA.
+* Arterial baroreflex after Ursino 1998 (Am J Physiol 275:H1733): afferent
+  carotid-sinus firing, sympathetic and vagal efferents with pure delays and
+  first-order effector dynamics acting on heart period, ventricular
+  contractility, arteriolar resistances and venous unstressed volumes. Effector
+  gains are expressed relative to this model's own resting values.
+* Rhythm generator: sinus, atrial fibrillation (AV-node refractoriness model),
+  complete heart block (AV dissociation with escape rhythm), ventricular
+  tachycardia, and VF/asystole. Beats are generated inside the compiled loop so
+  autonomic and drug effects act beat-to-beat.
+
+Units: pressure mmHg, volume mL, flow mL/s, time s, elastance mmHg/mL,
+resistance mmHg*s/mL, inertance mmHg*s^2/mL.
+
+All parameters are documented (with source keys or the label `calibrated`) in
+`physio/params.py`.
+"""
+from __future__ import annotations
+
+import math
+
+import numpy as np
+from numba import njit
+
+# ---------------------------------------------------------------------------
+# State layout
+# ---------------------------------------------------------------------------
+STATE_NAMES = [
+    # integrated ODE states (RK4) -------------------------------------------
+    "V_la", "V_lv", "V_ra", "V_rv",
+    "V_ao", "V_sa",
+    "V_cer", "V_ren", "V_spl", "V_oth",
+    "V_vc",
+    "V_pa", "V_pc", "V_pv",
+    "Q_mv", "Q_av", "Q_tv", "Q_pv",
+    # reflex states (explicit Euler per step) -------------------------------
+    "br_pcs", "br_pprev",
+    "x_elv", "x_erv", "x_rspl", "x_roth", "x_vuspl", "x_vuoth", "x_ts", "x_tv",
+    # rhythm / timing --------------------------------------------------------
+    "t_a", "t_v", "sinus_phase", "rr_prev", "t_avn", "av_timer",
+    "resp_phase", "next_imp", "esc_phase", "tc_v_cur", "tr_v_cur",
+    "hist_ptr", "hist_acc", "time", "rng_ptr",
+]
+N_DYN = 18
+for _i, _n in enumerate(STATE_NAMES):
+    globals()["S_" + _n.upper()] = _i
+N_STATE = len(STATE_NAMES)
+
+# ---------------------------------------------------------------------------
+# Parameter layout
+# ---------------------------------------------------------------------------
+PARAM_NAMES = [
+    # chambers: ESPVR (Ees, Vd) and EDPVR (P0, lam, V0)
+    "lv_ees", "lv_vd", "lv_p0", "lv_lam", "lv_v0",
+    "rv_ees", "rv_vd", "rv_p0", "rv_lam", "rv_v0",
+    "la_ees", "la_vd", "la_p0", "la_lam", "la_v0",
+    "ra_ees", "ra_vd", "ra_p0", "ra_lam", "ra_v0",
+    # activation timing (s); ventricular times scale with sqrt(previous RR)
+    "tc_v", "tr_v", "tc_a", "tr_a", "pr",
+    # pericardium
+    "peri_p0", "peri_lam", "peri_v0", "peri_veff",
+    # valves: effective orifice area (cm2), inertance, viscous R, regurgitant orifice (cm2)
+    "mv_eoa", "mv_l", "mv_r", "mv_reg",
+    "av_eoa", "av_l", "av_r", "av_reg",
+    "tv_eoa", "tv_l", "tv_r", "tv_reg",
+    "pv_eoa", "pv_l", "pv_r", "pv_reg",
+    # systemic vasculature
+    "ao_c", "ao_v0", "r_ao_sa",
+    "sa_c", "sa_v0",
+    "cer_ra", "cer_c", "cer_v0", "cer_rv",
+    "ren_ra", "ren_c", "ren_v0", "ren_rv",
+    "spl_ra", "spl_c", "spl_v0", "spl_rv",
+    "oth_ra", "oth_c", "oth_v0", "oth_rv",
+    "cor_r", "cor_k",
+    "vc_c", "vc_v0", "r_vc_ra",
+    # pulmonary vasculature
+    "pa_c", "pa_v0", "r_pa_pc", "pc_c", "pc_v0", "r_pc_pv", "pv_c", "pv_v0", "r_pv_la",
+    # thorax / respiration mechanics
+    "pit0", "pit_amp", "resp_rate",
+    # baroreflex (Ursino 1998 structure)
+    "br_on", "br_pn", "br_ka", "br_fmin", "br_fmax", "br_tauz", "br_taup",
+    "br_fes0", "br_fesinf", "br_kes", "br_fev0", "br_fevinf", "br_fcs0", "br_kev", "br_fesmin",
+    "br_sigref", "br_fevref",
+    "g_elv", "tau_elv", "d_elv",
+    "g_erv", "tau_erv", "d_erv",
+    "g_rspl", "tau_rspl", "d_rspl",
+    "g_roth", "tau_roth", "d_roth",
+    "g_vuspl", "tau_vuspl", "d_vuspl",
+    "g_vuoth", "tau_vuoth", "d_vuoth",
+    "g_ts", "tau_ts", "d_ts",
+    "g_tv", "tau_tv", "d_tv",
+    "t0_heart",
+    # slow-layer / drug / disease multipliers (1 = no effect)
+    "m_elv", "m_erv", "m_ela", "m_era",
+    "m_rspl", "m_roth", "m_rren", "m_rcer",
+    "m_vu", "m_hp",
+    # rhythm
+    "rhythm", "af_rate", "avn_erp", "avn_pcond", "avn_delay", "avn_conceal",
+    "esc_rate", "vt_rate", "vt_eff",
+    # hydrostatics: tilt angle factor (0 supine, 1 upright) and column heights (cm)
+    "tilt",
+]
+for _i, _n in enumerate(PARAM_NAMES):
+    globals()["P_" + _n.upper()] = _i
+N_PARAM = len(PARAM_NAMES)
+
+RHYTHM_SINUS, RHYTHM_AF, RHYTHM_CHB, RHYTHM_VT, RHYTHM_ARREST = 0, 1, 2, 3, 4
+
+# History ring buffer for reflex pure delays
+HIST_DT = 0.05          # s between samples
+HIST_N = 128            # samples per signal (6.4 s window)
+# signal 0: sympathetic efferent firing; signal 1: vagal efferent firing
+
+# Per-beat record fields
+BEAT_FIELDS = [
+    "t_onset", "rr", "edv_lv", "esv_lv", "sv_fwd", "regurg_mv", "regurg_av",
+    "sbp", "dbp", "lv_sp", "lvedp", "edv_rv", "esv_rv", "pa_sys", "pa_dia",
+    "la_max", "ra_max", "ao_sys", "ao_dia", "map_beat", "pit_mean",
+]
+for _i, _n in enumerate(BEAT_FIELDS):
+    globals()["B_" + _n.upper()] = _i
+N_BEAT = len(BEAT_FIELDS)
+MAX_BEATS = 512
+
+# Chunk accumulator fields (time integrals unless noted)
+ACC_FIELDS = [
+    "p_sa", "p_ao", "p_ra", "p_rv", "p_pa", "p_pc", "p_pv", "p_la", "p_lv", "p_vc",
+    "p_cer", "p_ren", "p_spl", "p_oth", "p_peri", "p_it",
+    "q_av", "q_ao_sa", "q_cer", "q_ren", "q_spl", "q_oth", "q_cor", "q_pulm",
+    "q_vc_ra", "q_mvreg", "q_avreg", "q_tvreg", "q_pvreg",
+    "v_total", "e_lv", "f_es", "f_ev", "sig", "hp",
+    "p_sa_max", "p_sa_min",   # extremes (not integrals)
+]
+for _i, _n in enumerate(ACC_FIELDS):
+    globals()["A_" + _n.upper()] = _i
+N_ACC = len(ACC_FIELDS)
+
+WAVE_FIELDS = ["t", "p_sa", "p_ao", "p_lv", "p_la", "p_ra", "p_rv", "p_pa", "v_lv", "v_rv",
+               "q_av", "q_mv", "e_lv", "e_la", "p_it", "p_peri"]
+N_WAVE = len(WAVE_FIELDS)
+
+MMHG_V2 = 3.98e-4  # Bernoulli coefficient (see module docstring)
+
+
+# ---------------------------------------------------------------------------
+# Compiled helpers
+# ---------------------------------------------------------------------------
+@njit(cache=True, fastmath=False)
+def _act(t, tc, tr):
+    """Raised-cosine activation: rise over tc, decay over tr, 0 after."""
+    if t < 0.0:
+        return 0.0
+    if t < tc:
+        return 0.5 * (1.0 - math.cos(math.pi * t / tc))
+    if t < tc + tr:
+        return 0.5 * (1.0 + math.cos(math.pi * (t - tc) / tr))
+    return 0.0
+
+
+@njit(cache=True)
+def _ped(v, p0, lam, v0):
+    x = lam * (v - v0)
+    if x > 30.0:
+        x = 30.0
+    return p0 * (math.exp(x) - 1.0)
+
+
+@njit(cache=True)
+def _chamber_p(v, e, ees, vd, p0, lam, v0):
+    return e * ees * (v - vd) + (1.0 - e) * _ped(v, p0, lam, v0)
+
+
+@njit(cache=True)
+def _reg_flow(dp, eoa):
+    """Regurgitant (leak) flow through an orifice of area eoa (cm2); dp = up - down.
+    Only backward leak is represented (flow when dp < 0). Smoothed near dp = 0."""
+    if eoa <= 0.0 or dp >= 0.0:
+        return 0.0
+    k = eoa / math.sqrt(MMHG_V2)  # mL/s per sqrt(mmHg)
+    return k * dp / math.sqrt(-dp + 0.5)
+
+
+@njit(cache=True)
+def _valve_dq(q, dp, l, r, eoa):
+    b = MMHG_V2 / (eoa * eoa)
+    dq = (dp - r * q - b * q * abs(q)) / l
+    if q <= 0.0 and dq < 0.0:
+        return 0.0
+    return dq
+
+
+@njit(cache=True)
+def _derivs(y, p, eff, e_lv, e_rv, e_la, e_ra, pit, dy, pr, fl):
+    """Time derivatives of the N_DYN integrated states.
+    eff: effective (reflex/drug-modified) values
+         [elv_mult, erv_mult, r_spl, r_oth, r_ren, r_cer, vu_spl, vu_oth]
+    pr: scratch for pressures (15); fl: scratch for flows (16)."""
+    # temporarily apply reflex-modified unstressed volumes / elastance multipliers
+    _pressures_eff(y, p, eff, e_lv, e_rv, e_la, e_ra, pit, pr)
+    p_la, p_lv, p_ra, p_rv = pr[0], pr[1], pr[2], pr[3]
+    p_ao, p_sa = pr[4], pr[5]
+    p_cer, p_ren, p_spl, p_oth = pr[6], pr[7], pr[8], pr[9]
+    p_vc, p_pa, p_pc, p_pv = pr[10], pr[11], pr[12], pr[13]
+
+    q_mv, q_av, q_tv, q_pv = y[14], y[15], y[16], y[17]
+    q_mvreg = _reg_flow(p_la - p_lv, p[P_MV_REG])
+    q_avreg = _reg_flow(p_lv - p_ao, p[P_AV_REG])
+    q_tvreg = _reg_flow(p_ra - p_rv, p[P_TV_REG])
+    q_pvreg = _reg_flow(p_rv - p_pa, p[P_PV_REG])
+
+    q_ao_sa = (p_ao - p_sa) / p[P_R_AO_SA]
+    q_cer_a = (p_sa - p_cer) / eff[5]
+    q_ren_a = (p_sa - p_ren) / eff[4]
+    q_spl_a = (p_sa - p_spl) / eff[2]
+    q_oth_a = (p_sa - p_oth) / eff[3]
+    q_cer_v = (p_cer - p_vc) / p[P_CER_RV]
+    q_ren_v = (p_ren - p_vc) / p[P_REN_RV]
+    q_spl_v = (p_spl - p_vc) / p[P_SPL_RV]
+    q_oth_v = (p_oth - p_vc) / p[P_OTH_RV]
+    q_cor = (p_ao - p_ra) / (p[P_COR_R] * (1.0 + p[P_COR_K] * e_lv))
+    q_vc_ra = (p_vc - p_ra) / p[P_R_VC_RA]
+    q_pa_pc = (p_pa - p_pc) / p[P_R_PA_PC]
+    q_pc_pv = (p_pc - p_pv) / p[P_R_PC_PV]
+    q_pv_la = (p_pv - p_la) / p[P_R_PV_LA]
+
+    dy[0] = q_pv_la - (q_mv + q_mvreg)
+    dy[1] = (q_mv + q_mvreg) - (q_av + q_avreg)
+    dy[2] = q_vc_ra + q_cor - (q_tv + q_tvreg)
+    dy[3] = (q_tv + q_tvreg) - (q_pv + q_pvreg)
+    dy[4] = (q_av + q_avreg) - q_ao_sa - q_cor
+    dy[5] = q_ao_sa - q_cer_a - q_ren_a - q_spl_a - q_oth_a
+    dy[6] = q_cer_a - q_cer_v
+    dy[7] = q_ren_a - q_ren_v
+    dy[8] = q_spl_a - q_spl_v
+    dy[9] = q_oth_a - q_oth_v
+    dy[10] = q_cer_v + q_ren_v + q_spl_v + q_oth_v - q_vc_ra
+    dy[11] = (q_pv + q_pvreg) - q_pa_pc
+    dy[12] = q_pa_pc - q_pc_pv
+    dy[13] = q_pc_pv - q_pv_la
+    dy[14] = _valve_dq(q_mv, p_la - p_lv, p[P_MV_L], p[P_MV_R], p[P_MV_EOA])
+    dy[15] = _valve_dq(q_av, p_lv - p_ao, p[P_AV_L], p[P_AV_R], p[P_AV_EOA])
+    dy[16] = _valve_dq(q_tv, p_ra - p_rv, p[P_TV_L], p[P_TV_R], p[P_TV_EOA])
+    dy[17] = _valve_dq(q_pv, p_rv - p_pa, p[P_PV_L], p[P_PV_R], p[P_PV_EOA])
+
+    fl[0] = q_ao_sa
+    fl[1] = q_cer_a
+    fl[2] = q_ren_a
+    fl[3] = q_spl_a
+    fl[4] = q_oth_a
+    fl[5] = q_cor
+    fl[6] = q_vc_ra
+    fl[7] = q_pa_pc
+    fl[8] = q_mvreg
+    fl[9] = q_avreg
+    fl[10] = q_tvreg
+    fl[11] = q_pvreg
+
+
+@njit(cache=True)
+def _pressures_eff(y, p, eff, e_lv, e_rv, e_la, e_ra, pit, out):
+    v_heart = y[0] + y[1] + y[2] + y[3]
+    p_peri = _ped(v_heart + p[P_PERI_VEFF], p[P_PERI_P0], p[P_PERI_LAM], p[P_PERI_V0])
+    ext = p_peri + pit
+    out[0] = _chamber_p(y[0], e_la, p[P_LA_EES] * p[P_M_ELA], p[P_LA_VD], p[P_LA_P0], p[P_LA_LAM], p[P_LA_V0]) + ext
+    out[1] = _chamber_p(y[1], e_lv, p[P_LV_EES] * eff[0], p[P_LV_VD], p[P_LV_P0], p[P_LV_LAM], p[P_LV_V0]) + ext
+    out[2] = _chamber_p(y[2], e_ra, p[P_RA_EES] * p[P_M_ERA], p[P_RA_VD], p[P_RA_P0], p[P_RA_LAM], p[P_RA_V0]) + ext
+    out[3] = _chamber_p(y[3], e_rv, p[P_RV_EES] * eff[1], p[P_RV_VD], p[P_RV_P0], p[P_RV_LAM], p[P_RV_V0]) + ext
+    out[4] = (y[4] - p[P_AO_V0]) / p[P_AO_C] + pit
+    out[5] = (y[5] - p[P_SA_V0]) / p[P_SA_C]
+    out[6] = (y[6] - p[P_CER_V0]) / p[P_CER_C]
+    out[7] = (y[7] - p[P_REN_V0]) / p[P_REN_C]
+    out[8] = (y[8] - eff[6]) / p[P_SPL_C]
+    out[9] = (y[9] - eff[7]) / p[P_OTH_C]
+    out[10] = (y[10] - p[P_VC_V0]) / p[P_VC_C] + pit
+    out[11] = (y[11] - p[P_PA_V0]) / p[P_PA_C] + pit
+    out[12] = (y[12] - p[P_PC_V0]) / p[P_PC_C] + pit
+    out[13] = (y[13] - p[P_PV_V0]) / p[P_PV_C] + pit
+    out[14] = p_peri
+
+
+@njit(cache=True)
+def _hist_get(hist, ptr, sig, delay):
+    """Value of signal `sig` `delay` seconds ago from the ring buffer."""
+    k = int(delay / HIST_DT + 0.5)
+    if k > HIST_N - 1:
+        k = HIST_N - 1
+    idx = (ptr - k) % HIST_N
+    return hist[sig * HIST_N + idx]
+
+
+@njit(cache=True)
+def _symp_sigma(fes, fesmin):
+    if fes < fesmin:
+        return 0.0
+    return math.log(fes - fesmin + 1.0)
+
+
+@njit(cache=True)
+def _next_u(y, u):
+    """Consume the next pre-generated uniform random number (deterministic)."""
+    i = int(y[S_RNG_PTR])
+    if i >= u.shape[0]:
+        return 0.5
+    y[S_RNG_PTR] = i + 1
+    return u[i]
+
+
+@njit(cache=True)
+def integrate_chunk(y, p, hist, u, dt, nsteps, acc, beats, wave, wave_every):
+    """Advance the cardiovascular core by nsteps * dt seconds.
+
+    y      : state vector (N_STATE), modified in place
+    p      : parameter vector (N_PARAM)
+    hist   : reflex history ring buffer (2 * HIST_N), modified in place
+    u      : pre-generated uniform random numbers for stochastic rhythm events
+    acc    : accumulator array (N_ACC), zeroed by caller; integrals over the chunk
+    beats  : (MAX_BEATS, N_BEAT) per-beat records; returns number of completed beats
+    wave   : (nw, N_WAVE) waveform samples if wave_every > 0
+    Returns (n_beats, n_wave).
+    """
+    k1 = np.zeros(N_DYN)
+    k2 = np.zeros(N_DYN)
+    k3 = np.zeros(N_DYN)
+    k4 = np.zeros(N_DYN)
+    ytmp = np.zeros(N_DYN)
+    pr = np.zeros(15)
+    fl = np.zeros(12)
+    eff = np.zeros(8)
+
+    nb = 0
+    nw = 0
+    acc[A_P_SA_MAX] = -1e9
+    acc[A_P_SA_MIN] = 1e9
+
+    # running per-beat trackers
+    b_sbp = -1e9
+    b_dbp = 1e9
+    b_lvsp = -1e9
+    b_esv = 1e9
+    b_esv_rv = 1e9
+    b_pas = -1e9
+    b_pad = 1e9
+    b_lamax = -1e9
+    b_ramax = -1e9
+    b_aos = -1e9
+    b_aod = 1e9
+    b_sv = 0.0
+    b_mreg = 0.0
+    b_areg = 0.0
+    b_psum = 0.0
+    b_pit = 0.0
+    b_tsum = 0.0
+    b_edv = y[S_V_LV]
+    b_edv_rv = y[S_V_RV]
+    b_lvedp = 0.0
+    b_t0 = y[S_TIME]
+    b_rr = y[S_RR_PREV]
+
+    rhythm = int(p[P_RHYTHM] + 0.5)
+
+    for step in range(nsteps):
+        # ---------------- reflex effector values (effective parameters) ----------
+        eff[0] = p[P_M_ELV] * (1.0 + y[S_X_ELV])
+        eff[1] = p[P_M_ERV] * (1.0 + y[S_X_ERV])
+        eff[2] = p[P_SPL_RA] * p[P_M_RSPL] * (1.0 + y[S_X_RSPL])
+        eff[3] = p[P_OTH_RA] * p[P_M_ROTH] * (1.0 + y[S_X_ROTH])
+        eff[4] = p[P_REN_RA] * p[P_M_RREN] * (1.0 + 0.5 * y[S_X_ROTH])
+        eff[5] = p[P_CER_RA] * p[P_M_RCER]
+        eff[6] = (p[P_SPL_V0] + y[S_X_VUSPL]) * p[P_M_VU]
+        eff[7] = (p[P_OTH_V0] + y[S_X_VUOTH]) * p[P_M_VU]
+        if eff[2] < 0.05:
+            eff[2] = 0.05
+        if eff[3] < 0.05:
+            eff[3] = 0.05
+        if eff[4] < 0.05:
+            eff[4] = 0.05
+
+        # ---------------- rhythm events ----------------------------------------
+        hp = (p[P_T0_HEART] + y[S_X_TS] + y[S_X_TV]) * p[P_M_HP]
+        if hp < 0.25:
+            hp = 0.25
+        v_onset = False
+        if rhythm == RHYTHM_SINUS or rhythm == RHYTHM_CHB or rhythm == RHYTHM_VT:
+            # sinus node keeps firing the atria (dissociated in CHB / VT)
+            y[S_SINUS_PHASE] += dt / hp
+            if y[S_SINUS_PHASE] >= 1.0:
+                y[S_SINUS_PHASE] -= 1.0
+                y[S_T_A] = 0.0
+                if rhythm == RHYTHM_SINUS:
+                    y[S_AV_TIMER] = p[P_PR]
+        if rhythm == RHYTHM_SINUS:
+            if y[S_AV_TIMER] >= 0.0:
+                y[S_AV_TIMER] -= dt
+                if y[S_AV_TIMER] < 0.0:
+                    v_onset = True
+                    y[S_AV_TIMER] = -1.0
+        elif rhythm == RHYTHM_AF:
+            # atria fibrillate: no organised atrial contraction (t_a held large)
+            y[S_T_A] = 10.0
+            y[S_T_AVN] += dt
+            y[S_NEXT_IMP] -= dt
+            if y[S_NEXT_IMP] <= 0.0:
+                uu = _next_u(y, u)
+                if uu < 1e-12:
+                    uu = 1e-12
+                y[S_NEXT_IMP] = -math.log(uu) / p[P_AF_RATE]
+                erp = p[P_AVN_ERP] * p[P_M_HP] ** 0.5
+                if y[S_T_AVN] >= erp:
+                    if _next_u(y, u) < p[P_AVN_PCOND] and y[S_AV_TIMER] < 0.0:
+                        y[S_AV_TIMER] = p[P_AVN_DELAY]
+                        y[S_T_AVN] = 0.0
+                elif y[S_T_AVN] > 0.5 * erp:
+                    # concealed conduction partially resets nodal recovery
+                    y[S_T_AVN] *= (1.0 - p[P_AVN_CONCEAL])
+            if y[S_AV_TIMER] >= 0.0:
+                y[S_AV_TIMER] -= dt
+                if y[S_AV_TIMER] < 0.0:
+                    v_onset = True
+                    y[S_AV_TIMER] = -1.0
+        elif rhythm == RHYTHM_CHB or rhythm == RHYTHM_VT:
+            rate = p[P_ESC_RATE] if rhythm == RHYTHM_CHB else p[P_VT_RATE]
+            y[S_ESC_PHASE] += dt * rate / 60.0
+            if y[S_ESC_PHASE] >= 1.0:
+                y[S_ESC_PHASE] -= 1.0
+                v_onset = True
+        elif rhythm == RHYTHM_ARREST:
+            y[S_T_A] = 10.0
+            y[S_T_V] = 10.0
+
+        if v_onset:
+            # close the previous beat record
+            if nb < MAX_BEATS and y[S_TIME] > b_t0:
+                beats[nb, B_T_ONSET] = b_t0
+                beats[nb, B_RR] = y[S_TIME] - b_t0
+                beats[nb, B_EDV_LV] = b_edv
+                beats[nb, B_ESV_LV] = b_esv
+                beats[nb, B_SV_FWD] = b_sv
+                beats[nb, B_REGURG_MV] = b_mreg
+                beats[nb, B_REGURG_AV] = b_areg
+                beats[nb, B_SBP] = b_sbp
+                beats[nb, B_DBP] = b_dbp
+                beats[nb, B_LV_SP] = b_lvsp
+                beats[nb, B_LVEDP] = b_lvedp
+                beats[nb, B_EDV_RV] = b_edv_rv
+                beats[nb, B_ESV_RV] = b_esv_rv
+                beats[nb, B_PA_SYS] = b_pas
+                beats[nb, B_PA_DIA] = b_pad
+                beats[nb, B_LA_MAX] = b_lamax
+                beats[nb, B_RA_MAX] = b_ramax
+                beats[nb, B_AO_SYS] = b_aos
+                beats[nb, B_AO_DIA] = b_aod
+                beats[nb, B_MAP_BEAT] = b_psum / b_tsum if b_tsum > 0 else 0.0
+                beats[nb, B_PIT_MEAN] = b_pit / b_tsum if b_tsum > 0 else 0.0
+                nb += 1
+            rr = y[S_TIME] - b_t0
+            if rr > 0.15:
+                y[S_RR_PREV] = rr
+            # ventricular activation times shorten with heart rate (sqrt(RR) scaling)
+            s = math.sqrt(min(max(y[S_RR_PREV], 0.25), 2.5))
+            y[S_TC_V_CUR] = p[P_TC_V] * s
+            y[S_TR_V_CUR] = p[P_TR_V] * s
+            y[S_T_V] = 0.0
+            b_t0 = y[S_TIME]
+            b_edv = y[S_V_LV]
+            b_edv_rv = y[S_V_RV]
+            b_sbp = -1e9
+            b_dbp = 1e9
+            b_lvsp = -1e9
+            b_esv = 1e9
+            b_esv_rv = 1e9
+            b_pas = -1e9
+            b_pad = 1e9
+            b_lamax = -1e9
+            b_ramax = -1e9
+            b_aos = -1e9
+            b_aod = 1e9
+            b_sv = 0.0
+            b_mreg = 0.0
+            b_areg = 0.0
+            b_psum = 0.0
+            b_pit = 0.0
+            b_tsum = 0.0
+            b_lvedp = -1e9  # filled below from current pressure
+
+        # ---------------- respiration (intrathoracic pressure) ------------------
+        y[S_RESP_PHASE] += dt * p[P_RESP_RATE] / 60.0
+        if y[S_RESP_PHASE] >= 1.0:
+            y[S_RESP_PHASE] -= 1.0
+
+        # ---------------- RK4 ---------------------------------------------------
+        vt_scale = p[P_VT_EFF] if rhythm == RHYTHM_VT else 1.0
+        ta = y[S_T_A]
+        tv = y[S_T_V]
+        tcv = y[S_TC_V_CUR]
+        trv = y[S_TR_V_CUR]
+        ph = y[S_RESP_PHASE]
+        rr_dt = dt * p[P_RESP_RATE] / 60.0
+        for stage in range(4):
+            if stage == 0:
+                h = 0.0
+            elif stage == 3:
+                h = dt
+            else:
+                h = 0.5 * dt
+            e_v = _act(tv + h, tcv, trv) * vt_scale
+            e_a = _act(ta + h, p[P_TC_A], p[P_TR_A])
+            php = ph + (h / dt) * rr_dt
+            pit = p[P_PIT0] - p[P_PIT_AMP] * 0.5 * (1.0 - math.cos(2.0 * math.pi * php))
+            if stage == 0:
+                for i in range(N_DYN):
+                    ytmp[i] = y[i]
+                _derivs(ytmp, p, eff, e_v, e_v, e_a, e_a, pit, k1, pr, fl)
+            elif stage == 1:
+                for i in range(N_DYN):
+                    ytmp[i] = y[i] + 0.5 * dt * k1[i]
+                _derivs(ytmp, p, eff, e_v, e_v, e_a, e_a, pit, k2, pr, fl)
+            elif stage == 2:
+                for i in range(N_DYN):
+                    ytmp[i] = y[i] + 0.5 * dt * k2[i]
+                _derivs(ytmp, p, eff, e_v, e_v, e_a, e_a, pit, k3, pr, fl)
+            else:
+                for i in range(N_DYN):
+                    ytmp[i] = y[i] + dt * k3[i]
+                _derivs(ytmp, p, eff, e_v, e_v, e_a, e_a, pit, k4, pr, fl)
+        for i in range(N_DYN):
+            y[i] += dt / 6.0 * (k1[i] + 2.0 * k2[i] + 2.0 * k3[i] + k4[i])
+        for i in range(14, 18):
+            if y[i] < 0.0:
+                y[i] = 0.0
+
+        y[S_T_A] += dt
+        y[S_T_V] += dt
+        y[S_TIME] += dt
+
+        # ---------------- outputs at end of step --------------------------------
+        e_v = _act(y[S_T_V], y[S_TC_V_CUR], y[S_TR_V_CUR]) * vt_scale
+        e_a = _act(y[S_T_A], p[P_TC_A], p[P_TR_A])
+        pit = p[P_PIT0] - p[P_PIT_AMP] * 0.5 * (1.0 - math.cos(2.0 * math.pi * y[S_RESP_PHASE]))
+        _derivs(y, p, eff, e_v, e_v, e_a, e_a, pit, k1, pr, fl)
+        p_la, p_lv, p_ra, p_rv = pr[0], pr[1], pr[2], pr[3]
+        p_ao, p_sa = pr[4], pr[5]
+
+        if b_lvedp == -1e9:
+            b_lvedp = p_lv
+        if p_sa > b_sbp:
+            b_sbp = p_sa
+        if p_sa < b_dbp:
+            b_dbp = p_sa
+        if p_lv > b_lvsp:
+            b_lvsp = p_lv
+        if y[S_V_LV] < b_esv:
+            b_esv = y[S_V_LV]
+        if y[S_V_RV] < b_esv_rv:
+            b_esv_rv = y[S_V_RV]
+        if pr[11] > b_pas:
+            b_pas = pr[11]
+        if pr[11] < b_pad:
+            b_pad = pr[11]
+        if p_la > b_lamax:
+            b_lamax = p_la
+        if p_ra > b_ramax:
+            b_ramax = p_ra
+        if p_ao > b_aos:
+            b_aos = p_ao
+        if p_ao < b_aod:
+            b_aod = p_ao
+        b_sv += y[S_Q_AV] * dt
+        b_mreg += -fl[8] * dt
+        b_areg += -fl[9] * dt
+        b_psum += p_sa * dt
+        b_pit += pit * dt
+        b_tsum += dt
+
+        acc[A_P_SA] += p_sa * dt
+        acc[A_P_AO] += p_ao * dt
+        acc[A_P_RA] += p_ra * dt
+        acc[A_P_RV] += p_rv * dt
+        acc[A_P_PA] += pr[11] * dt
+        acc[A_P_PC] += pr[12] * dt
+        acc[A_P_PV] += pr[13] * dt
+        acc[A_P_LA] += p_la * dt
+        acc[A_P_LV] += p_lv * dt
+        acc[A_P_VC] += pr[10] * dt
+        acc[A_P_CER] += pr[6] * dt
+        acc[A_P_REN] += pr[7] * dt
+        acc[A_P_SPL] += pr[8] * dt
+        acc[A_P_OTH] += pr[9] * dt
+        acc[A_P_PERI] += pr[14] * dt
+        acc[A_P_IT] += pit * dt
+        acc[A_Q_AV] += y[S_Q_AV] * dt
+        acc[A_Q_AO_SA] += fl[0] * dt
+        acc[A_Q_CER] += fl[1] * dt
+        acc[A_Q_REN] += fl[2] * dt
+        acc[A_Q_SPL] += fl[3] * dt
+        acc[A_Q_OTH] += fl[4] * dt
+        acc[A_Q_COR] += fl[5] * dt
+        acc[A_Q_VC_RA] += fl[6] * dt
+        acc[A_Q_PULM] += fl[7] * dt
+        acc[A_Q_MVREG] += fl[8] * dt
+        acc[A_Q_AVREG] += fl[9] * dt
+        acc[A_Q_TVREG] += fl[10] * dt
+        acc[A_Q_PVREG] += fl[11] * dt
+        vt = 0.0
+        for i in range(14):
+            vt += y[i]
+        acc[A_V_TOTAL] += vt * dt
+        acc[A_E_LV] += e_v * dt
+        acc[A_HP] += hp * dt
+        if p_sa > acc[A_P_SA_MAX]:
+            acc[A_P_SA_MAX] = p_sa
+        if p_sa < acc[A_P_SA_MIN]:
+            acc[A_P_SA_MIN] = p_sa
+
+        if wave_every > 0 and step % wave_every == 0 and nw < wave.shape[0]:
+            wave[nw, 0] = y[S_TIME]
+            wave[nw, 1] = p_sa
+            wave[nw, 2] = p_ao
+            wave[nw, 3] = p_lv
+            wave[nw, 4] = p_la
+            wave[nw, 5] = p_ra
+            wave[nw, 6] = p_rv
+            wave[nw, 7] = pr[11]
+            wave[nw, 8] = y[S_V_LV]
+            wave[nw, 9] = y[S_V_RV]
+            wave[nw, 10] = y[S_Q_AV]
+            wave[nw, 11] = y[S_Q_MV]
+            wave[nw, 12] = e_v
+            wave[nw, 13] = e_a
+            wave[nw, 14] = pit
+            wave[nw, 15] = pr[14]
+            nw += 1
+
+        # ---------------- baroreflex (explicit Euler) ---------------------------
+        if p[P_BR_ON] > 0.5:
+            dp_dt = (p_sa - y[S_BR_PPREV]) / dt
+            y[S_BR_PPREV] = p_sa
+            y[S_BR_PCS] += dt / p[P_BR_TAUP] * (p_sa + p[P_BR_TAUZ] * dp_dt - y[S_BR_PCS])
+            z = (y[S_BR_PCS] - p[P_BR_PN]) / p[P_BR_KA]
+            if z > 50.0:
+                z = 50.0
+            if z < -50.0:
+                z = -50.0
+            ez = math.exp(z)
+            fcs = (p[P_BR_FMIN] + p[P_BR_FMAX] * ez) / (1.0 + ez)
+            fes = p[P_BR_FESINF] + (p[P_BR_FES0] - p[P_BR_FESINF]) * math.exp(-p[P_BR_KES] * fcs)
+            zv = (fcs - p[P_BR_FCS0]) / p[P_BR_KEV]
+            if zv > 50.0:
+                zv = 50.0
+            ezv = math.exp(zv)
+            fev = (p[P_BR_FEV0] + p[P_BR_FEVINF] * ezv) / (1.0 + ezv)
+            acc[A_F_ES] += fes * dt
+            acc[A_F_EV] += fev * dt
+            acc[A_SIG] += _symp_sigma(fes, p[P_BR_FESMIN]) * dt
+            # history sampling for pure delays
+            y[S_HIST_ACC] += dt
+            if y[S_HIST_ACC] >= HIST_DT:
+                y[S_HIST_ACC] -= HIST_DT
+                ptr = (int(y[S_HIST_PTR]) + 1) % HIST_N
+                y[S_HIST_PTR] = ptr
+                hist[ptr] = fes
+                hist[HIST_N + ptr] = fev
+            ptr = int(y[S_HIST_PTR])
+            sref = p[P_BR_SIGREF]
+            sig = _symp_sigma(_hist_get(hist, ptr, 0, p[P_D_ELV]), p[P_BR_FESMIN])
+            y[S_X_ELV] += dt / p[P_TAU_ELV] * (p[P_G_ELV] * (sig - sref) - y[S_X_ELV])
+            sig = _symp_sigma(_hist_get(hist, ptr, 0, p[P_D_ERV]), p[P_BR_FESMIN])
+            y[S_X_ERV] += dt / p[P_TAU_ERV] * (p[P_G_ERV] * (sig - sref) - y[S_X_ERV])
+            sig = _symp_sigma(_hist_get(hist, ptr, 0, p[P_D_RSPL]), p[P_BR_FESMIN])
+            y[S_X_RSPL] += dt / p[P_TAU_RSPL] * (p[P_G_RSPL] * (sig - sref) - y[S_X_RSPL])
+            sig = _symp_sigma(_hist_get(hist, ptr, 0, p[P_D_ROTH]), p[P_BR_FESMIN])
+            y[S_X_ROTH] += dt / p[P_TAU_ROTH] * (p[P_G_ROTH] * (sig - sref) - y[S_X_ROTH])
+            sig = _symp_sigma(_hist_get(hist, ptr, 0, p[P_D_VUSPL]), p[P_BR_FESMIN])
+            y[S_X_VUSPL] += dt / p[P_TAU_VUSPL] * (p[P_G_VUSPL] * (sig - sref) - y[S_X_VUSPL])
+            sig = _symp_sigma(_hist_get(hist, ptr, 0, p[P_D_VUOTH]), p[P_BR_FESMIN])
+            y[S_X_VUOTH] += dt / p[P_TAU_VUOTH] * (p[P_G_VUOTH] * (sig - sref) - y[S_X_VUOTH])
+            sig = _symp_sigma(_hist_get(hist, ptr, 0, p[P_D_TS]), p[P_BR_FESMIN])
+            y[S_X_TS] += dt / p[P_TAU_TS] * (p[P_G_TS] * sig - y[S_X_TS])
+            fv = _hist_get(hist, ptr, 1, p[P_D_TV])
+            y[S_X_TV] += dt / p[P_TAU_TV] * (p[P_G_TV] * fv - y[S_X_TV])
+
+    return nb, nw
