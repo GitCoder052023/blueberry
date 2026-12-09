@@ -22,25 +22,80 @@
 
 ## 1. CURRENT STATE / NEXT ACTION  *(keep this section current)*
 
-- **Last updated:** 2026-12-10 (evening)
+- **Last updated:** 2026-12-10 (night)
 - **Phase:** A, building the world. No Claude agent is connected to the world yet (that is Phase B).
-- **Code branch:** `feat/world-core` (pushed). Not yet merged into `main`; merge at the first scored milestone.
+- **Code:** `feat/world-core` was merged into `main` at 04475aa (merge 3d9af8c). Work continues on `feat/world-core`.
 - **Done:**
-  - Planning and research; private GitHub remote `GitCoder052023/blueberry`; this bible.
-  - Python 3.12 `uv` project (numpy, scipy, numba, pyyaml, matplotlib, pytest).
-  - **Cardiovascular core v1** (`physio/cv_core.py`, `params.py`, `cvsim.py`), see §6.2 "As built". Runs about 1,600× real time on one core.
-  - **Scorecard framework** (`validation/`): target loader + schema check, experiment/binding registries, scorer, report (`validation/report/scorecard.md`, `history.csv`), loop state in `validation/STATUS.md`.
-  - **Guarantee tests** (`uv run pytest`, 12 pass): blood-volume conservation, determinism, snapshot round-trip, time-step convergence, bounds, every parameter has provenance.
-- **In progress:**
-  - Six research subagents writing cited targets into `validation/targets_draft/`. One file is done (`pharmacology_2.yaml`, 50 targets, unverified). The others are cardiovascular, autonomic + renal, respiratory/metabolism, pharmacology part 1, and ECG/coronary/labs.
+  - **Circulation core** (`physio/cv_core.py`, `params.py`, `cvsim.py`), about 1,000x real time.
+    - Four chambers, valves (stenosis and regurgitation), and an interventricular septum (Smith 2004).
+    - Pericardium with rate-limited effusion; rhythms (sinus, AF, complete heart block, VT, arrest).
+    - Atrial pacing parameter (`pace_rate`); Ursino baroreflex.
+  - **Multi-rate `Patient`** (`physio/patient.py`).
+    - The fast circulation runs beat by beat; slow layers step every 10 s (60 s for multi-day runs).
+    - Coupling goes only through `set_effect` / `set_abs` / `add_blood_volume` / `signals`.
+  - **Kidney and body-fluid layer v3** (`physio/fluid_renal.py`):
+    - Fluid exchange: revised Starling principle with glycocalyx; lymph, protein and lung water.
+    - Tubular handling: segmental Na and K handling, tubuloglomerular feedback, renal blood-flow autoregulation.
+    - Hormones: renin-angiotensin-aldosterone, ADH, natriuretic peptides.
+    - Urine and solutes: osmolar urine flow, SGLT2/SGLT1 glucose handling, two-compartment creatinine.
+    - Gut water absorption.
+  - **Drug PK/PD engine** (`physio/drugs/`):
+    - Linear compartmental PK with exact matrix-exponential steps.
+    - Allometric scaling; GFR-scaled renal clearance.
+    - Effect site; Emax PD with Loewe additivity.
+    - No formulary encoded yet.
+  - **385 verified targets** in `validation/targets/`:
+
+    | File | Targets |
+    |---|---|
+    | pharmacology_1 | 58 |
+    | pharmacology_2 | 50 |
+    | autonomic | 45 |
+    | ecg_coronary_labs | 50 |
+    | renal_fluid | 53 |
+    | respiratory_metabolism | 40 |
+    | cardiovascular | 45 |
+    | fluid_kinetics | 44 |
+
+    Every file was checked by an independent verifier agent before merging.
+  - **Scorecard:** on-disk experiment cache keyed by a code hash; parallel workers (`-j`).
+  - **Tests:** 31 pass (`uv run pytest`).
+- **Scores** (no-write runs, 2026-12-10):
+
+  | Layer | Pass | Weighted pass | Note |
+  |---|---|---|---|
+  | renal_fluid | 30/53 (47 bound) | 54.9% | round 0 was 27/53, 50.3% |
+  | cardiovascular | 20/45 (35 bound) | 45.9% | |
+  | pharmacology, autonomic, ECG/labs, respiratory/metabolism | n/a | n/a | bindings not written yet |
+
+- **In progress:** circulation recalibration (`tools/calibrate_cv.py`).
+  - Diagnosis:
+    - The left ventricle is too stiff in diastole (about 0.5 vs about 0.2 mmHg/mL).
+    - The mitral filling pattern is restrictive (E/A 4.8).
+    - Venous return is not limited when right atrial pressure falls, so atrial pacing raises cardiac output by 30% (it should not change).
+  - Changes:
+    - Abdominal venous waterfall added (collapsible inferior vena cava; parameters `iap0`, `ivc_oth_frac`).
+    - Differential-evolution fit against resting targets, mitral E/A and deceleration time (`nagueh2009`), the open-loop Starling slope and atrial pacing.
+  - Held out of the fit as independent checks: haemorrhage, ATLS classes, AF atrial kick, valves, tamponade.
 - **Next action:**
-  1. When drafts arrive: independent verifier agents spot-check URLs and numbers, then move the verified targets to `validation/targets/` (the builder does not verify its own targets).
-  2. Write bindings for cardiovascular/autonomic targets; run the first scored round.
-  3. Fix the known CV gaps (§13 L4–L7) in priority order of failing targets.
-  4. Then build the renal/fluid layer (§6.3), then drugs, rhythm/ECG, labs.
-- **Scorecard status:** framework works. 0 committed targets; 50 draft targets, all unbound (their mechanisms aren't built yet).
+  1. Finish the circulation fit, re-run the cardiovascular scorecard, then commit with the score change.
+  2. Kidney/fluid failures:
+     - saline natriuresis about half of observed
+     - renin and aldosterone response to dietary sodium too weak
+     - ADH after a water load
+     - creatinine kinetics timing
+     - urine concentration after 12 h without water
+  3. Bind the autonomic targets; refit the baroreflex (L5, L8).
+  4. Drug formulary:
+     - Verify `validation/params_draft/drugs_renal.yaml` (18 drugs, drafted; loop-diuretic Emax parameters still unsourced).
+     - Encode furosemide first.
+  5. Rhythm/ECG, labs, disease modules for the case ladder.
 - **Blockers:** none.
-- **How to resume:** read this section, then `validation/STATUS.md`, then run `uv run pytest` and `uv run python -m validation.scorecard --drafts --no-write`.
+- **How to resume:**
+  1. Read this section and `validation/STATUS.md`.
+  2. Run `uv run pytest`.
+  3. Run `uv run python -m validation.scorecard --layer cardiovascular --no-write -j 8` (about 30 s).
+  4. Run the same with `--layer renal_fluid` (about 8 min).
 
 ---
 
@@ -595,11 +650,15 @@ blueberry/
 | L1 | No real-patient replay validation until PhysioNet credentialing is done | All quantitative claims | Open; user to start the CITI course |
 | L2 | No clinician review; the Claude panel has correlated blind spots | Case realism, management rubrics | Open; doctor audit recommended before publication |
 | L3 | Lumped (0-D) heart; no regional wall motion except through the ischemia index | Echo reports, regional MI | Accepted for the ward context of use |
-| L4 | No interventricular septum (ventricular interdependence only through the shared pericardium), so tamponade gives no pulsus paradoxus | Tamponade, RV infarct, PE, constriction | Open; plan: Smith-2004-style septum |
+| L4 | Septum now present (Smith 2004), but severe tamponade gives only about 2 mmHg of pulsus paradoxus (should be >10), and filling pressures reach only about 8 mmHg at a 35% fall in cardiac output | Tamponade, RV infarct, PE, constriction | Open |
 | L5 | Baroreflex HR response to hypovolaemia looks weak; no cardiopulmonary (low-pressure) reflex | Bleeding, diuresis, orthostasis | Open; calibrate against LBNP/tilt/hemorrhage targets |
 | L6 | AF ventricular rate is not modulated by autonomic tone; default rate (~82 bpm) is low for untreated AF | AF with RVR cases, rate-control drugs | Open |
 | L7 | No gravity (tilt/standing) and no LBNP inputs | Orthostatic tests, mobilisation | Open |
 | L8 | Baroreflex constants come from a dog-derived model (Ursino 1998) and are rescaled, not refitted to human data | All reflex responses | Open; refit to human targets |
+| L9 | Circulation does not scale with sex or body size (heart and vessel volumes, blood volume) | Female and small or large patients; female CMR and blood-volume targets are left unbound | Open |
+| L10 | Left ventricle too stiff in diastole and filling pattern restrictive (E/A 4.8); venous return not flow-limited | Haemorrhage, pacing, fluid responsiveness | In progress (circulation recalibration) |
+| L11 | Kidney sodium handling: the renin and aldosterone response to dietary sodium is about one-seventh of observed, saline natriuresis about half, and balance is not reached at very high intake (`renal.na.heer2000_plasma_volume`, parked) | Diuresis, fluid balance, RAAS drugs | Open |
+| L12 | Drug formulary not encoded. Drug-delivered K and Mg will need additive input channels; diluent volumes are not modelled | Every drug case | Open |
 
 ---
 
@@ -611,6 +670,7 @@ blueberry/
 - **Numerical stiffness:** the CV core at the required speed (mitigation: implicit or semi-implicit valve flows).
 - **Missing PK/PD sources:** amiodarone, dobutamine, milrinone, nitroglycerin, β-blockers, ACEi (research subagents).
 - **Pulse on Apple Silicon:** build status unknown (it is only a reference oracle, so not blocking).
+- **Model safeguards (main session):** on 2026-12-10 the build session itself was paused once by the Opus 5.5 safeguard (`[bio]`) while analysing a very-high-salt-intake test result. That analysis was dropped and the protocol parked (L11).
 - **Model safeguards:** on 2026-12-10, Opus 5.5 safeguards stopped one research subagent (drug PK/PD part 2, flag `[bio]`). The brief was reworded to cover routine label dosing and responses only, with no toxicity detail, and rerun on Sonnet 5.5 (`model: sonnet`); it succeeded. For future pharmacology research agents, keep briefs to therapeutic label data and expect this risk.
 
 ---
@@ -625,3 +685,10 @@ blueberry/
     - Cardiovascular core v1 (commit 23c71ee).
     - Scorecard framework, guarantee tests and bibliography (commit 47425e7).
   - Research agents launched for ~250 cited targets. The pharmacology part 2 draft (50 targets) arrived via a Sonnet 5.5 rerun.
+- **2026-12-10 (night):**
+  - `feat/world-core`:
+    - 7c85ffc: interventricular septum (Smith 2004), rate-limited effusion, divergence guard; verified pharmacology targets.
+    - f994077: multi-rate `Patient` and kidney/fluid layer v2; verified targets merged. The commit title says 196; the correct count was 246.
+    - 04475aa: kidney/fluid layer v3 and two-compartment creatinine, drug PK/PD engine, cardiovascular and kidney bindings, cardiovascular (45) and fluid-kinetics (44) targets, for 385 targets in all.
+  - Merged into `main` (3d9af8c).
+  - Scores: renal_fluid 30/53 (weighted 54.9%, up from 50.3%); cardiovascular 20/45 (weighted 45.9%).
