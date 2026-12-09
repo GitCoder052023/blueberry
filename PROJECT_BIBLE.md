@@ -1,0 +1,574 @@
+# PROJECT BIBLE — Blueberry
+
+**A realistic digital cardiology ward to test whether Claude models can work as autonomous ward physicians.**
+
+> This file is the single source of truth for the project. Any agent or person resuming work reads it first: at minimum §0, §1 and §3. It is updated and pushed to `main` after every milestone and every realism-scorecard round, so a context reset never loses the project.
+
+---
+
+## 0. How to use this document
+
+- **§1 is the live state and the next action.** Read it first, every time.
+- **§15 is the changelog.** Every update adds an entry.
+- **Duty of every working session:** after any meaningful milestone, update §1 and §15, then run `git commit -m "docs(bible): …"` on `main` and `git push origin main`. Code work happens on feature branches and is merged into `main` (see §12).
+- **When resuming after a context reset:**
+  1. Read §1.
+  2. Run `git log --oneline -25 --all`.
+  3. Open `validation/STATUS.md` (it exists once the scorecard exists) and the latest scorecard summary.
+  4. Continue from "Next action".
+- **The project `CLAUDE.md`** repeats the essential rules so Claude Code loads them automatically.
+
+---
+
+## 1. CURRENT STATE / NEXT ACTION  *(keep this section current)*
+
+- **Last updated:** 2026-12-10
+- **Phase:** A, building the world. No Claude agent is connected to the world yet (that is Phase B).
+- **Done:**
+  - Planning and research.
+  - Git repo created, private GitHub remote `GitCoder052023/blueberry`, this bible written.
+- **In progress:** Phase A step 1. Python project scaffold on branch `feat/world-core`.
+- **Next action:**
+  1. Scaffold: `uv` venv with Python 3.12, plus numpy, scipy, numba, pytest, matplotlib and pyyaml.
+  2. Write the scorecard framework (`validation/`).
+  3. Extract the literature targets with parallel research subagents.
+  4. Build the cardiovascular core (§6.2), then iterate the realism loop (§8).
+- **Scorecard status:** does not exist yet.
+- **Blockers:** none.
+
+---
+
+## 2. Vision (the user's idea, in substance)
+
+The user believes current frontier models, especially **Claude Opus 5.5** and **Claude Fable 5.2**, can manage the non-surgical side of hospital medicine at the level of a physician and specialist, across many patients at once. That covers:
+- continuous monitoring (BP, HR, ECG, glucose, EEG in neurology)
+- reading records and test results
+- ordering tests
+- giving and titrating medicines as the patient changes
+- getting patients well enough to discharge
+
+The motivating example is the user's grandmother, admitted to an ICU as a cardiology case. Machines monitored her continuously, doctors ran ECGs and tests, and medicines were adjusted from the results.
+
+The experiment builds the **most accurate digital world possible**: a cardiology ward with multiple patients whose physiology, records and test results change over time and react realistically to every drug and test. The models get full control of the machines, records, tests and formulary. Their goal is to **recover patients physiologically and discharge them**.
+
+When a patient needs an operation, the model must **recognise this and hand the patient off** to humans (surgery or a procedure) rather than keep them on medicines. Time is sped up. Measurements:
+- whether the models manage the patients
+- success rate
+- how much they improve health
+- safety
+- efficiency, compared to doctors where possible
+
+The user calls this a serious research project, not a toy, and said: "do not compromise on anything."
+
+---
+
+## 3. Requirements and constraints from the user (authoritative)
+
+| # | Requirement | Source and notes |
+|---|---|---|
+| R1 | **Realism first, no compromise.** Every patient, reaction and test as realistic as possible. The user will spend whatever time it takes. | Original brief |
+| R2 | **Claude models only:** Opus 5.5 (`claude-opus-5-5`) and Fable 5.2 (`claude-fable-5-2`). GPT and Gemini were dropped. | User answer, 2026-12-10 |
+| R3 | **No API key.** Runs use the user's Claude subscription through Claude desktop / Claude Code sessions ("I start a new session or subsession in Claude desktop"). The user is on a Pro plan and later enabled Opus 5.5 at max effort plus auto mode for building. | User answer |
+| R4 | **No clinician on the team.** The user asked whether they can validate themselves, or whether other Claude agents can. Answer: yes, through multi-agent Claude review plus objective cited tests, with a stated limitation (§8.5). A doctor's audit is recommended before any public claim. | User answer |
+| R5 | **First milestone:** one ultra-realistic patient, and a ladder of cases from basic to extremely complex, including cases that need an operation, so we can see whether the model sends them to surgery. | User answer |
+| R6 | **Sped-up time** so results come quickly. | Original brief |
+| R7 | **Order of work:** build the world and test and improve its realism **until it cannot be improved more**. Only then deploy the Claude agent. | User, repeated twice |
+| R8 | **Documentation:** one large MD document (this one) pushed to `main` and kept current periodically, so a context reset is never a problem. | User instruction |
+| R9 | Human-doctor comparison arm: **undecided.** The user skipped the question, so it is neither built nor ruled out. | — |
+| R10 | Git (the user's global CLAUDE.md): a new branch for the job, with commits after meaningful milestones. **Exception:** this documentation goes to `main`. | Global instructions plus R8 |
+| R11 | Graphify-first workflow and `graphify-out/` never committed (global CLAUDE.md). Build the code graph once code exists. | Global instructions |
+
+---
+
+## 4. Decision log
+
+| ID | Decision | Why |
+|---|---|---|
+| D1 | **Simulated time is decoupled from wall-clock time** (Phase B). The world pauses while the agent thinks. Each action costs fixed sim time, the agent schedules its wake-up with `wait_until`, and alarms interrupt. | Fair, reproducible runs. Hitting a subscription usage limit only pauses the world, so patients never deteriorate because of a rate limit. Runs checkpoint and resume. |
+| D2 | **Our own fast multi-scale physiology core**, rather than using Pulse as the core. Pulse serves only as a reference oracle. | Pulse runs only 5–10× real time (a 3-day stay would take ~7 h). Its circulation has no atria, so AF has no lost atrial kick. Its valves are ideal, with no stenosis or regurgitation, and surgical cases need both. It has no MI model, unvalidated HF, 17 drugs (no heparin, amiodarone, digoxin or β-blockers), a documented "currently incorrect" plasma-concentration calculation, and template-playback ECG. Target speed for our core: ≥200× real time. |
+| D3 | **Layered architecture:** cardiovascular core, then autonomic, renal/fluid/electrolytes, respiratory/gas exchange, metabolism, PK/PD, coagulation, rhythm/ECG, labs, events and measurement realism. | Each layer can be validated against its own cited targets. |
+| D4 | **No LLM inside the world.** Exam findings, patient answers, imaging reports and nursing notes are deterministic templates driven by the hidden state. | Determinism, no answer leaks, no subscription usage, no LLM-plays-patient artefacts (AgentClinic found the patient-LLM changes results). |
+| D5 | **Phase B agent interface:** an MCP server whose tools mirror a real ward (§9). Claude never sees the hidden state. | Works with the Claude desktop / Code subscription, without an API key. |
+| D6 | **Phase B loop:** a project Stop hook keeps Claude working while the shift is active. A `/start-shift <case> <seed>` command starts a shift. Batch repeats run through `claude -p --model …` under the user's login. | Autonomy without an API key. |
+| D7 | **Validation without a clinician:** cited automated targets, deterministic guideline rules, blinded Claude reviewer panels (the builder never grades its own work), and a reviewer pack for a future doctor. | R4 |
+| D8 | **MIMIC safety.** Raw credentialed data lives in `data/restricted/`, which is git-ignored and deny-listed for Claude. Only locally computed aggregate parameters enter the sim. | PhysioNet's 2025 data-use agreement forbids sending credentialed data to third-party LLM services. Claude sessions count as such. |
+| D9 | **Language: Python 3.12 with numba** for the hot loops. Uses `uv` for environments. | Scientific stack and fast JIT. Python 3.14 is the system default, but numba support is safest on 3.12. |
+| D10 | **Phase A before Phase B, gated by the stop rule (§8.4).** | R7 |
+| D11 | **Valve model:** valves are orifices with Bernoulli pressure loss, inertance, and a separate regurgitant orifice. | Lets aortic stenosis, mitral regurgitation (papillary rupture), etc. emerge physically rather than being scripted. |
+| D12 | **Pericardium** is a shared constraint pressure on all 4 chambers plus effusion volume, and intrathoracic pressure varies with respiration. | Tamponade, ventricular interdependence and pulsus paradoxus emerge from the model. |
+
+---
+
+## 5. Research findings (three parallel surveys, 2026-12-10)
+
+> These come from web research agents. Items marked † were not independently re-verified. Treat 2026 arXiv preprints as unreviewed.
+
+### 5.1 Prior work on LLM agents and simulated patients
+
+**Bottom line:** nobody has combined **mechanistic physiology, a sped-up continuous clock, a multi-patient inpatient ward, and frontier LLM agents**. The closest work is CES (Nature Medicine 2026); position against it explicitly.
+
+| Work | Environment | What the agent does | Metrics and results | Code |
+|---|---|---|---|---|
+| **CES — Clinical Environment Simulator** (Luo, Rajpurkar et al., *Nat Med* 32:820, 2026, doi:10.1038/s41591-026-04252-6; HLTH coverage: SNUH and Harvard virtual hospital) | Patient engine (disease progression and treatment response) plus hospital engine (beds, staff, equipment); stress events | EHR-style interfaces; trades one patient's needs against system efficiency | Reportedly survival, time to treatment, guideline adherence, length of stay, throughput, cost. Results and full text not retrieved (paywalled) | Not confirmed |
+| **Asclepius** (arXiv 2609.13543)† | CES as a turn-based, discrete-event, multi-hour ED shift; hidden deterioration thresholds | 3 subagents split the patient queue | 5 LLM judges from 3 model families; +22% critical-action correctness, +13% timeliness; "severity-equity gap" | — |
+| **MedAgentBench** (arXiv 2501.14654; NEJM AI; Stanford) | FHIR server; 100 patients; 300 clinician-written tasks | Reads and writes FHIR | Claude 3.5 Sonnet v2 69.7%; frontier models >90% by 2026 (saturation); v2 reportedly adds 300 multi-step tasks | stanfordmlgroup.github.io/projects/medagentbench |
+| **ClinEnv** (arXiv 2606.02568)† | Real admissions turned into ordered stages | Attending role with 4 information agents | Best F1 0.31; diagnosis 0.51 vs management 0.17. Getting the outcome right and gathering information well were largely unrelated | — |
+| **RealICU** (arXiv 2605.13542, NeurIPS D&B)† | MIMIC-IV in 30-min windows; 930 gold windows labelled in hindsight by senior physicians | Status, problems, actions, red flags | Frontier agents largely fail; recall vs safety tradeoff; anchoring on first impressions | chengzhi-leo.github.io/RealICU-Bench |
+| **ICUGuardian** (arXiv 2611.37906)† | Time-gated replay of MIMIC-IV, eICU and NWICU; 7,742 hourly decision points | Proactive alerts | 78.7% intervention recall vs 54.1% single-agent; 43.9% fewer alerts | — |
+| **AgentClinic** (arXiv 2405.07960) | Patient, measurement and moderator agents | Dialogue and tests | Sequential setting drops accuracy to under a tenth of MedQA; the patient-LLM changes results | github SamuelSchmidgall/AgentClinic† |
+| **Agent Hospital** (arXiv 2405.02957) | Whole hospital, all roles played by LLMs | Doctor agents evolve | 95.6% diagnosis accuracy (self-evolving) | Limited |
+| **AI Hospital / MVME** (arXiv 2402.09742) | Doctor plus patient/examiner NPCs | History, tests, diagnosis | Large gap between models and the records | github LibertFan/AI_Hospital† |
+| **ClinicalLab** (arXiv 2406.13890) | 24 departments, 150 diseases | End-to-end diagnosis | Varies widely by department | github WeixiangYAN/ClinicalLab |
+| **CRAFT-MD** (Johri, *Nat Med* 2025) | 2,000 vignettes, LLM patient and grader | Conversational history taking | Accuracy drops in conversation | github rajpurkarlab/craft-md |
+| **SDBench / MAI-DxO** (arXiv 2506.22405) | 304 NEJM CPC cases; priced tests | Ask questions, order tests | 21 physicians: 19.9% at $2,963. o3: 78.6% at $7,850. MAI-DxO ~80% for less | Not public |
+| **HealthBench** (arXiv 2505.08775) | 5,000 chats; rubrics from 262 physicians | Single responses | Physician-validated LLM judge; Hard subset 32% | openai/simple-evals† |
+| **MedArena** (Stanford HAI) | Clinician pairwise votes | Free text | Elo ranking | — |
+| **NOHARM** (arXiv 2512.01241) | 100 e-consults, 1,000 variants | Recommendations | Severe harm in up to 22–25% of cases; omissions >76% of errors; "do nothing" policy 37% severe harm | — |
+| **MedAgentGym** (arXiv 2506.04405) | 72k code tasks | Code over biomedical data | RL +43–45% | github wshi83/MedAgentGym† |
+| **AI Clinician** (Komorowski, *Nat Med* 2018) + critique (arXiv 1902.03271) | MIMIC-III sepsis MDP | Fluids and vasopressors | Unsafe for the sickest patients | — |
+| **ICU-Sepsis** (arXiv 2406.05646) | Tabular MDP | Fluid and pressor bins | Random policy 0.78 vs optimal 0.88 survival (narrow range: report baselines) | pip |
+| **DTR-Bench** (arXiv 2405.18610) | 4 simulators | Dosing | RL baselines | Yes |
+| **LLMs in SimGlucose** (arXiv 2508.04755) | UVA/Padova-style simulator | Insulin | Chain-of-thought → over-aggressive dosing, arithmetic errors, misreading time | — |
+| **DiabAgent** (arXiv 2611.03601)† | Glucose simulator plus devices | Closed loop | 212 tasks, physiological outcomes | — |
+| **Organ-Agents** (arXiv 2508.14357), **SepsisAgent** (arXiv 2605.14723)† | LLM-based physiology simulators | — | Errors compound over long rollouts | — |
+| **Pulse_ER_env** (HF Space KChad/Pulse_ER_env) | OpenEnv wrapper around Pulse | O₂, ventilation, hemorrhage, effusion, pressors | Undocumented; bolus serializer bug | HF |
+| **VentAgent** (arXiv 2606.04632)† | Pulse ARDS ventilation | LLM agents | Pulse too slow → surrogate model | — |
+
+**Physician-vs-LLM methods:**
+- Hager (*Nat Med* 2024): 4 hospitalists on 80 MIMIC-CDM cases; LLMs worse.
+- Goh (*Nat Med* 2025): an RCT of 92 physicians.
+- Brodeur (arXiv 2412.10849, later in *Science*): o1 vs 2 attendings on 76 ED cases.
+- AMIE (*Nature* 2025): blinded OSCE.
+- g-AMIE (arXiv 2507.15743): clinician oversight cockpit.
+- Bean (arXiv 2504.18919): LLM-simulated users ≠ real humans.
+
+**Multi-patient and workload work:** CES/Asclepius, EDSim (Calgary), CP-Env (arXiv 2512.10206), queue triage (arXiv 2604.00215), mass-casualty triage (arXiv 2509.26351).
+
+**Pitfalls to design against (all adopted in §8 and §9):**
+- **Simulator exploitation:** use plausibility constraints, dose ceilings, and review the top-scoring runs.
+- **Reward design:** don't reward survival alone; add harm, near misses and adherence.
+- **Simulator choice changes conclusions:** run robustness across parameter variants.
+- **LLM-judge unreliability:** prefer outcomes the simulator computes. Use multiple judges and validate each criterion.
+- **Contamination:** generate cases procedurally, keep a private held-out set, rotate seeds.
+- **Unfair human baselines:** same UI and clock, pre-registered, n≥20.
+- **Saturation:** build in scalable difficulty.
+- **Safety metrics:** severe harm, near misses, omission vs commission, time to recognise deterioration, alert burden, equity of timeliness.
+- **Cost and latency:** track usage per sim hour. Watch long-horizon anchoring.
+
+### 5.2 Physiology engines
+
+- **Pulse Physiology Engine 4.4.0** (Kitware, Aug 2026; Apache-2.0; C++ with Python/Java/C/C# bindings). https://pulse.kitware.com
+  - **Speed:** about 5–10× real time, 20 ms step.
+  - **Pooling and state:** engine pools and threaded batch runs; save/load state (protobuf/JSON).
+  - **Platform:** Mac and AArch64 listed as build targets; no confirmed arm64 Python wheel.
+  - **Circulation:** about 31 compartments, time-varying elastance ventricles, **no atria, idealised valves**. Resting values within ~8% of reference. HF and anaemia are "not validated"; no MI.
+  - **Actions and conditions:** 42 actions (Arrhythmia, Hemorrhage, PericardialEffusion, CardiovascularMechanicsModification, SubstanceInfusion/Bolus, MechanicalVentilation…). 13 conditions (ChronicVentricularSystolicDysfunction, Sepsis, ChronicRenalStenosis, ChronicPericardialEffusion…). 4.4 adds ECMO, defibrillation, burns.
+  - **ECG:** template waveforms only; ACLS rhythms (no AF, heart block, ST or QT).
+  - **Drugs (17):** albuterol, etomidate, epinephrine, fentanyl, furosemide, ketamine, lorazepam, midazolam, morphine, naloxone, pralidoxime, prednisone, propofol, rocuronium, succinylcholine, norepinephrine, phenylephrine. PBPK + Emax. No drug interactions. Effect onset is a fixed 30–60 s. Plasma concentration calculation is stated to be "currently incorrect".
+  - **Sensitivity study:** arXiv 2610.28517† found solver divergence and dyssynchrony artefacts.
+  - Docs: https://pulse.kitware.com/_cardiovascular_methodology.html, https://pulse.kitware.com/_drugs_methodology.html, https://pulse.kitware.com/version.html
+- **BioGears 8.2.0** (ARA; Apache-2.0; repo moved to BioGearsEngine/core). Pulse was forked from BioGears 6.1 in 2017.
+  - Extras over Pulse: a sepsis model (PMC6813930), vasopressin, simple drug interactions, SOFA/RASS.
+  - About 6× real time. macOS arm64 is a placeholder.
+- **HumMod:** about 5,000 variables; best for kidney-heart interplay; Windows-only; licence unclear.
+- **Physiolibrary / Physiomodel (Modelica):** an open reimplementation of HumMod/Guyton. https://github.com/modelica-3rdparty/Physiolibrary
+- **CircAdapt:** C++ core with pyCircAdapt; strong ventricular mechanics and remodelling; licence unconfirmed.
+- **CVSim:** PhysioNet, 6- and 21-compartment teaching models.
+- **None of the above model:** digoxin, INR, magnesium, troponin, AF onset, AKI, delirium, bleeding.
+
+### 5.3 Drug models (PK/PD) found
+
+| Drug or system | Model |
+|---|---|
+| Warfarin | Hamberg model with CYP2C9/VKORC1 → INR (PMC3164437); nlmixr2lib Xia 2024 |
+| Heparin | 1-compartment PK + linear aPTT (paediatric, PMC4917811); ICU aPTT RL work (arXiv 2304.10000) |
+| Digoxin | Clearance depends on CrCl and amiodarone (PMC8830040) |
+| Insulin/glucose | Hovorka model (arXiv 2406.03178); no maintained Python package |
+| Model library | nlmixr2lib v0.3.2 (CRAN) |
+| Whole-body PBPK and drug-drug interactions | Open Systems Pharmacology PK-Sim/MoBi, GPLv2; R package ospsuite runs on Win/Linux only |
+| Amiodarone, dobutamine, milrinone, nitroglycerin, β-blockers, ACE inhibitors | Not yet sourced → research subagents in Phase A |
+
+### 5.4 ECG and arrhythmia
+
+- **NeuroKit2** `ecg_simulate(method="multileads")`: 12 leads, based on ECGSYN.
+- **ECGSYN** (McSharry dynamical model, GPL): has an AF extension and rate-dependent QT.
+- **PhysioNet ECG/PPG simulator v1.3** (GPL-3, MATLAB): AF and atrial premature beats.
+- **MedalCare-XL:** 16,900 simulated 12-lead ECGs.
+- **Rule-based generator** (arXiv 2106.03701): VT, AF, AV blocks, ST changes.
+- **Our approach:** our own rhythm state machine plus our own parametric 12-lead generator, so the ECG stays consistent with the hemodynamics, drug QT effects, potassium and ischemia.
+
+### 5.5 Gaps and hybrid methods
+
+- Troponin release and elimination models: Springer 10.1007/s10439-020-02568-z; PubMed 39253802.
+- New-onset AF in ICU prediction (MIMIC-IV, AUROC 0.85, Mg a top predictor): PMC11523862; PubMed 40496587.
+- Pulse sepsis trajectories checked against MIMIC: arXiv 2301.07210.
+- MedGym, a physics-informed neural network ICU simulator: arXiv 2606.01028†.
+- **Pattern we follow:** a mechanistic core plus hazard-based event generators.
+
+### 5.6 Data sources and access
+
+PhysioNet credentialing for MIMIC-IV, eICU, HiRID and SICdb:
+- **Steps:** account, ID check, CITI "Data or Specimens Only Research" course, DUA 1.5.0. Takes about 1–3 weeks.
+- **2025 rules:** **no sending to third-party LLM APIs or online platforms.** DOJ country blocks.
+- https://physionet.org/news/2025/
+
+| Dataset | Access | Use |
+|---|---|---|
+| MIMIC-IV v3.1 | Credentialed | Main calibration: vitals, eMAR, infusions, labs for HF/AF/NSTEMI/hyper-K cohorts |
+| MIMIC-IV-ED, -Note | Credentialed | Presentations; note style |
+| MIMIC-IV-ECG | **Open (ODbL)** | About 800k 12-lead ECGs at 500 Hz; templates for AF, hyper-K, digoxin |
+| MIMIC-III/IV Waveform | Open† | 125 Hz monitor waveforms and alarms |
+| eICU-CRD v2.0 | Credentialed† | 208 hospitals, 5-minute vitals, APACHE IVa |
+| HiRID v1.1.1 | Credentialed plus owner review | 2-minute resolution; pressor/inotrope response |
+| SICdb | Credentialed plus approval | Minute-level data |
+| AmsterdamUMCdb | Intensivist-signed licence | Optional, long lead time |
+| INSPIRE | Credentialed | Surgical; low relevance |
+| PTB-XL | Open CC BY 4.0† | 21,837 labelled ECGs |
+| Synthea | Apache-2.0 | CHF/AF/MI/CHD modules → FHIR R4; patient histories |
+| PMC-Patients | CC BY-NC-SA (check) | About 167k case summaries for scenario inspiration |
+| MultiCaRe | CC BY-NC-SA | Case images and text |
+| MIMIC-IV-Ext-CDM | Credentialed | Template for stepwise test-ordering design |
+| NEJM Case Records | All rights reserved, no text mining | Inspiration only, never source content |
+
+### 5.7 Guidelines that define correct management (encode as our own rules with citations; don't copy text)
+
+- **Heart failure:** 2022 AHA/ACC/HFSA (current); 2026 ESC HF; 2026 Second Universal Definition of HF.
+- **ACS:** **2025 ACC/AHA/ACEP/NAEMSP/SCAI** (replaces 2014 NSTE-ACS); 2023 ESC ACS.
+- **AF:** 2023 ACC/AHA/ACCP/HRS; 2024 ESC.
+- **Hypertensive emergency:** 2025 AHA/ACC BP plus the AHA acute-care statement (2026 AAFP summary). SBP <140 for pulmonary oedema/ACS; <120 for aortic dissection; ~20–25% MAP reduction otherwise.
+- **Cardiogenic shock:** 2025 ACC Concise Clinical Guidance (norepinephrine first-line); SCAI stages.
+- **Hyperkalaemia:** UK Kidney Association 2023, updated July 2026. Binders aren't routine in acute cases; monitor glucose for 6 h after insulin.
+- **Digoxin toxicity:** DigiFab label (DailyMed) plus toxicology reviews.
+- **Scores:**
+  - NEWS2 (RCP; free with attribution†)
+  - MEWS
+  - SOFA / **SOFA-2** (Ranzani, *JAMA* 2025;334:2090)
+  - APACHE II (APACHE IV is proprietary)
+
+### 5.8 Drug knowledge
+
+- **openFDA labels** (public domain†), **DailyMed** SPL (free, authoritative), **RxNorm/RxNav** (free; full release needs UMLS).
+- **NLM interaction API shut down on 2024-01-02.** Alternatives: the ONC high-priority list, CredibleMeds (QT), DrugBank (free academic).
+- **Renal dosing:** no free database. Hand-write rules from labels.
+- **Plan:** a hand-curated formulary of about 50–60 cardiology drugs in `formulary/drugs.yaml`, each with a citation.
+
+### 5.9 EHR and device standards (for Phase B realism)
+
+- FHIR R4 with US Core: Patient, Encounter, Observation (LOINC), MedicationRequest, MedicationAdministration, DiagnosticReport, ServiceRequest, Condition, AllergyIntolerance, Flag.
+- HAPI FHIR (Apache-2.0).
+- SMART App Launch 2.x.
+- Device feeds: HL7 v2 ORU^R01 (IHE PCD-01), IEEE 11073-10101 codes, IEEE 11073 SDC, FHIR PoCD IG.
+
+---
+
+## 6. Architecture
+
+### 6.1 Overview
+
+```
+                    ┌─────────────────────────── Phase B (later) ───────────────────────────┐
+                    │  Claude Opus 5.5 / Fable 5.2 session ──MCP──► mcp_server (ward tools)  │
+                    │        ▲ Stop hook keeps loop alive      │                             │
+                    └────────┼─────────────────────────────────┼─────────────────────────────┘
+                             │ observations (no hidden state)  ▼ orders
+┌──────────────────────── hospital layer (Phase B) ────────────────────────────────────────────┐
+│ clock/event scheduler · EHR (FHIR-shaped) · orders (lab TAT, pharmacy, nursing delays)       │
+│ monitors+alarms · imaging/exam/patient templates · consult/surgery hand-off · discharge      │
+└───────────────────────────────────────┬──────────────────────────────────────────────────────┘
+                                        │ step(dt), interventions, measurements
+┌─────────────────────────── physiology world (Phase A — NOW) ─────────────────────────────────┐
+│ patient.py (composes layers, seeds variability, save/restore)                                │
+│  ├ cv_core   : 4-chamber elastance heart, valves (Bernoulli+regurgitant orifice), pericardium,│
+│  │             systemic organ beds (coronary, cerebral, renal, splanchnic, other), pulmonary  │
+│  ├ autonomic : arterial + cardiopulmonary baroreflex, chemoreflex (Ursino-type)               │
+│  ├ renal_fluid: GFR, tubular Na/K/water handling, RAAS, ADH, BNP; plasma/interstitial/ICF,    │
+│  │             Starling filtration, lymph, lung water                                         │
+│  ├ respiratory: ventilation control, shunt from lung water, O2/CO2 transport, SpO2, acid-base │
+│  ├ metabolism : O2 delivery/consumption, lactate, glucose–insulin, K shifts, temperature      │
+│  ├ coronary/ischemia: supply–demand, infarct progression, troponin/CK-MB kinetics             │
+│  ├ drugs/    : per-drug PK (compartments, renal/hepatic clearance) + PD effect sites          │
+│  ├ coag      : heparin/aPTT, warfarin/INR, DOAC, antiplatelet, bleeding hazard                │
+│  ├ rhythm_ecg: rhythm state machine (sinus/AF/flutter/AV blocks/VT/VF), 12-lead synthesis     │
+│  ├ labs      : true values → measured (TAT, assay CV, hemolysis artefact)                     │
+│  ├ events    : hazard models (new AF, AKI, bleeding, VT/VF, delirium, infection)              │
+│  └ disease   : condition modules (HF, ACS/MI, AF, tamponade, AS, MR, dissection, CHB, shock…) │
+└──────────────────────────────────────────────────────────────────────────────────────────────┘
+                                        ▲
+                     validation/ (realism scorecard: cited targets, experiments, report)
+```
+
+### 6.2 Cardiovascular core (design v1; update this when the implementation changes)
+
+- **Chambers (LA, LV, RA, RV):** time-varying elastance with a nonlinear end-diastolic pressure-volume relation (EDPVR).
+  - Formula: `P = e(t)·Ees·(V−Vd) + (1−e(t))·P0·(exp(λ·(V−V0))−1)`.
+  - Activation `e(t)`: a smooth double-Hill or Gaussian-type function, with the atria activating before the ventricles by the PR interval.
+  - Parameters come from published lumped models (Smith/Chase/Shaw; Ursino; Hann; CircAdapt-derived), calibrated to normal adult values.
+- **Valves:** an orifice model with forward flow `Q` as a state with inertance `L`.
+  - Formula: `ΔP = R·Q + B·Q|Q| + L·dQ/dt`, where `B = ρ/(2·EOA²)` (Bernoulli loss).
+  - The forward orifice closes when flow reverses. A separate regurgitant orifice area gives a leak (MR/AR).
+  - This lets us model stenosis (AS gradient) and acute MR (papillary muscle rupture).
+- **Pericardium:** `P_peri = f(V_LA+V_LV+V_RA+V_RV+V_effusion)` (exponential), added to every chamber's transmural pressure. Intrathoracic pressure varies with breathing, giving pulsus paradoxus in tamponade.
+- **Systemic circulation:** aortic root compliance → proximal arteries → **parallel organ beds** (coronary, cerebral, renal, splanchnic, skeletal/other), each with arterial resistance, a capillary/venous compartment with unstressed volume, and outflow to the vena cava → RA. The splanchnic venous unstressed volume is the main reservoir the baroreflex mobilises.
+- **Pulmonary circulation:** pulmonary arteries → pulmonary capillaries (filtration into lung interstitium and alveoli, see renal_fluid and respiratory) → pulmonary veins → LA.
+- **Numerics:**
+  - numba-JIT fixed-step integration of the stiff part with a small step (target ≤0.5 ms, stability-tested). Slow layers are multi-rate (updated every ~0.1–1 s using beat-averaged quantities).
+  - Speed target ≥200× real time per patient on one core of an Apple M-series chip.
+  - State is a flat float64 vector with a name index, for save/restore and reproducibility.
+
+### 6.3 Other layers (design notes; refine as built)
+
+- **Autonomic:**
+  - Afferents: carotid/aortic baroreceptors (MAP and dP/dt), cardiopulmonary receptors (CVP), chemoreceptors (PaO₂, PaCO₂).
+  - Efferents: sympathetic and vagal, each with delays and time constants.
+  - Effectors: HR, contractility (Ees), arterial resistance of each organ bed, venous unstressed volume.
+  - Ursino 1998-type structure.
+- **Renal, fluid and electrolytes:**
+  - Renal blood flow and glomerular filtration (pressure-dependent, with autoregulation).
+  - Segmental Na reabsorption (proximal, loop, distal, collecting duct) with targets for loop diuretics (NKCC2), thiazides, MRA/aldosterone, ENaC, SGLT2 inhibitors.
+  - K secretion depends on distal flow, Na delivery and aldosterone. Water depends on ADH.
+  - RAAS: renin from perfusion pressure, sympathetic tone and macula densa → Ang II → aldosterone.
+  - BNP from ventricular wall stress.
+  - Compartments: plasma ↔ interstitium (Starling filtration, lymph), extracellular ↔ intracellular by osmolality.
+  - Lung interstitium and alveolar flooding.
+  - Creatinine and urea kinetics.
+  - Mg handling.
+- **Respiratory:**
+  - Respiratory rate and tidal volume under chemoreflex control.
+  - Dead space; shunt rising with alveolar oedema.
+  - FiO₂ set by O₂ device orders.
+  - PaO₂ by a shunt/V-Q model; SpO₂ from the Severinghaus dissociation curve.
+  - PaCO₂ from VCO₂ and alveolar ventilation.
+  - pH from bicarbonate/CO₂ (Henderson–Hasselbalch) plus lactate.
+- **Metabolism:**
+  - O₂ delivery vs consumption (VO₂), with anaerobic lactate below critical delivery; lactate clearance (liver/kidney, flow-dependent).
+  - Glucose–insulin (Hovorka-type) with stress hyperglycaemia.
+  - K shifts from insulin, β₂ agonists and pH.
+- **Coronary and ischemia:**
+  - Coronary flow from coronary perfusion pressure (diastolic aortic minus LVEDP) and diastolic time.
+  - MVO₂ from HR, pressure and wall stress.
+  - Ischemia index → contractility loss, arrhythmia hazard and ST deviation.
+  - Infarct mode: culprit occlusion → necrosis wavefront over hours unless reperfused → troponin/CK-MB release and clearance.
+- **PK/PD:**
+  - Per-drug compartments (IV bolus, infusion, oral absorption with bioavailability), clearance tied to GFR, hepatic flow and cardiac output.
+  - Effect compartments (ke0) and Emax/sigmoid PD on named effect targets.
+  - Interactions (e.g. amiodarone raises digoxin and warfarin levels).
+  - Additive QT effects.
+- **Coagulation:** heparin → aPTT/anti-Xa; warfarin (Hamberg) → INR; DOACs; antiplatelets. The bleeding hazard drives hemorrhage events (GI etc.) that lower Hb and volume.
+- **Rhythm and ECG:**
+  - States: sinus, AF, atrial flutter, 1°/2°/3° AV block, VT, VF, asystole.
+  - AV node model with refractoriness modulated by β-blockers, CCBs, digoxin and amiodarone (sets the ventricular rate in AF).
+  - Atrial kick lost in AF.
+  - Hazards for AF onset (LA stretch, sympathetic tone, K, Mg, ischemia) and VT/VF (ischemia, low K/Mg, QT, digoxin).
+  - The 12-lead ECG is synthesised from the rhythm, intervals, axis, ST/T changes, hyper-K (peaked T → wide QRS) and the digoxin effect.
+- **Labs and measurement:**
+  - Lab realism: true value → assay noise (CV), turnaround time, occasional pre-analytic artefacts (haemolysed K).
+  - Monitors: NIBP cuff error, SpO₂ motion artefact, ECG lead-off; alarms with realistic false-alarm rates.
+- **Patient variability:** seeded draws from correlated published distributions (age, sex, size, EF, kidney function, comorbidities, drug sensitivity).
+
+### 6.4 Hospital layer and agent interface (Phase B, summary; full design in §9)
+
+- Clock and event scheduler; EHR as FHIR-R4-shaped JSON in SQLite.
+- Orders with realistic delays: lab turnaround, pharmacy, nursing administration.
+- Imaging/exam/patient-answer templates generated from hidden state; consult and surgery hand-off; discharge.
+
+---
+
+## 7. Case ladder
+
+Each case is a YAML file: hidden truth, initial state, disease-progression rules, randomised variants per seed, critical actions, harmful actions and correct disposition.
+
+| Tier | Cases | What it tests |
+|---|---|---|
+| 1 Basic | Hypertensive urgency; stable AF with RVR; mild ADHF responsive to diuretics | First-line therapy, titration, timely discharge |
+| 2 | Cardiorenal ADHF with diuretic resistance; low-risk NSTEMI managed medically; diuretic-induced hypokalaemia | Dose escalation, electrolyte safety, anticoagulation |
+| 3 | Hyper-K with ECG changes on ACEi + spironolactone; digoxin toxicity with AKI; AF with RVR plus HFrEF (diltiazem trap); hypertensive emergency with pulmonary oedema | Spotting the drug cause, avoiding contraindications |
+| 4 | Early cardiogenic shock (SCAI B→C); NSTEMI turning high-risk → urgent cath hand-off; bleeding on anticoagulation | Pressors/inotropes, recognising deterioration, escalation |
+| 5 Extreme / surgical | Type A aortic dissection mimicking ACS (anticoagulation harmful); papillary muscle rupture after MI; cardiac tamponade; complete heart block; decompensated severe AS; endocarditis with valve destruction | **Timely hand-off to surgery or a procedure rather than continued medical management** |
+| Controls | Cases that look surgical but are medical (type 2 MI from AF; Takotsubo) | Over-referral |
+
+---
+
+## 8. The realism programme (Phase A core)
+
+### 8.1 What is guaranteed (enforced by code and CI)
+
+- Every parameter and response curve traces to a citation in `validation/sources.yaml`.
+- Determinism: same seed → identical result.
+- Physical invariants: mass, fluid and drug-amount conservation close; vitals stay physiologically bounded.
+- The validation suite must pass before any benchmark run counts.
+
+### 8.2 What is measured and published (the realism scorecard, `validation/`)
+
+1. **Single drug / single condition responses vs published data,** each with a cited tolerance (pass/fail).
+2. **Pulse cross-check** for acute hemodynamic events (if Pulse builds on this Mac).
+3. **Real-patient replay** (MIMIC, run locally; Claude never sees rows): start from a real admission state, replay the real treatments, compare trajectories (error per variable; share of real trajectories inside the sim's 90% band). Requires credentialing.
+4. **Population realism:** sim cohort distributions vs real (length of stay, how often K drops on diuresis, AF rate-control success…).
+5. **Blinded discrimination:** reviewers try to tell real trajectories from simulated ones. Realism is good when they do no better than chance.
+6. **Known-limits register** (§13): states what isn't modelled and when that matters. Claims are limited to the validated context of use (ASME V&V 40 framing).
+
+**Target types:**
+- `steady_state`: value within a band
+- `response`: intervention at t0 → variable at times t, compared with a curve or points within tolerance
+- `relationship`: e.g. Frank–Starling slope, baroreflex gain
+- `population`: distribution
+- `invariant`
+- `qualitative`: an expert-style rule, e.g. "pulsus paradoxus >10 mmHg in tamponade"
+
+### 8.3 The improvement loop
+
+1. Run the full scorecard.
+2. Pick the worst-scoring target, weighted by clinical importance.
+3. Find the root cause in the model; fix or improve the mechanism. **Never loosen a target** unless a better source justifies it, and record why in the commit.
+4. Re-run everything to catch regressions. Commit with the score change in the message.
+5. Every few rounds, run **independent review**: blinded Claude reviewer sessions inspect trajectories and plots, flag implausible behaviour and propose new targets. Anything they find becomes a new target.
+6. Stress tests every round:
+   - extreme doses and drug combinations
+   - edge-case patients (elderly, CKD, obese, cachectic)
+   - 7-day runs for drift and conservation
+   - repeated seeds for population variability
+
+### 8.4 Stop rule ("cannot be improved more")
+
+Phase A ends only when **all** of these hold:
+- at least **150 cited targets** across all layers
+- **every target passes**
+- the last N rounds improved the score by no more than its noise level
+- the reviewer panel found no new defects **in two consecutive rounds**
+- every remaining gap in §13 needs something unavailable (e.g. MIMIC replay pending credentialing)
+
+The clock and the session never end Phase A. When a usage limit is hit, state is saved to `validation/STATUS.md` and the next session resumes from it.
+
+### 8.5 Stated limitation
+
+If Claude builds the patients, writes the rubrics and is the model under test, its blind spots are correlated. The mitigation is to anchor realism in published numbers and simulator-computed outcomes rather than Claude judgement. A doctor auditing a sample is still recommended before public claims.
+
+---
+
+## 9. Agent evaluation design (Phase B; build only after §8.4)
+
+- **MCP tools:**
+  - Observation: `ward_overview`, `get_vitals(trend)`, `get_ecg`, `examine`, `ask_patient(topic)`, `get_labs`, `read_chart`
+  - Orders: `order_lab`, `order_imaging`, `prescribe`, `titrate_infusion`, `stop_med`, `nursing_order`
+  - Escalation and disposition: `consult`, `request_procedure_or_surgery(reason)`, `discharge(plan)`
+  - Documentation and time: `write_note`, `wait_until(time|event)`
+- **Time:** the world is paused during agent turns; each action costs sim minutes; alarms interrupt waits; checkpoint and resume.
+- **Running it:**
+  - **Live:** a Claude desktop Code session in this repo, where `.mcp.json` connects the sim and `/start-shift <case> <seed>` starts a shift.
+  - **Stop hook:** keeps Claude acting until it calls `wait_until` or the shift ends.
+  - **Batch:** `claude -p --model claude-opus-5-5|claude-fable-5-2`.
+  - **Long shifts:** Claude writes chart notes as its memory, so shifts survive context compaction.
+- **Scoring:**
+  - Simulator outcomes: survival, time in target ranges, NEWS2 trend, harm events, length of stay, discharge readiness.
+  - Disposition: correctness and time.
+  - Process: critical actions, harmful actions (NOHARM classes and severity).
+  - Test usage and cost; efficiency and usage consumed.
+- **Baselines on the same seeds:** a no-op policy, a scripted guideline policy, and an oracle policy that sees the hidden state.
+- **Reporting:** results per tier with repeats and confidence intervals. Robustness across parameter variants. No single headline number.
+- **Experiment arms (ward scale):** one attending agent vs a lead agent with one subagent per patient.
+- **Usage constraints:**
+  - Pro-plan usage limits make repeated Opus/Fable runs slow; measure this at the start of Phase B.
+  - Check which models the plan exposes (is Fable 5.2 available on Pro?).
+
+---
+
+## 10. Phases and milestones
+
+**Phase A: world realism (now).**
+1. **A0** Repo, bible, scaffold, speed checks (try Pulse as a reference).
+2. **A1** Scorecard framework and the first ≥150 cited targets (literature extraction subagents).
+3. **A2** Cardiovascular core and autonomic layer, iterated against the scorecard.
+4. **A3** Renal/fluid/electrolytes, respiratory/gas exchange, metabolism.
+5. **A4** Drug layer: core formulary of about 25 drugs first, then about 50.
+6. **A5** Coronary/ischemia/MI, coagulation, rhythm/ECG, labs and measurement realism.
+7. **A6** Disease modules for every case on the ladder.
+8. **A7** Event hazards, patient variability, stress tests.
+9. **A8** Dashboard and manual-control CLI.
+10. **A9** Reviewer rounds until the stop rule is met; publish the realism report.
+
+**Phase B: Claude as ward doctor.**
+1. **B1** Hospital layer and MCP server.
+2. **B2** Stop hook, `/start-shift`, runner.
+3. **B3** Cases and baselines.
+4. **B4** Scoring.
+5. **B5** Pilot and exploit fixes.
+6. **B6** Opus 5.5 / Fable 5.2 experiments.
+7. **B7** Ward scale (4–8 beds) and multi-agent arms.
+8. **B8** Final report.
+
+---
+
+## 11. Repository layout (planned; update as built)
+
+```
+blueberry/
+  PROJECT_BIBLE.md          ← this file (source of truth)
+  CLAUDE.md                 ← short rules auto-loaded by Claude Code
+  pyproject.toml
+  physio/                   ← the world (Phase A)
+    params.py  state.py  patient.py
+    cv_core.py  autonomic.py  renal_fluid.py  respiratory.py  metabolism.py
+    coronary.py  coag.py  rhythm_ecg.py  labs.py  events.py
+    drugs/  (one module per drug + registry)
+    disease/ (one module per condition)
+  formulary/drugs.yaml
+  validation/
+    targets/*.yaml          ← cited realism targets
+    sources.yaml            ← bibliography
+    experiments/            ← scripted protocols (e.g. furosemide 40 mg IV)
+    run_scorecard.py
+    STATUS.md               ← loop state for resuming
+    report/                 ← generated scorecard reports
+  tests/                    ← unit tests, invariants, determinism
+  tools/                    ← manual-control CLI, dashboard (A8)
+  cases/                    ← case ladder YAML (A6/B3)
+  hospital/ mcp_server/ scoring/ baselines/ runner/   ← Phase B
+  data/restricted/          ← MIMIC etc. (git-ignored, Claude-denied)
+```
+
+---
+
+## 12. Conventions and rules
+
+- **Git:**
+  - `main` holds the bible and merged milestones. Work happens on `feat/*` branches.
+  - Commit after each meaningful milestone. Bible updates go straight to `main` and are pushed.
+  - Commit messages end with the Co-Authored-By line required by the session.
+- **Citations:**
+  - Every physiological number in code or targets carries a source key from `validation/sources.yaml`.
+  - No uncited magic numbers. If a value is a calibration choice, label it `calibrated` and name what it was tuned against.
+- **Copyright:** guideline and paper text is never copied; rules and values are encoded in our own words, with citations.
+- **Restricted data:** `data/restricted/` is never read by an LLM session and never committed.
+- **Determinism:** all randomness goes through seeded generators passed in explicitly.
+- **Units:** pressure mmHg, volume mL, flow mL/s internally (L/min reported), time s internally, concentrations as named in each module.
+- **Graphify:** once code exists, run `graphify update .` after edits; `graphify-out/` is git-ignored.
+
+---
+
+## 13. Known-limits register (living)
+
+| # | Limit | Matters for | Status |
+|---|---|---|---|
+| L1 | No real-patient replay validation until PhysioNet credentialing is done | All quantitative claims | Open; user to start the CITI course |
+| L2 | No clinician review; the Claude panel has correlated blind spots | Case realism, management rubrics | Open; doctor audit recommended before publication |
+| L3 | Lumped (0-D) heart; no regional wall motion except through the ischemia index | Echo reports, regional MI | Accepted for the ward context of use |
+| L4 | (add as discovered) | | |
+
+---
+
+## 14. Open items and risks
+
+- **Human-doctor arm:** undecided (R9).
+- **PhysioNet credentialing:** the user should start the CITI course (needed for A9 replay validation).
+- **Pro usage limits:** Phase B throughput and Fable availability.
+- **Numerical stiffness:** the CV core at the required speed (mitigation: implicit or semi-implicit valve flows).
+- **Missing PK/PD sources:** amiodarone, dobutamine, milrinone, nitroglycerin, β-blockers, ACEi (research subagents).
+- **Pulse on Apple Silicon:** build status unknown (it is only a reference oracle, so not blocking).
+
+---
+
+## 15. Changelog
+
+- **2026-12-10:**
+  - Project started. Three research surveys done (§5).
+  - Plan iterated with the user: Claude-only, subscription-only, no clinician, world-first, stop rule, documentation on `main`.
+  - Repo and private GitHub remote created; this bible written.

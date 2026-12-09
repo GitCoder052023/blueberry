@@ -1,0 +1,31 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.numba_cache/
+build/
+dist/
+
+# OS / editors
+.DS_Store
+.idea/
+.vscode/
+
+# Knowledge graph (local only, never committed)
+graphify-out/
+
+# Restricted clinical data (PhysioNet/MIMIC etc.) — NEVER commit, NEVER let an LLM read it
+data/restricted/
+
+# Large generated outputs (reports are regenerated; keep summaries only)
+runs/
+validation/report/plots/*.png
+!validation/report/plots/.gitkeep
+
+# Local Claude settings
+.claude/settings.local.json
