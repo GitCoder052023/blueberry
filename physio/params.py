@@ -42,6 +42,13 @@ DEFAULTS: dict[str, tuple[float, str, str]] = {
     "ra_p0": (0.5, "calibrated:RAP vs RA volume", ""),
     "ra_lam": (0.0792, "calibrated:RAP vs RA volume", ""),
     "ra_v0": (20.0, "calibrated:RA minimum volume", ""),
+    # ---------------- interventricular septum ------------------------------------
+    "spt_ees": (48.754, "smith2004", "septal end-systolic elastance, mmHg/mL"),
+    "spt_vd": (2.0, "smith2004", "mL"),
+    "spt_p0": (0.555, "calibrated:smith2004 P0=1.1101 halved so the symmetric sinh passive curve keeps "
+                      "the published small-deflection stiffness and allows septal inversion", "mmHg"),
+    "spt_lam": (0.435, "smith2004", "1/mL"),
+    "spt_v0": (2.0, "smith2004", "mL"),
     # ---------------- activation timing ----------------------------------------
     "tc_v": (0.28, "calibrated:LV ejection time vs HR", "s at RR=1 s; scales with sqrt(RR)"),
     "tr_v": (0.15, "calibrated:isovolumic relaxation", "s at RR=1 s; scales with sqrt(RR)"),
@@ -52,7 +59,9 @@ DEFAULTS: dict[str, tuple[float, str, str]] = {
     "peri_p0": (0.5, "calibrated:normal pericardial pressure ~0", ""),
     "peri_lam": (0.01827, "calibrated:acute tamponade with ~150-200 mL effusion", ""),
     "peri_v0": (382.0, "calibrated:normal total heart volume", ""),
-    "peri_veff": (0.0, "structural", "effusion volume (disease module sets this)"),
+    "peri_veff": (0.0, "structural", "target effusion volume, mL (disease module sets this)"),
+    "peri_rate": (10.0, "structural", "max effusion accumulation/drainage rate, mL/s (numerical "
+                                      "safety; keeps abrupt changes physical)"),
     # ---------------- valves -------------------------------------------------------
     "mv_eoa": (4.5, "calibrated:normal mitral valve area 4-6 cm2", "cm2"),
     "mv_l": (1.0e-4, "calibrated:mitral E-wave timing and diastolic flow profile", "mmHg s2/mL"),
@@ -111,6 +120,9 @@ DEFAULTS: dict[str, tuple[float, str, str]] = {
     "pit0": (-3.7, "calibrated:end-expiratory pleural pressure ~-5 cmH2O", "mmHg"),
     "pit_amp": (2.2, "calibrated:quiet-breathing pleural swing", "mmHg"),
     "resp_rate": (14.0, "calibrated:normal respiratory rate", "breaths/min"),
+    "k_abd": (0.0, "structural", "abdominal pressure rise per mmHg inspiratory fall in pleural pressure "
+                                 "(splanchnic venous pump). Mechanism switch: 0 until calibrated against "
+                                 "a cited abdominal-pressure-swing target"),
     # ---------------- baroreflex (Ursino 1998 structure and afferent/efferent constants) --------
     "br_on": (1.0, "structural", ""),
     "br_pn": (92.0, "ursino1998", "set-point of carotid sinus pressure"),

@@ -15,6 +15,9 @@ Components
   orifice area (EOA). A separate regurgitant orifice gives backward leak.
     L dQ/dt = dP - R Q - B Q|Q|,  B = 3.98e-4 / EOA^2  [mmHg / (mL/s)^2, EOA in cm^2]
   (simplified Bernoulli: dP[mmHg] = 3.98 v^2, v[m/s] = 0.01 Q[mL/s] / EOA[cm^2]).
+* Interventricular septum (Smith et al. 2004): the LV and RV share a septal wall whose
+  deflection is solved each step from the trans-septal pressure, giving direct ventricular
+  interaction (septal shift in RV overload, inspiratory LV underfilling in tamponade).
 * Pericardium: shared exponential pressure on all four chambers as a function of
   total cardiac volume plus effusion volume (tamponade physiology emerges).
 * Intrathoracic pressure varies with respiration and acts on the heart, the
@@ -64,6 +67,10 @@ STATE_NAMES = [
     "t_a", "t_v", "sinus_phase", "rr_prev", "t_avn", "av_timer",
     "resp_phase", "next_imp", "esc_phase", "tc_v_cur", "tr_v_cur",
     "hist_ptr", "hist_acc", "time", "rng_ptr",
+    # algebraic: interventricular septum deflection volume (Newton warm start)
+    "v_spt",
+    # actual pericardial effusion volume (follows peri_veff at most peri_rate mL/s)
+    "v_eff",
 ]
 N_DYN = 18
 for _i, _n in enumerate(STATE_NAMES):
@@ -79,10 +86,12 @@ PARAM_NAMES = [
     "rv_ees", "rv_vd", "rv_p0", "rv_lam", "rv_v0",
     "la_ees", "la_vd", "la_p0", "la_lam", "la_v0",
     "ra_ees", "ra_vd", "ra_p0", "ra_lam", "ra_v0",
+    # interventricular septum (Smith 2004): ESPVR and symmetric (sinh) passive curve
+    "spt_ees", "spt_vd", "spt_p0", "spt_lam", "spt_v0",
     # activation timing (s); ventricular times scale with sqrt(previous RR)
     "tc_v", "tr_v", "tc_a", "tr_a", "pr",
     # pericardium
-    "peri_p0", "peri_lam", "peri_v0", "peri_veff",
+    "peri_p0", "peri_lam", "peri_v0", "peri_veff", "peri_rate",
     # valves: effective orifice area (cm2), inertance, viscous R, regurgitant orifice (cm2)
     "mv_eoa", "mv_l", "mv_r", "mv_reg",
     "av_eoa", "av_l", "av_r", "av_reg",
@@ -99,8 +108,8 @@ PARAM_NAMES = [
     "vc_c", "vc_v0", "r_vc_ra",
     # pulmonary vasculature
     "pa_c", "pa_v0", "r_pa_pc", "pc_c", "pc_v0", "r_pc_pv", "pv_c", "pv_v0", "r_pv_la",
-    # thorax / respiration mechanics
-    "pit0", "pit_amp", "resp_rate",
+    # thorax / respiration mechanics; abdominal pressure rises when the diaphragm descends
+    "pit0", "pit_amp", "resp_rate", "k_abd",
     # baroreflex (Ursino 1998 structure)
     "br_on", "br_pn", "br_ka", "br_fmin", "br_fmax", "br_tauz", "br_taup",
     "br_fes0", "br_fesinf", "br_kes", "br_fev0", "br_fevinf", "br_fcs0", "br_kev", "br_fesmin",
@@ -214,13 +223,60 @@ def _valve_dq(q, dp, l, r, eoa):
 
 
 @njit(cache=True)
-def _derivs(y, p, eff, e_lv, e_rv, e_la, e_ra, pit, dy, pr, fl):
+def _septum(v_lv, v_rv, e, p, mult_l, mult_r, vs, out):
+    """Ventricular interaction through the septum (after Smith et al. 2004).
+
+    Total chamber volumes V_lv, V_rv; septal deflection V_spt (positive = toward the RV).
+    Free-wall volumes: V_lvf = V_lv - V_spt, V_rvf = V_rv + V_spt. The septum obeys its own
+    elastance relation P_spt(V_spt) = P_lvf - P_rvf (trans-septal pressure). Solved by Newton
+    from the previous V_spt. Writes [P_lvf, P_rvf, V_spt] (transmural to pericardium) to out."""
+    ees_l = p[P_LV_EES] * mult_l
+    ees_r = p[P_RV_EES] * mult_r
+    ees_s = p[P_SPT_EES] * mult_l
+    pl = 0.0
+    pr = 0.0
+    for _it in range(30):
+        vl = v_lv - vs
+        vr = v_rv + vs
+        xl = p[P_LV_LAM] * (vl - p[P_LV_V0])
+        if xl > 30.0:
+            xl = 30.0
+        el = math.exp(xl)
+        pl = e * ees_l * (vl - p[P_LV_VD]) + (1.0 - e) * p[P_LV_P0] * (el - 1.0)
+        dpl = e * ees_l + (1.0 - e) * p[P_LV_P0] * p[P_LV_LAM] * el
+        xr = p[P_RV_LAM] * (vr - p[P_RV_V0])
+        if xr > 30.0:
+            xr = 30.0
+        er = math.exp(xr)
+        pr = e * ees_r * (vr - p[P_RV_VD]) + (1.0 - e) * p[P_RV_P0] * (er - 1.0)
+        dpr = e * ees_r + (1.0 - e) * p[P_RV_P0] * p[P_RV_LAM] * er
+        xs = p[P_SPT_LAM] * (vs - p[P_SPT_V0])
+        if xs > 30.0:
+            xs = 30.0
+        if xs < -30.0:
+            xs = -30.0
+        sp = math.exp(xs)
+        sm = math.exp(-xs)
+        ps = e * ees_s * (vs - p[P_SPT_VD]) + (1.0 - e) * p[P_SPT_P0] * (sp - sm)
+        dps = e * ees_s + (1.0 - e) * p[P_SPT_P0] * p[P_SPT_LAM] * (sp + sm)
+        f = ps - pl + pr
+        dv = f / (dps + dpl + dpr)
+        vs -= dv
+        if abs(dv) < 1e-9:
+            break
+    out[0] = pl
+    out[1] = pr
+    out[2] = vs
+
+
+@njit(cache=True)
+def _derivs(y, p, eff, e_lv, e_rv, e_la, e_ra, pit, dy, pr, fl, vs_ws, v_eff):
     """Time derivatives of the N_DYN integrated states.
     eff: effective (reflex/drug-modified) values
          [elv_mult, erv_mult, r_spl, r_oth, r_ren, r_cer, vu_spl, vu_oth]
     pr: scratch for pressures (15); fl: scratch for flows (16)."""
     # temporarily apply reflex-modified unstressed volumes / elastance multipliers
-    _pressures_eff(y, p, eff, e_lv, e_rv, e_la, e_ra, pit, pr)
+    _pressures_eff(y, p, eff, e_lv, e_rv, e_la, e_ra, pit, pr, vs_ws, v_eff)
     p_la, p_lv, p_ra, p_rv = pr[0], pr[1], pr[2], pr[3]
     p_ao, p_sa = pr[4], pr[5]
     p_cer, p_ren, p_spl, p_oth = pr[6], pr[7], pr[8], pr[9]
@@ -281,19 +337,20 @@ def _derivs(y, p, eff, e_lv, e_rv, e_la, e_ra, pit, dy, pr, fl):
 
 
 @njit(cache=True)
-def _pressures_eff(y, p, eff, e_lv, e_rv, e_la, e_ra, pit, out):
+def _pressures_eff(y, p, eff, e_lv, e_rv, e_la, e_ra, pit, out, vs_ws, v_eff):
     v_heart = y[0] + y[1] + y[2] + y[3]
-    p_peri = _ped(v_heart + p[P_PERI_VEFF], p[P_PERI_P0], p[P_PERI_LAM], p[P_PERI_V0])
+    p_peri = _ped(v_heart + v_eff, p[P_PERI_P0], p[P_PERI_LAM], p[P_PERI_V0])
     ext = p_peri + pit
     out[0] = _chamber_p(y[0], e_la, p[P_LA_EES] * p[P_M_ELA], p[P_LA_VD], p[P_LA_P0], p[P_LA_LAM], p[P_LA_V0]) + ext
-    out[1] = _chamber_p(y[1], e_lv, p[P_LV_EES] * eff[0], p[P_LV_VD], p[P_LV_P0], p[P_LV_LAM], p[P_LV_V0]) + ext
     out[2] = _chamber_p(y[2], e_ra, p[P_RA_EES] * p[P_M_ERA], p[P_RA_VD], p[P_RA_P0], p[P_RA_LAM], p[P_RA_V0]) + ext
-    out[3] = _chamber_p(y[3], e_rv, p[P_RV_EES] * eff[1], p[P_RV_VD], p[P_RV_P0], p[P_RV_LAM], p[P_RV_V0]) + ext
+    _septum(y[1], y[3], e_lv, p, eff[0], eff[1], vs_ws, out[15:18])
+    out[1] = out[15] + ext
+    out[3] = out[16] + ext
     out[4] = (y[4] - p[P_AO_V0]) / p[P_AO_C] + pit
     out[5] = (y[5] - p[P_SA_V0]) / p[P_SA_C]
     out[6] = (y[6] - p[P_CER_V0]) / p[P_CER_C]
     out[7] = (y[7] - p[P_REN_V0]) / p[P_REN_C]
-    out[8] = (y[8] - eff[6]) / p[P_SPL_C]
+    out[8] = (y[8] - eff[6]) / p[P_SPL_C] + p[P_K_ABD] * (p[P_PIT0] - pit)
     out[9] = (y[9] - eff[7]) / p[P_OTH_C]
     out[10] = (y[10] - p[P_VC_V0]) / p[P_VC_C] + pit
     out[11] = (y[11] - p[P_PA_V0]) / p[P_PA_C] + pit
@@ -347,7 +404,7 @@ def integrate_chunk(y, p, hist, u, dt, nsteps, acc, beats, wave, wave_every):
     k3 = np.zeros(N_DYN)
     k4 = np.zeros(N_DYN)
     ytmp = np.zeros(N_DYN)
-    pr = np.zeros(15)
+    pr = np.zeros(18)
     fl = np.zeros(12)
     eff = np.zeros(8)
 
@@ -513,6 +570,16 @@ def integrate_chunk(y, p, hist, u, dt, nsteps, acc, beats, wave, wave_every):
 
         # ---------------- RK4 ---------------------------------------------------
         vt_scale = p[P_VT_EFF] if rhythm == RHYTHM_VT else 1.0
+        vs_ws = y[S_V_SPT]
+        # effusion volume moves toward its target no faster than peri_rate (mL/s)
+        dve = p[P_PERI_VEFF] - y[S_V_EFF]
+        mx = p[P_PERI_RATE] * dt
+        if dve > mx:
+            dve = mx
+        elif dve < -mx:
+            dve = -mx
+        y[S_V_EFF] += dve
+        v_eff = y[S_V_EFF]
         ta = y[S_T_A]
         tv = y[S_T_V]
         tcv = y[S_TC_V_CUR]
@@ -533,19 +600,19 @@ def integrate_chunk(y, p, hist, u, dt, nsteps, acc, beats, wave, wave_every):
             if stage == 0:
                 for i in range(N_DYN):
                     ytmp[i] = y[i]
-                _derivs(ytmp, p, eff, e_v, e_v, e_a, e_a, pit, k1, pr, fl)
+                _derivs(ytmp, p, eff, e_v, e_v, e_a, e_a, pit, k1, pr, fl, vs_ws, v_eff)
             elif stage == 1:
                 for i in range(N_DYN):
                     ytmp[i] = y[i] + 0.5 * dt * k1[i]
-                _derivs(ytmp, p, eff, e_v, e_v, e_a, e_a, pit, k2, pr, fl)
+                _derivs(ytmp, p, eff, e_v, e_v, e_a, e_a, pit, k2, pr, fl, vs_ws, v_eff)
             elif stage == 2:
                 for i in range(N_DYN):
                     ytmp[i] = y[i] + 0.5 * dt * k2[i]
-                _derivs(ytmp, p, eff, e_v, e_v, e_a, e_a, pit, k3, pr, fl)
+                _derivs(ytmp, p, eff, e_v, e_v, e_a, e_a, pit, k3, pr, fl, vs_ws, v_eff)
             else:
                 for i in range(N_DYN):
                     ytmp[i] = y[i] + dt * k3[i]
-                _derivs(ytmp, p, eff, e_v, e_v, e_a, e_a, pit, k4, pr, fl)
+                _derivs(ytmp, p, eff, e_v, e_v, e_a, e_a, pit, k4, pr, fl, vs_ws, v_eff)
         for i in range(N_DYN):
             y[i] += dt / 6.0 * (k1[i] + 2.0 * k2[i] + 2.0 * k3[i] + k4[i])
         for i in range(14, 18):
@@ -560,7 +627,8 @@ def integrate_chunk(y, p, hist, u, dt, nsteps, acc, beats, wave, wave_every):
         e_v = _act(y[S_T_V], y[S_TC_V_CUR], y[S_TR_V_CUR]) * vt_scale
         e_a = _act(y[S_T_A], p[P_TC_A], p[P_TR_A])
         pit = p[P_PIT0] - p[P_PIT_AMP] * 0.5 * (1.0 - math.cos(2.0 * math.pi * y[S_RESP_PHASE]))
-        _derivs(y, p, eff, e_v, e_v, e_a, e_a, pit, k1, pr, fl)
+        _derivs(y, p, eff, e_v, e_v, e_a, e_a, pit, k1, pr, fl, vs_ws, v_eff)
+        y[S_V_SPT] = pr[17]
         p_la, p_lv, p_ra, p_rv = pr[0], pr[1], pr[2], pr[3]
         p_ao, p_sa = pr[4], pr[5]
 

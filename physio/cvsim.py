@@ -37,6 +37,7 @@ def _initial_state(p: np.ndarray) -> np.ndarray:
     y[cv.S_TC_V_CUR] = g("tc_v") * s
     y[cv.S_TR_V_CUR] = g("tr_v") * s
     y[cv.S_SINUS_PHASE] = 0.99
+    y[cv.S_V_SPT] = g("spt_v0")
     return y
 
 
@@ -116,6 +117,9 @@ class CVSim:
         t0 = self.time
         nb, nwr = cv.integrate_chunk(self.y, self.params, self.hist, u, self.dt, nsteps,
                                      acc, beats, wave, wave_every)
+        if not np.all(np.isfinite(self.y)):
+            bad = [cv.STATE_NAMES[i] for i in np.where(~np.isfinite(self.y))[0]]
+            raise FloatingPointError(f"CV core diverged at t={self.time:.3f}s; non-finite: {bad[:6]}")
         return ChunkResult(t0, self.time, acc, beats[:nb].copy(),
                            wave[:nwr].copy() if wave_every > 0 else None)
 

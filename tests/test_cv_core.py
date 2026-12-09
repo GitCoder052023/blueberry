@@ -97,3 +97,21 @@ def test_every_parameter_has_provenance():
                 assert ":" in prov and prov.split(":", 1)[1].strip(), f"{name}: say what it was calibrated to"
             continue
         assert head in sources, f"{name}: provenance key {head!r} not in validation/sources.yaml"
+
+
+def test_abrupt_large_effusion_stays_finite(settled):
+    """An instant 400 mL effusion target with a stiff pericardium used to diverge."""
+    s = fresh(settled, peri_lam=0.03, peri_veff=400.0)
+    s.run(60.0)
+    assert np.all(np.isfinite(s.y))
+    assert abs(s.get_state("v_eff") - 400.0) < 1e-6
+
+
+def test_septum_shifts_left_with_rv_pressure_overload(settled):
+    """Raising pulmonary vascular resistance loads the RV and moves the septum toward the LV."""
+    base = fresh(settled)
+    base.run(20.0)
+    v0 = base.get_state("v_spt")
+    s = fresh(settled, r_pa_pc=0.0436 * 6)
+    s.run(60.0)
+    assert s.get_state("v_spt") < v0

@@ -1,0 +1,234 @@
+- id: pharm.ntg_iv.half_life
+  verdict: ok
+  checked_url: https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=457a026c-ebce-4701-9deb-2d7652759a99
+  finding: Label gives serum half-life about 3 minutes; no range, so the 1.5-5 band is an acknowledged judgement window.
+- id: pharm.ntg_iv.hemodynamics
+  verdict: ok
+  checked_url: https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=457a026c-ebce-4701-9deb-2d7652759a99
+  finding: Label confirms falls in SBP/DBP, CVP, RAP, PAP, PCWP, PVR, SVR, usually increased heart rate, and cardiac output rising or falling depending on baseline filling pressures.
+- id: pharm.labetalol_iv.half_life
+  verdict: fix
+  checked_url: https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=b17a7b3a-e7a5-4987-ae85-ad970e7540c7
+  finding: '5.5 h IV half-life confirmed, but "5-8 h in dosing section" is wrong: the label gives 6-8 h for ORAL dosing. Band upper edge rests on oral data.'
+  fixes:
+    source.evidence: Label gives IV infusion elimination half-life of about 5.5 h; the 6-8 h figure in the label refers to oral administration.
+    notes: Band lower edge is judgement; upper edge 8 h borrows the oral half-life of 6-8 h (not IV). Consider [4.5, 7] if IV-only.
+- id: pharm.labetalol_iv.bp_response
+  verdict: ok
+  checked_url: https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=b17a7b3a-e7a5-4987-ae85-ad970e7540c7
+  finding: 'Label: infusion mean 136 mg (range 27-300) over 2-3 h (mean 2 h 39 min) lowered BP by average 60/35 mmHg. t=150 min reasonable.'
+- id: pharm.labetalol_iv.bolus_effect
+  verdict: ok
+  checked_url: https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=b17a7b3a-e7a5-4987-ae85-ad970e7540c7
+  finding: Label confirms peak within 5 min per dose, BP returning to baseline over average 16-18 h, and 0.25 mg/kg bolus lowering BP average 11/7 mmHg.
+- id: pharm.hydralazine_iv.half_life
+  verdict: ok
+  checked_url: https://pubmed.ncbi.nlm.nih.gov/7438689/
+  finding: 'PubMed 7438689 matches (Ludden, Clin Pharmacol Ther 1980;28:736-42): n=8, 0.3 mg/kg IV, t1/2 53.7 min harmonic mean, HPH 239 min. Band is judgement.'
+- id: pharm.nicardipine_iv.onset_offset
+  verdict: ok
+  checked_url: https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=9ffe6b6f-b8bc-413f-9bec-7639e9d71d3d
+  finding: 'Label: BP begins falling within minutes and reaches about 50% of ultimate decrease in about 45 min on constant infusion.'
+- id: pharm.nicardipine_iv.offset
+  verdict: ok
+  checked_url: https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=9ffe6b6f-b8bc-413f-9bec-7639e9d71d3d
+  finding: 'Label: 50% offset of action about 30 minutes after discontinuing infusion.'
+- id: pharm.clevidipine.half_life
+  verdict: ok
+  checked_url: https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=a6826aa3-fabb-4ff1-a7a3-cd4c34e3a330
+  finding: 'Label: initial half-life about 1 min (85-90% of elimination), terminal about 15 min; Vss 0.17 L/kg confirmed.'
+- id: pharm.clevidipine.offset
+  verdict: ok
+  checked_url: https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=a6826aa3-fabb-4ff1-a7a3-cd4c34e3a330
+  finding: 'Label: full BP recovery in most patients 5-15 min after stopping; some rebound after long infusions. Midpoint 10 min fine.'
+- id: pharm.enalaprilat.onset_duration
+  verdict: ok
+  checked_url: https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=eabae489-e254-4987-ab90-7cda20a6f856
+  finding: 'Label: onset within 15 min, maximum effect within 1-4 h, duration about 6 h at the recommended dose.'
+- id: pharm.enalaprilat.renal
+  verdict: ok
+  checked_url: https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=eabae489-e254-4987-ab90-7cda20a6f856
+  finding: 'Label: over 90% recovered unchanged in urine within 24 h; CrCl <=30 initial dose 0.625 mg; effective half-life prolonged at GFR <=30.'
+- id: pharm.lisinopril.bp_time_course
+  verdict: ok
+  checked_url: https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=838c2d78-d2d8-4981-9ec9-e50ef9e1a5d8
+  finding: 'Label: onset at 1 h, peak reduction by 6 h, 24 h effect smaller on lower doses. Matches rule.'
+- id: pharm.lisinopril.renal
+  verdict: ok
+  checked_url: https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=838c2d78-d2d8-4981-9ec9-e50ef9e1a5d8
+  finding: 'Label: excreted unchanged entirely in urine; CrCl 10-30 halve initial dose; CrCl <10 or hemodialysis 2.5 mg. Matches.'
+- id: pharm.captopril.time_course
+  verdict: ok
+  checked_url: https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=a6504fe6-3942-4127-8c0a-0ef63c49b94a
+  finding: 'Label: peak level about 1 h, max BP fall 60-90 min, absorption about 75%, food cuts absorption 30-40%, unchanged-drug half-life probably under 2 h (label hedges).'
+- id: pharm.dapagliflozin.uge
+  verdict: fix
+  checked_url: https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=72ad22ae-efe6-4cd6-a302-98aaee423d69
+  finding: 'Label: about 70 g/day UGE at week 12 on 5 or 10 mg in T2DM. Value verified; variable name collides with empagliflozin target at a different value.'
+  fixes:
+    variable: new:urine_glucose_g_per_day_dapagliflozin
+- id: pharm.dapagliflozin.uge_renal
+  verdict: ok
+  checked_url: https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=72ad22ae-efe6-4cd6-a302-98aaee423d69
+  finding: 'Label: steady-state UGE 42%, 80%, 90% lower in mild, moderate, severe renal impairment. Moderate value 80 correct.'
+- id: pharm.empagliflozin.uge
+  verdict: fix
+  checked_url: https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=faf3dd6a-9cd0-39c2-0d2e-232cb3f67565
+  finding: 'Label: about 64 g/day on 10 mg, 78 g/day on 25 mg after 4 weeks. Verified; variable name collides with dapagliflozin target.'
+  fixes:
+    variable: new:urine_glucose_g_per_day_empagliflozin
+- id: pharm.nitroprusside.onset_offset
+  verdict: ok
+  checked_url: https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=820eadcb-1230-4b17-a652-e69b52b3c12f
+  finding: 'Label: hypotension within a minute or two; self-limited within 1-10 min after stopping; circulatory half-life about 2 min; start 0.3, max 10 mcg/kg/min.'
+- id: pharm.ufh.raschke_time_to_therapeutic
+  verdict: fix
+  checked_url: https://pubmed.ncbi.nlm.nih.gov/8214998/
+  finding: 'PubMed 8214998: 60/62 (97%) exceeded aPTT 1.5x control within 24 h vs 77% standard; dosing correct. Citation title in file is not the real title.'
+  fixes:
+    source.citation: Raschke RA, Reilly BM, Guidry JR, Fontana JR, Srinivas S. The weight-based heparin dosing nomogram compared with a "standard care" nomogram. A randomized controlled trial. Ann Intern
+      Med. 1993;119:874-81
+- id: pharm.ufh.aptt_target
+  verdict: fix
+  checked_url: https://pubmed.ncbi.nlm.nih.gov/8214998/
+  finding: Range 1.5-2.3x control confirmed in abstract; midpoint 1.9 correct. Citation title in the file is not the paper's real title.
+  fixes:
+    source.citation: Raschke RA, Reilly BM, Guidry JR, Fontana JR, Srinivas S. The weight-based heparin dosing nomogram compared with a "standard care" nomogram. A randomized controlled trial. Ann Intern
+      Med. 1993;119:874-81
+- id: pharm.ufh.pk
+  verdict: ok
+  checked_url: https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=92a6f533-1a3d-4734-b413-d245592454e3
+  finding: 'B. Braun heparin label: dose-dependent half-life 0.5-2 h, Vd 0.07 L/kg, biphasic clearance, liver/reticuloendothelial uptake. Midpoint 1.25 h fine.'
+- id: pharm.enoxaparin.tmax_pk
+  verdict: ok
+  checked_url: https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=b08eb00c-b2a7-4d06-ad82-7b6c90de98aa
+  finding: 'Label: maximum anti-Xa 3-5 h after SC injection. Midpoint 4 h fine.'
+- id: pharm.enoxaparin.half_life_vd
+  verdict: ok
+  checked_url: https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=b08eb00c-b2a7-4d06-ad82-7b6c90de98aa
+  finding: 'Label: half-life 4.5 h single SC dose to about 7 h after repeated dosing; Vd 4.3 L; IV clearance 26 mL/min.'
+- id: pharm.enoxaparin.renal
+  verdict: ok
+  checked_url: https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=b08eb00c-b2a7-4d06-ad82-7b6c90de98aa
+  finding: 'Label: steady-state anti-Xa AUC about 65% higher in CrCl <30 on 40 mg daily. Ratio 1.65 correct.'
+- id: pharm.warfarin.effective_half_life
+  verdict: ok
+  checked_url: https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=91fa852c-b43d-4a55-983b-74aa6827125d
+  finding: 'Label text: effective half-life 20-60 h, mean about 40 h; Vd 0.14 L/kg; peak within 4 h. Old 2012 repackager label, as notes admit.'
+- id: pharm.warfarin.onset_peak
+  verdict: ok
+  checked_url: https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=91fa852c-b43d-4a55-983b-74aa6827125d
+  finding: 'Label: effect within 24 h, peak may be delayed 72-96 h, INR 2.0-3.0 for VTE, initial dose usually 2-5 mg. Matches.'
+- id: pharm.vitk.inr_24h
+  verdict: ok
+  checked_url: https://pubmed.ncbi.nlm.nih.gov/16505257/
+  finding: 'PubMed 16505257 (Dezee, Arch Intern Med 2006;166:391-7): oral vitamin K 82% (CI 70-93%) at target INR 24 h; IV 77%, SC 31%, observation 20%. Correct.'
+- id: pharm.apixaban.pk
+  verdict: ok
+  checked_url: https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=e9481622-7cc6-418a-acb6-c5450daae9b0
+  finding: 'Label: apparent half-life about 12 h, Tmax 3-4 h, bioavailability about 50%, Vss about 21 L.'
+- id: pharm.apixaban.renal_fraction
+  verdict: ok
+  checked_url: https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=e9481622-7cc6-418a-acb6-c5450daae9b0
+  finding: 'Label: renal excretion about 27% of total clearance; ESRD postdialysis exposure 36% higher. Correct.'
+- id: pharm.apixaban.major_bleeding
+  verdict: fix
+  checked_url: https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=e9481622-7cc6-418a-acb6-c5450daae9b0
+  finding: 'Label table: 327 events (2.13) vs 462 (3.09), HR 0.69. Value verified; variable name collides with rivaroxaban target.'
+  fixes:
+    variable: new:major_bleeding_pct_per_year_apixaban
+- id: pharm.rivaroxaban.half_life
+  verdict: ok
+  checked_url: https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=10db92f9-2300-4a80-836b-673e1ae91610
+  finding: 'Label: terminal half-life 5-9 h in healthy 20-45 year olds; Tmax 2-4 h. Correct.'
+- id: pharm.rivaroxaban.renal_auc
+  verdict: ok
+  checked_url: https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=10db92f9-2300-4a80-836b-673e1ae91610
+  finding: 'Label figure: AUC +44, +52, +64% for mild, moderate, severe renal impairment; 36% unchanged in urine confirmed.'
+- id: pharm.rivaroxaban.major_bleeding
+  verdict: fix
+  checked_url: https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=10db92f9-2300-4a80-836b-673e1ae91610
+  finding: 'Label: ROCKET AF major bleeding 395 (3.6) vs 386 (3.5), HR 1.04. Value verified; variable name collides with apixaban target.'
+  fixes:
+    variable: new:major_bleeding_pct_per_year_rivaroxaban
+- id: pharm.clopidogrel.platelet_inhibition
+  verdict: ok
+  checked_url: https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=de8b0b67-eb25-4684-83b5-7ad785314227
+  finding: 'Label: steady state between day 3 and 7, average inhibition 40-60% on 75 mg; recovery about 5 days; active metabolite half-life about 30 min.'
+- id: pharm.ticagrelor.onset_pk
+  verdict: ok
+  checked_url: https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=f7b3f443-e83d-4bf2-0e96-023448fed9a8
+  finding: 'Label text: maximum inhibition around 2 h, maintained at least 8 h; median Tmax 1.5 h; bioavailability 36%. Evidence is in text, so confidence could be high.'
+- id: pharm.ticagrelor.major_bleeding
+  verdict: ok
+  checked_url: https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=f7b3f443-e83d-4bf2-0e96-023448fed9a8
+  finding: 'Label Table 1 (non-CABG bleeds, PLATO): major 362 (3.9%) of 9235 vs 306 (3.3%) of 9186. Correct.'
+- id: pharm.protamine.neutralisation
+  verdict: ok
+  checked_url: https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=c76876da-b9a8-45d0-9278-7df3288d3a06
+  finding: 'Label: each mg neutralizes not less than 100 USP heparin units; neutralization within 5 min; slow injection over 10 min; max 50 mg.'
+- id: pharm.kcl.max_rate
+  verdict: ok
+  checked_url: https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=ecc38772-246a-46c4-b42a-b9b81124f27f
+  finding: 'B. Braun label: 10 mEq/h and 120 mEq/day max; NHS Highland page: senior sign-off above 10 mmol/h, ECG above 20, central line above 40 mmol/L. Per-day limit is label-only.'
+- id: pharm.kcl.k_rise_per_10mmol
+  verdict: ok
+  checked_url: https://pubmed.ncbi.nlm.nih.gov/38070196/
+  finding: 'PubMed 38070196 (Montepara, AJHP 2024;81:183-9): median 0.05 mEq/L per 10 mEq, 0.1 rule of thumb, loop diuretics dampen, 80.6% oral. Correct.'
+- id: pharm.mgso4.serum_rise
+  verdict: fix
+  checked_url: https://pubmed.ncbi.nlm.nih.gov/42266166/
+  finding: Values confirmed (median 0.15 mg/dL per g, IQR 0.05-0.25; conversions right). Citation title is truncated; band is an IQR, narrower than 2 SD.
+  fixes:
+    source.citation: Said N, Angelotti G, Awad W, Al-Kharabsheh A, Wong AI, Nazer L. Quantifying the Serum Magnesium Response and Predictors of Response Following Intravenous Magnesium Replacement in Critically
+      Ill Patients. Pharmacotherapy. 2026;46(7):e70175
+- id: pharm.calcium_gluconate.hyperk_onset
+  verdict: ok
+  checked_url: https://www.gov.uk/drug-safety-update/calcium-chloride-calcium-gluconate-potential-risk-of-underdosing-with-calcium-gluconate-in-severe-hyperkalaemia
+  finding: 'MHRA page: 30 mL 10% over 10 min, ECG effect within 3 min, lasts 30-60 min, repeat if ECG abnormal 5-10 min after dose; no potassium-lowering effect.'
+- id: pharm.insulin_dextrose.k_fall
+  verdict: ok
+  checked_url: https://pubmed.ncbi.nlm.nih.gov/35058093/
+  finding: 'PubMed 35058093 (Finder, J Emerg Med 2022;62:298-305): K -0.9 vs -0.63 mmol/L with 10 vs 5 units, p=0.001; retrospective. Band judgement.'
+- id: pharm.insulin_dextrose.hypoglycemia_retro
+  verdict: fix
+  checked_url: https://pubmed.ncbi.nlm.nih.gov/35058093/
+  finding: 'Numbers correct (8.4% on 10 units, 6.5% on 5; severe about 1%). Variable name collides with the prospective target (44%): same variable, conflicting values.'
+  fixes:
+    variable: new:hypoglycemia_pct_after_hyperk_insulin_retro_moderate_ckd
+- id: pharm.insulin_dextrose.hypoglycemia_prospective
+  verdict: fix
+  checked_url: https://pmc.ncbi.nlm.nih.gov/articles/PMC11617841/
+  finding: Real paper; 44% <70 mg/dL, 10% <54, mean K 6.24 confirmed. Citation lacks authors/journal; regimen also included salbutamol and calcium gluconate; variable collides.
+  fixes:
+    source.citation: 'Chaurasia V, et al. Incidence of hypoglycemia in hyperkalemia patients after treatment with insulin and dextrose in the emergency department of a tertiary care hospital in India: a
+      prospective observational study. Acute Crit Care. 2024;39(4):499-506'
+    variable: new:hypoglycemia_pct_lt70_after_hyperk_insulin_prospective_ed
+    notes: Band approx binomial 95% interval for n=100. Patients also received salbutamol 10 mg nebulised and calcium gluconate; hypoglycemia counted within 3 h. Glucose 70 mg/dL = 3.9 mmol/L.
+- id: pharm.salbutamol_neb.k_fall
+  verdict: fix
+  checked_url: https://pubmed.ncbi.nlm.nih.gov/2919849/
+  finding: 'PubMed 2919849 (Allon 1989) confirmed: 0.62 +/- 0.09 SE (10 mg), 0.98 +/- 0.14 SE (20 mg), n=10. Band is mean +/- 2 SE, about 3x narrower than +/- 2 SD (SD about 0.28).'
+  fixes:
+    expected.band:
+    - -1.2
+    - -0.1
+- id: pharm.szc.onset
+  verdict: ok
+  checked_url: https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=90bf8e28-748d-4e4b-a19f-9cf483370eff
+  finding: 'Label Table 1: 48 h change on 10 g TID -0.7 overall, -1.1 (CI -1.3 to -0.9, n=22) when baseline K >=5.5; reductions seen from 1 h. Correct.'
+- id: pharm.patiromer.onset
+  verdict: ok
+  checked_url: https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=bf002984-d6c9-46df-aecb-a07733f763c1
+  finding: 'Label: 25 CKD patients, K -0.2 mEq/L at 7 h and -0.8 at 48 h; not for emergency use; week-4 overall -1.01 (n=237). Correct.'
+- id: pharm.insulin_regular.iv_pk
+  verdict: ok
+  checked_url: https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=b519bd83-038c-4ec5-a231-a51ec5cc291f
+  finding: 'Humulin R label: IV half-life about 20 min at 0.1 U/kg, 1 h at 0.2 U/kg; onset 10-15 min, median duration 4 h; Vd 0.32-0.67 L/kg.'
+- id: pharm.digifab.dose_rule
+  verdict: fix
+  checked_url: https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=c05ee6a5-c98b-45f4-83fd-40781639d653
+  finding: Formulas confirmed (level x kg /100; mg/0.5 per vial; tablets x 0.8; chronic empiric 6 vials). Empiric acute dose is 20 vials (10, then 10 more if needed), not 10-20.
+  fixes:
+    rule: 'Vials = (serum digoxin ng/mL x weight kg) / 100, rounded up; each vial binds about 0.5 mg digoxin; from ingested dose, vials = body load mg / 0.5 (tablets: ingested dose x 0.8); empiric acute
+      ingestion of unknown amount 20 vials (start 10, then 10 more if needed); chronic empiric 6 vials.'
