@@ -12,6 +12,7 @@ Outputs (validation/report/):
 from __future__ import annotations
 
 import argparse
+from pathlib import Path
 import csv
 import datetime as dt
 import json
@@ -22,8 +23,10 @@ import time
 import traceback
 from dataclasses import asdict, dataclass, field
 
+import numpy as np
+
 from .loader import ROOT, Target, load_targets
-from .registry import BINDINGS, Ctx
+from .registry import BINDINGS, Ctx, code_version
 
 REPORT_DIR = os.path.join(ROOT, "report")
 ERR_CAP = 5.0  # normalised error cap per observation (keeps one wild miss from dominating)
@@ -84,7 +87,8 @@ def score_target(t: Target, ctx: Ctx) -> Result:
         r.message = f"{type(e).__name__}: {e}"
         r.measured = [traceback.format_exc(limit=3)]
         return r
-    if isinstance(out, tuple) and len(out) == 2 and isinstance(out[0], bool):
+    if isinstance(out, tuple) and len(out) == 2 and isinstance(out[0], (bool, np.bool_)):
+        out = (bool(out[0]), out[1])
         ok, desc = out
         r.measured = [desc]
         r.status = "pass" if ok else "fail"
@@ -201,8 +205,38 @@ def write_report(results: list[Result], summary: dict, problems: list[str], meta
                     a["fail"], a["error"], f"{a['weighted_pass']:.4f}", f"{a['weighted_err']:.4f}"])
 
 
+CACHE_DIR = Path(__file__).resolve().parent / ".expcache"
+_WCTX: Ctx | None = None
+
+
+def _worker_init(seed: int, cache_dir: str, version: str) -> None:
+    global _WCTX
+    from . import bindings  # noqa: F401
+    from . import registry
+    registry._CODE_VERSION = version      # the parent's hash: source edits during a run can't mislabel results
+    _WCTX = Ctx(seed=seed, cache_dir=cache_dir)
+
+
+def _worker_score(t: Target) -> tuple[Result, dict]:
+    r = score_target(t, _WCTX)
+    return r, dict(_WCTX.timings)
+
+
+def _prune_cache(days: float = 3.0) -> None:
+    if not CACHE_DIR.exists():
+        return
+    cutoff = time.time() - days * 86400
+    for p in CACHE_DIR.iterdir():
+        try:
+            if p.stat().st_mtime < cutoff:
+                p.unlink()
+        except FileNotFoundError:
+            pass
+
+
 def run(drafts: bool = False, layer: str | None = None, only: str | None = None, seed: int = 0,
-        write: bool = True, verbose: bool = True) -> tuple[list[Result], dict]:
+        write: bool = True, verbose: bool = True, jobs: int = 1,
+        cache: bool = True) -> tuple[list[Result], dict]:
     from . import bindings  # noqa: F401  (registers all bindings and experiments)
     t0 = time.time()
     targets, problems = load_targets(include_drafts=drafts)
@@ -210,17 +244,32 @@ def run(drafts: bool = False, layer: str | None = None, only: str | None = None,
         targets = [t for t in targets if t.layer == layer]
     if only:
         targets = [t for t in targets if t.id.startswith(only)]
-    ctx = Ctx(seed=seed)
-    results = []
-    for t in targets:
-        r = score_target(t, ctx)
-        results.append(r)
-        if verbose and r.status in ("fail", "error"):
-            print(f"  {r.status.upper():5s} {r.id}: measured {[_fmt(m) for m in r.measured][:4]} "
-                  f"expected {[e[3] for e in r.expected][:4]} {r.message[:80]}")
+    cache_dir = str(CACHE_DIR) if cache else None
+    code_version()                                    # hash the sources now, before any long run
+    if cache:
+        _prune_cache()
+    timings: dict[str, float] = {}
+    if jobs > 1:
+        from concurrent.futures import ProcessPoolExecutor
+        cache_dir = cache_dir or str(CACHE_DIR)          # workers share results through the disk cache
+        with ProcessPoolExecutor(max_workers=jobs, initializer=_worker_init,
+                                 initargs=(seed, cache_dir, code_version())) as ex:
+            pairs = list(ex.map(_worker_score, targets))
+        results = [r for r, _ in pairs]
+        for _, tm in pairs:
+            timings.update(tm)
+    else:
+        ctx = Ctx(seed=seed, cache_dir=cache_dir)
+        results = [score_target(t, ctx) for t in targets]
+        timings = ctx.timings
+    if verbose:
+        for r in results:
+            if r.status in ("fail", "error"):
+                print(f"  {r.status.upper():5s} {r.id}: measured {[_fmt(m) for m in r.measured][:4]} "
+                      f"expected {[e[3] for e in r.expected][:4]} {r.message[:80]}")
     summary = summarise(results)
     meta = {"time": dt.datetime.now().isoformat(timespec="seconds"), "sha": _git_sha(), "seed": seed,
-            "drafts": drafts, "wall_s": time.time() - t0, "timings": ctx.timings,
+            "drafts": drafts, "wall_s": time.time() - t0, "timings": timings,
             "filter": {"layer": layer, "only": only}}
     if write and not layer and not only:
         write_report(results, summary, problems, meta)
@@ -239,8 +288,12 @@ def main() -> None:
     ap.add_argument("--only", help="target id prefix")
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--no-write", action="store_true")
+    ap.add_argument("--jobs", "-j", type=int, default=max(1, (os.cpu_count() or 2) - 2),
+                    help="parallel worker processes (default: cores - 2)")
+    ap.add_argument("--no-cache", action="store_true", help="do not reuse cached experiment results")
     a = ap.parse_args()
-    run(drafts=a.drafts, layer=a.layer, only=a.only, seed=a.seed, write=not a.no_write)
+    run(drafts=a.drafts, layer=a.layer, only=a.only, seed=a.seed, write=not a.no_write, jobs=a.jobs,
+        cache=not a.no_cache)
 
 
 if __name__ == "__main__":

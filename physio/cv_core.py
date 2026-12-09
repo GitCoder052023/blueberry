@@ -132,6 +132,8 @@ PARAM_NAMES = [
     "esc_rate", "vt_rate", "vt_eff",
     # hydrostatics: tilt angle factor (0 supine, 1 upright) and column heights (cm)
     "tilt",
+    # atrial pacing: fixed atrial rate (bpm) overriding the sinus node; 0 = off
+    "pace_rate",
 ]
 for _i, _n in enumerate(PARAM_NAMES):
     globals()["P_" + _n.upper()] = _i
@@ -462,8 +464,12 @@ def integrate_chunk(y, p, hist, u, dt, nsteps, acc, beats, wave, wave_every):
             hp = 0.25
         v_onset = False
         if rhythm == RHYTHM_SINUS or rhythm == RHYTHM_CHB or rhythm == RHYTHM_VT:
-            # sinus node keeps firing the atria (dissociated in CHB / VT)
-            y[S_SINUS_PHASE] += dt / hp
+            # sinus node keeps firing the atria (dissociated in CHB / VT); an atrial pacemaker
+            # replaces the sinus rate when pace_rate > 0
+            if p[P_PACE_RATE] > 0.0:
+                y[S_SINUS_PHASE] += dt * p[P_PACE_RATE] / 60.0
+            else:
+                y[S_SINUS_PHASE] += dt / hp
             if y[S_SINUS_PHASE] >= 1.0:
                 y[S_SINUS_PHASE] -= 1.0
                 y[S_T_A] = 0.0

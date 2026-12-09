@@ -1,0 +1,2749 @@
+# Draft PD/PK parameter extraction for renal/diuretic/electrolyte ward drugs (Blueberry Phase A).
+# Every source was opened (labels via DailyMed SPL XML; PubMed abstracts; PMC full texts where stated). Evidence text is paraphrased.
+# Values labelled 'abstract read' have not been checked against full-text tables.
+drugs:
+  furosemide:
+    params:
+    - name: terminal_half_life
+      value: 2.0
+      units: h
+      population: healthy adults
+      route: any
+      source:
+        citation: LASIX (furosemide) tablets, Validus (US prescribing information, Clinical Pharmacology section, DailyMed
+          SPL)
+        url: https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/2c9b4d8f-0770-482d-a9e6-9c616a440b1a.xml
+        pmid: ''
+        evidence: Label states the terminal half-life of furosemide is about 2 h (oral and IV labels agree).
+      confidence: high
+      notes: Label gives a single approximate value, no spread.
+    - name: terminal_half_life_by_state
+      value:
+        healthy:
+        - 1.5
+        - 2.0
+        ckd: 2.8
+        cirrhotic_ascites: 2.5
+        heart_failure: 2.7
+      units: h
+      population: adults, healthy vs CKD vs cirrhosis vs HF
+      route: any
+      source:
+        citation: Ellison DH, Clinical Pharmacology in Diuretic Use. Clin J Am Soc Nephrol 2019 (Table 2 and text), full text
+          read on PMC
+        url: https://pmc.ncbi.nlm.nih.gov/articles/PMC6682831/
+        pmid: '30936153'
+        evidence: 'Review Table 2 lists elimination t1/2: 1.5-2 h normal, 2.8 h CKD, 2.5 h cirrhosis, 2.7 h heart failure.'
+      confidence: medium
+      notes: Secondary review table (summarises Brater). CKD severity not given in the table. HF value 2.7 h is repeated in
+        Ellison & Felker NEJM 2017.
+    - name: total_plasma_clearance
+      value: 164
+      range:
+      - 138
+      - 190
+      units: mL/min
+      population: healthy adult men (n=9, 40 mg IV)
+      route: iv
+      source:
+        citation: Smith DE, Lin ET, Benet LZ. Absorption and disposition of furosemide in healthy volunteers, measured with
+          a metabolite-specific assay. Drug Metab Dispos 1980;8:337-42 (abstract read)
+        url: https://pubmed.ncbi.nlm.nih.gov/6107232/
+        pmid: '6107232'
+        evidence: Mean total plasma clearance was 164 mL/min with SD 26 after 40 mg IV; about two thirds was renal clearance
+          of unchanged drug.
+      confidence: high
+      notes: Mean +/- SD (26). Per-kg is not stated; for 70 kg this is about 2.3 mL/min/kg (own arithmetic, 164/70).
+    - name: renal_fraction_of_clearance
+      value: 0.662
+      range:
+      - 0.594
+      - 0.73
+      units: fraction
+      population: healthy adult men
+      route: iv
+      source:
+        citation: Smith DE, Lin ET, Benet LZ. Absorption and disposition of furosemide in healthy volunteers, measured with
+          a metabolite-specific assay. Drug Metab Dispos 1980;8:337-42 (abstract read)
+        url: https://pubmed.ncbi.nlm.nih.gov/6107232/
+        pmid: '6107232'
+        evidence: 66.2 +/- 6.8% of total clearance was renal clearance of unchanged furosemide.
+      confidence: high
+      notes: Range is mean +/- SD (6.8 percentage points). Remainder is mainly glucuronidation (about 5.5 mg of the 40 mg
+        dose appeared as glucuronide in urine).
+    - name: volume_of_distribution_ss
+      value: 109
+      range:
+      - 90
+      - 128
+      units: mL/kg
+      population: healthy adult men
+      route: iv
+      source:
+        citation: Smith DE, Lin ET, Benet LZ. Absorption and disposition of furosemide in healthy volunteers, measured with
+          a metabolite-specific assay. Drug Metab Dispos 1980;8:337-42 (abstract read)
+        url: https://pubmed.ncbi.nlm.nih.gov/6107232/
+        pmid: '6107232'
+        evidence: Steady-state volume of distribution averaged 109 +/- 19 mL/kg.
+      confidence: high
+      notes: Mean +/- SD. For 70 kg, about 7.6 L (own arithmetic). Source is a non-compartmental/total analysis; no central-compartment
+        value in abstract.
+    - name: oral_bioavailability_label
+      value: 0.64
+      units: fraction
+      population: fasted healthy men, tablet vs IV
+      route: oral
+      source:
+        citation: LASIX (furosemide) tablets, Validus (US prescribing information, Clinical Pharmacology section, DailyMed
+          SPL)
+        url: https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/2c9b4d8f-0770-482d-a9e6-9c616a440b1a.xml
+        pmid: ''
+        evidence: 'Label: mean bioavailability from tablets is 64% and from oral solution 60% of the IV dose in fasted normal
+          men.'
+      confidence: high
+      notes: 'Label value. Literature spread is wide (Ellison review: 50% with range 10-100%).'
+    - name: oral_bioavailability_fasted_vs_fed
+      value:
+        fasted: 0.756
+        fed: 0.432
+      units: fraction
+      population: healthy men (n=8), 40 mg oral
+      route: oral
+      source:
+        citation: McCrindle JL et al. Effect of food on the absorption of frusemide and bumetanide in man. Br J Clin Pharmacol
+          1996;42:743-6 (abstract read)
+        url: https://pubmed.ncbi.nlm.nih.gov/8971430/
+        pmid: '8971430'
+        evidence: Oral bioavailability was 75.6 +/- 10.6% fasting and 43.2 +/- 16.8% after a standard breakfast, so food cut
+          bioavailability by roughly 30 points.
+      confidence: high
+      notes: Mean +/- SD. Smith 1980 found 42.8-44.0% (80 mg po) in 9 men; bioavailability is dose-, formulation- and gut-dependent.
+    - name: oral_bioavailability_review
+      value: 0.5
+      range:
+      - 0.1
+      - 1.0
+      units: fraction
+      population: adults generally
+      route: oral
+      source:
+        citation: Ellison DH, Clinical Pharmacology in Diuretic Use. Clin J Am Soc Nephrol 2019 (Table 2 and text), full text
+          read on PMC
+        url: https://pmc.ncbi.nlm.nih.gov/articles/PMC6682831/
+        pmid: '30936153'
+        evidence: Review Table 2 gives about 50% oral bioavailability with a quoted range of 10-100%; text says double the
+          dose when converting IV to oral.
+      confidence: medium
+      notes: Range [0.10, 1.0] is the review range, not an SD.
+    - name: tmax_oral_fasted
+      value: 0.69
+      range:
+      - 0.48
+      - 0.9
+      units: h
+      population: healthy men, 40 mg oral fasting
+      route: oral
+      source:
+        citation: McCrindle JL et al. Effect of food on the absorption of frusemide and bumetanide in man. Br J Clin Pharmacol
+          1996;42:743-6 (abstract read)
+        url: https://pubmed.ncbi.nlm.nih.gov/8971430/
+        pmid: '8971430'
+        evidence: Time to peak was 0.69 +/- 0.21 h fasting and 1.91 +/- 0.93 h after breakfast; peak concentration fell from
+          2.35 to 0.51 mg/L with food.
+      confidence: high
+      notes: Mean +/- SD. Label quotes tablet absorption time 87 min and solution 50 min (absorption timing, not the same
+        metric).
+    - name: tmax_oral_heart_failure
+      value: 2.4
+      units: h
+      population: compensated CHF patients (n=16), 40 mg oral
+      route: oral
+      source:
+        citation: Vargo DL et al. Bioavailability, pharmacokinetics, and pharmacodynamics of torsemide and furosemide in patients
+          with congestive heart failure. Clin Pharmacol Ther 1995;57:601-9 (abstract read)
+        url: https://pubmed.ncbi.nlm.nih.gov/7781259/
+        pmid: '7781259'
+        evidence: In CHF patients furosemide time to peak was 2.4 +/- 2.5 h, slower than in healthy people; torsemide was
+          1.1 +/- 0.9 h.
+      confidence: medium
+      notes: 'Mean +/- SD as printed (huge SD: 2.5 h), so absorption is erratic in HF.'
+    - name: protein_binding
+      value: 0.985
+      range:
+      - 0.985
+      - 0.991
+      units: fraction bound
+      population: healthy adults
+      route: iv
+      source:
+        citation: Smith DE, Lin ET, Benet LZ. Absorption and disposition of furosemide in healthy volunteers, measured with
+          a metabolite-specific assay. Drug Metab Dispos 1980;8:337-42 (abstract read)
+        url: https://pubmed.ncbi.nlm.nih.gov/6107232/
+        pmid: '6107232'
+        evidence: In vivo binding after IV dosing ranged 98.5-99.1%.
+      confidence: high
+      notes: 'Label: 91-99% bound over 1-400 mcg/mL; unbound fraction 2.3-4.1% at therapeutic concentrations.'
+    - name: fraction_excreted_unchanged_urine
+      value: 0.5
+      units: fraction
+      population: adults
+      route: iv
+      source:
+        citation: Ellison DH, Clinical Pharmacology in Diuretic Use. Clin J Am Soc Nephrol 2019 (Table 2 and text), full text
+          read on PMC
+        url: https://pmc.ncbi.nlm.nih.gov/articles/PMC6682831/
+        pmid: '30936153'
+        evidence: Text states about half of a furosemide dose is excreted unchanged in urine; the rest is mostly glucuronidated,
+          mainly in the kidney.
+      confidence: medium
+      notes: From 66% renal clearance share (Smith 1980) fe after IV is higher than after oral because of incomplete absorption.
+    - name: onset_peak_duration_iv
+      value:
+        onset_min: 5
+        peak_min: 30
+        duration_h: 2
+      units: mixed
+      population: adults
+      route: iv
+      source:
+        citation: Furosemide injection, Baxter (US prescribing information, Clinical Pharmacology section, DailyMed SPL)
+        url: https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/c71371a7-75c5-45b8-b762-8d782d4c71bc.xml
+        pmid: ''
+        evidence: 'Injection label: diuresis starts within 5 min, peaks in the first half hour, lasts about 2 h.'
+      confidence: high
+      notes: Label statement, no variance.
+    - name: onset_peak_duration_oral
+      value:
+        onset_h: 1
+        peak_h:
+        - 1
+        - 2
+        duration_h:
+        - 6
+        - 8
+      units: h
+      population: adults
+      route: oral
+      source:
+        citation: LASIX (furosemide) tablets, Validus (US prescribing information, Clinical Pharmacology section, DailyMed
+          SPL)
+        url: https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/2c9b4d8f-0770-482d-a9e6-9c616a440b1a.xml
+        pmid: ''
+        evidence: 'Tablet label: onset within 1 h, peak in first or second hour, duration 6 to 8 h.'
+      confidence: high
+      notes: Duration is long relative to the 2 h half-life because of absorption-limited kinetics (CJASN review).
+    - name: pk_in_decompensated_vs_compensated_hf_oral_250mg
+      value: no significant difference
+      units: qualitative
+      population: 9 patients, NYHA III-IV with >=5 kg oedema, 250 mg oral
+      route: oral
+      source:
+        citation: Van Meyel JJ et al. Absorption of high dose furosemide (frusemide) in congestive heart failure. Clin Pharmacokinet
+          1992;22:308-18 (abstract read)
+        url: https://pubmed.ncbi.nlm.nih.gov/1606790/
+        pmid: '1606790'
+        evidence: Absorption half-life, elimination half-life, tmax, Cmax, AUC and PD did not differ significantly between
+          decompensated and compensated states; fraction absorbed in the first phase rose after compensation.
+      confidence: medium
+      notes: n=9; does not exclude modest differences. Suggests oedema per se has minor effect on absorption.
+    - name: nonrenal_clearance_ckd
+      value: 53
+      units: mL/min
+      population: 10 adults with CKD, mean CrCl 14.1 mL/min/1.73m2
+      route: iv
+      source:
+        citation: Voelker JR et al. Comparison of loop diuretics in patients with chronic renal insufficiency. Kidney Int
+          1987;32:572-8 (abstract read)
+        url: https://pubmed.ncbi.nlm.nih.gov/3430953/
+        pmid: '3430953'
+        evidence: Non-renal clearance of furosemide was 53 +/- 5 mL/min in these patients versus 113 +/- 12 for bumetanide.
+      confidence: medium
+      notes: Spread as printed in the abstract (SD or SEM not stated). Comparator for bumetanide.
+    - name: elimination_half_life_geriatric_note
+      value: reduced renal clearance in 60-70 y
+      units: qualitative
+      population: healthy men 60-70 y vs 20-35 y
+      route: iv
+      source:
+        citation: LASIX (furosemide) tablets, Validus (US prescribing information, Clinical Pharmacology section, DailyMed
+          SPL)
+        url: https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/2c9b4d8f-0770-482d-a9e6-9c616a440b1a.xml
+        pmid: ''
+        evidence: Label says renal clearance after IV is significantly lower in older healthy men and the initial diuretic
+          effect is smaller; albumin binding may be reduced.
+      confidence: medium
+      notes: No numbers in the label.
+    pd:
+    - name: diuresis_natriuresis_time_course
+      model: time_course
+      values:
+        iv:
+          onset_min: 5
+          peak_min: 30
+          duration_h: 2
+        oral:
+          onset_h: 1
+          peak_h:
+          - 1
+          - 2
+          duration_h:
+          - 6
+          - 8
+      population: adults
+      source:
+        citation: Furosemide injection, Baxter (US prescribing information, Clinical Pharmacology section, DailyMed SPL)
+        url: https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/c71371a7-75c5-45b8-b762-8d782d4c71bc.xml
+        pmid: ''
+        evidence: Injection and tablet labels give onset, peak and duration of diuresis for the two routes.
+      confidence: high
+      notes: Ties to urinary drug excretion rate; duration of natriuresis is set by time above threshold, not by half-life
+        (Ellison NEJM 2017).
+    - name: response_model_structure
+      model: sigmoid_emax
+      values:
+        x: urinary furosemide excretion rate
+        y: sodium excretion rate or fractional Na excretion
+        parameters:
+        - threshold
+        - ER50 (rate at half-max)
+        - slope
+        - ceiling
+        numeric_values: not obtained from sources opened
+      population: healthy and patients
+      source:
+        citation: Wakelkamp M, Alvan G, Paintaud G. Natriuretic efficiency of frusemide as a consequence of drug input rate.
+          Br J Clin Pharmacol 1997;43:481-91 (abstract read)
+        url: https://pubmed.ncbi.nlm.nih.gov/9159563/
+        pmid: '9159563'
+        evidence: The 1997 study fitted natriuresis against furosemide excretion rate with a sigmoid Emax model; after a bolus
+          the curve moved right (higher EC50) and slope was lower than after slow infusion or bolus plus probenecid, read
+          as tolerance.
+      confidence: medium
+      notes: Abstract-only; the PD parameter values live in the full text/figures which were not opened. See unsourced.
+    - name: natriuretic_efficiency_bolus_vs_infusion
+      model: table
+      values:
+        bolus_30mg:
+          efficiency_mmol_per_ug: 0.009
+        slow_infusion_30mg:
+          efficiency_mmol_per_ug: 0.013
+          total_natriuresis_vs_bolus: +40%
+        bolus_plus_probenecid_2g:
+          efficiency_mmol_per_ug: 0.015
+          total_natriuresis_vs_bolus: +20%
+      population: 7 healthy volunteers, 10 h collection
+      source:
+        citation: Wakelkamp M, Alvan G, Paintaud G. Natriuretic efficiency of frusemide as a consequence of drug input rate.
+          Br J Clin Pharmacol 1997;43:481-91 (abstract read)
+        url: https://pubmed.ncbi.nlm.nih.gov/9159563/
+        pmid: '9159563'
+        evidence: Total natriuretic efficiency (sodium per microgram of drug excreted) was 0.009 mmol/ug after bolus, 0.013
+          after infusion and 0.015 with probenecid; total natriuresis was 40% higher after infusion and 20% higher with probenecid.
+      confidence: high
+      notes: Slower delivery keeps excretion rate nearer the steepest part of the curve, so same dose gives more sodium loss.
+    - name: acute_tolerance_braking_repeat_iv
+      model: time_course
+      values:
+        dose_mg_iv: 30
+        dosing_times_h:
+        - 0
+        - 4
+        - 8
+        diuresis_after_dose3_vs_dose1: 35% lower
+        natriuresis_after_dose3_vs_dose1: 52% lower
+        model: indirect response with modifier compartment (lag time and tolerance rate constant estimated, values not in
+          abstract)
+        markers: plasma renin up, ANP down
+      population: 8 healthy volunteers with isovolumic replacement of urine losses
+      source:
+        citation: Wakelkamp M, Alvan G, Gabrielsson J, Paintaud G. Pharmacodynamic modeling of furosemide tolerance after
+          multiple intravenous administration. Clin Pharmacol Ther 1996;60:75-88 (abstract read)
+        url: https://pubmed.ncbi.nlm.nih.gov/8689815/
+        pmid: '8689815'
+        evidence: 'Three 30 mg IV doses 4 h apart: mean diuresis 35% lower and natriuresis 52% lower after the third dose
+          than after the first; a negative sodium balance was accompanied by a rise in renin and fall in ANP.'
+      confidence: high
+      notes: Gives size of short-term tolerance. Volume replaced orally, so it isolates tolerance from volume depletion.
+    - name: ckd_ceiling_and_dose_response
+      model: table
+      values:
+        crcl_mL_min: <20
+        half_max_response_amount: same as normal subjects
+        max_response_FENa: about 60% higher than normal
+        plateau_reached_at_iv_dose_mg:
+        - 120
+        - 160
+        n: 8
+      population: 8 patients with creatinine clearance below 20 mL/min/1.73m2
+      source:
+        citation: 'Brater DC, Anderson SA, Brown-Cartwright D. Response to furosemide in chronic renal insufficiency: rationale
+          for limited doses. Clin Pharmacol Ther 1986;40:134-9 (abstract read)'
+        url: https://pubmed.ncbi.nlm.nih.gov/3731676/
+        pmid: '3731676'
+        evidence: In severe CKD the drug amount giving half-maximal response matched normals, whereas the maximal fractional
+          sodium excretion was about 60% higher; the plateau was reached with single IV doses of 120-160 mg.
+      confidence: high
+      notes: 'Implication: dose-response shifts via lower drug delivery to the tubule (secretion), not via nephron insensitivity.
+        Absolute normal FENa max not in abstract.'
+    - name: ckd_furosemide_vs_bumetanide_max_response
+      model: table
+      values:
+        mean_creatinine_clearance_mL_min_1.73m2: 14.1
+        furosemide_dose_for_max_response_mg: 172
+        bumetanide_dose_for_max_response_mg: 4.3
+        max_FENa_furosemide_pct: 18.2
+        max_FENa_bumetanide_pct: 19.4
+        cumulative_8h_natriuresis_mEq:
+          furosemide: 108
+          bumetanide: 71
+      population: 10 patients with stable CKD (CrCl 14.1 +/- 2.0)
+      source:
+        citation: Voelker JR et al. Comparison of loop diuretics in patients with chronic renal insufficiency. Kidney Int
+          1987;32:572-8 (abstract read)
+        url: https://pubmed.ncbi.nlm.nih.gov/3430953/
+        pmid: '3430953'
+        evidence: Mean doses producing maximal response were 172 mg furosemide and 4.3 mg bumetanide (about 40:1); maximal
+          FENa 18.2 +/- 2.6% vs 19.4 +/- 4.5%; 8 h natriuresis 108 vs 71 mEq.
+      confidence: high
+      notes: Max FENa figures are +/- SD as printed. Potency ratio 40:1 matches the bumetanide label.
+    - name: heart_failure_shift
+      model: qualitative
+      values:
+        curve_shift: right
+        max_effect: reduced
+        oral_absorption: slower, more variable
+        post_diuretic_Na_retention: present
+      population: acute decompensated HF
+      source:
+        citation: Ellison DH, Felker GM. Diuretic Treatment in Heart Failure. N Engl J Med 2017 (author manuscript on PMC)
+        url: https://pmc.ncbi.nlm.nih.gov/articles/PMC5811193/
+        pmid: '29141174'
+        evidence: 'Ellison & Felker: decompensated HF moves the dose-response curve right and lowers maximal natriuresis;
+          the effect lasts only while concentration stays above threshold; between doses sodium is retained, and repeated
+          dosing triggers braking.'
+      confidence: medium
+      notes: Qualitative. For CHF torsemide data (Vargo) the max Na excretion rate was about 20% of healthy.
+    - name: heart_failure_oral_vs_iv_24h_electrolyte_excretion
+      model: qualitative
+      values:
+        doses: furosemide 40 mg oral and 20 mg IV vs torsemide 10 mg oral and IV
+        24h_electrolyte_excretion: comparable across the four treatments
+        nephron_response: decreased vs healthy
+      population: 16 patients with compensated CHF
+      source:
+        citation: Vargo DL et al. Bioavailability, pharmacokinetics, and pharmacodynamics of torsemide and furosemide in patients
+          with congestive heart failure. Clin Pharmacol Ther 1995;57:601-9 (abstract read)
+        url: https://pubmed.ncbi.nlm.nih.gov/7781259/
+        pmid: '7781259'
+        evidence: All four treatments gave comparable 24 h changes from baseline in electrolyte excretion; response at nephron
+          level was lower than previously seen in healthy subjects.
+      confidence: medium
+      notes: No numeric Emax values in abstract.
+    unsourced:
+    - 'ER50 (ug/min), Emax FENa and Hill slope for furosemide in healthy adults, CKD, HF, nephrotic syndrome: only structure
+      and relative shifts found; numeric values sit in the full text of Brater 1986/Wakelkamp 1997 or Hammarlund-Udenaes &
+      Benet 1989 (abstract only was available)'
+    - Natriuretic threshold excretion rate for furosemide (ug/min)
+    - Magnitude of post-diuretic sodium retention (mmol over the rest of the dosing interval)
+    - Magnitude of long-term braking over days (per-dose natriuresis fall)
+    - Central and peripheral volumes and intercompartmental clearance from a human 2-compartment population PK model (the
+      2025 Clin Pharmacokinet adult model was opened but its parameter table is in a supplement)
+    - Furosemide clearance and Vd in HF and CKD with numbers
+    - Nephrotic syndrome PK/PD numbers (Agarwal 2000 abstract only found; urinary albumin binding was reported not to affect
+      response)
+    - Absorption rate constant ka for oral furosemide
+  bumetanide:
+    params:
+    - name: terminal_half_life
+      value:
+      - 1.0
+      - 1.5
+      range:
+      - 1.0
+      - 1.5
+      units: h
+      population: adults, oral or parenteral
+      route: any
+      source:
+        citation: Bumetanide tablets, Sandoz (US prescribing information, Clinical Pharmacology section, DailyMed SPL)
+        url: https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/8914d8bf-61b7-4cd2-a8ef-7e1c5df37828.xml
+        pmid: ''
+        evidence: 'Label: bumetanide is eliminated rapidly with a half-life between 1 and 1.5 h.'
+      confidence: high
+      notes: Range from the label, not an SD.
+    - name: terminal_half_life_by_state
+      value:
+        normal: 1.0
+        ckd: 1.6
+        cirrhotic_ascites: 2.3
+        heart_failure: 1.3
+      units: h
+      population: adults
+      route: any
+      source:
+        citation: Ellison DH, Clinical Pharmacology in Diuretic Use. Clin J Am Soc Nephrol 2019 (Table 2 and text), full text
+          read on PMC
+        url: https://pmc.ncbi.nlm.nih.gov/articles/PMC6682831/
+        pmid: '30936153'
+        evidence: Review Table 2 lists bumetanide t1/2 of 1 h normal, 1.6 h CKD, 2.3 h cirrhosis, 1.3 h HF.
+      confidence: medium
+      notes: Secondary table.
+    - name: oral_bioavailability
+      value:
+      - 0.8
+      - 1.0
+      range:
+      - 0.8
+      - 1.0
+      units: fraction
+      population: adults
+      route: oral
+      source:
+        citation: Ellison DH, Clinical Pharmacology in Diuretic Use. Clin J Am Soc Nephrol 2019 (Table 2 and text), full text
+          read on PMC
+        url: https://pmc.ncbi.nlm.nih.gov/articles/PMC6682831/
+        pmid: '30936153'
+        evidence: 'Review: oral bioavailability of bumetanide is typically above 80% (table 80-100%), so IV and oral doses
+          are interchangeable.'
+      confidence: medium
+      notes: Range is the review range.
+    - name: food_effect
+      value:
+        cmax_fasting_mg_per_L: 0.097
+        cmax_fed_mg_per_L: 0.036
+        tmax_fasting_h: 0.53
+        tmax_fed_h: 1.36
+        bioavailability: no significant change
+      units: mixed
+      population: 9 healthy volunteers, 2 mg oral
+      route: oral
+      source:
+        citation: McCrindle JL et al. Effect of food on the absorption of frusemide and bumetanide in man. Br J Clin Pharmacol
+          1996;42:743-6 (abstract read)
+        url: https://pubmed.ncbi.nlm.nih.gov/8971430/
+        pmid: '8971430'
+        evidence: A meal cut peak bumetanide from 0.097 to 0.036 mg/L and delayed tmax from 0.53 to 1.36 h but did not significantly
+          alter bioavailability or urinary recovery.
+      confidence: high
+      notes: 'Mean values; SDs in abstract: Cmax 0.015/0.012, tmax 0.08/0.72.'
+    - name: protein_binding
+      value:
+      - 0.94
+      - 0.96
+      range:
+      - 0.94
+      - 0.96
+      units: fraction bound
+      population: adults
+      route: any
+      source:
+        citation: Bumetanide tablets, Sandoz (US prescribing information, Clinical Pharmacology section, DailyMed SPL)
+        url: https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/8914d8bf-61b7-4cd2-a8ef-7e1c5df37828.xml
+        pmid: ''
+        evidence: 'Label: plasma protein binding is 94-96%.'
+      confidence: high
+      notes: ''
+    - name: fraction_excreted_unchanged_urine
+      value: 0.45
+      units: fraction of dose
+      population: healthy volunteers, oral 14C
+      route: oral
+      source:
+        citation: Bumetanide tablets, Sandoz (US prescribing information, Clinical Pharmacology section, DailyMed SPL)
+        url: https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/8914d8bf-61b7-4cd2-a8ef-7e1c5df37828.xml
+        pmid: ''
+        evidence: 'Radiolabel study: 81% of radioactivity appeared in urine, 45% of dose as unchanged drug; biliary excretion
+          only about 2%.'
+      confidence: high
+      notes: Remainder metabolised by oxidation of the butyl side chain.
+    - name: total_clearance
+      value: 2.9
+      units: mL/min/kg
+      population: young healthy adults after 0.5 mg oral
+      route: oral
+      source:
+        citation: Bumetanide tablets, Sandoz (US prescribing information, Clinical Pharmacology section, DailyMed SPL)
+        url: https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/8914d8bf-61b7-4cd2-a8ef-7e1c5df37828.xml
+        pmid: ''
+        evidence: 'Label geriatric paragraph: total clearance was 2.9 +/- 0.2 mL/min/kg in younger subjects and 1.8 +/- 0.3
+          in ten elderly (65-73 y).'
+      confidence: medium
+      notes: Spread as printed (SD or SE not stated); this is apparent oral clearance after a 0.5 mg dose. Cmax 10.3 vs 16.9
+        ng/mL. Nonrenal clearance and Vd did not differ.
+    - name: nonrenal_clearance_ckd
+      value: 113
+      units: mL/min
+      population: CKD, CrCl 14.1 mL/min/1.73m2
+      route: iv
+      source:
+        citation: Voelker JR et al. Comparison of loop diuretics in patients with chronic renal insufficiency. Kidney Int
+          1987;32:572-8 (abstract read)
+        url: https://pubmed.ncbi.nlm.nih.gov/3430953/
+        pmid: '3430953'
+        evidence: Nonrenal clearance of bumetanide was preserved at 113 +/- 12 mL/min, about twice that of furosemide (53),
+          so less drug reaches the tubule.
+      confidence: medium
+      notes: Spread as printed (SD or SEM not stated).
+    - name: potency_vs_furosemide
+      value: 40
+      units: mg furosemide per 1 mg
+      population: adults
+      route: any
+      source:
+        citation: Bumetanide tablets, Sandoz (US prescribing information, Clinical Pharmacology section, DailyMed SPL)
+        url: https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/8914d8bf-61b7-4cd2-a8ef-7e1c5df37828.xml
+        pmid: ''
+        evidence: 'Label: 1 mg bumetanide equals about 40 mg furosemide in diuretic potency.'
+      confidence: high
+      notes: Confirmed by Voelker CKD study (172 mg vs 4.3 mg for maximum response).
+    - name: onset_peak_duration_oral
+      value:
+        onset_min:
+        - 30
+        - 60
+        peak_h:
+        - 1
+        - 2
+        duration_h:
+        - 4
+        - 6
+      units: mixed
+      population: adults
+      route: oral
+      source:
+        citation: Bumetanide tablets, Sandoz (US prescribing information, Clinical Pharmacology section, DailyMed SPL)
+        url: https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/8914d8bf-61b7-4cd2-a8ef-7e1c5df37828.xml
+        pmid: ''
+        evidence: 'Oral: onset 30-60 min, peak 1-2 h, mostly over by 4 h at 1-2 mg and 4-6 h at higher doses.'
+      confidence: high
+      notes: ''
+    - name: onset_peak_iv
+      value:
+        onset: minutes
+        max_effect_min:
+        - 15
+        - 30
+      units: min
+      population: adults
+      route: iv
+      source:
+        citation: Bumetanide tablets, Sandoz (US prescribing information, Clinical Pharmacology section, DailyMed SPL)
+        url: https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/8914d8bf-61b7-4cd2-a8ef-7e1c5df37828.xml
+        pmid: ''
+        evidence: 'IV: diuresis begins within minutes and peaks 15-30 min after injection.'
+      confidence: high
+      notes: ''
+    pd:
+    - name: max_response_ckd
+      model: table
+      values:
+        dose_mg_for_max_response: 4.3
+        max_FENa_pct: 19.4
+        cumulative_8h_natriuresis_mEq: 71
+      population: 10 CKD patients CrCl 14.1
+      source:
+        citation: Voelker JR et al. Comparison of loop diuretics in patients with chronic renal insufficiency. Kidney Int
+          1987;32:572-8 (abstract read)
+        url: https://pubmed.ncbi.nlm.nih.gov/3430953/
+        pmid: '3430953'
+        evidence: Same maximal fractional Na excretion as furosemide (about 19%) at a mean bumetanide dose of 4.3 mg; cumulative
+          natriuresis lower than furosemide because of higher non-renal clearance.
+      confidence: high
+      notes: ''
+    - name: neonate_infant_excretion_rate_ceiling
+      model: table
+      values:
+        max_effect_excretion_rate_ug_per_kg_h: 7
+        dose_mg_per_kg:
+        - 0.035
+        - 0.04
+      population: 56 infants 4 days to 6 months
+      source:
+        citation: Bumetanide tablets, Sandoz (US prescribing information, Clinical Pharmacology section, DailyMed SPL)
+        url: https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/8914d8bf-61b7-4cd2-a8ef-7e1c5df37828.xml
+        pmid: ''
+        evidence: 'Label pediatric text: maximal diuresis at urinary excretion of about 7 ug/kg/h, reached at 0.035-0.040
+          mg/kg; larger doses raised excretion but not effect.'
+      confidence: low
+      notes: Infants only; shows excretion-rate ceiling concept. Do not use for adults.
+    - name: na_excretion_first_dose_healthy
+      model: table
+      values:
+        bumetanide_1mg_first_dose_dNa_mmol_per_day: 74
+        after_1wk_dapagliflozin: 101
+      population: healthy adults on about 110 mmol/day Na diet
+      source:
+        citation: Wilcox CS et al. Interaction between dapagliflozin and bumetanide in normal human subjects. J Am Heart Assoc
+          2018;7:e007046 (abstract read)
+        url: https://pubmed.ncbi.nlm.nih.gov/29440005/
+        pmid: '29440005'
+        evidence: First 1 mg bumetanide dose raised sodium excretion by 74 +/- 7 mmol/day; added after a week of dapagliflozin
+          the rise was 36% larger (101 +/- 8 mmol/day).
+      confidence: high
+      notes: Spread as printed (type not stated). Useful 24 h natriuresis anchor for 1 mg bumetanide in healthy people on
+        moderate salt diet.
+    unsourced:
+    - Bumetanide Vd and central/peripheral volumes in adults (not in label)
+    - Bumetanide sigmoid Emax ER50/slope in adults
+    - Absorption rate constant
+    - Bumetanide PK/PD in heart failure with numbers (only half-life 1.3 h from review)
+  torsemide:
+    params:
+    - name: oral_bioavailability
+      value: 0.8
+      range:
+      - 0.75
+      - 0.89
+      units: fraction
+      population: healthy adults, tablets
+      route: oral
+      source:
+        citation: DEMADEX (torsemide) tablets (US prescribing information, Clinical Pharmacology section, DailyMed SPL)
+        url: https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/aff713e8-2cb6-4e49-94a2-c55c5491c822.xml
+        pmid: ''
+        evidence: 'Label: bioavailability of tablets is about 80% with little between-subject variation (90% CI 75-89%).'
+      confidence: high
+      notes: Review table gives 68-100%.
+    - name: tmax_oral
+      value: 1.0
+      units: h
+      population: healthy adults
+      route: oral
+      source:
+        citation: DEMADEX (torsemide) tablets (US prescribing information, Clinical Pharmacology section, DailyMed SPL)
+        url: https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/aff713e8-2cb6-4e49-94a2-c55c5491c822.xml
+        pmid: ''
+        evidence: Peak concentration within 1 h after an oral dose; food delays it by roughly 30 min with no change in AUC
+          or diuretic effect.
+      confidence: high
+      notes: In compensated CHF tmax was 1.1 +/- 0.9 h (Vargo 1995).
+    - name: elimination_half_life
+      value: 3.5
+      range:
+      - 3.0
+      - 4.0
+      units: h
+      population: healthy adults
+      route: any
+      source:
+        citation: DEMADEX (torsemide) tablets (US prescribing information, Clinical Pharmacology section, DailyMed SPL)
+        url: https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/aff713e8-2cb6-4e49-94a2-c55c5491c822.xml
+        pmid: ''
+        evidence: 'Label: elimination half-life about 3.5 h in normal subjects.'
+      confidence: high
+      notes: 'Review table: 3-4 h normal, 4-5 CKD, 8 h cirrhosis, 6 h HF.'
+    - name: elimination_half_life_by_state
+      value:
+        normal:
+        - 3
+        - 4
+        ckd:
+        - 4
+        - 5
+        cirrhotic_ascites: 8
+        heart_failure: 6
+      units: h
+      population: adults
+      route: any
+      source:
+        citation: Ellison DH, Clinical Pharmacology in Diuretic Use. Clin J Am Soc Nephrol 2019 (Table 2 and text), full text
+          read on PMC
+        url: https://pmc.ncbi.nlm.nih.gov/articles/PMC6682831/
+        pmid: '30936153'
+        evidence: Review Table 2 values for torsemide t1/2 across states.
+      confidence: medium
+      notes: Label says half-life remains normal in renal failure and rises in HF (total clearance about 50% of healthy).
+    - name: volume_of_distribution
+      value:
+      - 12
+      - 15
+      range:
+      - 12
+      - 15
+      units: L
+      population: healthy adults and mild-moderate renal failure or CHF
+      route: iv
+      source:
+        citation: DEMADEX (torsemide) tablets (US prescribing information, Clinical Pharmacology section, DailyMed SPL)
+        url: https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/aff713e8-2cb6-4e49-94a2-c55c5491c822.xml
+        pmid: ''
+        evidence: 'Label: volume of distribution is 12-15 L; roughly doubled in hepatic cirrhosis.'
+      confidence: high
+      notes: Range as printed, not SD.
+    - name: clearance_split
+      value:
+        hepatic_fraction: 0.8
+        renal_fraction: 0.2
+      units: fraction of total clearance
+      population: healthy adults
+      route: any
+      source:
+        citation: DEMADEX (torsemide) tablets (US prescribing information, Clinical Pharmacology section, DailyMed SPL)
+        url: https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/aff713e8-2cb6-4e49-94a2-c55c5491c822.xml
+        pmid: ''
+        evidence: About 80% of clearance is hepatic metabolism and about 20% renal excretion in normal renal function.
+      confidence: high
+      notes: Brater review concurs (only 20% excreted unchanged).
+    - name: total_clearance_hf_relative
+      value: 0.5
+      units: fraction of healthy
+      population: decompensated CHF
+      route: any
+      source:
+        citation: DEMADEX (torsemide) tablets (US prescribing information, Clinical Pharmacology section, DailyMed SPL)
+        url: https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/aff713e8-2cb6-4e49-94a2-c55c5491c822.xml
+        pmid: ''
+        evidence: In decompensated CHF total clearance is about half that of healthy volunteers, with correspondingly longer
+          half-life and larger AUC; hepatic and renal clearance both fall.
+      confidence: medium
+      notes: Qualitative multiplier from the label.
+    - name: fraction_excreted_unchanged_urine
+      value: 0.2
+      units: fraction of dose
+      population: CHF patients, 50-200 mg oral
+      route: oral
+      source:
+        citation: Vargo D, Kramer WG, Black PK, Smith WB, Serpas T, Brater DC. The pharmacodynamics of torsemide in patients
+          with congestive heart failure. Clin Pharmacol Ther 1994;56:48-54 (abstract read)
+        url: https://pubmed.ncbi.nlm.nih.gov/8033494/
+        pmid: '8033494'
+        evidence: About 20% of each oral dose (50, 100, 200 mg) was excreted unchanged, matching healthy findings; kinetics
+          linear up to 200 mg.
+      confidence: high
+      notes: ''
+    - name: protein_binding
+      value: 0.99
+      units: fraction bound (greater than)
+      population: adults
+      route: any
+      source:
+        citation: DEMADEX (torsemide) tablets (US prescribing information, Clinical Pharmacology section, DailyMed SPL)
+        url: https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/aff713e8-2cb6-4e49-94a2-c55c5491c822.xml
+        pmid: ''
+        evidence: 'Label: more than 99% bound to plasma protein, so little filters; renal clearance is by proximal secretion.'
+      confidence: high
+      notes: Lower-bound statement.
+    - name: renal_failure_pk
+      value: total clearance and half-life unchanged; renal clearance markedly reduced
+      units: qualitative
+      population: renal failure
+      route: any
+      source:
+        citation: DEMADEX (torsemide) tablets (US prescribing information, Clinical Pharmacology section, DailyMed SPL)
+        url: https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/aff713e8-2cb6-4e49-94a2-c55c5491c822.xml
+        pmid: ''
+        evidence: Metabolic clearance stays intact so plasma half-life is normal, but less drug reaches the tubule lumen,
+          so natriuresis per dose is reduced.
+      confidence: high
+      notes: ''
+    pd:
+    - name: urinary_na_excretion_vs_urinary_drug_excretion_hf
+      model: hyperbolic_emax
+      values:
+        max_urinary_Na_excretion_rate_mEq_per_min: 0.6
+        relative_to_healthy: about 20%
+        ceiling_oral_dose_mg: 50
+        pk_linear_up_to_mg: 200
+      population: 16 compensated CHF NYHA II-III on stable diuretic therapy
+      source:
+        citation: Vargo D, Kramer WG, Black PK, Smith WB, Serpas T, Brater DC. The pharmacodynamics of torsemide in patients
+          with congestive heart failure. Clin Pharmacol Ther 1994;56:48-54 (abstract read)
+        url: https://pubmed.ncbi.nlm.nih.gov/8033494/
+        pmid: '8033494'
+        evidence: A hyperbolic relation between sodium excretion rate and drug excretion rate was found; maximum Na excretion
+          rate was about 0.6 mEq/min, only about a fifth of the healthy value, and the plateau was already reached at 50 mg.
+      confidence: high
+      notes: Direct quantitative HF-vs-healthy contrast (about 5-fold ceiling reduction). Healthy value implied near 3 mEq/min
+        (own arithmetic 0.6/0.2).
+    - name: model_structure_healthy
+      model: sigmoid_emax
+      values:
+        x: urinary torsemide excretion rate
+        y: urinary sodium excretion rate
+        form: baseline sigmoid Emax with E0, Emax, EC50, slope
+        numeric_values: supplement only
+      population: healthy adults
+      source:
+        citation: Jeong S-H et al. Torsemide pharmacometrics in healthy adult populations including CYP2C9 polymorphisms and
+          various patient groups through PBPK-PD modeling. Pharmaceutics 2022;14:2720 (open full text read; parameter tables
+          are in supplement)
+        url: https://pmc.ncbi.nlm.nih.gov/articles/PMC9784843/
+        pmid: '36559213'
+        evidence: A PBPK-PD model linked urinary drug excretion to urinary Na excretion rate by a baseline sigmoid Emax function;
+          CYP2C9 poor metabolisers had slower clearance and altered PD.
+      confidence: medium
+      notes: Structure confirmed; parameter values not accessible in main text.
+    - name: er_vs_ir_na_loss_healthy
+      model: table
+      values:
+        dose_mg: 20
+        design: crossover, fixed diet 300 mmol/day Na
+        IR_fluid_mL: 728
+        ER_fluid_mL: 1634
+        IR_Na_mmol: 42
+        ER_Na_mmol: 98
+        ER_time_with_effective_conc: about 2x IR
+        K_excretion: not increased
+      population: 10 healthy adults
+      source:
+        citation: Shah S et al. Sodium and fluid excretion with torsemide in healthy subjects is limited by the short duration
+          of diuretic action. J Am Heart Assoc 2017;6:e006135 (abstract read)
+        url: https://pubmed.ncbi.nlm.nih.gov/28982672/
+        pmid: '28982672'
+        evidence: A 20 mg dose of immediate-release torsemide gave 42 +/- 17 mmol Na and 728 +/- 445 mL fluid; extended release
+          gave 98 +/- 15 mmol and 1634 +/- 385 mL; natriuresis vs log excretion showed marked hysteresis.
+      confidence: high
+      notes: Collection window not stated in abstract (likely the dosing day). Shows duration-of-action limit and post-diuretic
+        retention under high salt.
+    - name: time_course_oral
+      model: time_course
+      values:
+        onset_h: within 1 (peak concentration)
+        diuretic_activity: tracks urinary drug excretion rate more closely than blood concentration
+      population: adults
+      source:
+        citation: DEMADEX (torsemide) tablets (US prescribing information, Clinical Pharmacology section, DailyMed SPL)
+        url: https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/aff713e8-2cb6-4e49-94a2-c55c5491c822.xml
+        pmid: ''
+        evidence: 'Label: diuretic activity correlates better with the rate of drug excretion in urine than with blood concentration.'
+      confidence: high
+      notes: ''
+    unsourced:
+    - Numeric ER50, Hill coefficient, Emax in healthy volunteers (supplement of Jeong 2022 or Brater primary papers)
+    - Duration of natriuresis after IV/oral dose in hours with a defined threshold
+    - Torsemide absorption rate constant
+    - 'CKD-specific numeric PD shift (Brater 1993 abstract: remaining nephrons respond normally)'
+  hydrochlorothiazide:
+    params:
+    - name: terminal_half_life
+      value:
+      - 5.6
+      - 14.8
+      range:
+      - 5.6
+      - 14.8
+      units: h
+      population: adults, plasma followed at least 24 h
+      route: oral
+      source:
+        citation: Hydrochlorothiazide tablets, Teva (US prescribing information, Clinical Pharmacology section, DailyMed SPL)
+        url: https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/7e03988e-4bc3-4a68-a69c-dab2d568006a.xml
+        pmid: ''
+        evidence: 'Label: observed plasma half-life varies between 5.6 and 14.8 h.'
+      confidence: high
+      notes: Label range; Niemeyer gives 6.4 h in normal renal function.
+    - name: half_life_by_renal_function
+      value:
+        normal: 6.4
+        mild_impairment_CrCl_30_90: 11.5
+        CrCl_below_30: 20.7
+      units: h
+      population: 23 subjects with varied renal function
+      route: oral
+      source:
+        citation: Niemeyer C et al. Pharmacokinetics of hydrochlorothiazide in relation to renal function. Eur J Clin Pharmacol
+          1983;24:661-5 (abstract read)
+        url: https://pubmed.ncbi.nlm.nih.gov/6873147/
+        pmid: '6873147'
+        evidence: Half-life rose from 6.4 h (normal) to 11.5 h (CrCl 30-90 mL/min) to 20.7 h (CrCl below 30); renal clearance
+          fell with CrCl.
+      confidence: high
+      notes: Authors suggest halving dose at CrCl 30-90 and quartering below 30 (their recommendation, not ours).
+    - name: fraction_excreted_unchanged_urine_24h
+      value: 0.61
+      units: fraction (at least)
+      population: adults
+      route: oral
+      source:
+        citation: Hydrochlorothiazide tablets, Teva (US prescribing information, Clinical Pharmacology section, DailyMed SPL)
+        url: https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/7e03988e-4bc3-4a68-a69c-dab2d568006a.xml
+        pmid: ''
+        evidence: At least 61% of an oral dose is excreted unchanged within 24 h; drug is not metabolised.
+      confidence: high
+      notes: Lower bound.
+    - name: oral_bioavailability_review
+      value:
+      - 0.55
+      - 0.77
+      range:
+      - 0.55
+      - 0.77
+      units: fraction
+      population: adults
+      route: oral
+      source:
+        citation: Ellison DH, Clinical Pharmacology in Diuretic Use. Clin J Am Soc Nephrol 2019 (Table 2 and text), full text
+          read on PMC
+        url: https://pmc.ncbi.nlm.nih.gov/articles/PMC6682831/
+        pmid: '30936153'
+        evidence: Review Table 2 gives hydrochlorothiazide oral bioavailability 55-77% and t1/2 6-15 h.
+      confidence: medium
+      notes: Secondary table.
+    - name: onset_peak_duration
+      value:
+        onset_h: 2
+        peak_h: 4
+        duration_h:
+        - 6
+        - 12
+      units: h
+      population: adults
+      route: oral
+      source:
+        citation: Hydrochlorothiazide tablets, Teva (US prescribing information, Clinical Pharmacology section, DailyMed SPL)
+        url: https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/7e03988e-4bc3-4a68-a69c-dab2d568006a.xml
+        pmid: ''
+        evidence: Diuresis begins within 2 h, peaks about 4 h, lasts roughly 6-12 h.
+      confidence: high
+      notes: ''
+    pd:
+    - name: potency_vs_chlorthalidone
+      model: ratio
+      values:
+        chlorthalidone_to_hctz_potency:
+        - 1.5
+        - 2.0
+      population: hypertension (BP-lowering)
+      source:
+        citation: 'Carter BL, Ernst ME, Cohen JD. Hydrochlorothiazide versus chlorthalidone: evidence supporting their interchangeability.
+          Hypertension 2004;43:4-9 (abstract read)'
+        url: https://pubmed.ncbi.nlm.nih.gov/14638621/
+        pmid: '14638621'
+        evidence: Review concludes chlorthalidone is about 1.5-2 times as potent as hydrochlorothiazide with much longer action.
+      confidence: medium
+      notes: Potency based mostly on BP, not natriuresis.
+    - name: efficacy_ceiling
+      model: qualitative
+      values:
+        statement: at maximal therapeutic dose all thiazides are about equal in diuretic efficacy; Na and Cl excreted in about
+          equal amounts; some K and bicarbonate loss
+      population: adults
+      source:
+        citation: Hydrochlorothiazide tablets, Teva (US prescribing information, Clinical Pharmacology section, DailyMed SPL)
+        url: https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/7e03988e-4bc3-4a68-a69c-dab2d568006a.xml
+        pmid: ''
+        evidence: Label statement about equal efficacy at top dose and equivalent Na/Cl excretion.
+      confidence: medium
+      notes: No dose-response numbers.
+    unsourced:
+    - Volume of distribution and oral clearance (label silent; only secondary summaries seen in search snippets, not opened)
+    - Quantitative natriuresis (mmol) per 25/50 mg dose
+    - Dose-response in CKD (loss of effect at low GFR)
+    - Potassium fall per dose
+    - Population PK model
+  chlorthalidone:
+    params:
+    - name: terminal_half_life
+      value: 40
+      units: h
+      population: adults, 50-200 mg
+      route: oral
+      source:
+        citation: Chlorthalidone tablets, PD-Rx (US prescribing information, Clinical Pharmacology section, DailyMed SPL)
+        url: https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/08b7ee65-53a5-ffbb-e063-6294a90ad4ee.xml
+        pmid: ''
+        evidence: 'Label: mean half-life is 40 h after 50-200 mg; first-order fits gave 53 h at 50 mg and 60 h at 100 mg.'
+      confidence: high
+      notes: Label also states effect up to 72 h.
+    - name: terminal_half_life_iv_vs_oral
+      value:
+        iv_plasma: 36.5
+        oral_plasma: 44.1
+        oral_rbc: 52.7
+      units: h
+      population: 7 healthy volunteers, 50 mg
+      route: any
+      source:
+        citation: 'Fleuren HL et al. Absolute bioavailability of chlorthalidone in man: a cross-over study after intravenous
+          and oral administration. Eur J Clin Pharmacol 1979;15:35-50 (abstract read)'
+        url: https://pubmed.ncbi.nlm.nih.gov/421727/
+        pmid: '421727'
+        evidence: Plasma t1/2 was 36.5 +/- 10.5 h IV and 44.1 +/- 9.6 h after oral; red-cell t1/2 46.4 (IV) and 52.7 (oral)
+          h.
+      confidence: high
+      notes: Mean +/- SD. Three-compartment fit needed for IV, two for oral.
+    - name: oral_bioavailability
+      value: 0.64
+      units: fraction
+      population: 7 healthy volunteers
+      route: oral
+      source:
+        citation: 'Fleuren HL et al. Absolute bioavailability of chlorthalidone in man: a cross-over study after intravenous
+          and oral administration. Eur J Clin Pharmacol 1979;15:35-50 (abstract read)'
+        url: https://pubmed.ncbi.nlm.nih.gov/421727/
+        pmid: '421727'
+        evidence: Best estimate F=0.64 (0.61 from plasma, 0.67 from urine, 0.72 from erythrocyte data).
+      confidence: high
+      notes: Authors say erythrocyte-based estimate less valid.
+    - name: fraction_excreted_urine
+      value:
+        iv: 0.654
+        oral: 0.438
+      units: fraction of dose
+      population: 7 healthy volunteers
+      route: any
+      source:
+        citation: 'Fleuren HL et al. Absolute bioavailability of chlorthalidone in man: a cross-over study after intravenous
+          and oral administration. Eur J Clin Pharmacol 1979;15:35-50 (abstract read)'
+        url: https://pubmed.ncbi.nlm.nih.gov/421727/
+        pmid: '421727'
+        evidence: About 65.4% of IV dose and 43.8% of oral dose recovered in urine; faecal 1.3-8.5% (IV) vs 17.5-31.2% (oral).
+      confidence: high
+      notes: Mean +/- SD 8.6 and 8.5 percentage points. Suggests an important metabolic route.
+    - name: protein_binding
+      value: 0.75
+      units: fraction bound
+      population: adults
+      route: any
+      source:
+        citation: Chlorthalidone tablets, PD-Rx (US prescribing information, Clinical Pharmacology section, DailyMed SPL)
+        url: https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/08b7ee65-53a5-ffbb-e063-6294a90ad4ee.xml
+        pmid: ''
+        evidence: About 75% plasma protein bound (58% to albumin), with high affinity for red-cell carbonic anhydrase.
+      confidence: high
+      notes: ''
+    - name: onset_duration
+      value:
+        onset_h: 2.6
+        duration_h: 72
+      units: h
+      population: adults
+      route: oral
+      source:
+        citation: Chlorthalidone tablets, PD-Rx (US prescribing information, Clinical Pharmacology section, DailyMed SPL)
+        url: https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/08b7ee65-53a5-ffbb-e063-6294a90ad4ee.xml
+        pmid: ''
+        evidence: Diuresis begins around 2.6 h and can continue to 72 h; label describes 48-72 h action.
+      confidence: high
+      notes: ''
+    pd:
+    - name: potency_vs_hctz
+      model: ratio
+      values:
+        chlorthalidone_to_hctz:
+        - 1.5
+        - 2.0
+      population: hypertension
+      source:
+        citation: 'Carter BL, Ernst ME, Cohen JD. Hydrochlorothiazide versus chlorthalidone: evidence supporting their interchangeability.
+          Hypertension 2004;43:4-9 (abstract read)'
+        url: https://pubmed.ncbi.nlm.nih.gov/14638621/
+        pmid: '14638621'
+        evidence: 'Review: chlorthalidone about 1.5-2 times as potent as hydrochlorothiazide with longer action.'
+      confidence: medium
+      notes: BP-based potency.
+    - name: efficacy_ceiling
+      model: qualitative
+      values:
+        statement: At maximal doses comparable to benzothiadiazine diuretics; copious diuresis with large Na and Cl excretion;
+          site is cortical diluting segment
+      population: adults
+      source:
+        citation: Chlorthalidone tablets, PD-Rx (US prescribing information, Clinical Pharmacology section, DailyMed SPL)
+        url: https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/08b7ee65-53a5-ffbb-e063-6294a90ad4ee.xml
+        pmid: ''
+        evidence: Label descriptive statement.
+      confidence: medium
+      notes: ''
+    unsourced:
+    - Volume of distribution (large because of red-cell binding) and oral clearance
+    - Quantitative natriuresis per dose
+    - Efficacy at low GFR (only a StatPearls snippet seen, not opened)
+    - Potassium effects numbers
+    - Population PK
+  metolazone:
+    params:
+    - name: tmax_oral
+      value: 8
+      units: h
+      population: adults
+      route: oral
+      source:
+        citation: Metolazone tablets, Marlex (US prescribing information, Clinical Pharmacology section, DailyMed SPL)
+        url: https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/efa5244a-9cdf-a806-e053-2a95a90a912e.xml
+        pmid: ''
+        evidence: 'Label: maximum blood levels are found about 8 h after dosing.'
+      confidence: medium
+      notes: Label approximation; Chinese healthy-volunteer study found tmax roughly doubled with food (value not in abstract).
+    - name: half_life_review
+      value:
+      - 14
+      - 20
+      range:
+      - 14
+      - 20
+      units: h
+      population: adults
+      route: oral
+      source:
+        citation: Ellison DH, Clinical Pharmacology in Diuretic Use. Clin J Am Soc Nephrol 2019 (Table 2 and text), full text
+          read on PMC
+        url: https://pmc.ncbi.nlm.nih.gov/articles/PMC6682831/
+        pmid: '30936153'
+        evidence: 'Review Table 2: oral bioavailability 70-90% (footnoted) and t1/2 14-20 h.'
+      confidence: medium
+      notes: Range is the review range.
+    - name: fraction_excreted_unchanged_urine
+      value: most of the dose
+      units: qualitative
+      population: adults
+      route: oral
+      source:
+        citation: Metolazone tablets, Marlex (US prescribing information, Clinical Pharmacology section, DailyMed SPL)
+        url: https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/efa5244a-9cdf-a806-e053-2a95a90a912e.xml
+        pmid: ''
+        evidence: 'Label: only a small fraction is metabolised; most is excreted unchanged in urine.'
+      confidence: medium
+      notes: No percentage in label.
+    - name: onset_duration
+      value:
+        onset_h: 1
+        duration_h: 24 or more
+      units: h
+      population: adults
+      route: oral
+      source:
+        citation: Metolazone tablets, Marlex (US prescribing information, Clinical Pharmacology section, DailyMed SPL)
+        url: https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/efa5244a-9cdf-a806-e053-2a95a90a912e.xml
+        pmid: ''
+        evidence: Diuresis and saluresis begin within 1 h and may last 24 h or more; duration depends on dose.
+      confidence: high
+      notes: ''
+    - name: dose_linearity
+      value: AUC and Cmax proportional to dose 0.5-2 mg
+      units: qualitative
+      population: 30 healthy Chinese volunteers
+      route: oral
+      source:
+        citation: Li X et al. Pharmacokinetic study of single- and multiple-dosing with metolazone tablets in healthy Chinese
+          population. BMC Pharmacol Toxicol 2017;18:73 (abstract read)
+        url: https://pubmed.ncbi.nlm.nih.gov/29145890/
+        pmid: '29145890'
+        evidence: Single 0.5/1/2 mg doses gave dose-proportional exposure; multiple dosing did not change disposition; no
+          sex effect; fed state roughly doubled tmax.
+      confidence: medium
+      notes: Numeric PK parameters not in abstract.
+    pd:
+    - name: efficacy_at_low_gfr
+      model: qualitative
+      values:
+        gfr_threshold_mL_min: 20
+        statement: may produce diuresis when GFR is below 20; markedly increased fractional Na excretion in severely reduced
+          GFR (proximal action)
+      population: adults with severe renal impairment
+      source:
+        citation: Metolazone tablets, Marlex (US prescribing information, Clinical Pharmacology section, DailyMed SPL)
+        url: https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/efa5244a-9cdf-a806-e053-2a95a90a912e.xml
+        pmid: ''
+        evidence: 'Label: unlike thiazides, it can produce diuresis at GFR below 20 mL/min; proximal action shown by greater
+          phosphate and magnesium excretion.'
+      confidence: medium
+      notes: ''
+    - name: synergy_with_furosemide
+      model: qualitative
+      values:
+        statement: concurrent metolazone and furosemide gave marked diuresis in oedema refractory to either alone; mechanism
+          of the interaction unknown (label)
+      population: refractory oedema
+      source:
+        citation: Metolazone tablets, Marlex (US prescribing information, Clinical Pharmacology section, DailyMed SPL)
+        url: https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/efa5244a-9cdf-a806-e053-2a95a90a912e.xml
+        pmid: ''
+        evidence: Label statement; no magnitude.
+      confidence: medium
+      notes: ''
+    unsourced:
+    - Volume of distribution, clearance, bioavailability with numbers (only a review table range)
+    - Natriuresis magnitude and dose response
+    - Potassium and magnesium loss numbers
+    - Time course of added natriuresis when combined with loop diuretic
+  spironolactone:
+    params:
+    - name: tmax_parent
+      value: 2.6
+      units: h
+      population: healthy volunteers
+      route: oral
+      source:
+        citation: ALDACTONE (spironolactone), Pfizer (US prescribing information, Clinical Pharmacology section, DailyMed
+          SPL)
+        url: https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/0fed2822-3a03-4b64-9857-c682fcd462bc.xml
+        pmid: ''
+        evidence: Mean time to peak plasma concentration is 2.6 h for spironolactone and 4.3 h for canrenone.
+      confidence: high
+      notes: ''
+    - name: tmax_canrenone
+      value: 4.3
+      units: h
+      population: healthy volunteers
+      route: oral
+      source:
+        citation: ALDACTONE (spironolactone), Pfizer (US prescribing information, Clinical Pharmacology section, DailyMed
+          SPL)
+        url: https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/0fed2822-3a03-4b64-9857-c682fcd462bc.xml
+        pmid: ''
+        evidence: See above.
+      confidence: high
+      notes: ''
+    - name: half_life_parent
+      value: 1.4
+      units: h
+      population: healthy volunteers
+      route: oral
+      source:
+        citation: ALDACTONE (spironolactone), Pfizer (US prescribing information, Clinical Pharmacology section, DailyMed
+          SPL)
+        url: https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/0fed2822-3a03-4b64-9857-c682fcd462bc.xml
+        pmid: ''
+        evidence: Mean half-life of spironolactone is 1.4 h.
+      confidence: high
+      notes: ''
+    - name: half_life_canrenone
+      value: 16.5
+      units: h
+      population: healthy volunteers
+      route: oral
+      source:
+        citation: ALDACTONE (spironolactone), Pfizer (US prescribing information, Clinical Pharmacology section, DailyMed
+          SPL)
+        url: https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/0fed2822-3a03-4b64-9857-c682fcd462bc.xml
+        pmid: ''
+        evidence: Canrenone mean half-life 16.5 h; 7-alpha-thiomethyl-spirolactone 13.8 h; 6-beta-hydroxy-7-alpha-thiomethyl-spirolactone
+          15 h.
+      confidence: high
+      notes: Active metabolites dominate the effect; TMS 13.8 h and HTMS 15 h.
+    - name: protein_binding
+      value: 0.9
+      units: fraction bound (greater than)
+      population: adults
+      route: oral
+      source:
+        citation: ALDACTONE (spironolactone), Pfizer (US prescribing information, Clinical Pharmacology section, DailyMed
+          SPL)
+        url: https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/0fed2822-3a03-4b64-9857-c682fcd462bc.xml
+        pmid: ''
+        evidence: Spironolactone and its metabolites are more than 90% protein bound.
+      confidence: high
+      notes: ''
+    - name: food_effect_auc
+      value: 0.954
+      units: fractional increase
+      population: healthy volunteers
+      route: oral
+      source:
+        citation: ALDACTONE (spironolactone), Pfizer (US prescribing information, Clinical Pharmacology section, DailyMed
+          SPL)
+        url: https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/0fed2822-3a03-4b64-9857-c682fcd462bc.xml
+        pmid: ''
+        evidence: Food raised spironolactone AUC by about 95.4%.
+      confidence: high
+      notes: Label says to be consistent about taking with or without meals.
+    - name: relative_potency_metabolites
+      value: 0.33
+      units: fraction of spironolactone
+      population: humans, reversal of fludrocortisone effect on urine electrolytes
+      route: oral
+      source:
+        citation: ALDACTONE (spironolactone), Pfizer (US prescribing information, Clinical Pharmacology section, DailyMed
+          SPL)
+        url: https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/0fed2822-3a03-4b64-9857-c682fcd462bc.xml
+        pmid: ''
+        evidence: Potency of TMS and 7-alpha-thiospirolactone in reversing synthetic mineralocorticoid effects was about a
+          third of spironolactone.
+      confidence: medium
+      notes: Label caveats that incomplete absorption/first pass could explain the lower in vivo activity.
+    - name: hepatic_impairment_pk
+      value: terminal half-life increased in cirrhotic ascites
+      units: qualitative
+      population: cirrhosis
+      route: oral
+      source:
+        citation: ALDACTONE (spironolactone), Pfizer (US prescribing information, Clinical Pharmacology section, DailyMed
+          SPL)
+        url: https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/0fed2822-3a03-4b64-9857-c682fcd462bc.xml
+        pmid: ''
+        evidence: 'Label: terminal half-life has been reported longer in cirrhotic ascites; renal impairment effect not studied.'
+      confidence: low
+      notes: ''
+    pd:
+    - name: onset_of_antialdosterone_effect
+      model: time_course
+      values:
+        time_to_max_effect_days:
+        - 2
+        - 4
+        note: diuretic and antikaliuretic effect depends on aldosterone being present
+      population: adults, hospital diuretic use
+      source:
+        citation: Van Meyel JJM. Clinical pharmacological studies on furosemide (Radboud University thesis, 1992), introduction
+        url: https://repository.ubn.ru.nl/bitstream/handle/2066/113073/mmubn000001_155202774.pdf
+        pmid: ''
+        evidence: Thesis introduction states spironolactone needs two to four days for maximal effectiveness, unlike triamterene/amiloride
+          that act within hours.
+      confidence: low
+      notes: Statement in an introductory paragraph of a thesis (first 40 pages read), not primary data.
+    - name: mechanism_and_clinical_role
+      model: qualitative
+      values:
+        statement: competitive aldosterone antagonism at distal tubule; Na and water excreted, K retained; counters secondary
+          aldosteronism from loop diuretic use
+      population: adults
+      source:
+        citation: ALDACTONE (spironolactone), Pfizer (US prescribing information, Clinical Pharmacology section, DailyMed
+          SPL)
+        url: https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/0fed2822-3a03-4b64-9857-c682fcd462bc.xml
+        pmid: ''
+        evidence: Label pharmacodynamics section.
+      confidence: high
+      notes: ''
+    unsourced:
+    - Volume of distribution and apparent clearance of spironolactone and canrenone
+    - Oral bioavailability of spironolactone
+    - Quantitative natriuresis or K rise per 25-100 mg dose
+    - Renal impairment effect on canrenone
+    - Population PK of canrenone in heart failure
+  eplerenone:
+    params:
+    - name: oral_bioavailability
+      value: 0.69
+      units: fraction
+      population: adults, 100 mg tablet
+      route: oral
+      source:
+        citation: Eplerenone tablets, American Health Packaging (US prescribing information, Clinical Pharmacology section,
+          DailyMed SPL)
+        url: https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/3a3047f2-0155-4a07-955f-839a312cf879.xml
+        pmid: ''
+        evidence: Absolute bioavailability is 69% after a 100 mg tablet; food does not affect absorption.
+      confidence: high
+      notes: ''
+    - name: tmax
+      value:
+      - 1.5
+      - 2
+      range:
+      - 1.5
+      - 2
+      units: h
+      population: adults
+      route: oral
+      source:
+        citation: Eplerenone tablets, American Health Packaging (US prescribing information, Clinical Pharmacology section,
+          DailyMed SPL)
+        url: https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/3a3047f2-0155-4a07-955f-839a312cf879.xml
+        pmid: ''
+        evidence: Peak plasma concentrations about 1.5-2 h after oral dosing.
+      confidence: high
+      notes: ''
+    - name: apparent_clearance
+      value: 10
+      units: L/h
+      population: adults
+      route: oral
+      source:
+        citation: Eplerenone tablets, American Health Packaging (US prescribing information, Clinical Pharmacology section,
+          DailyMed SPL)
+        url: https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/3a3047f2-0155-4a07-955f-839a312cf879.xml
+        pmid: ''
+        evidence: Apparent plasma clearance is about 10 L/h.
+      confidence: high
+      notes: CYP3A4-mediated; ketoconazole raised AUC 5.4-fold.
+    - name: volume_of_distribution_ss_apparent
+      value:
+      - 42
+      - 90
+      range:
+      - 42
+      - 90
+      units: L
+      population: adults
+      route: oral
+      source:
+        citation: Eplerenone tablets, American Health Packaging (US prescribing information, Clinical Pharmacology section,
+          DailyMed SPL)
+        url: https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/3a3047f2-0155-4a07-955f-839a312cf879.xml
+        pmid: ''
+        evidence: Apparent steady-state volume of distribution ranges 42-90 L.
+      confidence: high
+      notes: Range as printed.
+    - name: elimination_half_life
+      value:
+      - 3
+      - 6
+      range:
+      - 3
+      - 6
+      units: h
+      population: adults
+      route: oral
+      source:
+        citation: Eplerenone tablets, American Health Packaging (US prescribing information, Clinical Pharmacology section,
+          DailyMed SPL)
+        url: https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/3a3047f2-0155-4a07-955f-839a312cf879.xml
+        pmid: ''
+        evidence: Elimination half-life 3-6 h; steady state within 2 days.
+      confidence: high
+      notes: ''
+    - name: protein_binding
+      value: 0.5
+      units: fraction bound
+      population: adults
+      route: any
+      source:
+        citation: Eplerenone tablets, American Health Packaging (US prescribing information, Clinical Pharmacology section,
+          DailyMed SPL)
+        url: https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/3a3047f2-0155-4a07-955f-839a312cf879.xml
+        pmid: ''
+        evidence: About 50% bound, mainly to alpha-1 acid glycoprotein.
+      confidence: high
+      notes: ''
+    - name: fraction_excreted_unchanged
+      value: 0.05
+      units: fraction (less than)
+      population: adults
+      route: oral
+      source:
+        citation: Eplerenone tablets, American Health Packaging (US prescribing information, Clinical Pharmacology section,
+          DailyMed SPL)
+        url: https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/3a3047f2-0155-4a07-955f-839a312cf879.xml
+        pmid: ''
+        evidence: Less than 5% of a dose is recovered unchanged in urine and faeces; about 67% of radioactivity in urine and
+          32% in faeces; no active plasma metabolites.
+      confidence: high
+      notes: ''
+    - name: exposure_change_severe_renal_impairment
+      value:
+        AUC: 1.38
+        Cmax: 1.24
+      units: ratio vs controls
+      population: severe renal impairment
+      route: oral
+      source:
+        citation: Eplerenone tablets, American Health Packaging (US prescribing information, Clinical Pharmacology section,
+          DailyMed SPL)
+        url: https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/3a3047f2-0155-4a07-955f-839a312cf879.xml
+        pmid: ''
+        evidence: Steady-state AUC and Cmax were 38% and 24% higher in severe renal impairment, and 26% and 3% lower in haemodialysis.
+      confidence: high
+      notes: No correlation of eplerenone clearance with creatinine clearance.
+    - name: exposure_change_heart_failure
+      value:
+        AUC: 1.38
+        Cmax: 1.3
+      units: ratio vs matched controls
+      population: stable HF NYHA II-IV (n=8) vs controls (n=8), 50 mg
+      route: oral
+      source:
+        citation: Eplerenone tablets, American Health Packaging (US prescribing information, Clinical Pharmacology section,
+          DailyMed SPL)
+        url: https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/3a3047f2-0155-4a07-955f-839a312cf879.xml
+        pmid: ''
+        evidence: Steady-state AUC 38% and Cmax 30% higher in HF patients than matched healthy controls.
+      confidence: high
+      notes: Small n.
+    - name: exposure_change_elderly
+      value:
+        AUC: 1.45
+        Cmax: 1.22
+      units: ratio vs 18-45 y
+      population: adults 65 y or older
+      route: oral
+      source:
+        citation: Eplerenone tablets, American Health Packaging (US prescribing information, Clinical Pharmacology section,
+          DailyMed SPL)
+        url: https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/3a3047f2-0155-4a07-955f-839a312cf879.xml
+        pmid: ''
+        evidence: At steady state in older subjects Cmax was 22% and AUC 45% higher.
+      confidence: high
+      notes: ''
+    pd:
+    - name: renin_aldosterone_response
+      model: qualitative
+      values:
+        statement: sustained increases in plasma renin and serum aldosterone (loss of negative feedback), not overcoming blockade;
+          no consistent ECG effects
+      population: adults
+      source:
+        citation: Eplerenone tablets, American Health Packaging (US prescribing information, Clinical Pharmacology section,
+          DailyMed SPL)
+        url: https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/3a3047f2-0155-4a07-955f-839a312cf879.xml
+        pmid: ''
+        evidence: Label pharmacodynamics.
+      confidence: medium
+      notes: No natriuresis/K numbers in label clinical pharmacology.
+    unsourced:
+    - Natriuretic effect size and time course
+    - Serum potassium rise per dose in CKD and HF
+    - Onset of MRA effect in days (only the spironolactone thesis remark)
+  acetazolamide:
+    params:
+    - name: half_life
+      value:
+      - 3
+      - 9
+      units: h
+      population: adults
+      route: oral
+      source:
+        citation: IPCS INCHEM Poisons Information Monograph PIM 005, Acetazolamide, kinetics section (cites Dollery 1991,
+          Reynolds 1993)
+        url: https://www.inchem.org/documents/pims/pharm/acetazol.htm
+        pmid: ''
+        evidence: Monograph quotes 3-6 h (Reynolds) and 6-9 h with mean 8 h (Dollery) for plasma half-life.
+      confidence: low
+      notes: Secondary compilation with conflicting values.
+    - name: protein_binding
+      value:
+      - 0.7
+      - 0.9
+      range:
+      - 0.7
+      - 0.9
+      units: fraction bound
+      population: adults
+      route: any
+      source:
+        citation: IPCS INCHEM Poisons Information Monograph PIM 005, Acetazolamide, kinetics section (cites Dollery 1991,
+          Reynolds 1993)
+        url: https://www.inchem.org/documents/pims/pharm/acetazol.htm
+        pmid: ''
+        evidence: 70-90% bound to plasma protein; also tight binding to carbonic anhydrase in red cells and renal cortex.
+      confidence: low
+      notes: ''
+    - name: volume_of_distribution
+      value: 0.2
+      units: L/kg
+      population: adults
+      route: any
+      source:
+        citation: IPCS INCHEM Poisons Information Monograph PIM 005, Acetazolamide, kinetics section (cites Dollery 1991,
+          Reynolds 1993)
+        url: https://www.inchem.org/documents/pims/pharm/acetazol.htm
+        pmid: ''
+        evidence: Monograph states volume of distribution of 0.2 L/kg.
+      confidence: low
+      notes: ''
+    - name: fraction_excreted_unchanged_urine_24h
+      value: 0.9
+      units: fraction
+      population: adults, tablets
+      route: oral
+      source:
+        citation: IPCS INCHEM Poisons Information Monograph PIM 005, Acetazolamide, kinetics section (cites Dollery 1991,
+          Reynolds 1993)
+        url: https://www.inchem.org/documents/pims/pharm/acetazol.htm
+        pmid: ''
+        evidence: Not metabolised; 70-100% (average 90%) of a tablet dose appears in urine within 24 h; 47% within 24 h for
+          the controlled-release form.
+      confidence: low
+      notes: Elimination by tubular secretion plus passive reabsorption.
+    pd:
+    - name: mechanism_effect
+      model: qualitative
+      values:
+        statement: carbonic anhydrase inhibition causes renal bicarbonate loss carrying sodium, water and potassium; urine
+          alkalinised
+      population: adults
+      source:
+        citation: Acetazolamide tablets, PD-Rx (US prescribing information, Clinical Pharmacology section, DailyMed SPL)
+        url: https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/268db224-d5db-457c-86bc-972c9fe07917.xml
+        pmid: ''
+        evidence: Label pharmacology section.
+      confidence: high
+      notes: No quantitative natriuresis or onset in this label.
+    unsourced:
+    - Oral bioavailability
+    - Quantitative natriuresis/diuresis and bicarbonate fall per 250-500 mg or 500 mg IV
+    - Time course of effect and tolerance over days
+    - 'Effect in HF (ADVOR-type data): only titles seen, not read'
+    - Clearance numeric (L/h) and CKD adjustment
+  dapagliflozin:
+    params:
+    - name: oral_bioavailability
+      value: 0.78
+      units: fraction
+      population: adults, 10 mg
+      route: oral
+      source:
+        citation: FARXIGA (dapagliflozin), AstraZeneca (US prescribing information, Clinical Pharmacology section, DailyMed
+          SPL)
+        url: https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/72ad22ae-efe6-4cd6-a302-98aaee423d69.xml
+        pmid: ''
+        evidence: Absolute oral bioavailability after 10 mg is 78%.
+      confidence: high
+      notes: ''
+    - name: tmax
+      value: 2
+      units: h
+      population: adults, fasted (usually within)
+      route: oral
+      source:
+        citation: FARXIGA (dapagliflozin), AstraZeneca (US prescribing information, Clinical Pharmacology section, DailyMed
+          SPL)
+        url: https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/72ad22ae-efe6-4cd6-a302-98aaee423d69.xml
+        pmid: ''
+        evidence: Cmax usually reached within 2 h fasted; high-fat meal lowers Cmax up to 50% and delays tmax about 1 h without
+          changing AUC.
+      confidence: high
+      notes: Upper bound given; Chinese healthy study tmax up to 1.5 h.
+    - name: terminal_half_life
+      value: 12.9
+      units: h
+      population: adults, 10 mg single dose
+      route: oral
+      source:
+        citation: FARXIGA (dapagliflozin), AstraZeneca (US prescribing information, Clinical Pharmacology section, DailyMed
+          SPL)
+        url: https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/72ad22ae-efe6-4cd6-a302-98aaee423d69.xml
+        pmid: ''
+        evidence: Mean terminal half-life about 12.9 h.
+      confidence: high
+      notes: 'Chinese healthy volunteers: 10-12 h (Yang 2013 abstract).'
+    - name: volume_of_distribution
+      value: 118
+      units: L
+      population: adults
+      route: any
+      source:
+        citation: Kasichayanula S et al. Clinical pharmacokinetics and pharmacodynamics of dapagliflozin. Clin Pharmacokinet
+          2014;53:17-27 (abstract read)
+        url: https://pubmed.ncbi.nlm.nih.gov/24105299/
+        pmid: '24105299'
+        evidence: Mean volume of distribution 118 L (extensive extravascular).
+      confidence: medium
+      notes: Review of clinical PK.
+    - name: protein_binding
+      value: 0.91
+      units: fraction bound
+      population: adults
+      route: any
+      source:
+        citation: FARXIGA (dapagliflozin), AstraZeneca (US prescribing information, Clinical Pharmacology section, DailyMed
+          SPL)
+        url: https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/72ad22ae-efe6-4cd6-a302-98aaee423d69.xml
+        pmid: ''
+        evidence: About 91% protein bound, unchanged in renal or hepatic impairment.
+      confidence: high
+      notes: ''
+    - name: fraction_excreted_unchanged_urine
+      value: 0.02
+      units: fraction (less than)
+      population: adults
+      route: oral
+      source:
+        citation: FARXIGA (dapagliflozin), AstraZeneca (US prescribing information, Clinical Pharmacology section, DailyMed
+          SPL)
+        url: https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/72ad22ae-efe6-4cd6-a302-98aaee423d69.xml
+        pmid: ''
+        evidence: Under 2% of the dose appears as parent in urine; main metabolite is inactive 3-O-glucuronide (61% of dose),
+          formed by UGT1A9.
+      confidence: high
+      notes: 75% of radioactivity in urine, 21% faeces.
+    - name: exposure_by_renal_function
+      value:
+        mild: 1.45
+        moderate: 2.0
+        severe: 3.0
+      units: AUC ratio vs normal renal function
+      population: T2DM adults, 20 mg once daily 7 d
+      route: oral
+      source:
+        citation: FARXIGA (dapagliflozin), AstraZeneca (US prescribing information, Clinical Pharmacology section, DailyMed
+          SPL)
+        url: https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/72ad22ae-efe6-4cd6-a302-98aaee423d69.xml
+        pmid: ''
+        evidence: Geometric-mean exposure was 45%, 100% and 200% higher in mild, moderate and severe renal impairment.
+      confidence: high
+      notes: Ratios computed as 1 + stated increase (own arithmetic).
+    - name: accumulation_ratio
+      value: 1.13
+      units: fold (less than)
+      population: healthy Chinese subjects, 5 or 10 mg daily
+      route: oral
+      source:
+        citation: Yang L et al. PK/PD of single- and multiple-dose dapagliflozin in healthy Chinese subjects. Clin Ther 2013;35:1211-22
+          (abstract read)
+        url: https://pubmed.ncbi.nlm.nih.gov/23910664/
+        pmid: '23910664'
+        evidence: Accumulation after 6 daily doses was under 1.13-fold; tmax at most 1.5 h; half-life 10-12 h.
+      confidence: medium
+      notes: ''
+    pd:
+    - name: uge_vs_dose
+      model: saturating
+      values:
+        uge_g_per_day_5_or_10_mg_T2DM_12wk: 70
+        near_max_dose_mg: 20
+        return_to_baseline_after_stop_days: 3
+      population: T2DM adults
+      source:
+        citation: FARXIGA (dapagliflozin), AstraZeneca (US prescribing information, Clinical Pharmacology section, DailyMed
+          SPL)
+        url: https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/72ad22ae-efe6-4cd6-a302-98aaee423d69.xml
+        pmid: ''
+        evidence: 5 or 10 mg daily for 12 weeks gave about 70 g/day of urinary glucose; near-maximal at 20 mg; excretion approaches
+          baseline about 3 days after stopping 10 mg.
+      confidence: high
+      notes: UGE depends on filtered glucose load (plasma glucose x GFR); smaller in healthy people (Kasichayanula 2014 review).
+    - name: uge_vs_egfr
+      model: table
+      values:
+        UGE_reduction_vs_normal_renal_function:
+          mild: 0.42
+          moderate: 0.8
+          severe: 0.9
+        renal_glucose_clearance_reduction_steady_state_BJCP2013:
+          mild: 0.42
+          moderate: 0.83
+          severe: 0.84
+      population: T2DM patients with renal impairment
+      source:
+        citation: FARXIGA (dapagliflozin), AstraZeneca (US prescribing information, Clinical Pharmacology section, DailyMed
+          SPL)
+        url: https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/72ad22ae-efe6-4cd6-a302-98aaee423d69.xml
+        pmid: ''
+        evidence: 24 h UGE at steady state was 42%, 80% and 90% lower in mild, moderate and severe impairment; BJCP study
+          found renal glucose clearance 42%, 83% and 84% lower.
+      confidence: high
+      notes: Two independent presentations of the same finding, consistent.
+    - name: early_natriuresis_first_dose_healthy
+      model: table
+      values:
+        dapagliflozin_10mg_first_dose_dNa_mmol_per_day: 22
+        bumetanide_1mg_first_dose_dNa_mmol_per_day: 74
+        both_first_dose: 80
+        dapagliflozin_after_1wk_bumetanide: 64
+        bumetanide_after_1wk_dapagliflozin: 101
+      population: 42 healthy adults on about 110 mmol/day Na diet
+      source:
+        citation: Wilcox CS et al. Interaction between dapagliflozin and bumetanide in normal human subjects. J Am Heart Assoc
+          2018;7:e007046 (abstract read)
+        url: https://pubmed.ncbi.nlm.nih.gov/29440005/
+        pmid: '29440005'
+        evidence: First dapagliflozin dose raised Na excretion modestly by 22 +/- 6 mmol/day versus 74 +/- 7 with bumetanide;
+          first-dose effects were not additive; added after a week of the other drug, effect was larger.
+      confidence: high
+      notes: Spread as printed (type not stated). Anchors the size of the early natriuresis in healthy salt-replete adults.
+    unsourced:
+    - Dapagliflozin urine volume rise day 1 vs day 5 (empagliflozin has it; dapagliflozin label table not extracted)
+    - Natriuresis in HF/CKD patients with numbers
+    - Population PK clearance L/h
+    - UGE Emax/ED50 as a formal exposure-response
+  empagliflozin:
+    params:
+    - name: tmax
+      value: 1.5
+      units: h
+      population: adults
+      route: oral
+      source:
+        citation: JARDIANCE (empagliflozin), Boehringer Ingelheim (US prescribing information, Clinical Pharmacology section,
+          DailyMed SPL)
+        url: https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/faf3dd6a-9cd0-39c2-0d2e-232cb3f67565.xml
+        pmid: ''
+        evidence: Peak plasma concentration at 1.5 h post-dose; high-fat meal lowers AUC about 16% and Cmax about 37%.
+      confidence: high
+      notes: ''
+    - name: terminal_half_life
+      value: 12.4
+      units: h
+      population: T2DM and healthy, population PK
+      route: oral
+      source:
+        citation: JARDIANCE (empagliflozin), Boehringer Ingelheim (US prescribing information, Clinical Pharmacology section,
+          DailyMed SPL)
+        url: https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/faf3dd6a-9cd0-39c2-0d2e-232cb3f67565.xml
+        pmid: ''
+        evidence: Apparent terminal half-life 12.4 h from population PK.
+      confidence: high
+      notes: Accumulation up to 22% at steady state.
+    - name: apparent_oral_clearance
+      value: 10.6
+      units: L/h
+      population: population PK
+      route: oral
+      source:
+        citation: JARDIANCE (empagliflozin), Boehringer Ingelheim (US prescribing information, Clinical Pharmacology section,
+          DailyMed SPL)
+        url: https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/faf3dd6a-9cd0-39c2-0d2e-232cb3f67565.xml
+        pmid: ''
+        evidence: Apparent oral clearance 10.6 L/h.
+      confidence: high
+      notes: ''
+    - name: volume_of_distribution_ss_apparent
+      value: 73.8
+      units: L
+      population: population PK
+      route: oral
+      source:
+        citation: JARDIANCE (empagliflozin), Boehringer Ingelheim (US prescribing information, Clinical Pharmacology section,
+          DailyMed SPL)
+        url: https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/faf3dd6a-9cd0-39c2-0d2e-232cb3f67565.xml
+        pmid: ''
+        evidence: Apparent steady-state volume of distribution 73.8 L.
+      confidence: high
+      notes: ''
+    - name: protein_binding
+      value: 0.862
+      units: fraction bound
+      population: healthy
+      route: any
+      source:
+        citation: JARDIANCE (empagliflozin), Boehringer Ingelheim (US prescribing information, Clinical Pharmacology section,
+          DailyMed SPL)
+        url: https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/faf3dd6a-9cd0-39c2-0d2e-232cb3f67565.xml
+        pmid: ''
+        evidence: Plasma protein binding 86.2%; red-cell partitioning 36.8%.
+      confidence: high
+      notes: ''
+    - name: fraction_excreted_urine
+      value: 0.544
+      units: fraction of radioactivity
+      population: healthy, oral 14C
+      route: oral
+      source:
+        citation: JARDIANCE (empagliflozin), Boehringer Ingelheim (US prescribing information, Clinical Pharmacology section,
+          DailyMed SPL)
+        url: https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/faf3dd6a-9cd0-39c2-0d2e-232cb3f67565.xml
+        pmid: ''
+        evidence: 54.4% of radioactivity in urine and 41.2% in faeces; about half of urinary radioactivity was parent, giving
+          roughly 27% of dose unchanged in urine (own arithmetic, 0.544/2).
+      confidence: medium
+      notes: Arithmetic is approximate because 'about half' is not exact.
+    - name: steady_state_exposure_10_25mg
+      value:
+        AUC_10mg_nmol_h_L: 1870
+        Cmax_10mg_nmol_L: 259
+        AUC_25mg_nmol_h_L: 4740
+        Cmax_25mg_nmol_L: 687
+      units: mixed
+      population: healthy and T2DM
+      route: oral
+      source:
+        citation: JARDIANCE (empagliflozin), Boehringer Ingelheim (US prescribing information, Clinical Pharmacology section,
+          DailyMed SPL)
+        url: https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/faf3dd6a-9cd0-39c2-0d2e-232cb3f67565.xml
+        pmid: ''
+        evidence: 'Steady-state mean AUC/Cmax: 1,870 nmol.h/L and 259 nmol/L at 10 mg; 4,740 nmol.h/L and 687 nmol/L at 25
+          mg.'
+      confidence: high
+      notes: ''
+    - name: exposure_by_renal_function_auc_increase
+      value:
+        mild: 0.18
+        moderate: 0.2
+        severe: 0.66
+        dialysis_ESRD: 0.48
+      units: fractional AUC increase
+      population: adults with T2DM, 50 mg single dose (Macha) ; label states same figures
+      route: oral
+      source:
+        citation: Macha S et al. PK, PD and safety of empagliflozin in subjects with renal impairment. Diabetes Obes Metab
+          2014;16:215-22 (abstract read)
+        url: https://pubmed.ncbi.nlm.nih.gov/23859488/
+        pmid: '23859488'
+        evidence: AUC rose about 18, 20, 66 and 48% in mild, moderate, severe and ESRD relative to healthy.
+      confidence: high
+      notes: 'Japanese T2DM study (25 mg): AUC ratios 128.8%, 143.8%, 152.3% for mild, moderate, severe; differences in study
+        design.'
+    pd:
+    - name: uge_at_steady_state
+      model: table
+      values:
+        10_mg_g_per_day: 64
+        25_mg_g_per_day: 78
+        return_to_baseline_after_single_dose_days: 3
+      population: T2DM, 4 weeks daily
+      source:
+        citation: JARDIANCE (empagliflozin), Boehringer Ingelheim (US prescribing information, Clinical Pharmacology section,
+          DailyMed SPL)
+        url: https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/faf3dd6a-9cd0-39c2-0d2e-232cb3f67565.xml
+        pmid: ''
+        evidence: UGE averaged about 64 g/day at 10 mg and 78 g/day at 25 mg after 4 weeks; after single doses in healthy
+          subjects UGE nears baseline in about 3 days.
+      confidence: high
+      notes: ''
+    - name: urine_volume_early
+      model: time_course
+      values:
+        day1_increase_mL_24h: 341
+        day5_increase_mL_24h: 135
+        dose_mg: 25
+      population: 5-day study, once daily 25 mg
+      source:
+        citation: JARDIANCE (empagliflozin), Boehringer Ingelheim (US prescribing information, Clinical Pharmacology section,
+          DailyMed SPL)
+        url: https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/faf3dd6a-9cd0-39c2-0d2e-232cb3f67565.xml
+        pmid: ''
+        evidence: Mean 24 h urine volume rose 341 mL on day 1 and 135 mL on day 5.
+      confidence: high
+      notes: Shows adaptation of osmotic diuresis within days (population not stated in the label; presumably T2DM).
+    - name: uge_vs_egfr
+      model: table
+      values:
+        change_from_baseline_UGE_g_25mg_single_dose:
+          normal: 75.0
+          mild: 62.6
+          moderate: 57.9
+          severe: 23.7
+      population: 32 Japanese T2DM patients (n=8 per group)
+      source:
+        citation: Sarashina A et al. Effect of renal impairment on PK, PD and safety of empagliflozin in Japanese patients
+          with T2DM. Clin Ther 2014;36:1606-15 (abstract read)
+        url: https://pubmed.ncbi.nlm.nih.gov/25199997/
+        pmid: '25199997'
+        evidence: Single 25 mg dose; UGE change from baseline was 75.0, 62.6, 57.9 and 23.7 g for normal, mild, moderate,
+          severe impairment (SE 4.8-5.8).
+      confidence: high
+      notes: Window for UGE collection not in abstract (likely 24 h). UGE correlated with eGFR.
+    unsourced:
+    - Empagliflozin natriuresis (mmol/day) in first days
+    - Empagliflozin in HF/CKD without diabetes (UGE in non-diabetic CKD)
+    - Formal UGE exposure-response Emax model
+  potassium_chloride:
+    params:
+    - name: serum_k_rise_per_20mEq_iv
+      value: 0.2
+      units: mEq/L
+      population: ICU adults with mild hypokalaemia (K 3.0-3.5), cumulative IV dose 20 mEq
+      route: iv
+      source:
+        citation: Frenkel A et al. Estimation of potassium changes following potassium supplements in hypokalemic critically
+          ill adult patients (2021, MDPI open access; full text read on PMC)
+        url: https://pmc.ncbi.nlm.nih.gov/articles/PMC8125284/
+        pmid: '34063164'
+        evidence: In mild hypokalaemia the mean rise was 0.2 mEq/L for 20 mEq, 0.3 for 40 mEq and 0.4 for 60 mEq; the rise
+          fell back to 0.4 at 80 mEq.
+      confidence: medium
+      notes: Retrospective ICU cohort; rise measured between routine samples so timing varies. The paper cites Kruse 1990
+        as 0.25 mEq/L per 20 mEq in 495 ICU patients (second-hand).
+    - name: serum_k_rise_per_20mEq_iv_model
+      value: 0.22
+      range:
+      - 0.11
+      - 0.32
+      units: mEq/L
+      population: ICU adults with hypokalaemia (mixed model intercept, 20 mEq reference)
+      route: iv
+      source:
+        citation: Frenkel A et al. Estimation of potassium changes following potassium supplements in hypokalemic critically
+          ill adult patients (2021, MDPI open access; full text read on PMC)
+        url: https://pmc.ncbi.nlm.nih.gov/articles/PMC8125284/
+        pmid: '34063164'
+        evidence: Linear mixed model intercept 0.22 mEq/L (CI 0.11-0.32) for 20 mEq; extra +0.15 for 40 mEq, +0.16 for 60
+          and 80 mEq; moderate hypokalaemia +0.20.
+      confidence: medium
+      notes: Marginal gains with larger doses indicate shifting into cells and renal loss; baseline K matters.
+    - name: oral_er_absorption_and_renal_excretion_time_course
+      value:
+        urinary_K_rise_first_seen_h: 1
+        peak_h: 4
+        extends_to_h: 8
+      units: h
+      population: healthy adults, ER tablet
+      route: oral
+      source:
+        citation: KLOR-CON (potassium chloride ER), Upsher-Smith (US prescribing information, Clinical Pharmacology section,
+          DailyMed SPL)
+        url: https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/4340c3f2-ecf8-44cd-9b69-217f543e24e2.xml
+        pmid: ''
+        evidence: Urinary potassium excretion first increases about 1 h after the ER tablet, peaks near 4 h and extends to
+          about 8 h; the potassium is absorbed completely before leaving the small intestine.
+      confidence: medium
+      notes: Label says extent of absorption is similar to solution; mean steady-state plasma K cannot be told from control.
+    - name: physiology_reference
+      value:
+        plasma_K_mEq_L:
+        - 3.5
+        - 5.0
+        intracellular_K_mEq_L:
+        - 150
+        - 160
+        dietary_intake_mEq_day:
+        - 50
+        - 100
+      units: mEq
+      population: adults
+      route: any
+      source:
+        citation: KLOR-CON (potassium chloride ER), Upsher-Smith (US prescribing information, Clinical Pharmacology section,
+          DailyMed SPL)
+        url: https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/4340c3f2-ecf8-44cd-9b69-217f543e24e2.xml
+        pmid: ''
+        evidence: Label gives normal adult plasma potassium 3.5-5 mEq/L, intracellular 150-160 mEq/L, usual dietary intake
+          50-100 mEq/day.
+      confidence: high
+      notes: ''
+    pd:
+    - name: dose_response_serum_k_iv
+      model: table
+      values:
+        20_mEq: 0.2
+        40_mEq: 0.3
+        60_mEq: 0.4
+        80_mEq: 0.4
+        units: mean rise mEq/L, mild hypokalaemia
+      population: ICU adults, hypokalaemia
+      source:
+        citation: Frenkel A et al. Estimation of potassium changes following potassium supplements in hypokalemic critically
+          ill adult patients (2021, MDPI open access; full text read on PMC)
+        url: https://pmc.ncbi.nlm.nih.gov/articles/PMC8125284/
+        pmid: '34063164'
+        evidence: Mean increase in serum K proportional to dose up to 60 mEq (trend p=0.012) then plateau at 80 mEq.
+      confidence: medium
+      notes: Observational; moderate hypokalaemia showed no clear trend.
+    unsourced:
+    - Oral KCl dose-response in ward patients with Kruse/Sterns primary numbers (second-hand only)
+    - Time to peak serum K after IV and oral doses
+    - Effect of concomitant loop diuretic and insulin on rise
+    - Renal K handling parameters
+  magnesium_sulfate_iv:
+    params:
+    - name: population_clearance
+      value: 1.38
+      units: L/h
+      population: 109 pregnant women with pre-eclampsia, 4 g IV over 30 min then 1 g/h
+      route: iv
+      source:
+        citation: da Costa TX et al. Population pharmacokinetics of magnesium sulfate in preeclampsia, 2020 (full text read
+          on PMC)
+        url: https://pmc.ncbi.nlm.nih.gov/articles/PMC7419390/
+        pmid: '32642964'
+        evidence: 'One-compartment model: CL 1.38 L/h, V 13.3 L, baseline Mg 0.77 mmol/L; creatinine reduces CL (-0.0814 per
+          mg/dL) and weight raises V.'
+      confidence: medium
+      notes: Pregnancy population with different renal function; extrapolate to cardiology ward adults with caution.
+    - name: population_volume
+      value: 13.3
+      units: L
+      population: same
+      route: iv
+      source:
+        citation: da Costa TX et al. Population pharmacokinetics of magnesium sulfate in preeclampsia, 2020 (full text read
+          on PMC)
+        url: https://pmc.ncbi.nlm.nih.gov/articles/PMC7419390/
+        pmid: '32642964'
+        evidence: See above.
+      confidence: medium
+      notes: Implied half-life about 6.7 h (own arithmetic 0.693 x 13.3 / 1.38).
+    - name: steady_state_serum_mg_zuspan
+      value:
+      - 1.0
+      - 2.0
+      range:
+      - 1.0
+      - 2.0
+      units: mmol/L
+      population: same
+      route: iv
+      source:
+        citation: da Costa TX et al. Population pharmacokinetics of magnesium sulfate in preeclampsia, 2020 (full text read
+          on PMC)
+        url: https://pmc.ncbi.nlm.nih.gov/articles/PMC7419390/
+        pmid: '32642964'
+        evidence: On the Zuspan regimen magnesium reached steady state after about 2 h at 1-2 mmol/L (2.43-4.9 mg/dL).
+      confidence: medium
+      notes: ''
+    - name: protein_binding
+      value: 0.3
+      units: fraction bound to albumin
+      population: adults
+      route: iv
+      source:
+        citation: Magnesium sulfate injection, Baxter (US prescribing information, Clinical Pharmacology section, DailyMed
+          SPL)
+        url: https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/ea05b8f9-6e11-45c3-824a-4a78818019df.xml
+        pmid: ''
+        evidence: About 30% of magnesium is albumin bound; only 1-2% of body magnesium is extracellular.
+      confidence: high
+      notes: ''
+    - name: renal_elimination
+      value: excreted only by kidney, rate proportional to serum concentration and GFR
+      units: qualitative
+      population: adults
+      route: iv
+      source:
+        citation: Magnesium sulfate injection, Baxter (US prescribing information, Clinical Pharmacology section, DailyMed
+          SPL)
+        url: https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/ea05b8f9-6e11-45c3-824a-4a78818019df.xml
+        pmid: ''
+        evidence: Label states solely renal excretion proportional to concentration and GFR; severe renal insufficiency needs
+          lower dose.
+      confidence: high
+      notes: ''
+    - name: normal_range_and_effect_levels
+      value:
+        normal_mEq_L:
+        - 1.3
+        - 2.1
+        reflexes_lost_approx_mEq_L: 10
+        reflexes_decrease_above_mEq_L: 4
+        anticonvulsant_range_mEq_L:
+        - 2.5
+        - 7.5
+      units: mEq/L
+      population: adults
+      route: iv
+      source:
+        citation: Magnesium sulfate injection, Baxter (US prescribing information, Clinical Pharmacology section, DailyMed
+          SPL)
+        url: https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/ea05b8f9-6e11-45c3-824a-4a78818019df.xml
+        pmid: ''
+        evidence: 'Label: normal 1.3-2.1 mEq/L; deep tendon reflexes diminish above 4 and vanish near 10; effective anticonvulsant
+          level 2.5-7.5; respiratory paralysis near 10.'
+      confidence: high
+      notes: Useful toxicity thresholds for a simulator.
+    - name: iv_onset_duration
+      value:
+        onset: immediate
+        duration_min: 30
+      units: min
+      population: adults, anticonvulsant effect
+      route: iv
+      source:
+        citation: Magnesium sulfate injection, Baxter (US prescribing information, Clinical Pharmacology section, DailyMed
+          SPL)
+        url: https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/ea05b8f9-6e11-45c3-824a-4a78818019df.xml
+        pmid: ''
+        evidence: IV onset is immediate and effect lasts about 30 minutes.
+      confidence: high
+      notes: ''
+    pd: []
+    unsourced:
+    - Serum Mg rise per 2 g IV bolus in hypomagnesaemic adults and its time course
+    - Urinary loss fraction after bolus
+    - Effect of loop diuretics on Mg
+    - A review table of Mg PK in adults without pregnancy (a pre-eclampsia review was found but its text was not retrieved)
+  calcium_gluconate_iv:
+    params:
+    - name: population_pk_central_volume
+      value: 10.9
+      range:
+      - 9.3
+      - 12.6
+      units: L
+      population: 70 parturients, serum ionized Ca after 10-min IV infusion
+      route: iv
+      source:
+        citation: Ansari JR et al. Bioequivalence and pharmacokinetics of intravenous calcium during cesarean delivery. Anesthesiology
+          2025;142:121-31 (abstract read)
+        url: https://pubmed.ncbi.nlm.nih.gov/39361822/
+        pmid: '39361822'
+        evidence: 'Two-compartment model: systemic CL 0.18 L/min, distributional CL 1.25 L/min, central volume 10.9 L, peripheral
+          volume 16.5 L.'
+      confidence: medium
+      notes: Peripartum women; ionized-calcium PK over only the first hour. 95% CI for CL 0.07-0.27 L/min.
+    - name: systemic_clearance
+      value: 0.18
+      range:
+      - 0.07
+      - 0.27
+      units: L/min
+      population: same
+      route: iv
+      source:
+        citation: Ansari JR et al. Bioequivalence and pharmacokinetics of intravenous calcium during cesarean delivery. Anesthesiology
+          2025;142:121-31 (abstract read)
+        url: https://pubmed.ncbi.nlm.nih.gov/39361822/
+        pmid: '39361822'
+        evidence: See above.
+      confidence: medium
+      notes: ''
+    - name: distributional_clearance
+      value: 1.25
+      range:
+      - 1.03
+      - 1.56
+      units: L/min
+      population: same
+      route: iv
+      source:
+        citation: Ansari JR et al. Bioequivalence and pharmacokinetics of intravenous calcium during cesarean delivery. Anesthesiology
+          2025;142:121-31 (abstract read)
+        url: https://pubmed.ncbi.nlm.nih.gov/39361822/
+        pmid: '39361822'
+        evidence: See above.
+      confidence: medium
+      notes: ''
+    - name: peripheral_volume
+      value: 16.5
+      range:
+      - 12.5
+      - 24.7
+      units: L
+      population: same
+      route: iv
+      source:
+        citation: Ansari JR et al. Bioequivalence and pharmacokinetics of intravenous calcium during cesarean delivery. Anesthesiology
+          2025;142:121-31 (abstract read)
+        url: https://pubmed.ncbi.nlm.nih.gov/39361822/
+        pmid: '39361822'
+        evidence: See above.
+      confidence: medium
+      notes: ''
+    - name: gluconate_to_chloride_dose_ratio
+      value: 3.11
+      range:
+      - 2.77
+      - 3.48
+      units: ratio
+      population: same
+      route: iv
+      source:
+        citation: Ansari JR et al. Bioequivalence and pharmacokinetics of intravenous calcium during cesarean delivery. Anesthesiology
+          2025;142:121-31 (abstract read)
+        url: https://pubmed.ncbi.nlm.nih.gov/39361822/
+        pmid: '39361822'
+        evidence: Calcium gluconate dose to equal calcium chloride was 3.11 times (CI 2.77-3.48); once adjusted the time courses
+          were identical.
+      confidence: medium
+      notes: ''
+    - name: bioavailability_iv
+      value: 1.0
+      units: fraction
+      population: adults
+      route: iv
+      source:
+        citation: Calcium gluconate injection, Henry Schein (US prescribing information, Clinical Pharmacology section, DailyMed
+          SPL)
+        url: https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/3cbf6bf7-2415-4435-b3df-41855514a05d.xml
+        pmid: ''
+        evidence: 'Label: 100% bioavailable after IV injection; ionised calcium released directly.'
+      confidence: high
+      notes: ''
+    - name: distribution_fractions
+      value:
+        ionized: 0.5
+        protein_bound: 0.4
+        complexed:
+        - 0.08
+        - 0.1
+      units: fraction of total serum Ca
+      population: adults
+      route: any
+      source:
+        citation: Calcium gluconate injection, Henry Schein (US prescribing information, Clinical Pharmacology section, DailyMed
+          SPL)
+        url: https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/3cbf6bf7-2415-4435-b3df-41855514a05d.xml
+        pmid: ''
+        evidence: About 50% of serum calcium is ionised, 40% protein bound, and 8-10% complexed; 99% of body calcium is in
+          bone.
+      confidence: high
+      notes: ''
+    pd:
+    - name: ionized_ca_peak_and_decay_after_1g_cacl2_equivalent
+      model: time_course
+      values:
+        peak_rise_mM: 0.39
+        peak_rise_ci_mM:
+        - 0.38
+        - 0.42
+        half_time_min_from_infusion_start: 29
+        half_time_ci_min:
+        - 23
+        - 40
+        infusion_min: 10
+        gluconate_equivalent_dose_g: about 3.1 g (ratio 3.11)
+      population: parturients
+      source:
+        citation: Ansari JR et al. Bioequivalence and pharmacokinetics of intravenous calcium during cesarean delivery. Anesthesiology
+          2025;142:121-31 (abstract read)
+        url: https://pubmed.ncbi.nlm.nih.gov/39361822/
+        pmid: '39361822'
+        evidence: A 1 g calcium chloride infusion over 10 min raised ionised Ca by about 0.39 mM at peak; the increase halved
+          in about 29 min from the start of infusion.
+      confidence: medium
+      notes: Pregnant women with normal baseline Ca; hyperkalaemia membrane-stabilisation effect size not given.
+    unsourced:
+    - Duration of ECG-protective effect in hyperkalaemia
+    - Effect in hypocalcaemic or CKD patients
+    - Urinary calcium excretion magnitude after IV gluconate (label says significant increase, no number)
+  insulin_regular_iv:
+    params:
+    - name: half_life_iv
+      value:
+        at_0.1_U_per_kg: 0.33
+        at_0.2_U_per_kg: 1.0
+      units: h
+      population: healthy adults
+      route: iv
+      source:
+        citation: HUMULIN R (human regular insulin), Eli Lilly (US prescribing information, Clinical Pharmacology section,
+          DailyMed SPL)
+        url: https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/b519bd83-038c-4ec5-a231-a51ec5cc291f.xml
+        pmid: ''
+        evidence: 'Label: mean IV half-life about 20 min at 0.1 U/kg and about 1 h at 0.2 U/kg (dose-dependent).'
+      confidence: high
+      notes: Nonlinear clearance; liver is the main clearing organ, with kidney, muscle and fat.
+    - name: volume_of_distribution_iv
+      value:
+      - 0.32
+      - 0.67
+      range:
+      - 0.32
+      - 0.67
+      units: L/kg
+      population: adults, 0.1 or 0.2 U/kg IV
+      route: iv
+      source:
+        citation: HUMULIN R (human regular insulin), Eli Lilly (US prescribing information, Clinical Pharmacology section,
+          DailyMed SPL)
+        url: https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/b519bd83-038c-4ec5-a231-a51ec5cc291f.xml
+        pmid: ''
+        evidence: Mean volume of distribution 0.32-0.67 L/kg.
+      confidence: high
+      notes: ''
+    - name: iv_onset_and_duration_of_glucose_lowering
+      value:
+        onset_min:
+        - 10
+        - 15
+        median_end_h: 4
+        end_range_h:
+        - 2
+        - 6
+      units: mixed
+      population: adults, 0.1-0.2 U/kg IV
+      route: iv
+      source:
+        citation: HUMULIN R (human regular insulin), Eli Lilly (US prescribing information, Clinical Pharmacology section,
+          DailyMed SPL)
+        url: https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/b519bd83-038c-4ec5-a231-a51ec5cc291f.xml
+        pmid: ''
+        evidence: IV effect begins at about 10-15 min and ends at a median of about 4 h (range 2-6).
+      confidence: high
+      notes: Glucose effect, not potassium effect.
+    - name: sc_bioavailability
+      value:
+      - 0.48
+      - 0.89
+      units: fraction
+      population: adults, 0.1-0.3 U/kg SC
+      route: sc
+      source:
+        citation: HUMULIN R (human regular insulin), Eli Lilly (US prescribing information, Clinical Pharmacology section,
+          DailyMed SPL)
+        url: https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/b519bd83-038c-4ec5-a231-a51ec5cc291f.xml
+        pmid: ''
+        evidence: Absolute SC bioavailability 48-89%; SC half-life median 1.5 h; SC effect onset about 30 min, peak about
+          3 h.
+      confidence: medium
+      notes: Included for the SC route only.
+    pd:
+    - name: serum_k_fall_vs_regimen
+      model: table
+      values:
+        10U_bolus_60min_mmol_L: 0.78
+        10U_bolus_sd: 0.25
+        20U_over_60min_infusion_mmol_L: 0.79
+        20U_sd: 0.25
+        10U_infusion_mmol_L: 0.39
+        10U_infusion_sd: 0.09
+        hypoglycaemia_incidence: almost one fifth
+      population: hyperkalaemia, pooled from 11 studies
+      source:
+        citation: 'Harel Z, Kamel KS. Optimal dose and method of administration of intravenous insulin in the management of
+          emergency hyperkalemia: a systematic review. PLoS One 2016;11:e0154963 (abstract read)'
+        url: https://pubmed.ncbi.nlm.nih.gov/27148740/
+        pmid: '27148740'
+        evidence: Mean K fall at 60 min was 0.78 +/- 0.25 mmol/L after 10 U bolus, 0.79 after 20 U over 60 min, and 0.39 after
+          10 U infusion; no significant differences between regimens.
+      confidence: medium
+      notes: Many studies biased; includes dialysis patients.
+    - name: reduced_vs_conventional_dose
+      model: table
+      values:
+        5U_vs_10U_difference_in_K_fall_mmol_L: -0.096
+        K_above_6_subgroup_difference_mmol_L: -0.238
+      population: 401 administrations in an inpatient cohort
+      source:
+        citation: Garcia J et al. Reduced versus conventional dose insulin for hyperkalemia treatment. J Pharm Pract 2020;33:262-6
+          (abstract read)
+        url: https://pubmed.ncbi.nlm.nih.gov/30189765/
+        pmid: '30189765'
+        evidence: No overall difference in K fall between 5 U and 10 U (-0.096, ns); in K above 6, the 5 U arm lowered K by
+          0.238 mmol/L less (p=0.018).
+      confidence: medium
+      notes: Retrospective.
+    - name: insulin_glucose_vs_albuterol_vs_combo_hd
+      model: table
+      values:
+        insulin_glucose_fall_mmol_L: 0.65
+        albuterol_fall_mmol_L: 0.66
+        combined_fall_mmol_L: 1.21
+        plasma_glucose_1h_after_insulin_mmol_L: 2.8
+        patients_glucose_below_3: 9 of 12
+      population: 12 maintenance haemodialysis patients with chronic hyperkalaemia
+      source:
+        citation: Allon M, Copkney C. Albuterol and insulin for treatment of hyperkalemia in hemodialysis patients. Kidney
+          Int 1990;38:869-72 (abstract read)
+        url: https://pubmed.ncbi.nlm.nih.gov/2266671/
+        pmid: '2266671'
+        evidence: Insulin+glucose and nebulised albuterol each lowered plasma K by about 0.65 mmol/L, the combination by 1.21
+          +/- 0.19 mmol/L; glucose fell to 2.8 mmol/L at 1 h after insulin, below 3 in 9 of 12.
+      confidence: high
+      notes: Doses and time of nadir not in abstract. HD patients; effect in non-ESRD may differ.
+    unsourced:
+    - Time to K nadir after IV insulin (min) and duration of K effect (h)
+    - Insulin PK in patients with CKD (clearance falls)
+    - Dextrose dose-response and hypoglycaemia risk model by weight/eGFR
+    - Dose-response of K fall to insulin units per kg
+  salbutamol_nebulised:
+    params:
+    - name: systemic_absorption_fraction
+      value: 0.2
+      units: fraction (less than)
+      population: asthmatic patients, nebulised/IPPB
+      route: neb
+      source:
+        citation: Albuterol sulfate inhalation solution, RiteDose (US prescribing information, Clinical Pharmacology section,
+          DailyMed SPL)
+        url: https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/d4c532be-1f41-60d3-e053-2995a90a98be.xml
+        pmid: ''
+        evidence: Less than 20% of a nebulised dose is absorbed systemically; the rest stays in apparatus or is exhaled.
+      confidence: high
+      notes: ''
+    - name: cmax_after_3mg_neb
+      value: 2.1
+      range:
+      - 1.4
+      - 3.2
+      units: ng/mL
+      population: adults
+      route: neb
+      source:
+        citation: Albuterol sulfate inhalation solution, RiteDose (US prescribing information, Clinical Pharmacology section,
+          DailyMed SPL)
+        url: https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/d4c532be-1f41-60d3-e053-2995a90a98be.xml
+        pmid: ''
+        evidence: After 3 mg nebulised, mean maximum plasma level at 0.5 h was 2.1 ng/mL (range 1.4-3.2).
+      confidence: high
+      notes: ''
+    - name: oral_elimination_half_life
+      value:
+      - 5
+      - 6
+      range:
+      - 5
+      - 6
+      units: h
+      population: adults after 4 mg oral
+      route: oral
+      source:
+        citation: Albuterol sulfate inhalation solution, RiteDose (US prescribing information, Clinical Pharmacology section,
+          DailyMed SPL)
+        url: https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/d4c532be-1f41-60d3-e053-2995a90a98be.xml
+        pmid: ''
+        evidence: Elimination half-life is 5-6 h after oral dosing.
+      confidence: medium
+      notes: ''
+    pd:
+    - name: serum_k_fall_vs_dose
+      model: table
+      values:
+        10_mg_neb_max_fall_mmol_L: 0.62
+        10_mg_se: 0.09
+        20_mg_neb_max_fall_mmol_L: 0.98
+        20_mg_se: 0.14
+        onset_min: 30
+        observation_h: 2
+        saline_effect: none
+      population: 10 haemodialysis patients with chronic hyperkalaemia, double-blind crossover
+      source:
+        citation: Allon M, Dunlay R, Copkney C. Nebulized albuterol for acute hyperkalemia in patients on hemodialysis. Ann
+          Intern Med 1989;110:426-9 (abstract read)
+        url: https://pubmed.ncbi.nlm.nih.gov/2919849/
+        pmid: '2919849'
+        evidence: Nebulised albuterol 10 mg and 20 mg lowered plasma K by up to 0.62 +/- 0.09 and 0.98 +/- 0.14 mmol/L; fall
+          visible by 30 min and sustained at least 2 h; saline had no effect.
+      confidence: high
+      notes: SE as printed. Observation limited to 2 h so duration beyond 2 h unknown.
+    - name: combination_with_insulin
+      model: table
+      values:
+        combined_fall_mmol_L: 1.21
+        albuterol_alone_fall_mmol_L: 0.66
+      population: 12 HD patients
+      source:
+        citation: Allon M, Copkney C. Albuterol and insulin for treatment of hyperkalemia in hemodialysis patients. Kidney
+          Int 1990;38:869-72 (abstract read)
+        url: https://pubmed.ncbi.nlm.nih.gov/2266671/
+        pmid: '2266671'
+        evidence: Effects of albuterol and insulin-glucose are additive (1.21 mmol/L together); albuterol raised glucose and
+          blunted insulin-induced hypoglycaemia.
+      confidence: high
+      notes: Doses not stated in the abstract.
+    unsourced:
+    - Time of K nadir and recurrence time
+    - Response in non-dialysis AKI/CKD ward patients
+    - Nonresponder fraction
+    - Heart-rate/tachycardia effect size with 10-20 mg
+  sodium_zirconium_cyclosilicate:
+    params:
+    - name: systemic_absorption
+      value: none detected
+      units: qualitative
+      population: hyperkalaemic patients
+      route: oral
+      source:
+        citation: LOKELMA (sodium zirconium cyclosilicate), AstraZeneca (US prescribing information, Clinical Pharmacology
+          section, DailyMed SPL)
+        url: https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/90bf8e28-748d-4e4b-a19f-9cf483370eff.xml
+        pmid: ''
+        evidence: Zirconium levels in urine and blood were similar in treated and untreated patients; rat mass-balance showed
+          faecal recovery only.
+      confidence: high
+      notes: ''
+    - name: bicarbonate_rise
+      value:
+        5g_daily: 1.1
+        10g_daily: 2.3
+        15g_daily: 2.6
+        placebo: 0.6
+      units: mmol/L
+      population: patients
+      route: oral
+      source:
+        citation: LOKELMA (sodium zirconium cyclosilicate), AstraZeneca (US prescribing information, Clinical Pharmacology
+          section, DailyMed SPL)
+        url: https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/90bf8e28-748d-4e4b-a19f-9cf483370eff.xml
+        pmid: ''
+        evidence: Dose-dependent serum bicarbonate increase of 1.1, 2.3, 2.6 mmol/L at 5, 10, 15 g daily versus 0.6 on placebo.
+      confidence: high
+      notes: ''
+    pd:
+    - name: k_change_at_48h_by_dose
+      model: table
+      values:
+        placebo: -0.2
+        1.25g_TID: -0.3
+        2.5g_TID: -0.5
+        5g_TID: -0.5
+        10g_TID: -0.7
+        baseline_K_above_5.5:
+          placebo: -0.4
+          1.25g: -0.3
+          2.5g: -0.6
+          5g: -0.9
+          10g: -1.1
+        units: mEq/L
+      population: 753 patients, baseline K 5-6.5 (mean 5.3)
+      source:
+        citation: LOKELMA (sodium zirconium cyclosilicate), AstraZeneca (US prescribing information, Clinical Pharmacology
+          section, DailyMed SPL)
+        url: https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/90bf8e28-748d-4e4b-a19f-9cf483370eff.xml
+        pmid: ''
+        evidence: 'Label Table 1: change in serum K to 48 h by dose given three times daily with meals; larger falls with
+          higher baseline.'
+      confidence: high
+      notes: Confidence intervals in label about +/-0.1 mEq/L.
+    - name: harmonize_acute_phase
+      model: time_course
+      values:
+        baseline_K_mEq_L: 5.6
+        K_at_48h_mEq_L: 4.5
+        median_time_to_normokalaemia_h: 2.2
+        normokalaemia_by_24h: 0.84
+        normokalaemia_by_48h: 0.98
+        dose: 10 g three times daily for 48 h
+      population: 258 outpatients with K at least 5.1
+      source:
+        citation: 'Kosiborod M et al. Effect of sodium zirconium cyclosilicate on potassium lowering for 28 days among outpatients
+          with hyperkalemia: the HARMONIZE randomized clinical trial. JAMA 2014;312:2223-33 (abstract read)'
+        url: https://pubmed.ncbi.nlm.nih.gov/25402495/
+        pmid: '25402495'
+        evidence: 'Open-label 10 g TID: K fell from 5.6 to 4.5 mEq/L in 48 h; median time to normal 2.2 h; 84% normal by 24
+          h and 98% by 48 h.'
+      confidence: high
+      notes: Label says reductions appear at 1 h after the first dose.
+    - name: harmonize_maintenance
+      model: table
+      values:
+        5g_daily_K: 4.8
+        10g_daily_K: 4.5
+        15g_daily_K: 4.4
+        placebo_K: 5.1
+        units: mEq/L days 8-29
+      population: 237 normokalaemic after acute phase
+      source:
+        citation: 'Kosiborod M et al. Effect of sodium zirconium cyclosilicate on potassium lowering for 28 days among outpatients
+          with hyperkalemia: the HARMONIZE randomized clinical trial. JAMA 2014;312:2223-33 (abstract read)'
+        url: https://pubmed.ncbi.nlm.nih.gov/25402495/
+        pmid: '25402495'
+        evidence: Mean K during days 8-29 was 4.8, 4.5, 4.4 mEq/L for 5, 10, 15 g versus 5.1 on placebo.
+      confidence: high
+      notes: Edema more frequent at 15 g (14%).
+    unsourced:
+    - Onset within the first hour numerically (label qualitative)
+    - Dose-response in acute inpatient hyperkalaemia with 10 g single dose
+    - Effect on fecal Na/K quantified
+    - Interaction with loop diuretics
+  patiromer:
+    params:
+    - name: systemic_absorption
+      value: none
+      units: qualitative
+      population: rats, dogs; patients
+      route: oral
+      source:
+        citation: VELTASSA (patiromer), Vifor (US prescribing information, Clinical Pharmacology section, DailyMed SPL)
+        url: https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/bf002984-d6c9-46df-aecb-a07733f763c1.xml
+        pmid: ''
+        evidence: Radiolabel studies show no systemic absorption; excreted in faeces.
+      confidence: high
+      notes: ''
+    - name: fecal_k_increase_25_2g_per_day
+      value:
+      - 1283
+      - 1550
+      range:
+      - 1283
+      - 1550
+      units: mg/day
+      population: 12 healthy volunteers
+      route: oral
+      source:
+        citation: VELTASSA (patiromer), Vifor (US prescribing information, Clinical Pharmacology section, DailyMed SPL)
+        url: https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/bf002984-d6c9-46df-aecb-a07733f763c1.xml
+        pmid: ''
+        evidence: 25.2 g/day in once, twice or thrice daily regimens raised faecal K by 1283-1550 mg/day with urinary K down
+          by 1438-1534 mg/day.
+      confidence: high
+      notes: No difference between regimens.
+    pd:
+    - name: k_fall_time_course_ckd
+      model: time_course
+      values:
+        dose_g_per_day: 16.8
+        baseline_K_mEq_L: 5.9
+        change_at_7h: -0.2
+        change_at_48h: -0.8
+        after_stop: stable 24 h then rises over 4 days
+      population: 25 CKD patients under controlled diet
+      source:
+        citation: VELTASSA (patiromer), Vifor (US prescribing information, Clinical Pharmacology section, DailyMed SPL)
+        url: https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/bf002984-d6c9-46df-aecb-a07733f763c1.xml
+        pmid: ''
+        evidence: After 16.8 g/day, K fell 0.2 mEq/L at 7 h and 0.8 at 48 h; stable 24 h after last dose then rose.
+      confidence: high
+      notes: Slow onset compared with SZC.
+    - name: opal_hk_initial_phase
+      model: table
+      values:
+        mean_K_change_4wk_mmol_L: -1.01
+        se: 0.03
+        target_reached_pct: 76
+        dose: 4.2 or 8.4 g twice daily
+      population: 237 CKD patients on RAASi, K 5.1-6.5
+      source:
+        citation: Weir MR et al. Patiromer in patients with kidney disease and hyperkalemia receiving RAAS inhibitors (OPAL-HK).
+          N Engl J Med 2015;372:211-21 (abstract read)
+        url: https://pubmed.ncbi.nlm.nih.gov/25415805/
+        pmid: '25415805'
+        evidence: Mean K change of -1.01 +/- 0.03 mmol/L over 4 weeks; 76% reached K 3.8 to below 5.1; recurrence of K at
+          least 5.5 was 15% (patiromer) vs 60% (placebo).
+      confidence: high
+      notes: ''
+    unsourced:
+    - Acute (hours) potassium lowering in emergency hyperkalaemia (not indicated)
+    - Mg effect (hypomagnesaemia) numbers

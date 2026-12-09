@@ -1,0 +1,234 @@
+- id: cv.rest.hr
+  verdict: ok
+  checked_url: https://www.cdc.gov/nchs/data/nhsr/nhsr041.pdf (PDF text extracted locally)
+  finding: 'Table 1 row for ages 20-39: n 6,506, mean 73, 2.5th and 97.5th percentiles 51 and 98. Ages 40-59 mean 72, 51-96;
+    men 71 and women 76 in 20-39. Report states seated about 4 min rest. All match.'
+- id: cv.rest.sbp
+  verdict: ok
+  checked_url: https://www.cdc.gov/nchs/data/nhsr/nhsr035.pdf (PDF text extracted locally)
+  finding: Abstract gives normotensive mean 116 mmHg; Table 8 age-adjusted normal 5th/50th/95th are 97/115/134; by age 18-39
+    96-130 and 60+ 100-137. Normotensive definition and up-to-3-readings match.
+- id: cv.rest.dbp
+  verdict: ok
+  checked_url: https://www.cdc.gov/nchs/data/nhsr/nhsr035.pdf (PDF text extracted locally)
+  finding: Abstract mean 69 mmHg; Table 11 age-adjusted normal 53/70/84; 40-59 y 58-85, 60+ y 48-82. All match.
+- id: cv.rest.map
+  verdict: ok
+  checked_url: https://pmc.ncbi.nlm.nih.gov/articles/PMC7985592/ (Europe PMC full text)
+  finding: Table 3 lists MAP 65-105 mmHg with formula (SBP+2xDBP)/3; no central value, so null is right. Arithmetic 85 and
+    93 correct. Lower end 65 is wide for a healthy resting target, but it is the stated reference range.
+- id: cv.rest.ci
+  verdict: ok
+  checked_url: https://pmc.ncbi.nlm.nih.gov/articles/PMC13150460/ (Europe PMC full text)
+  finding: Table 2 gives CI 2.5-4.0 L/min/m2 and CO 4-8 L/min. Citation (Lee et al., Int J Heart Fail 2026, vol 8 issue 2,
+    137-146) matches. Other-source comparisons in notes were not re-checked.
+- id: cv.rest.sv
+  verdict: ok
+  checked_url: https://pmc.ncbi.nlm.nih.gov/articles/PMC6780851/ (Europe PMC full text)
+  finding: Table 1 lists SV 60-100 mL/beat, HR 60-100, CO 4.0-8.0. J Clin Med 2019;8(9):1331 matches. Petersen SV figures
+    in notes are consistent with LVEDV minus LVESV in Table 12 (166-69, 124-49).
+- id: cv.rest.svr
+  verdict: ok
+  checked_url: https://pmc.ncbi.nlm.nih.gov/articles/PMC6780851/ and https://pmc.ncbi.nlm.nih.gov/articles/PMC7985592/
+  finding: Kubiak Table 1 gives SVR 10-15 WU; 80 x that = 800-1200 dyn.s.cm-5. Isseh Table 3 does list 800-1200 dyn with a
+    mismatched '9-20 Wood' label, as the notes say.
+- id: cv.rest.rap
+  verdict: ok
+  checked_url: https://www.merckmanuals.com/professional/multimedia/table/normal-pressures-in-the-heart-and-great-vessels
+  finding: 'Merck/Fowler table: right atrium mean 3, range 0-8. Lee Table 2 RA 1-6 and Kubiak 2-6, both as noted.'
+- id: cv.rest.pasp
+  verdict: ok
+  checked_url: https://www.merckmanuals.com/professional/multimedia/table/normal-pressures-in-the-heart-and-great-vessels
+  finding: 'Table: PA peak systolic 25 (15-30), RV peak systolic 25 (15-30), RV end-diastolic 4 (0-8), PA end-diastolic 9
+    (4-14). Lee gives PA systolic 15-25. All as stated.'
+- id: cv.rest.mpap
+  verdict: ok
+  checked_url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC6351336/fullTextXML
+  finding: 'Simonneau et al. cite pooled RHC data from 1,187 healthy subjects (Kovacs): mPAP 14.0 +/- 3.3, upper normal 20
+    mmHg at +2 SD. Band 8-20 and arithmetic 7.4-20.6 correct. Citation matches.'
+- id: cv.rest.pcwp
+  verdict: ok
+  checked_url: https://www.merckmanuals.com/professional/multimedia/table/normal-pressures-in-the-heart-and-great-vessels
+  finding: 'Table: wedge mean 9 (2-12), left atrium mean 8 (2-12). Lee PAWP <=13 as noted.'
+- id: cv.rest.lvedp
+  verdict: ok
+  checked_url: https://www.merckmanuals.com/professional/multimedia/table/normal-pressures-in-the-heart-and-great-vessels
+  finding: 'Table: LV end-diastolic 9 (5-12), LV peak systolic 130 (90-140). Matches.'
+- id: cv.rest.pvr
+  verdict: ok
+  checked_url: https://pmc.ncbi.nlm.nih.gov/articles/PMC13150460/ (Europe PMC full text)
+  finding: 'Table 2: PVR 0.3-2.0 WU, DPG <7 mmHg. Simonneau says PVR >2 WU may be abnormal (hedged, ''some data suggest'').'
+- id: cv.cmr.lvedv_male
+  verdict: ok
+  checked_url: https://pmc.ncbi.nlm.nih.gov/articles/PMC5304550/
+  finding: 'Table 12: men n 368, LVEDV 166 +/- 32, LVESV 69 +/- 16; age 45-74, 1.5 T. Band mean +/- 2 SD = 102-230 is correct.'
+- id: cv.cmr.lvedv_female
+  verdict: ok
+  checked_url: https://pmc.ncbi.nlm.nih.gov/articles/PMC5304550/
+  finding: 'Table 12: women n 432, LVEDV 124 +/- 21, LVESV 49 +/- 11. Band 82-166 correct.'
+- id: cv.cmr.lvef_male
+  verdict: ok
+  checked_url: https://pmc.ncbi.nlm.nih.gov/articles/PMC5304550/
+  finding: 'Table 12: LVEF 58 +/- 5 men, RVEF 54 +/- 6. Band 48-68 correct.'
+- id: cv.cmr.lvef_female
+  verdict: ok
+  checked_url: https://pmc.ncbi.nlm.nih.gov/articles/PMC5304550/
+  finding: 'Table 12: LVEF 61 +/- 5 women, RVEF 58 +/- 6. Band 51-71 correct.'
+- id: cv.volume.bv_per_kg_male
+  verdict: ok
+  checked_url: https://elib.dlr.de/202586/... Oberholzer PDF (text extracted locally; DOI 10.1002/ajh.27162)
+  finding: 'Table 1 non-athletic adults: BV 80.3 +/- 10.8 mL/kg, n 288; absolute 6279 +/- 829 mL. Band 58.7-101.9 correct.
+    Absolute BV not related to age in adults, as stated.'
+- id: cv.volume.bv_per_kg_female
+  verdict: ok
+  checked_url: https://elib.dlr.de/202586/... Oberholzer PDF (text extracted locally; DOI 10.1002/ajh.27162)
+  finding: 'Table 1: BV 70.3 +/- 11.3 mL/kg, n 233; absolute 4682 +/- 738, n 235. Band 47.7-92.9 correct. Draft avoids the
+    abstract''s inconsistent ''25% lower'' claim.'
+- id: cv.volume.stressed_fraction
+  verdict: ok
+  checked_url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC5018186/fullTextXML
+  finding: 'Magder: stressed volume usually about 30%, 25-30% with minimal sympathetic tone, 20-22 mL/kg; veins hold over
+    70%; 18 mL/kg and 10 mL/kg recruitment; 1 L raises MCFP 10 to 17 in a 70 kg man (1,000/7 = about 143 mL/mmHg). Persichini''s
+    70% unstressed also confirmed. Upper bound judgement is declared.'
+- id: cv.volume.msfp
+  verdict: ok
+  checked_url: https://pmc.ncbi.nlm.nih.gov/articles/PMC9128096/
+  finding: 'Persichini: normal human Pmsf 2-10 mmHg; 15-33 in cardiac surgery and septic shock; venous compliance about 40x
+    arterial. Klabunde cf027 gives about 8 mmHg and 10-20x. Matches.'
+- id: cv.flow.cerebral
+  verdict: ok
+  checked_url: https://openstax.org/books/anatomy-and-physiology-2e/pages/20-4-homeostatic-regulation-of-the-vascular-system
+  finding: 'Table 20.3, healthy young individual: brain 750 mL/min at rest and in exercise, total 5,800. 750/5800 = 13%. Plus
+    or minus 25% band is a declared judgement.'
+- id: cv.flow.renal
+  verdict: ok
+  checked_url: https://openstax.org/books/anatomy-and-physiology-2e/pages/20-4-homeostatic-regulation-of-the-vascular-system
+  finding: 'Table 20.3: kidney 1,100 rest, 900 mild, 600 maximal; muscle 1,200, GI 1,400, heart 250, skin 500, others 600.
+    1100/5800 = 19%. Band judgement declared.'
+- id: cv.flow.splanchnic
+  verdict: ok
+  checked_url: https://pmc.ncbi.nlm.nih.gov/articles/PMC3012579/
+  finding: 'Eipel: total hepatic flow 800-1,200 mL/min, about 25% of CO, portal 75-80%, hepatic blood volume 10-15% of total.
+    Upper bound widened to 1500 with a stated reason (declared judgement); Lautt 2007 was not re-opened. Caution: OpenStax
+    GI 1,400 plus ''others'' 600 would exceed this band, so importance 1 is appropriate.'
+- id: cv.pv.ees
+  verdict: ok
+  checked_url: https://pmc.ncbi.nlm.nih.gov/articles/PMC2576043/
+  finding: 'Chantler: resting invasive healthy adults Ees 2.3 +/- 1.0, Ea 2.2 +/- 0.8, Ea/Ees about 1.0 +/- 0.36, attributed
+    to Chen 1998 (their ref 18). Band 0.3-4.3 correct; medium confidence appropriate.'
+- id: cv.pv.ea_ees_ratio
+  verdict: ok
+  checked_url: https://pmc.ncbi.nlm.nih.gov/articles/PMC2576043/
+  finding: Chantler cites Borlaug and Kass for resting Ea/Ees 0.6-1.2 as near-optimal matching, balancing mechanical and energetic
+    efficiency. Null value is right. Bastos and Monge Garcia comparisons in notes not re-checked.
+- id: cv.pv.edpvr_shift
+  verdict: ok
+  checked_url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC7084193/fullTextXML
+  finding: 'Bastos: EDPVR is non-linear unlike ESPVR; V30 increases in HFrEF and decreases in restrictive and hypertrophic
+    cardiomyopathy; normal tau about 20-30 ms. Citation Eur Heart J 2020;41(12):1286 matches.'
+- id: cv.pv.cardiac_function_curve
+  verdict: ok
+  checked_url: https://cvphysiology.com/cardiac-function/cf027
+  finding: 'Page (revised 11/04/2023): at RAP about 0 mmHg adult CO is about 5 L/min, steep curve so small RAP changes cause
+    large CO changes; mean circulatory filling pressure about 8 mmHg. Qualitative rule fairly stated.'
+- id: cv.pv.fluid_responder_fraction
+  verdict: ok
+  checked_url: https://pmc.ncbi.nlm.nih.gov/articles/PMC5114218/ (scraped)
+  finding: 'Monnet: without prediction fluid responsiveness occurs in only half the patients; conventional 500 mL challenge
+    uses 15% CO threshold, PLR 10%; CVP and static markers unreliable; Frank-Starling shape varies. Band is a declared judgement.'
+- id: cv.hemorrhage.blood_loss_1l
+  verdict: fix
+  checked_url: https://pmc.ncbi.nlm.nih.gov/articles/PMC4459917/ (scraped full text)
+  finding: 'Table 3 values are correct (CVP 5.9 to 1.2, HR 59 to 67, MAP 91.4 to 89.2, SV 88.8 to 70.6, CO 5.3 to 4.7; mean
+    +/- SE, n 8; last 2 min of each 5-min stage). But the population mixes two groups: 12 men enrolled (32 +/- 2 y, 88.4 kg);
+    the n=8 analysis subset is 32 +/- 3 y, 91.3 +/- 3.4 kg. Also the paper does report withdrawal time (about 483 s total
+    for three aliquots), so the notes claim is wrong.'
+  fixes:
+    population: healthy men; 12 enrolled (age 32 +/- 2 y, 88.4 kg), Table 3 values from the n=8 who completed 1,000 mL (age
+      32 +/- 3 y, 91.3 +/- 3.4 kg); supine, conscious
+    protocol.patient: healthy man of about 88-91 kg (estimated blood volume about 7 L)
+    source.evidence: 'Table 3 (mean +/- SE, n=8), baseline vs 1,000 mL loss: CVP 5.9->1.2, HR 59->67, MAP 91.4->89.2, SV 88.8->70.6,
+      CO 5.3->4.7.'
+    notes: Changes are differences of group means; bands are judgements (about +/-50% of the mean change, or a few units around
+      near-zero changes). Blood removal took a mean of about 483 s (about 8 min) for the three 333 mL aliquots, with 5-min
+      stages between aliquots; Table 3 values are means over the last 2 min of each 5-min stage, so t_min stays null (stage
+      timing, not a single time). 1 L is about 14% of estimated blood volume (88-91 kg x 80.3 mL/kg, Oberholzer 2024), ATLS
+      class I. Pulse pressure fell 63.8->55.7 and TPR rose 17.9->19.3 mmHg*min/L. In the same men 45 mmHg LBNP gave larger
+      falls (SV 82.8->50.8, HR 62->83).
+- id: cv.hemorrhage.atls_compensation
+  verdict: ok
+  checked_url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC11515103/fullTextXML
+  finding: 'Table 1 (Mutschler interpretation): loss <15/15-30/30-40/>40%; HR <100/100-120/120-140/>140; SBP >=110, >=100,
+    <100, <90. Paper says ATLS oversimplifies and only 9.3% of patients fit a single class. Matches; medium confidence right.'
+- id: cv.posture.standing_rap
+  verdict: ok
+  checked_url: https://pmc.ncbi.nlm.nih.gov/articles/PMC2269496/ (scraped full text)
+  finding: 'Smit et al.: RAP falls from 5-6 mmHg supine to nearly 0 upright, CO falls about 20% (about 40% in autonomic failure),
+    plasma volume down about 10% (500 mL) at 5 min and 15-20% (700 mL) at 10 min. Band is a declared judgement.'
+- id: cv.rate.atrial_pacing
+  verdict: ok
+  checked_url: https://pmc.ncbi.nlm.nih.gov/articles/PMC3573320/ (scraped full text)
+  finding: 'Bada et al.: 10 men 23 +/- 4 y; resting trial n=8, semi-supine 45 deg; baseline CO 8.2, HR 67, SV 125; HR raised
+    +31 and +51 bpm in 3-min steps; CO unchanged, MAP 96 to 100; CVP and PCWP fell; blood sampled 2.5 min into steps. Derived
+    SV -43% (125 x 67/118 = 71) fine. t_min 5.5 is consistent with the stated t=0 convention.'
+- id: cv.rhythm.af_atrial_kick
+  verdict: ok
+  checked_url: https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:3285783 (Europe PMC abstract)
+  finding: 'Alpert abstract: stroke output declines 20-30% in normal individuals with loss of atrial kick, considerably more
+    with heart disease. Band widening to -10 is declared and reasoned from Klabunde (not re-opened).'
+- id: cv.valve.severe_as_grading
+  verdict: ok
+  checked_url: https://www.merckmanuals.com/professional/cardiovascular-disorders/valvular-disorders/aortic-stenosis
+  finding: 'Merck (Armstrong, full review Jun 2025): mild 2.5-2.9 m/s, 10-20 mmHg, 1.5-2.0; moderate 3-4, 20-40, 1.0-1.5;
+    severe >4, >40, <1.0; very severe >5 or >60. Low-flow exceptions as in notes.'
+- id: cv.valve.severe_mr_rf
+  verdict: ok
+  checked_url: https://www.merckmanuals.com/professional/cardiovascular-disorders/valvular-disorders/mitral-regurgitation
+  finding: 'Merck: severe RF >50%, regurgitant volume >60 mL, EROA >0.40 cm2, VC >7 mm; moderate RF 30-50%, RV 30-60, EROA
+    0.20-0.40, VC 3-7. Upper bound 0.80 declared judgement. The ACC/AHA attribution of the table was not seen.'
+- id: cv.valve.acute_mr_v_wave
+  verdict: ok
+  checked_url: https://cvphysiology.com/heart-disease/hd005
+  finding: 'Klabunde (rev 01/23/2024): MR raises LA pressure through the cycle with a very tall v wave; acute MR (chordal
+    rupture) gives very high LA pressure; chronic LA dilation adds compliance. Merck notes a systolic c-v wave on wedge. Merck
+    normal-pressure table does list LA v wave 13 (6-12), as the notes call inconsistent.'
+- id: cv.pericardium.pulsus_paradoxus
+  verdict: ok
+  checked_url: https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:23222878 (Europe PMC abstract)
+  finding: 'Hamzaoui abstract: systolic pressure normally falls in quiet inspiration; pulsus paradoxus is a fall >10 mmHg,
+    seen in tamponade, severe asthma, COPD exacerbation. Merck pericarditis page says severe tamponade nearly always has >10
+    mmHg fall. 0-10 band inference is declared.'
+- id: cv.pericardium.tamponade_equalization
+  verdict: ok
+  checked_url: https://www.merckmanuals.com/professional/cardiovascular-disorders/myocarditis-and-pericarditis/pericarditis
+  finding: 'Merck (Hoit, Apr 2026): tamponade diastolic pressures about 10-30 mmHg and equal across chambers and PA; x descent
+    kept, y lost; no early diastolic dip. Constrictive comparison and Kussmaul sign as in notes.'
+- id: cv.hf.hfref_ef
+  verdict: ok
+  checked_url: https://www.merckmanuals.com/professional/cardiovascular-disorders/heart-failure/acute-heart-failure
+  finding: 'Merck (Fine, Oct 2025): HFpEF EF >=50%, HFrEF EF <=40%; heart failure can occur with normal EF. Matches (41-49%
+    gap left unspecified, which is fair).'
+- id: cv.hf.pcwp_edema
+  verdict: ok
+  checked_url: https://cvphysiology.com/heart-failure/hf008
+  finding: 'Klabunde (rev 10/27/2023): PCWP estimates LAP, normal 8-10 mmHg; raised by LV failure, mitral and aortic valve
+    disease; above 20 mmHg pulmonary edema is likely. Matches; approximate threshold caveat is right.'
+- id: cv.shock.scai_stage_c
+  verdict: ok
+  checked_url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC11308837/fullTextXML
+  finding: 'SCAI table: stage C urine <30 mL/h, lactate >=2, CI <2.2, PCWP >15; stage A CI >=2.5, CVP <=10, PCWP <=15, PA
+    sat >=65; stage E lactate >=8, pH <7.2. Matches. Vahdatpour definition not re-opened.'
+- id: cv.shock.cpo_normal
+  verdict: ok
+  checked_url: https://pmc.ncbi.nlm.nih.gov/articles/PMC13150460/ and PMC7985592
+  finding: 'Lee Table 2: CPO 0.8-1.1 W; Isseh Table 3: >1 W with MAP x CO/451. Check 93 x 5 / 451 = 1.03 W correct.'
+- id: cv.shock.cpo_prognostic
+  verdict: ok
+  checked_url: https://pmc.ncbi.nlm.nih.gov/articles/PMC7985592/ (Europe PMC full text)
+  finding: 'Isseh: CPO cut-off 0.53 W best predicted in-hospital mortality (SHOCK sub-study); CPO <0.6 W with lactate >4 predicted
+    mortality in a later registry. Matches.'
+- id: cv.htn.emergency_vs_urgency
+  verdict: ok
+  checked_url: https://www.merckmanuals.com/professional/cardiovascular-disorders/hypertension/hypertensive-emergencies
+  finding: 'Merck (Weir, Feb 2025): emergency is severe hypertension, often SBP >=180 and/or DBP >=120, with target-organ
+    damage; urgency is similar pressure without damage; MAP reduction goal 20-25% in 1-2 h. Matches.'

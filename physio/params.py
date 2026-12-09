@@ -190,6 +190,7 @@ DEFAULTS: dict[str, tuple[float, str, str]] = {
     "vt_rate": (180.0, "calibrated:typical monomorphic VT rate", "bpm"),
     "vt_eff": (0.6, "calibrated:BP during sustained VT", "contractile efficiency in VT"),
     "tilt": (0.0, "structural", "reserved"),
+    "pace_rate": (0.0, "structural", "atrial pacing rate, bpm (0 = sinus node)"),
 }
 
 # Reference compartment volumes (mL) used to build the initial state; organ venous

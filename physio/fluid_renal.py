@@ -63,8 +63,16 @@ PARAMS: dict[str, tuple[float, str, str]] = {
     "c_isf_high": (4000.0, "calibrated:high interstitial compliance once edema forms (Guyton)", "mL/mmHg"),
     "lymph_gain_hi": (2.0, "calibrated:lymph flow rises steeply as interstitial pressure rises (edema safety factor)",
                       "per mmHg above pif0"),
-    "lymph_gain_lo": (0.33, "calibrated:lymph flow approaches zero ~3 mmHg below normal interstitial pressure (Guyton)",
-                      "per mmHg below pif0"),
+    "lymph_k_lo": (0.23, "calibrated:intrinsic lymphatic pumping keeps lymph flowing in a dehydrated interstitium "
+                         "(roughly halving for a 3 mmHg fall), so plasma refills after haemorrhage or diuresis",
+                   "1/mmHg, exponential below pif0"),
+    "glyx_jc_frac": (0.5, "calibrated:revised Starling principle (levick2010): at resting filtration the protein under the "
+                          "glycocalyx is close to the ultrafiltrate, so interstitial protein matters little unless filtration "
+                          "nears zero; scale of filtration that sweeps back-diffusion away, as a fraction of resting lymph",
+                     ""),
+    "gut_water_t_half": (15.0, "calibrated:drunk water is absorbed with a half-time of ~10-20 min (gastric emptying of water); "
+                               "water diuresis peaks 60-120 min after drinking (target renal.water.pedersen_response)",
+                         "min"),
     "lymph_floor": (0.05, "calibrated:residual lymph flow in a dehydrated interstitium", "x baseline"),
     "lymph_max": (20.0, "calibrated:max lymph flow multiple in edema (Guyton)", "x baseline"),
     # ---- lung fluid ----
@@ -90,6 +98,9 @@ PARAMS: dict[str, tuple[float, str, str]] = {
     "rpp_floor": (40.0, "calibrated:filtration ceases ~40 mmHg", ""),
     "acei_knee_shift": (15.0, "calibrated:loss of efferent AngII support raises the knee", "mmHg"),
     "acei_gfr_drop": (0.08, "calibrated:creatinine rises <30% after ACEi start", "fraction"),
+    "cl_renal_k": (0.02, "calibrated:hyperchloraemia constricts the renal afferent arteriole; 2 L saline lowers renal flow and "
+                         "cortical perfusion while Plasma-Lyte does not (target renal.saline.chowdhury_rbf), ~-10% at +5 mmol/L",
+                   "1/(mmol/L) above cl0"),
     "cong_cvp": (8.0, "calibrated:renal venous congestion threshold", "mmHg"),
     "cong_slope": (0.025, "calibrated:GFR fall per mmHg CVP above threshold", "1/mmHg"),
     "autoreg_tau": (30.0, "calibrated:renal autoregulation completes within ~1 min (myogenic seconds, TGF tens of seconds)", "s"),
@@ -118,6 +129,8 @@ PARAMS: dict[str, tuple[float, str, str]] = {
     "k_pump_flux0": (6.0, "calibrated:IV KCl 10 mmol raises serum K only ~0.1 mmol/L (rapid cell uptake)",
                      "mmol/min"),
     "k_icf_conc": (140.0, "calibrated:intracellular K ~140 mmol/L", "mmol/L"),
+    "k_icf_exp": (3.0, "calibrated:serum K falls ~0.3 mmol/L per 100 mmol total-body deficit (targets "
+                       "renal.k.deficit_slope_aafp, renal.k.deficit_slope_msd); cell K leak rises steeply with cell K", ""),
     # ---- magnesium ----
     "mg_pool": (400.0, "calibrated:rapidly exchangeable Mg pool", "mmol"),
     "mg_exch_tau": (720.0, "calibrated:Mg exchange with tissue pool", "min"),
@@ -144,6 +157,7 @@ PARAMS: dict[str, tuple[float, str, str]] = {
     "cr_gen_mg_kg_day_male": (22.0, "calibrated:creatinine generation ~20-25 mg/kg/day in men", ""),
     "cr_gen_mg_kg_day_female": (17.0, "calibrated:creatinine generation ~15-20 mg/kg/day in women", ""),
     "cr_secretion": (0.10, "calibrated:tubular creatinine secretion ~10% of clearance", ""),
+    "cr_kie_ml_min": (275.0, "waikar2009", "mL/min; creatinine clearance from cells (where it is made) to ECF"),
     "urea_gen_mmol_kg_day": (4.8, "calibrated:urea generation at ~1 g/kg/day protein", ""),
     # ---- hormones ----
     "pra0": (1.0, "calibrated:supine plasma renin activity", "ng/mL/h"),
@@ -162,18 +176,26 @@ PARAMS: dict[str, tuple[float, str, str]] = {
     "aldo_k_exp": (3.0, "calibrated:steep aldosterone response to plasma K (~doubling for +1 mmol/L)", ""),
     "aldo_np_exp": (0.3, "calibrated:natriuretic peptides suppress aldosterone", ""),
     "ang2_vaso": (0.12, "calibrated:AngII systemic vasoconstriction", "fractional R change per unit effect"),
-    "adh_slope": (0.38, "calibrated:ADH vs osmolality slope (~0.4 pg/mL per mOsm)", "pg/mL per mOsm"),
-    "adh_threshold": (280.0, "calibrated:osmotic threshold for vasopressin release, ~280-285 mOsm/kg (target renal.adh.osmoregulation)", "mOsm/kg effective"),
+    "adh_slope": (0.63, "calibrated:vasopressin vs plasma osmolality slope (target renal.adh.osmoregulation)", "pg/mL per mOsm"),
+    "adh_threshold": (283.3, "calibrated:threshold such that resting vasopressin is ~1.1 pg/mL at effective osmolality 285 "
+                             "(target renal.water.pedersen_adh baseline; Baylis threshold ~284, target renal.adh.osmoregulation)", "mOsm/kg effective"),
     "adh_vol_k_loss": (15.0, "calibrated:non-osmotic ADH release rises steeply beyond ~5-10% volume loss", ""),
     "adh_vol_k_gain": (3.0, "calibrated:volume expansion suppresses ADH modestly", ""),
     "adh_map_k": (0.08, "calibrated:non-osmotic vasopressin release once arterial pressure falls >10 mmHg (steep, exponential)", "1/mmHg beyond a 10 mmHg fall"),
-    "adh_tau": (300.0, "calibrated:ADH response time (plasma half-life ~10-20 min)", "s"),
+    "adh_tau": (1000.0, "calibrated:vasopressin plasma half-life ~10-20 min", "s"),
+    "adh_renal_tau": (600.0, "calibrated:collecting-duct water permeability (aquaporin-2 insertion and removal) lags plasma "
+                             "vasopressin by ~10 min; water diuresis peaks 60-120 min after drinking (target "
+                             "renal.water.pedersen_response)", "s"),
+    "adh_offset": (0.4, "calibrated:urine is maximally dilute below ~0.5 pg/mL vasopressin and near-maximally concentrated "
+                        "above ~5 pg/mL (Robertson's vasopressin-urine osmolality relation)", "pg/mL"),
     "anp0": (30.0, "calibrated:normal plasma ANP ~20-50 pg/mL", "pg/mL"),
     "anp_cvp_k": (0.12, "calibrated:ANP rises 2-3x with acute atrial stretch", "1/mmHg"),
     "anp_tau": (210.0, "calibrated:ANP plasma half-life ~2-3 min", "s"),
     "bnp0": (20.0, "calibrated:healthy BNP below the 35 pg/mL rule-out limit (target renal.np.bnp_normal)", "pg/mL"),
     "bnp_lvedp_k": (0.12, "calibrated:BNP vs LV filling pressure", "1/mmHg"),
     "bnp_syn_tau": (7200.0, "calibrated:BNP synthesis response (gene expression)", "s"),
+    "np_renal_frac": (0.25, "calibrated:about 25% of natriuretic peptide clearance is renal (target renal.np.kidney_function)",
+                      ""),
     "bnp_half": (1200.0, "calibrated:BNP half-life ~20 min (target renal.np.bnp_halflife)", "s"),
     "ntbnp_half": (7200.0, "calibrated:NT-proBNP half-life ~120 min, renally cleared (target renal.np.ntprobnp_halflife)", "s"),
     "ntbnp_ratio": (2.5, "calibrated:NT-proBNP/BNP at steady state with normal kidneys", ""),
@@ -196,6 +218,7 @@ IV_FLUIDS: dict[str, dict[str, float]] = {
     "half_ns": dict(na=77.0, k=0.0, cl=77.0, mg=0.0, protein=0.0, glucose=0.0),     # 0.45% NaCl
     "hypertonic3": dict(na=513.0, k=0.0, cl=513.0, mg=0.0, protein=0.0, glucose=0.0),
     "lr": dict(na=130.0, k=4.0, cl=109.0, mg=0.0, protein=0.0, glucose=0.0),        # lactated Ringer's
+    "hartmann": dict(na=131.0, k=5.0, cl=111.0, mg=0.0, protein=0.0, glucose=0.0),  # Hartmann's (lactate not modelled)
     "plasmalyte": dict(na=140.0, k=5.0, cl=98.0, mg=1.5, protein=0.0, glucose=0.0),
     "d5w": dict(na=0.0, k=0.0, cl=0.0, mg=0.0, protein=0.0, glucose=50.0),          # 5% dextrose
     # albumin: chloride content varies by manufacturer and is not modelled
@@ -245,6 +268,12 @@ class FluidRenal(Module):
     def conc(self, key: str) -> float:
         return self.s[key] / self.ecf() * 1000.0
 
+    def gfr_rel(self) -> float:
+        """Current GFR relative to the healthy adult reference (gfr0_ml_min); drug renal clearance
+        scales with it (physio/drugs)."""
+        gfr = self.s.get("L", {}).get("gfr", self.s["gfr_ref"] * self.nephron_frac)
+        return max(gfr, 0.0) / self.P["gfr0_ml_min"]
+
     def tp_plasma(self) -> float:
         return self.s["prot_p"] / self.s["v_plasma"] * 100.0
 
@@ -278,12 +307,14 @@ class FluidRenal(Module):
             lung_isf=P["lung_isf0"], lung_alv=0.0,
             pra=P["pra0"], ang2=P["ang2_0"], aldo=P["aldo0"], aldo_act=1.0, anp=P["anp0"],
             bnp=P["bnp0"], ntbnp=P["bnp0"] * P["ntbnp_ratio"], bnp_syn=1.0,
-            m_rren=1.0, md=1.0, lymph=P["lymph_rest_ml_min"], lung_lymph=P["lung_lymph_rest_ml_min"],
+            m_rren=1.0, md=1.0, gut_w=0.0, lymph=P["lymph_rest_ml_min"], lung_lymph=P["lung_lymph_rest_ml_min"],
             # cumulative ledgers (mL, mmol, g)
-            uo_cum=0.0, una_cum=0.0, uk_cum=0.0, ucl_cum=0.0, umg_cum=0.0, uglu_cum_g=0.0,
+            uo_cum=0.0, uosmol_cum=0.0, una_cum=0.0, uk_cum=0.0, ucl_cum=0.0, umg_cum=0.0, uglu_cum_g=0.0,
             w_in=0.0, w_out=0.0, na_in=0.0, na_out=0.0, k_in=0.0, k_out=0.0, cl_in=0.0, cl_out=0.0,
         )
         s["k_icf0"] = s["k_icf"]
+        s["gut_w"] = (P["diet_water_ml_day"] / 1440.0) * P["gut_water_t_half"] / math.log(2.0)
+        s["gut_w0"] = s["gut_w"]
         s["osm_icf"] = (2.0 * P["na0"] + glu) * icf / 1000.0  # fixed effective ICF osmoles (mOsm)
         # reference hemodynamics
         s["rbf0"] = o["renal_blood_flow_mlmin"]
@@ -305,7 +336,9 @@ class FluidRenal(Module):
         pven = self._pven(o)
         pip = s["cop0"]
         pii = landis_pappenheimer(self.tp_isf())
-        pc_needed = P["lymph_rest_ml_min"] / P["kf_sys"] + P["pif0"] + P["sigma_sys"] * (pip - pii)
+        s["jc"] = P["glyx_jc_frac"] * P["lymph_rest_ml_min"]
+        pig = landis_pappenheimer(self._c_glyx(P["lymph_rest_ml_min"], self.tp_plasma(), self.tp_isf()))
+        pc_needed = P["lymph_rest_ml_min"] / P["kf_sys"] + P["pif0"] + P["sigma_sys"] * (pip - pig)
         s["pc_frac"] = (pc_needed - pven) / (o["map_mmhg"] - pven)
         if not 0.0 < s["pc_frac"] < 0.6:
             raise ValueError(f"capillary pressure fraction out of range: {s['pc_frac']:.3f}")
@@ -318,16 +351,20 @@ class FluidRenal(Module):
         s["lung_lymph0"] = P["lung_lymph_rest_ml_min"]
         # tubular set-points so that baseline excretion = intake
         gfr = s["gfr_ref"] * self.nephron_frac
-        cr_conc = s["cr_gen"] / (gfr * (1 + P["cr_secretion"]) / 100.0)     # mg/dL
-        s["cr"] = cr_conc * tbw / 100.0                                    # mg total (Vd = TBW)
+        cr_conc = s["cr_gen"] / (gfr * (1 + P["cr_secretion"]) / 100.0)     # mg/dL in ECF (= plasma)
+        s["cr"] = cr_conc * self.ecf() / 100.0                             # mg in ECF
+        # two-compartment kinetics (waikar2009): made in cells, diffuses out with clearance Kie
+        s["cr_icf"] = (cr_conc + s["cr_gen"] / (P["cr_kie_ml_min"] / 100.0)) * s["v_icf"] / 100.0
         bun_mmol = s["urea_gen"] / (gfr / 1000.0 * P["fe_urea0"])
         s["urea"] = bun_mmol * tbw / 1000.0
         self._calibrate_tubules(gfr)
         s["adh"] = self._adh_ss(pt, o)
+        s["adh_eff"] = s["adh"]
         s["adh_base"] = s["adh"]
         frac = (s["uosm_target0"] - P["uosm_min"]) / (P["uosm_max"] - P["uosm_min"])
         frac = min(max(frac, 0.02), 0.98)
-        s["adh_k"] = s["adh"] * math.sqrt(1.0 / frac - 1.0)   # ADH for half-maximal concentration
+        x0 = max(s["adh"] - P["adh_offset"], 0.05)
+        s["adh_k"] = x0 * math.sqrt(1.0 / frac - 1.0)     # vasopressin above offset for half-maximal concentration
         s["L"] = {}
         self._kidney(pt, o, 0.0)
 
@@ -399,11 +436,30 @@ class FluidRenal(Module):
         pven = self._pven(o)
         return pven + self.s["pc_frac"] * (o["map_mmhg"] - pven)
 
+    def _c_glyx(self, jv: float, cp: float, ci: float) -> float:
+        """Protein concentration under the glycocalyx (g/dL): near the ultrafiltrate's when filtration sweeps
+        back-diffusion away, approaching the interstitial value as filtration falls to zero (levick2010)."""
+        c_uf = (1.0 - self.P["sigma_sys"]) * cp
+        return c_uf + (ci - c_uf) * math.exp(-max(jv, 0.0) / self.s["jc"])
+
     def _sys_filtration(self, o) -> float:
+        """Net systemic capillary filtration (mL/min) by the revised Starling principle."""
         P = self.P
-        pip = landis_pappenheimer(self.tp_plasma())
-        pii = landis_pappenheimer(self.tp_isf())
-        return P["kf_sys"] * ((self._pc(o) - self._pif()) - P["sigma_sys"] * (pip - pii))   # mL/min
+        cp, ci = self.tp_plasma(), self.tp_isf()
+        pip = landis_pappenheimer(cp)
+        hyd = self._pc(o) - self._pif()
+        kf, sg = P["kf_sys"], P["sigma_sys"]
+        a0 = kf * (hyd - sg * (pip - landis_pappenheimer(ci)))   # with interstitial protein under the glycocalyx
+        if a0 <= 0.0 or ci <= (1.0 - sg) * cp:
+            return a0                                              # absorption is transient and sees interstitial fluid
+        lo, hi = 0.0, a0                                           # root of jv = kf*(hyd - sg*(pip - pi_g(jv))) in (0, a0]
+        for _ in range(40):
+            mid = 0.5 * (lo + hi)
+            if mid - kf * (hyd - sg * (pip - landis_pappenheimer(self._c_glyx(mid, cp, ci)))) < 0.0:
+                lo = mid
+            else:
+                hi = mid
+        return 0.5 * (lo + hi)
 
     def _lung_pif(self) -> float:
         return self.s["pif_lung0"] + (self.s["lung_isf"] - self.P["lung_isf0"]) / self.P["c_lung_isf"]
@@ -441,9 +497,13 @@ class FluidRenal(Module):
         sig = pt.signals
         dtm = dt / 60.0  # minutes
         # ---- intake ----------------------------------------------------------
-        w_in = (sig.get("po_water_ml_min", P["diet_water_ml_day"] / 1440.0)
-                + sig.get("metabolic_water_ml_min", P["metabolic_water_ml_day"] / 1440.0)
-                + sig.get("iv_water_ml_min", 0.0))
+        po_w = sig.get("po_water_ml_min", P["diet_water_ml_day"] / 1440.0)
+        kg = math.log(2.0) / P["gut_water_t_half"]
+        g_new = s["gut_w"] * math.exp(-kg * dtm) + po_w / kg * (1.0 - math.exp(-kg * dtm))
+        absorbed = s["gut_w"] + po_w * dtm - g_new                         # mL over this step
+        s["gut_w"] = g_new
+        w_in = (absorbed / dtm if dtm > 0 else 0.0) \
+            + sig.get("metabolic_water_ml_min", P["metabolic_water_ml_day"] / 1440.0) + sig.get("iv_water_ml_min", 0.0)
         absorb_na = 1.0 - P["gut_na_loss_frac"]
         na_in = sig.get("po_na_mmol_min", P["diet_na_mmol_day"] / 1440.0) * absorb_na + sig.get("iv_na_mmol_min", 0.0)
         cl_in = sig.get("po_cl_mmol_min", P["diet_cl_mmol_day"] / 1440.0) * absorb_na + sig.get("iv_cl_mmol_min", 0.0)
@@ -481,7 +541,7 @@ class FluidRenal(Module):
         if pif >= P["pif0"]:
             f = min(1.0 + P["lymph_gain_hi"] * (pif - P["pif0"]), P["lymph_max"])
         else:
-            f = max(1.0 + P["lymph_gain_lo"] * (pif - P["pif0"]), P["lymph_floor"])
+            f = max(math.exp(P["lymph_k_lo"] * (pif - P["pif0"])), P["lymph_floor"])
         lymph = s["lymph0"] * f
         cp = s["prot_p"] / s["v_plasma"]
         ci = s["prot_isf"] / s["v_isf"]
@@ -510,7 +570,7 @@ class FluidRenal(Module):
         # ---- internal K balance -------------------------------------------------
         kc = self.conc("k_ecf")
         uptake = P["k_pump_flux0"] * (kc / P["k0"]) * sig.get("k_uptake_mult", 1.0)
-        leak = P["k_pump_flux0"] * s["k_icf"] / s["k_icf0"]
+        leak = P["k_pump_flux0"] * (s["k_icf"] / s["k_icf0"]) ** P["k_icf_exp"]
         s["k_ecf"] += (leak - uptake) * dtm
         s["k_icf"] += (uptake - leak) * dtm
         # ---- magnesium exchange with tissue -----------------------------------------
@@ -542,22 +602,23 @@ class FluidRenal(Module):
         floor = P["rpp_floor"] + 0.5 * P["acei_knee_shift"] * (1.0 - ang_support)
         g = 1.0 if rpp >= knee else max(0.0, (rpp - floor) / (knee - floor))
         # renal blood flow autoregulation: afferent resistance controller on the CV renal bed
-        rbf_target = s["rbf0"] * max(g, 0.05) * (1.0 + 0.001 * max(rpp - s["rpp0"], 0.0))
+        cl = self.conc("cl_ecf")
+        cl_vc = math.exp(-P["cl_renal_k"] * max(cl - P["cl0"], 0.0))      # hyperchloraemic afferent constriction
+        rbf_target = s["rbf0"] * max(g, 0.05) * (1.0 + 0.001 * max(rpp - s["rpp0"], 0.0)) * cl_vc
         if dtm > 0:
             err = o["renal_blood_flow_mlmin"] / max(rbf_target, 1.0) - 1.0
-            s["m_rren"] = min(max(s["m_rren"] * math.exp(err * dtm * 60.0 / P["autoreg_tau"]), 0.3), 6.0)
+            s["m_rren"] = min(max(s["m_rren"] * math.exp(err * min(dtm * 60.0 / P["autoreg_tau"], 0.5)), 0.3), 6.0)
             pt.set_effect("ren_ra", "renal_autoreg", s["m_rren"])
         cong = max(0.5, 1.0 - P["cong_slope"] * max(0.0, o["cvp_mmhg"] - P["cong_cvp"]))
         tgf = max(s["md"], 0.05) ** (-P["tgf_exp"])
         gfr = (s["gfr_ref"] * self.nephron_frac * g * cong * tgf
                * (1.0 - P["acei_gfr_drop"] * (1.0 - ang_support))
-               * (1.0 + P["np_gfr_gain"] * np_term) * sig.get("gfr_mult", 1.0))
+               * (1.0 + P["np_gfr_gain"] * np_term) * cl_vc * sig.get("gfr_mult", 1.0))
         gfr = max(gfr, 0.0)
         hct = s["v_rbc"] / (s["v_rbc"] + s["v_plasma"])
         rpf = o["renal_blood_flow_mlmin"] * (1.0 - hct)
         na = self.conc("na_ecf")
         k = self.conc("k_ecf")
-        cl = self.conc("cl_ecf")
         # ---- glucose (SGLT2 then SGLT1) ----
         glu = self._glucose(pt)
         f_glu = gfr / 1000.0 * glu                                   # mmol/min
@@ -602,20 +663,22 @@ class FluidRenal(Module):
         u_mg = gfr / 1000.0 * 0.7 * mgc * min(fe_mg, 0.9)
         # ---- urea and urine flow ----
         bun_mmol = s["urea"] / (self.tbw() / 1000.0)
-        adh_rel = max(s["adh"], 0.05) / s["adh_base"]
+        adh = s["adh_eff"]          # renal (collecting-duct) vasopressin effect, incl. exogenous agonist
+        adh_rel = max(adh, 0.05) / s["adh_base"]
         fe_urea = min(max(P["fe_urea0"] * adh_rel ** (-P["fe_urea_adh_exp"]) * (1.0 + 0.3 * lb), 0.2), 0.8)
         u_urea = gfr / 1000.0 * bun_mmol * fe_urea
         e_osm = 2.0 * (u_na + u_k) + u_urea + u_glu + P["other_osm"]
         medulla = 1.0 - P["loop_medulla"] * lb
         uo_max = P["uosm_max"] * medulla + 300.0 * (1.0 - medulla)
         uo_min = P["uosm_min"] * medulla + 250.0 * (1.0 - medulla)
-        adh = s["adh"]
-        frac = adh * adh / (adh * adh + s["adh_k"] ** 2)
+        x = max(adh - P["adh_offset"], 0.0)
+        frac = x * x / (x * x + s["adh_k"] ** 2)
         uosm = uo_min + (uo_max - uo_min) * frac
         uflow = e_osm / uosm * 1000.0                    # mL/min
         # ---- creatinine ----
-        cr_conc = s["cr"] / (self.tbw() / 100.0)          # mg/dL
+        cr_conc = s["cr"] / (self.ecf() / 100.0)          # mg/dL (plasma = ECF)
         cr_clear = gfr * (1.0 + P["cr_secretion"]) / 100.0 * cr_conc   # mg/min
+        cr_out = P["cr_kie_ml_min"] / 100.0 * (s["cr_icf"] / (s["v_icf"] / 100.0) - cr_conc)   # mg/min cells -> ECF
         if dtm > 0:
             s["v_plasma"] -= uflow * dtm
             s["na_ecf"] -= u_na * dtm
@@ -623,8 +686,10 @@ class FluidRenal(Module):
             s["cl_ecf"] -= u_cl * dtm
             s["mg_ecf"] -= u_mg * dtm
             s["urea"] += (s["urea_gen"] - u_urea) * dtm
-            s["cr"] += (s["cr_gen"] - cr_clear) * dtm
+            s["cr"] += (cr_out - cr_clear) * dtm
+            s["cr_icf"] += (s["cr_gen"] - cr_out) * dtm
             s["uo_cum"] += uflow * dtm
+            s["uosmol_cum"] += e_osm * dtm
             s["una_cum"] += u_na * dtm
             s["uk_cum"] += u_k * dtm
             s["ucl_cum"] += u_cl * dtm
@@ -636,7 +701,7 @@ class FluidRenal(Module):
             s["cl_out"] += u_cl * dtm
         s["md"] = md
         s["L"] = dict(gfr=gfr, rpf=rpf, uflow=uflow, u_na=u_na, u_k=u_k, u_cl=u_cl, u_glu=u_glu, f_na=f_na,
-                      rpp=rpp, uosm=uosm, d2=d2, d3=d3, phi_pt=phi_pt, md=md, fe_urea=fe_urea)
+                      rpp=rpp, uosm=uosm, d2=d2, d3=d3, f_k=gfr / 1000.0 * k, dk=dk, phi_pt=phi_pt, md=md, fe_urea=fe_urea)
 
     def _hormones(self, pt, o, dt: float) -> None:
         P, s = self.P, self.s
@@ -670,12 +735,14 @@ class FluidRenal(Module):
         pt.set_effect("spl_ra", "ang2", vaso)
         pt.set_effect("oth_ra", "ang2", vaso)
         relax("adh", self._adh_ss(pt, o), P["adh_tau"])
+        relax("adh_eff", s["adh"] + sig.get("adh_exogenous_pgml", 0.0), P["adh_renal_tau"])
         # natriuretic peptides (BNP from ventricular stretch, slow gene expression)
         lvedp = o.get("lvedp_mmhg", s["lvedp0"])
         relax("bnp_syn", math.exp(P["bnp_lvedp_k"] * (lvedp - s["lvedp0"])), P["bnp_syn_tau"])
-        kel = math.log(2.0) / P["bnp_half"] * (1.0 - 0.5 * nep)
         gfr_rel = max(L.get("gfr", s["gfr_ref"]) / s["gfr_ref"], 0.05)
-        kel_nt = math.log(2.0) / P["ntbnp_half"] * gfr_rel
+        renal = 1.0 - P["np_renal_frac"] + P["np_renal_frac"] * gfr_rel
+        kel = math.log(2.0) / P["bnp_half"] * (1.0 - 0.5 * nep) * renal
+        kel_nt = math.log(2.0) / P["ntbnp_half"] * renal
         prod = P["bnp0"] * math.log(2.0) / P["bnp_half"] * s["bnp_syn"]
         s["bnp"] += (prod - kel * s["bnp"]) * dt
         prod_nt = P["bnp0"] * P["ntbnp_ratio"] * math.log(2.0) / P["ntbnp_half"] * s["bnp_syn"]
@@ -692,14 +759,14 @@ class FluidRenal(Module):
         gfr = L.get("gfr", float("nan"))
         rpf = L.get("rpf", float("nan"))
         weight = (s["weight0"] + (self.tbw() - s["tbw0"]) / 1000.0
-                  + (s["lung_isf"] + s["lung_alv"] - P["lung_isf0"]) / 1000.0)
+                  + (s["lung_isf"] + s["lung_alv"] - P["lung_isf0"]) / 1000.0 + (s["gut_w"] - s["gut_w0"]) / 1000.0)
         tp = self.tp_plasma()
         return {
             "serum_na_mmol": na,
             "serum_k_mmol": self.conc("k_ecf"),
             "serum_cl_mmol": self.conc("cl_ecf"),
             "serum_mg_mmol": self.conc("mg_ecf"),
-            "serum_creatinine_mgdl": s["cr"] / (self.tbw() / 100.0),
+            "serum_creatinine_mgdl": s["cr"] / (self.ecf() / 100.0),
             "bun_mgdl": bun_mmol * 2.8,
             "plasma_osm_mosm": 2.0 * na + glu + bun_mmol,
             "gfr_mlmin": gfr,
@@ -708,6 +775,7 @@ class FluidRenal(Module):
             "urine_output_mlh": L.get("uflow", float("nan")) * 60.0,
             "urine_osm_mosm": L.get("uosm", float("nan")),
             "urine_output_ml_cumulative": s["uo_cum"],
+            "urine_osmoles_cumulative": s.get("uosmol_cum", 0.0),
             "urine_na_mmol_cumulative": s["una_cum"],
             "urine_k_mmol_cumulative": s["uk_cum"],
             "urine_cl_mmol_cumulative": s["ucl_cum"],
