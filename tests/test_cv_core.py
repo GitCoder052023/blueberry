@@ -1,0 +1,99 @@
+"""Guarantees of the cardiovascular core (code-enforced, not realism targets)."""
+import numpy as np
+import pytest
+import yaml
+
+import physio.cv_core as cv
+from physio.cvsim import CVSim, observables
+from physio.params import DEFAULTS, default_params
+
+
+@pytest.fixture(scope="module")
+def settled():
+    s = CVSim(params=default_params(), seed=1)
+    s.settle(40.0)
+    return s.snapshot()
+
+
+def fresh(snap, **over):
+    s = CVSim(params=default_params(**over), seed=snap["seed"])
+    s.restore(snap)
+    for k, v in over.items():
+        s.set_param(k, v)
+    return s
+
+
+def test_blood_volume_conserved(settled):
+    s = fresh(settled)
+    v0 = s.blood_volume()
+    s.run(120.0)
+    assert abs(s.blood_volume() - v0) / v0 < 1e-9
+
+
+def test_blood_volume_conserved_in_af_and_lesions(settled):
+    s = fresh(settled, rhythm=1.0, mv_reg=0.3, av_eoa=0.8, peri_veff=150.0)
+    v0 = s.blood_volume()
+    s.run(60.0)
+    assert abs(s.blood_volume() - v0) / v0 < 1e-9
+
+
+def test_deterministic_same_seed(settled):
+    a = fresh(settled, rhythm=1.0)
+    b = fresh(settled, rhythm=1.0)
+    ra, rb = a.run(30.0), b.run(30.0)
+    assert np.array_equal(a.y, b.y)
+    assert np.array_equal(ra.beats, rb.beats)
+
+
+def test_different_seed_changes_af(settled):
+    a = fresh(settled, rhythm=1.0)
+    b = fresh(settled, rhythm=1.0)
+    b.rng = np.random.default_rng(12345)
+    a.run(30.0)
+    b.run(30.0)
+    assert not np.array_equal(a.y, b.y)
+
+
+def test_snapshot_restore_roundtrip(settled):
+    s = fresh(settled, rhythm=1.0)
+    s.run(5.0)
+    snap = s.snapshot()
+    r1 = s.run(20.0)
+    y1 = s.y.copy()
+    s.restore(snap)
+    r2 = s.run(20.0)
+    assert np.array_equal(y1, s.y)
+    assert np.array_equal(r1.beats, r2.beats)
+
+
+def test_timestep_convergence(settled):
+    """Halving dt changes key observables by < 1%."""
+    a = fresh(settled)
+    b = fresh(settled)
+    b.dt = a.dt / 2.0
+    oa = observables(a.run(20.0))
+    ob = observables(b.run(20.0))
+    for k in ("map_mmhg", "co_lpm", "hr_bpm", "lvedv_ml", "pcwp_mmhg", "sbp_mmhg"):
+        assert abs(oa[k] - ob[k]) <= 0.01 * max(abs(ob[k]), 1.0), (k, oa[k], ob[k])
+
+
+def test_physiological_bounds_at_rest(settled):
+    o = observables(fresh(settled).run(20.0))
+    assert 40 < o["hr_bpm"] < 120
+    assert 60 < o["map_mmhg"] < 120
+    assert 3.0 < o["co_lpm"] < 9.0
+    assert all(np.isfinite(v) for v in o.values())
+
+
+def test_every_parameter_has_provenance():
+    with open("validation/sources.yaml") as f:
+        sources = yaml.safe_load(f)
+    assert set(DEFAULTS) == set(cv.PARAM_NAMES), "params.py and cv_core.PARAM_NAMES disagree"
+    for name, (_v, prov, _note) in DEFAULTS.items():
+        assert prov, name
+        head = prov.split(":")[0]
+        if head in ("calibrated", "structural"):
+            if head == "calibrated":
+                assert ":" in prov and prov.split(":", 1)[1].strip(), f"{name}: say what it was calibrated to"
+            continue
+        assert head in sources, f"{name}: provenance key {head!r} not in validation/sources.yaml"

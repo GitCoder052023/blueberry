@@ -1,0 +1,770 @@
+# pharmacology_2: routine ward cardiology medications (BP/vasodilators, antithrombotics, electrolyte/metabolic)
+# DailyMed URLs are label pages that were opened; PubMed pages were read via abstract.
+
+# ---------------- Nitroglycerin IV ----------------
+- id: pharm.ntg_iv.half_life
+  layer: pharmacology
+  kind: steady_state
+  description: Elimination half-life of IV nitroglycerin
+  population: adults receiving IV nitroglycerin infusion
+  importance: 3
+  variable: "new:half_life_min_nitroglycerin"
+  expected: {value: 3, band: [1.5, 5], units: min}
+  source:
+    citation: "Nitroglycerin in 5% Dextrose injection prescribing information (Baxter). DailyMed"
+    url: "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=457a026c-ebce-4701-9deb-2d7652759a99"
+    evidence: "Clinical pharmacology section gives a plasma half-life of roughly 3 minutes."
+    confidence: high
+  notes: "Band is a judgement window around the label's approximate value (label gives no range)."
+
+- id: pharm.ntg_iv.hemodynamics
+  layer: pharmacology
+  kind: qualitative
+  description: Direction of haemodynamic effect of IV nitroglycerin
+  population: adults with elevated left ventricular filling pressure
+  importance: 3
+  rule: "IV nitroglycerin lowers systolic and diastolic BP, CVP, PA pressure, PCWP, PVR and SVR; heart rate usually rises reflexly; cardiac output usually rises when filling pressures were high but falls when they were normal."
+  source:
+    citation: "Nitroglycerin in 5% Dextrose injection prescribing information (Baxter). DailyMed"
+    url: "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=457a026c-ebce-4701-9deb-2d7652759a99"
+    evidence: "Clinical pharmacology lists falls in CVP, RAP, PAP, PCWP, PVR, SVR and the conditional change in cardiac output."
+    confidence: high
+  notes: "Label gives no mmHg magnitudes; numeric PCWP/BP response per dose not sourced."
+
+# ---------------- Labetalol IV ----------------
+- id: pharm.labetalol_iv.half_life
+  layer: pharmacology
+  kind: steady_state
+  description: Elimination half-life of labetalol after IV infusion
+  population: hypertensive adults
+  importance: 2
+  variable: "new:half_life_h_labetalol"
+  expected: {value: 5.5, band: [4.5, 8], units: h}
+  source:
+    citation: "Labetalol hydrochloride injection prescribing information (Baxter). DailyMed"
+    url: "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=b17a7b3a-e7a5-4987-ae85-ad970e7540c7"
+    evidence: "Elimination half-life about 5.5 h after IV infusion; label also cites 5-8 h in dosing section."
+    confidence: high
+  notes: "Band spans the label's 5-8 h plus the 5.5 h point value."
+
+- id: pharm.labetalol_iv.bp_response
+  layer: pharmacology
+  kind: response
+  description: Blood pressure fall after IV labetalol infusion
+  population: hypertensive adults, supine
+  importance: 3
+  protocol:
+    patient: hypertensive adult, supine
+    intervention: "labetalol IV infusion 2 mg/min titrated to supine BP target, mean total about 136 mg over 2-3 h"
+  observations:
+    - {variable: sbp_mmhg, t_min: 150, value: -60, band: [-80, -40], units: "mmHg change"}
+    - {variable: dbp_mmhg, t_min: 150, value: -35, band: [-50, -20], units: "mmHg change"}
+  source:
+    citation: "Labetalol hydrochloride injection prescribing information (Baxter). DailyMed"
+    url: "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=b17a7b3a-e7a5-4987-ae85-ad970e7540c7"
+    evidence: "Continuous infusion averaging 136 mg over 2-3 h lowered BP by about 60/35 mmHg."
+    confidence: medium
+  notes: "Time set to end of 2-3 h infusion (midpoint 150 min). Bands are judgement windows (label gives only means)."
+
+- id: pharm.labetalol_iv.bolus_effect
+  layer: pharmacology
+  kind: qualitative
+  description: Onset/peak and offset of IV labetalol effect
+  population: hypertensive adults
+  importance: 2
+  rule: "Maximal BP effect of each IV labetalol dose level occurs within about 5 minutes; after stopping, BP returns toward baseline over an average of 16-18 hours in most patients. A single 0.25 mg/kg bolus lowers supine BP by about 11/7 mmHg."
+  source:
+    citation: "Labetalol hydrochloride injection prescribing information (Baxter). DailyMed"
+    url: "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=b17a7b3a-e7a5-4987-ae85-ad970e7540c7"
+    evidence: "Label states peak within 5 min per dose level, BP returning in 16-18 h, 0.25 mg/kg lowering BP 11/7 mmHg."
+    confidence: high
+
+# ---------------- Hydralazine IV ----------------
+- id: pharm.hydralazine_iv.half_life
+  layer: pharmacology
+  kind: steady_state
+  description: Terminal half-life of hydralazine after IV dose (selective assay)
+  population: 8 hypertensive adults, 0.3 mg/kg IV
+  importance: 2
+  variable: "new:half_life_min_hydralazine"
+  expected: {value: 53.7, band: [30, 90], units: min}
+  source:
+    citation: "Ludden TM, et al. Hydralazine kinetics in hypertensive patients after intravenous administration. Clin Pharmacol Ther. 1980;28:736-42"
+    url: "https://pubmed.ncbi.nlm.nih.gov/7438689/"
+    evidence: "Selective HPLC assay gave terminal half-life of about 54 minutes (harmonic mean) after 0.3 mg/kg IV."
+    confidence: high
+  notes: "Band is a judgement window (n=8). Metabolite HPH half-life 239 min; BP effect outlasts plasma drug."
+
+- id: pharm.nicardipine_iv.onset_offset
+  layer: pharmacology
+  kind: response
+  description: Onset and offset of nicardipine IV BP effect
+  population: adults on constant nicardipine infusion
+  importance: 3
+  protocol:
+    patient: hypertensive adult on constant IV nicardipine
+    intervention: "constant infusion started at t=0"
+  observations:
+    - {variable: "new:fraction_of_ultimate_bp_fall", t_min: 45, value: 0.5, band: [0.35, 0.65], units: fraction}
+  source:
+    citation: "Nicardipine hydrochloride in sodium chloride injection prescribing information (WG Critical Care). DailyMed"
+    url: "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=9ffe6b6f-b8bc-413f-9bec-7639e9d71d3d"
+    evidence: "BP begins falling within minutes and reaches about 50% of its final decrease in around 45 minutes."
+    confidence: high
+  notes: "Band is a judgement window; label gives point estimate only. Offset: 50% loss of effect about 30 min after stopping (separate target)."
+
+- id: pharm.nicardipine_iv.offset
+  layer: pharmacology
+  kind: steady_state
+  description: Time to 50% offset of nicardipine effect after infusion stops
+  population: adults after IV nicardipine infusion
+  importance: 2
+  variable: "new:time_to_50pct_offset_min_nicardipine"
+  expected: {value: 30, band: [20, 45], units: min}
+  source:
+    citation: "Nicardipine hydrochloride in sodium chloride injection prescribing information (WG Critical Care). DailyMed"
+    url: "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=9ffe6b6f-b8bc-413f-9bec-7639e9d71d3d"
+    evidence: "Label: 50% offset of action about 30 minutes after discontinuing infusion."
+    confidence: high
+  notes: "Band is a judgement window around the single label value."
+
+- id: pharm.clevidipine.half_life
+  layer: pharmacology
+  kind: steady_state
+  description: Terminal half-life of clevidipine
+  population: adults
+  importance: 2
+  variable: "new:half_life_min_clevidipine_terminal"
+  expected: {value: 15, band: [10, 20], units: min}
+  source:
+    citation: "Cleviprex (clevidipine) prescribing information. DailyMed"
+    url: "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=a6826aa3-fabb-4ff1-a7a3-cd4c34e3a330"
+    evidence: "Initial phase half-life about 1 minute (85-90% of elimination); terminal half-life about 15 minutes; hydrolysed by blood esterases."
+    confidence: high
+  notes: "Band is a judgement window. Vss 0.17 L/kg; elimination not dependent on renal or hepatic function (esterases)."
+
+- id: pharm.clevidipine.offset
+  layer: pharmacology
+  kind: steady_state
+  description: Time for BP recovery after stopping clevidipine
+  population: adults
+  importance: 3
+  variable: "new:bp_recovery_time_min_after_stop"
+  expected: {value: 10, band: [5, 15], units: min}
+  source:
+    citation: "Cleviprex (clevidipine) prescribing information. DailyMed"
+    url: "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=a6826aa3-fabb-4ff1-a7a3-cd4c34e3a330"
+    evidence: "Full BP recovery in most patients 5-15 minutes after stopping infusion; rebound possible after long infusions."
+    confidence: high
+  notes: "Value 10 is midpoint of the label range 5-15 min."
+
+# ---------------- Enalaprilat ----------------
+- id: pharm.enalaprilat.onset_duration
+  layer: pharmacology
+  kind: qualitative
+  description: Time course of IV enalaprilat BP effect
+  population: hypertensive adults
+  importance: 3
+  rule: "IV enalaprilat 1.25 mg over 5 min: onset within about 15 min, peak effect 1-4 h, duration about 6 h at the recommended dose."
+  source:
+    citation: "Enalaprilat injection prescribing information (Hikma). DailyMed"
+    url: "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=eabae489-e254-4987-ab90-7cda20a6f856"
+    evidence: "Label gives onset within 15 minutes, maximum effect 1-4 hours and approximately 6 hour duration."
+    confidence: high
+
+- id: pharm.enalaprilat.renal
+  layer: pharmacology
+  kind: qualitative
+  description: Renal elimination of enalaprilat and dosing in renal impairment
+  population: adults with and without CrCl <=30 mL/min
+  importance: 3
+  rule: "Enalaprilat is eliminated mainly by the kidney (>90% of dose unchanged in urine in 24 h); with CrCl <=30 mL/min the starting dose is 0.625 mg instead of 1.25 mg and accumulation half-life is prolonged."
+  source:
+    citation: "Enalaprilat injection prescribing information (Hikma). DailyMed"
+    url: "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=eabae489-e254-4987-ab90-7cda20a6f856"
+    evidence: "Label: excretion primarily renal, over 90% unchanged within 24 h; initial dose 0.625 mg when clearance 30 mL/min or less."
+    confidence: high
+
+# ---------------- Lisinopril ----------------
+- id: pharm.lisinopril.bp_time_course
+  layer: pharmacology
+  kind: qualitative
+  description: Oral lisinopril antihypertensive time course
+  population: hypertensive adults, single oral dose
+  importance: 3
+  rule: "Antihypertensive effect begins about 1 h after an oral dose, is greatest around 6 h, and persists at 24 h at a smaller magnitude with once-daily dosing."
+  source:
+    citation: "Zestril (lisinopril) prescribing information. DailyMed"
+    url: "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=838c2d78-d2d8-4981-9ec9-e50ef9e1a5d8"
+    evidence: "Label: onset 1 h after oral dose, peak reduction by about 6 h, 24 h effect substantially smaller than at 6 h."
+    confidence: high
+
+- id: pharm.lisinopril.renal
+  layer: pharmacology
+  kind: qualitative
+  description: Lisinopril dose adjustment in renal impairment
+  population: adults by creatinine clearance
+  importance: 3
+  rule: "Lisinopril is cleared entirely unchanged by the kidney; reduced elimination matters below GFR 30 mL/min; for CrCl 10-30 halve the initial dose (5 mg hypertension) and for CrCl <10 or dialysis start 2.5 mg daily."
+  source:
+    citation: "Zestril (lisinopril) prescribing information. DailyMed"
+    url: "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=838c2d78-d2d8-4981-9ec9-e50ef9e1a5d8"
+    evidence: "Label dose table by CrCl; exposure and time to peak rise when GFR falls below 30 mL/min."
+    confidence: high
+
+# ---------------- Captopril ----------------
+- id: pharm.captopril.time_course
+  layer: pharmacology
+  kind: qualitative
+  description: Captopril single-dose time course and absorption
+  population: hypertensive adults, oral
+  importance: 2
+  rule: "Oral captopril peaks in blood at about 1 h, with maximal BP reduction 60-90 min after a dose; about 75% is absorbed and food reduces absorption by 30-40%; half-life of unchanged drug is under about 2 h."
+  source:
+    citation: "Captopril tablets prescribing information (Innogenix). DailyMed"
+    url: "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=a6504fe6-3942-4127-8c0a-0ef63c49b94a"
+    evidence: "Label gives peak level ~1 h, max BP fall at 60-90 min, absorption ~75%, food effect 30-40%."
+    confidence: high
+
+- id: pharm.dapagliflozin.uge
+  layer: pharmacology
+  kind: steady_state
+  description: 24 h urinary glucose excretion on dapagliflozin 5-10 mg in type 2 diabetes
+  population: T2DM, normal-to-mild renal impairment, 12 weeks therapy
+  importance: 3
+  variable: "new:urine_glucose_g_per_day"
+  expected: {value: 70, band: [55, 85], units: g/day}
+  source:
+    citation: "Farxiga (dapagliflozin) prescribing information. DailyMed"
+    url: "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=72ad22ae-efe6-4cd6-a302-98aaee423d69"
+    evidence: "Label pharmacodynamics: about 70 g/day urinary glucose excretion at week 12 in T2DM on 5 or 10 mg."
+    confidence: high
+  notes: "Band is a judgement window. Label has no healthy-subject numbers in text."
+
+- id: pharm.dapagliflozin.uge_renal
+  layer: pharmacology
+  kind: relationship
+  description: Reduction in dapagliflozin glucosuria with renal impairment
+  population: T2DM with mild, moderate, severe renal impairment vs normal
+  importance: 3
+  variable: "new:uge_reduction_pct_vs_normal_renal"
+  expected: {value: 80, band: [70, 90], units: "% (moderate impairment)"}
+  source:
+    citation: "Farxiga (dapagliflozin) prescribing information. DailyMed"
+    url: "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=72ad22ae-efe6-4cd6-a302-98aaee423d69"
+    evidence: "Steady-state 24 h UGE was 42%, 80% and 90% lower in mild, moderate and severe renal impairment."
+    confidence: high
+  notes: "Mild 42, moderate 80, severe 90 percent lower. Bands for moderate only are a judgement window."
+
+- id: pharm.empagliflozin.uge
+  layer: pharmacology
+  kind: steady_state
+  description: Urinary glucose excretion on empagliflozin 10 mg and 25 mg in type 2 diabetes
+  population: T2DM, 4 weeks therapy
+  importance: 3
+  variable: "new:urine_glucose_g_per_day"
+  expected: {value: 64, band: [50, 80], units: g/day}
+  source:
+    citation: "Jardiance (empagliflozin) prescribing information. DailyMed"
+    url: "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=faf3dd6a-9cd0-39c2-0d2e-232cb3f67565"
+    evidence: "Label: about 64 g/day at 10 mg and 78 g/day at 25 mg after 4 weeks in T2DM."
+    confidence: high
+  notes: "Value is for 10 mg; 25 mg is 78 g/day. Band is a judgement window. UGE falls as eGFR falls."
+
+- id: pharm.nitroprusside.onset_offset
+  layer: pharmacology
+  kind: qualitative
+  description: Onset and offset of nitroprusside blood-pressure effect
+  population: adults on IV nitroprusside
+  importance: 3
+  rule: "BP falls within 1-2 minutes of starting an adequate infusion, and nitroprusside-induced hypotension resolves within 1-10 minutes of stopping; circulatory half-life about 2 minutes; start 0.3 mcg/kg/min, maximum 10 mcg/kg/min."
+  source:
+    citation: "Sodium nitroprusside injection prescribing information (Meitheal). DailyMed"
+    url: "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=820eadcb-1230-4b17-a652-e69b52b3c12f"
+    evidence: "Label: hypotensive effect within a minute or two; self-limited 1-10 min after stopping; half-life about 2 min."
+    confidence: high
+
+# ---------------- Heparin ----------------
+- id: pharm.ufh.raschke_time_to_therapeutic
+  layer: pharmacology
+  kind: population
+  description: Proportion exceeding aPTT 1.5x control within 24 h with weight-based UFH nomogram
+  population: adults with venous/arterial thromboembolism or unstable angina; 80 units/kg bolus then 18 units/kg/h
+  importance: 3
+  variable: "new:pct_patients_aptt_above_1p5x_control_by_24h"
+  expected: {value: 97, band: [88, 100], units: "%"}
+  source:
+    citation: "Raschke RA, et al. Weight-based heparin dosing nomogram vs standard care. Ann Intern Med. 1993;119:874-81"
+    url: "https://pubmed.ncbi.nlm.nih.gov/8214998/"
+    evidence: "60 of 62 patients on the weight-based nomogram exceeded aPTT 1.5x control within 24 h versus 77% on standard care."
+    confidence: high
+  notes: "aPTT checked every 6 h with nomogram adjustment. Band is a judgement window for n=62."
+
+- id: pharm.ufh.aptt_target
+  layer: pharmacology
+  kind: steady_state
+  description: Therapeutic aPTT range for UFH expressed as multiple of control
+  population: adults on therapeutic IV heparin
+  importance: 3
+  variable: "new:aptt_ratio_to_control"
+  expected: {value: 1.9, band: [1.5, 2.3], units: ratio}
+  source:
+    citation: "Raschke RA, et al. Weight-based heparin dosing nomogram vs standard care. Ann Intern Med. 1993;119:874-81"
+    url: "https://pubmed.ncbi.nlm.nih.gov/8214998/"
+    evidence: "Trial defined therapeutic range as aPTT 1.5 to 2.3 times control; threshold above 1.5 times control."
+    confidence: high
+  notes: "Value is the range midpoint. Seconds depend on lab reagent so ratio is used; convert to aptt_s using the simulator's control aPTT."
+
+- id: pharm.ufh.pk
+  layer: pharmacology
+  kind: steady_state
+  description: Plasma half-life of IV heparin
+  population: adults
+  importance: 3
+  variable: "new:half_life_h_heparin"
+  expected: {value: 1.25, band: [0.5, 2], units: h}
+  source:
+    citation: "Heparin sodium in dextrose injection prescribing information (B. Braun). DailyMed"
+    url: "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=92a6f533-1a3d-4734-b413-d245592454e3"
+    evidence: "Label: dose-dependent half-life 0.5 to 2 h; Vd 0.07 L/kg; onset immediate IV; clearance mainly liver and reticuloendothelial uptake."
+    confidence: high
+  notes: "Value is midpoint of label range; renal or hepatic impairment may lower clearance."
+
+# ---------------- Enoxaparin ----------------
+- id: pharm.enoxaparin.tmax_pk
+  layer: pharmacology
+  kind: steady_state
+  description: Time to peak anti-Xa activity after SC enoxaparin
+  population: healthy adults, SC dose
+  importance: 3
+  variable: "new:tmax_h_anti_xa_enoxaparin"
+  expected: {value: 4, band: [3, 5], units: h}
+  source:
+    citation: "Enoxaparin sodium injection prescribing information (Sun Pharma). DailyMed"
+    url: "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=b08eb00c-b2a7-4d06-ad82-7b6c90de98aa"
+    evidence: "Maximum anti-Xa activity occurs 3 to 5 hours after subcutaneous injection; bioavailability about 100%."
+    confidence: high
+  notes: "Value is midpoint of the 3-5 h label range."
+
+- id: pharm.enoxaparin.half_life_vd
+  layer: pharmacology
+  kind: steady_state
+  description: Anti-Xa elimination half-life of enoxaparin after single SC dose
+  population: healthy adults
+  importance: 2
+  variable: "new:half_life_h_anti_xa_enoxaparin"
+  expected: {value: 4.5, band: [3.5, 7], units: h}
+  source:
+    citation: "Enoxaparin sodium injection prescribing information (Sun Pharma). DailyMed"
+    url: "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=b08eb00c-b2a7-4d06-ad82-7b6c90de98aa"
+    evidence: "Half-life about 4.5 h single SC dose, about 7 h after repeated dosing; Vd about 4.3 L; IV clearance 26 mL/min."
+    confidence: high
+  notes: "Band spans single-dose 4.5 h to repeat-dose ~7 h per label."
+
+- id: pharm.enoxaparin.renal
+  layer: pharmacology
+  kind: response
+  description: Effect of severe renal impairment on enoxaparin exposure and dosing
+  population: CrCl <30 mL/min
+  importance: 3
+  protocol:
+    patient: CrCl <30 mL/min
+    intervention: "enoxaparin 40 mg SC once daily repeated"
+  observations:
+    - {variable: anti_xa_iuml, t_min: null, value: 1.65, band: [1.4, 1.9], units: "AUC ratio vs normal renal function"}
+  source:
+    citation: "Enoxaparin sodium injection prescribing information (Sun Pharma). DailyMed"
+    url: "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=b08eb00c-b2a7-4d06-ad82-7b6c90de98aa"
+    evidence: "Steady-state anti-Xa AUC increased on average 65% in severe renal impairment; dose cut to 30 mg daily prophylaxis or 1 mg/kg daily treatment."
+    confidence: high
+  notes: "Ratio 1.65 = 1 + 0.65; band is a judgement window. Renal clearance of active fragments ~10% of dose; total renal excretion of all fragments ~40%."
+
+- id: pharm.warfarin.effective_half_life
+  layer: pharmacology
+  kind: steady_state
+  description: Effective half-life of racemic warfarin
+  population: adults
+  importance: 2
+  variable: "new:effective_half_life_h_warfarin"
+  expected: {value: 40, band: [20, 60], units: h}
+  source:
+    citation: "Coumadin (warfarin sodium) prescribing information (repackager, 2012 label). DailyMed"
+    url: "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=91fa852c-b43d-4a55-983b-74aa6827125d"
+    evidence: "Effective half-life 20-60 h (mean about 40 h); Vd about 0.14 L/kg; essentially complete absorption, peak within 4 h."
+    confidence: high
+  notes: "Old (2012) repackaged label; values consistent with current label but current set id not opened."
+
+- id: pharm.warfarin.onset_peak
+  layer: pharmacology
+  kind: qualitative
+  description: Time course of warfarin anticoagulant effect after starting
+  population: adults starting warfarin 2-5 mg daily
+  importance: 3
+  rule: "Anticoagulant effect starts within about 24 h but peaks only at 72-96 h; full effect needs several days, so heparin is used for initial cover; INR target 2.0-3.0 for VTE and nonvalvular AF; typical initial dose 2-5 mg."
+  source:
+    citation: "Coumadin (warfarin sodium) prescribing information (repackager, 2012 label). DailyMed"
+    url: "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=91fa852c-b43d-4a55-983b-74aa6827125d"
+    evidence: "Label: effect within 24 h, peak 72-96 h, full effect after several days; target INR 2.0-3.0 for VTE and AF."
+    confidence: high
+
+- id: pharm.vitk.inr_24h
+  layer: pharmacology
+  kind: population
+  description: Proportion reaching INR 1.8-4.0 at 24 h after oral vitamin K for INR >4
+  population: adults on oral anticoagulant with INR >4 and no major bleeding
+  importance: 3
+  variable: "new:pct_target_inr_at_24h_oral_vitk"
+  expected: {value: 82, band: [70, 93], units: "%"}
+  source:
+    citation: "Dezee KJ, et al. Treatment of excessive anticoagulation with phytonadione: a meta-analysis. Arch Intern Med. 2006;166:391-7"
+    url: "https://pubmed.ncbi.nlm.nih.gov/16505257/"
+    evidence: "Pooled share reaching target INR at 24 h: oral vitamin K 82%, IV 77%, subcutaneous 31%, observation 20%."
+    confidence: high
+  notes: "Band is the pooled 95% CI (70-93%). IV 77% (CI 60-95%), observation only 20% (CI 0-47%)."
+
+# ---------------- Apixaban ----------------
+- id: pharm.apixaban.pk
+  layer: pharmacology
+  kind: steady_state
+  description: Apixaban half-life
+  population: adults
+  importance: 3
+  variable: "new:half_life_h_apixaban"
+  expected: {value: 12, band: [8, 15], units: h}
+  source:
+    citation: "Eliquis (apixaban) prescribing information. DailyMed"
+    url: "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=e9481622-7cc6-418a-acb6-c5450daae9b0"
+    evidence: "Apparent half-life about 12 h; Tmax 3-4 h; bioavailability about 50% (up to 10 mg); Vss about 21 L."
+    confidence: high
+  notes: "Band is a judgement window."
+
+- id: pharm.apixaban.renal_fraction
+  layer: pharmacology
+  kind: steady_state
+  description: Renal share of total apixaban clearance
+  population: adults
+  importance: 3
+  variable: "new:renal_clearance_fraction_pct_apixaban"
+  expected: {value: 27, band: [20, 35], units: "%"}
+  source:
+    citation: "Eliquis (apixaban) prescribing information. DailyMed"
+    url: "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=e9481622-7cc6-418a-acb6-c5450daae9b0"
+    evidence: "Renal excretion accounts for about 27% of total clearance; remainder biliary/faecal."
+    confidence: high
+  notes: "Band is a judgement window. Post-dialysis exposure in ESRD is 36% higher than normal after 5 mg."
+
+- id: pharm.apixaban.major_bleeding
+  layer: pharmacology
+  kind: population
+  description: Major bleeding rate on apixaban in AF (ARISTOTLE)
+  population: nonvalvular AF on apixaban 5 mg BID
+  importance: 3
+  variable: "new:major_bleeding_pct_per_year"
+  expected: {value: 2.13, band: [1.8, 2.5], units: "%/year"}
+  source:
+    citation: "Eliquis (apixaban) prescribing information, section 6.1. DailyMed"
+    url: "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=e9481622-7cc6-418a-acb6-c5450daae9b0"
+    evidence: "ARISTOTLE major bleeding 2.13%/year on apixaban versus 3.09%/year on warfarin (HR 0.69)."
+    confidence: high
+  notes: "Band is a judgement window from trial CI-style spread. Warfarin comparator 3.09%/year."
+
+# ---------------- Rivaroxaban ----------------
+- id: pharm.rivaroxaban.half_life
+  layer: pharmacology
+  kind: steady_state
+  description: Rivaroxaban terminal half-life in healthy young adults
+  population: healthy adults age 20-45
+  importance: 3
+  variable: "new:half_life_h_rivaroxaban"
+  expected: {value: 7, band: [5, 9], units: h}
+  source:
+    citation: "Xarelto (rivaroxaban) prescribing information. DailyMed"
+    url: "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=10db92f9-2300-4a80-836b-673e1ae91610"
+    evidence: "Terminal half-life 5-9 h in healthy 20-45 year olds, 11-13 h in elderly 60-76; Tmax 2-4 h; Vss about 50 L."
+    confidence: high
+  notes: "Value 7 is midpoint of label range 5-9 h."
+
+- id: pharm.rivaroxaban.renal_auc
+  layer: pharmacology
+  kind: relationship
+  description: Rivaroxaban AUC increase in severe renal impairment
+  population: CrCl 15-29 mL/min vs normal
+  importance: 3
+  variable: "new:auc_increase_pct_rivaroxaban"
+  expected: {value: 64, band: [50, 80], units: "%"}
+  source:
+    citation: "Xarelto (rivaroxaban) prescribing information, Table 18. DailyMed"
+    url: "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=10db92f9-2300-4a80-836b-673e1ae91610"
+    evidence: "AUC rises 44% mild (CrCl 50-79), 52% moderate (30-49), 64% severe (15-29); about 36% of dose unchanged in urine."
+    confidence: high
+  notes: "Band is a judgement window; mild 44%, moderate 52%."
+
+- id: pharm.rivaroxaban.major_bleeding
+  layer: pharmacology
+  kind: population
+  description: Major bleeding rate on rivaroxaban in AF (ROCKET AF)
+  population: nonvalvular AF on rivaroxaban 20 mg daily
+  importance: 3
+  variable: "new:major_bleeding_pct_per_year"
+  expected: {value: 3.6, band: [3.2, 4.0], units: "%/year"}
+  source:
+    citation: "Xarelto (rivaroxaban) prescribing information, Table 5. DailyMed"
+    url: "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=10db92f9-2300-4a80-836b-673e1ae91610"
+    evidence: "ROCKET AF major bleeding 3.6%/year on rivaroxaban versus 3.5%/year on warfarin (HR 1.04)."
+    confidence: high
+  notes: "Band is a judgement window."
+
+# ---------------- Clopidogrel ----------------
+- id: pharm.clopidogrel.platelet_inhibition
+  layer: pharmacology
+  kind: steady_state
+  description: Steady-state ADP-induced platelet inhibition on clopidogrel 75 mg daily
+  population: adults, days 3-7 of 75 mg/day
+  importance: 3
+  variable: "new:platelet_inhibition_pct_adp"
+  expected: {value: 50, band: [40, 60], units: "%"}
+  source:
+    citation: "Plavix (clopidogrel) prescribing information. DailyMed"
+    url: "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=de8b0b67-eb25-4684-83b5-7ad785314227"
+    evidence: "Inhibition starts day 1, steady state by days 3-7, averaging 40-60%; platelet function recovers over about 5 days after stopping."
+    confidence: high
+  notes: "Active metabolite Tmax 30-60 min, half-life ~30 min (label). Omitting the loading dose delays effect by days."
+
+# ---------------- Ticagrelor ----------------
+- id: pharm.ticagrelor.onset_pk
+  layer: pharmacology
+  kind: steady_state
+  description: Time to maximal platelet inhibition after a 180 mg ticagrelor load
+  population: adults, 180 mg oral load
+  importance: 3
+  variable: "new:time_to_max_platelet_inhibition_h_ticagrelor"
+  expected: {value: 2, band: [1.5, 3], units: h}
+  source:
+    citation: "Brilinta (ticagrelor) prescribing information. DailyMed"
+    url: "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=f7b3f443-e83d-4bf2-0e96-023448fed9a8"
+    evidence: "Maximum platelet inhibition about 2 h after 180 mg load, sustained at least 8 h; ticagrelor Tmax median 1.5 h."
+    confidence: medium
+  notes: "Band is a judgement window; label figure gives percentages only in a figure not read. Half-life ~7 h (parent), ~9 h (metabolite); bioavailability ~36%."
+
+- id: pharm.ticagrelor.major_bleeding
+  layer: pharmacology
+  kind: population
+  description: Non-CABG major bleeding in PLATO, ticagrelor vs clopidogrel
+  population: ACS, ticagrelor 90 mg BID
+  importance: 3
+  variable: "new:major_bleeding_pct_12mo"
+  expected: {value: 3.9, band: [3.5, 4.3], units: "%"}
+  source:
+    citation: "Brilinta (ticagrelor) prescribing information, Table 1. DailyMed"
+    url: "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=f7b3f443-e83d-4bf2-0e96-023448fed9a8"
+    evidence: "PLATO non-CABG major bleeding 3.9% ticagrelor (362/9235) versus 3.3% clopidogrel (306/9186)."
+    confidence: high
+  notes: "Band is a judgement window; clopidogrel comparator 3.3%."
+
+# ---------------- Protamine ----------------
+- id: pharm.protamine.neutralisation
+  layer: pharmacology
+  kind: relationship
+  description: Heparin neutralisation capacity of protamine
+  population: adults after IV heparin
+  importance: 3
+  variable: "new:heparin_units_neutralised_per_mg_protamine"
+  expected: {value: 100, band: [100, 100], units: "units/mg (minimum)"}
+  source:
+    citation: "Protamine sulfate injection prescribing information (Fresenius Kabi). DailyMed"
+    url: "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=c76876da-b9a8-45d0-9278-7df3288d3a06"
+    evidence: "Each mg neutralises at least 100 USP heparin units; dose falls with time since heparin; neutralisation within 5 min; max single dose 50 mg."
+    confidence: high
+  notes: "Value is a minimum (not less than 100), band collapsed. Give over about 10 min by slow IV."
+
+- id: pharm.kcl.max_rate
+  layer: pharmacology
+  kind: qualitative
+  description: Standard maximum IV potassium infusion rate
+  population: adults on peripheral/standard ward potassium infusion
+  importance: 3
+  rule: "Ward IV potassium should not exceed 10 mEq (mmol) per hour or 120 mEq per day; rates above 10 mmol/h need senior prescription and above 20 mmol/h need continuous ECG; concentrations above 40 mmol/L need a central line."
+  source:
+    citation: "Potassium chloride in sodium chloride injection prescribing information (B. Braun) and NHS Highland hypokalaemia guideline. DailyMed; NHS Highland"
+    url: "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=ecc38772-246a-46c4-b42a-b9b81124f27f"
+    evidence: "Label: rates not to exceed 10 mEq/h or 120 mEq/day; guideline adds senior sign-off above 10 mmol/h, ECG above 20 mmol/h."
+    confidence: high
+  notes: "Guideline page also opened: https://www.rightdecisions.scot.nhs.uk/tam-treatments-and-medicines-nhs-highland/adult-therapeutic-guidelines/fluid-and-electrolytes/treatment-of-low-electrolytes-guidelines/hypokalaemia-guidelines/"
+
+- id: pharm.kcl.k_rise_per_10mmol
+  layer: pharmacology
+  kind: relationship
+  description: Median daily rise in serum potassium per 10 mEq KCl in ward patients
+  population: non-critically ill hospitalised adults on general medicine ward, mostly oral KCl, median 40 mEq/day
+  importance: 3
+  variable: serum_k_mmol
+  expected: {value: 0.05, band: [0.0, 0.1], units: "mmol/L per 10 mmol KCl"}
+  source:
+    citation: "Montepara CA, et al. Effect of potassium supplementation and concomitant medications on potassium homeostasis. Am J Health Syst Pharm. 2024;81:183-9"
+    url: "https://pubmed.ncbi.nlm.nih.gov/38070196/"
+    evidence: "Median daily change in serum K was 0.05 mEq/L per 10 mEq delivered; loop diuretics dampened the response; rule of thumb 0.1 per 10."
+    confidence: medium
+  notes: "mEq = mmol for K+. Upper band 0.1 is the traditional rule of thumb cited in the same abstract; study is retrospective, 80% oral."
+
+# ---------------- Magnesium sulfate ----------------
+- id: pharm.mgso4.serum_rise
+  layer: pharmacology
+  kind: steady_state
+  description: Median rise in serum magnesium per 1 g IV magnesium sulfate in critically ill adults
+  population: ICU adults, IV MgSO4, no renal replacement therapy
+  importance: 3
+  variable: serum_mg_mmol
+  expected: {value: 0.062, band: [0.021, 0.103], units: "mmol/L per g MgSO4"}
+  source:
+    citation: "Said N, et al. Quantifying serum magnesium response following IV magnesium replacement in critically ill patients. Pharmacotherapy. 2026;46:e70175"
+    url: "https://pubmed.ncbi.nlm.nih.gov/42266166/"
+    evidence: "Median rise 0.15 mg/dL per gram (IQR 0.05-0.25), larger (0.25 mg/dL) in severe hypomagnesaemia and with reduced renal function."
+    confidence: high
+  notes: "Conversion: 1 mg/dL Mg = 0.4114 mmol/L. 0.15 -> 0.062; IQR 0.05-0.25 -> 0.021-0.103 mmol/L. Severe hypoMg median 0.25 mg/dL = 0.103 mmol/L per g."
+
+- id: pharm.calcium_gluconate.hyperk_onset
+  layer: pharmacology
+  kind: qualitative
+  description: Onset and duration of IV calcium gluconate effect on hyperkalaemic ECG changes
+  population: adults with hyperkalaemia and ECG changes
+  importance: 3
+  rule: "Calcium gluconate 10%, 30 mL over 10 min, should improve ECG abnormalities within 3 minutes and lasts about 30-60 minutes; repeat if ECG changes persist 5-10 min after the dose; it does not lower serum potassium."
+  source:
+    citation: "MHRA Drug Safety Update. Calcium chloride, calcium gluconate: potential risk of underdosing in severe hyperkalaemia"
+    url: "https://www.gov.uk/drug-safety-update/calcium-chloride-calcium-gluconate-potential-risk-of-underdosing-with-calcium-gluconate-in-severe-hyperkalaemia"
+    evidence: "States effect on ECG within 3 minutes, action lasting 30-60 minutes, 30 mL 10% bolus over 10 min, repeat if ECG abnormal."
+    confidence: high
+
+# ---------------- Insulin / dextrose for hyperkalaemia ----------------
+- id: pharm.insulin_dextrose.k_fall
+  layer: pharmacology
+  kind: response
+  description: Fall in serum potassium after IV regular insulin for hyperkalaemia, 5 vs 10 units
+  population: adults with moderate renal dysfunction (eGFR 15-59), hyperkalaemia
+  importance: 3
+  protocol:
+    patient: moderate renal dysfunction, eGFR 15-59
+    intervention: "regular insulin 10 units IV (with dextrose) at t=0"
+  observations:
+    - {variable: serum_k_mmol, t_min: null, value: -0.9, band: [-1.3, -0.5], units: "mmol/L change"}
+  source:
+    citation: "Finder SN, et al. 5 versus 10 units of IV insulin for hyperkalemia in moderate renal dysfunction. J Emerg Med. 2022;62(3)"
+    url: "https://pubmed.ncbi.nlm.nih.gov/35058093/"
+    evidence: "10 units lowered potassium by 0.9 mmol/L versus 0.63 mmol/L with 5 units (p=0.001); retrospective."
+    confidence: medium
+  notes: "Measurement time not given in abstract. Band is a judgement window. 5-unit arm: -0.63 mmol/L."
+
+- id: pharm.insulin_dextrose.hypoglycemia_retro
+  layer: pharmacology
+  kind: population
+  description: Hypoglycaemia incidence after IV insulin 5 or 10 units for hyperkalaemia
+  population: adults with moderate renal dysfunction
+  importance: 3
+  variable: "new:hypoglycemia_pct_after_hyperk_insulin"
+  expected: {value: 8.4, band: [5, 12], units: "%"}
+  source:
+    citation: "Finder SN, et al. 5 versus 10 units of IV insulin for hyperkalemia in moderate renal dysfunction. J Emerg Med. 2022;62(3)"
+    url: "https://pubmed.ncbi.nlm.nih.gov/35058093/"
+    evidence: "Hypoglycaemia 8.4% with 10 units versus 6.5% with 5 units (not different); severe hypoglycaemia about 1% in both."
+    confidence: medium
+  notes: "Value is for 10 units. Definition in abstract not given."
+
+- id: pharm.insulin_dextrose.hypoglycemia_prospective
+  layer: pharmacology
+  kind: population
+  description: Hypoglycaemia incidence in prospective ED cohort given 10 units insulin with 25 g dextrose
+  population: 100 emergency department adults, hyperkalaemia (mean K 6.24 mmol/L)
+  importance: 3
+  variable: "new:hypoglycemia_pct_after_hyperk_insulin"
+  expected: {value: 44, band: [34, 54], units: "% glucose <70 mg/dL"}
+  source:
+    citation: "Prospective observational study of IV insulin 10 units with dextrose for hyperkalaemia, All India Institute of Medical Sciences ED. PMC11617841"
+    url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC11617841/"
+    evidence: "44% developed glucose below 70 mg/dL and 10% below 54 mg/dL; median time to hypoglycaemia about 2 h."
+    confidence: medium
+  notes: "Band approx binomial 95% interval for n=100. Higher than retrospective figures (definition and monitoring differ). Glucose 70 mg/dL = 3.9 mmol/L."
+
+# ---------------- Salbutamol ----------------
+- id: pharm.salbutamol_neb.k_fall
+  layer: pharmacology
+  kind: relationship
+  description: Maximal fall in plasma potassium after nebulised albuterol 10 mg and 20 mg
+  population: 10 haemodialysis patients with chronic hyperkalaemia
+  importance: 3
+  variable: "new:serum_k_max_fall_mmol_after_albuterol"
+  expected: {value: -0.62, band: [-0.80, -0.44], units: "mmol/L (10 mg); 20 mg: -0.98"}
+  source:
+    citation: "Allon M, et al. Nebulized albuterol for acute hyperkalemia in patients on hemodialysis. Ann Intern Med. 1989;110:426-9"
+    url: "https://pubmed.ncbi.nlm.nih.gov/2919849/"
+    evidence: "Maximal fall 0.62 mmol/L (10 mg) and 0.98 mmol/L (20 mg); evident by 30 min and sustained 2 h; saline no change."
+    confidence: high
+  notes: "Band is mean +/- 2 SE (SE 0.09). 20 mg: -0.98 +/- 0.14 SE. Doses 10-20 mg far exceed asthma doses."
+
+# ---------------- SZC ----------------
+- id: pharm.szc.onset
+  layer: pharmacology
+  kind: response
+  description: Serum potassium fall over 48 h on sodium zirconium cyclosilicate 10 g TID
+  population: hyperkalaemia, baseline K >5.5 mmol/L subgroup
+  importance: 3
+  protocol:
+    patient: hyperkalaemia, baseline K above 5.5 mmol/L
+    intervention: "sodium zirconium cyclosilicate 10 g three times daily for up to 48 h"
+  observations:
+    - {variable: serum_k_mmol, t_min: 2880, value: -1.1, band: [-1.5, -0.7], units: "mmol/L change"}
+  source:
+    citation: "Lokelma (sodium zirconium cyclosilicate) prescribing information. DailyMed"
+    url: "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=90bf8e28-748d-4e4b-a19f-9cf483370eff"
+    evidence: "Label: reductions seen from 1 hour; at 48 h mean change -0.7 overall and -1.1 mmol/L when baseline K above 5.5 (10 g TID)."
+    confidence: high
+  notes: "Overall mean change -0.7 mmol/L; placebo -0.2. Band is a judgement window."
+
+# ---------------- Patiromer ----------------
+- id: pharm.patiromer.onset
+  layer: pharmacology
+  kind: response
+  description: Early serum potassium fall after first patiromer dose
+  population: 25 CKD patients with hyperkalaemia, uncontrolled study
+  importance: 3
+  protocol:
+    patient: CKD with hyperkalaemia
+    intervention: "patiromer first oral dose at t=0"
+  observations:
+    - {variable: serum_k_mmol, t_min: 420, value: -0.2, band: [-0.4, 0.0], units: "mmol/L change"}
+    - {variable: serum_k_mmol, t_min: 2880, value: -0.8, band: [-1.1, -0.5], units: "mmol/L change"}
+  source:
+    citation: "Veltassa (patiromer) prescribing information. DailyMed"
+    url: "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=bf002984-d6c9-46df-aecb-a07733f763c1"
+    evidence: "Serum K fell 0.2 at 7 h and 0.8 mEq/L below baseline by 48 h; label says not for emergency treatment."
+    confidence: medium
+  notes: "Bands are judgement windows (label gives means only). Week-4 mean change -1.01 mmol/L (n=237)."
+
+# ---------------- Regular insulin IV ----------------
+- id: pharm.insulin_regular.iv_pk
+  layer: pharmacology
+  kind: steady_state
+  description: Half-life of IV regular human insulin
+  population: adults, IV regular insulin 0.1 unit/kg
+  importance: 2
+  variable: "new:half_life_min_insulin_iv"
+  expected: {value: 20, band: [10, 40], units: min}
+  source:
+    citation: "Humulin R (human insulin) prescribing information. DailyMed"
+    url: "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=b519bd83-038c-4ec5-a231-a51ec5cc291f"
+    evidence: "IV half-life about 20 min at 0.1 unit/kg and about 1 h at 0.2 unit/kg; IV onset 10-15 min; duration median about 4 h; Vd 0.32-0.67 L/kg."
+    confidence: high
+  notes: "Band is a judgement window (dose-dependent per label)."
+
+- id: pharm.digifab.dose_rule
+  layer: pharmacology
+  kind: relationship
+  description: DigiFab vial calculation from steady-state serum digoxin level
+  population: adults with digoxin toxicity at steady state
+  importance: 3
+  rule: "Vials = (serum digoxin ng/mL x weight kg) / 100, rounded up; each 40 mg vial binds about 0.5 mg digoxin; from ingested dose, vials = body load mg / 0.5 (tablets: ingested dose x 0.8); empiric acute 10-20 vials, chronic 6 vials."
+  source:
+    citation: "DigiFab (digoxin immune fab, ovine) prescribing information. DailyMed"
+    url: "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=c05ee6a5-c98b-45f4-83fd-40781639d653"
+    evidence: "Dosage section formulas for ingested amount and serum level and empiric vial numbers."
+    confidence: high
+

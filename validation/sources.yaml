@@ -1,0 +1,18 @@
+# Bibliography for parameter provenance (physio/params.py) and model structure.
+# Literature *targets* carry their own citation + URL inside validation/targets/*.yaml.
+# Every key here was checked against the URL given (opened, title/authors/year match).
+ursino1998:
+  citation: "Ursino M. Interaction between carotid baroregulation and the pulsating heart: a mathematical model. Am J Physiol. 1998;275(5):H1733-H1747"
+  url: https://pubmed.ncbi.nlm.nih.gov/9815081/
+  doi: 10.1152/ajpheart.1998.275.5.H1733
+  used_for: baroreflex structure (afferent lead-lag + sigmoid, sympathetic/vagal efferents, effector gains, time constants, pure delays)
+smith2004:
+  citation: "Smith BW, Chase JG, Nokes RI, Shaw GM, Wake G. Minimal haemodynamic system model including ventricular interaction and valve dynamics. Med Eng Phys. 2004;26(2):131-139"
+  url: https://pubmed.ncbi.nlm.nih.gov/15036180/
+  doi: 10.1016/j.medengphy.2003.10.001
+  used_for: closed-loop structure, elastance chambers with exponential EDPVR, pericardium, valve inertance ("open on pressure, close on flow")
+jose1970:
+  citation: "Jose AD, Collison D. The normal range and determinants of the intrinsic heart rate in man. Cardiovasc Res. 1970;4(2):160-167"
+  url: https://pubmed.ncbi.nlm.nih.gov/4192616/
+  doi: 10.1093/cvr/4.2.160
+  used_for: intrinsic (denervated) heart rate exceeds resting rate and falls with age (summarised in Opthof 2000, https://pubmed.ncbi.nlm.nih.gov/10728332/)
