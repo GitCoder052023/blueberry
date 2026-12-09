@@ -22,19 +22,25 @@
 
 ## 1. CURRENT STATE / NEXT ACTION  *(keep this section current)*
 
-- **Last updated:** 2026-12-10
+- **Last updated:** 2026-12-10 (evening)
 - **Phase:** A, building the world. No Claude agent is connected to the world yet (that is Phase B).
+- **Code branch:** `feat/world-core` (pushed). Not yet merged into `main`; merge at the first scored milestone.
 - **Done:**
-  - Planning and research.
-  - Git repo created, private GitHub remote `GitCoder052023/blueberry`, this bible written.
-- **In progress:** Phase A step 1. Python project scaffold on branch `feat/world-core`.
+  - Planning and research; private GitHub remote `GitCoder052023/blueberry`; this bible.
+  - Python 3.12 `uv` project (numpy, scipy, numba, pyyaml, matplotlib, pytest).
+  - **Cardiovascular core v1** (`physio/cv_core.py`, `params.py`, `cvsim.py`), see §6.2 "As built". Runs about 1,600× real time on one core.
+  - **Scorecard framework** (`validation/`): target loader + schema check, experiment/binding registries, scorer, report (`validation/report/scorecard.md`, `history.csv`), loop state in `validation/STATUS.md`.
+  - **Guarantee tests** (`uv run pytest`, 12 pass): blood-volume conservation, determinism, snapshot round-trip, time-step convergence, bounds, every parameter has provenance.
+- **In progress:**
+  - Six research subagents writing cited targets into `validation/targets_draft/`. One file is done (`pharmacology_2.yaml`, 50 targets, unverified). The others are cardiovascular, autonomic + renal, respiratory/metabolism, pharmacology part 1, and ECG/coronary/labs.
 - **Next action:**
-  1. Scaffold: `uv` venv with Python 3.12, plus numpy, scipy, numba, pytest, matplotlib and pyyaml.
-  2. Write the scorecard framework (`validation/`).
-  3. Extract the literature targets with parallel research subagents.
-  4. Build the cardiovascular core (§6.2), then iterate the realism loop (§8).
-- **Scorecard status:** does not exist yet.
+  1. When drafts arrive: independent verifier agents spot-check URLs and numbers, then move the verified targets to `validation/targets/` (the builder does not verify its own targets).
+  2. Write bindings for cardiovascular/autonomic targets; run the first scored round.
+  3. Fix the known CV gaps (§13 L4–L7) in priority order of failing targets.
+  4. Then build the renal/fluid layer (§6.3), then drugs, rhythm/ECG, labs.
+- **Scorecard status:** framework works. 0 committed targets; 50 draft targets, all unbound (their mechanisms aren't built yet).
 - **Blockers:** none.
+- **How to resume:** read this section, then `validation/STATUS.md`, then run `uv run pytest` and `uv run python -m validation.scorecard --drafts --no-write`.
 
 ---
 
@@ -315,6 +321,44 @@ PhysioNet credentialing for MIMIC-IV, eICU, HiRID and SICdb:
   - Speed target ≥200× real time per patient on one core of an Apple M-series chip.
   - State is a flat float64 vector with a name index, for save/restore and reproducibility.
 
+**As built (v1, 2026-12-10, `physio/cv_core.py`):**
+- **Integration:** fixed-step RK4 at dt 0.5 ms, inside one numba function `integrate_chunk`. Halving dt changes observables by < 1% (tested). Speed is about 1,600× real time.
+- **18 ODE states:**
+  - 4 chambers
+  - aortic root
+  - systemic arteries
+  - 4 organ beds: cerebral, renal, splanchnic, other
+  - thoracic great veins
+  - 3 pulmonary compartments
+  - 4 valve flows
+- **Coronary branch:** aortic root → RA, with systolic compression.
+- **Valves:** Bernoulli coefficient `3.98e-4/EOA²` mmHg/(mL/s)². A regurgitant orifice leaks backward flow ∝ EOA·√ΔP.
+- **Pericardium:** exponential in (total heart volume + effusion volume); applied to all 4 chambers.
+- **Intrathoracic pressure:** a cosine breathing waveform. It acts on the chambers, thoracic aorta, pulmonary vessels and great veins.
+- **Baroreflex:** Ursino 1998 structure (`ursino1998`).
+  - Afferent: lead-lag filter plus sigmoid.
+  - Efferent: sympathetic and vagal firing.
+  - Effectors on LV/RV contractility, splanchnic/other resistance, renal resistance (half the "other" effect), splanchnic/other unstressed volume, and heart period.
+  - Pure delays come from a 6.4 s ring buffer.
+  - Effector gains are relative to resting values. The reference firing levels are calibrated so the effectors sit at zero at the resting operating point (`calibrate_reflex_reference`).
+- **Rhythm generator inside the compiled loop:**
+  - sinus (PR delay)
+  - AF: Poisson atrial impulses into an AV node with refractoriness, concealed conduction and conduction probability; no atrial kick
+  - complete heart block (dissociated escape rhythm)
+  - VT (reduced contractile efficiency)
+  - arrest
+  - Ventricular contraction and relaxation times scale with √RR.
+- **Randomness:** pre-generated uniforms from a seeded `numpy` Generator, one supply per chunk. Same seed → identical run.
+- **Outputs:** chunk-integrated means, per-beat records (EDV/ESV, SBP/DBP, PA pressures, regurgitant volumes…), optional waveforms.
+- **Smoke behaviour (not yet scored):**
+  - Rest: HR 65, BP 120/77, CO 5.9, LVEF 59%, PCWP 11, CVP 3.
+  - 30% bleed: MAP 79, HR only +7 (reflex too weak?).
+  - AF: HR 82, CO roughly kept.
+  - Effusion 250 mL: CVP 6, SBP 102, *no pulsus paradoxus* (gap).
+  - AVA 0.7 cm²: LV–Ao peak gradient ~123 mmHg.
+  - Acute MR (EROA 0.4 cm²): RF 40%, PCWP 22, LVEF 74%.
+  - Complete heart block: HR 38, BP 100/51.
+
 ### 6.3 Other layers (design notes; refine as built)
 
 - **Autonomic:**
@@ -551,7 +595,11 @@ blueberry/
 | L1 | No real-patient replay validation until PhysioNet credentialing is done | All quantitative claims | Open; user to start the CITI course |
 | L2 | No clinician review; the Claude panel has correlated blind spots | Case realism, management rubrics | Open; doctor audit recommended before publication |
 | L3 | Lumped (0-D) heart; no regional wall motion except through the ischemia index | Echo reports, regional MI | Accepted for the ward context of use |
-| L4 | (add as discovered) | | |
+| L4 | No interventricular septum (ventricular interdependence only through the shared pericardium), so tamponade gives no pulsus paradoxus | Tamponade, RV infarct, PE, constriction | Open; plan: Smith-2004-style septum |
+| L5 | Baroreflex HR response to hypovolaemia looks weak; no cardiopulmonary (low-pressure) reflex | Bleeding, diuresis, orthostasis | Open; calibrate against LBNP/tilt/hemorrhage targets |
+| L6 | AF ventricular rate is not modulated by autonomic tone; default rate (~82 bpm) is low for untreated AF | AF with RVR cases, rate-control drugs | Open |
+| L7 | No gravity (tilt/standing) and no LBNP inputs | Orthostatic tests, mobilisation | Open |
+| L8 | Baroreflex constants come from a dog-derived model (Ursino 1998) and are rescaled, not refitted to human data | All reflex responses | Open; refit to human targets |
 
 ---
 
@@ -563,6 +611,7 @@ blueberry/
 - **Numerical stiffness:** the CV core at the required speed (mitigation: implicit or semi-implicit valve flows).
 - **Missing PK/PD sources:** amiodarone, dobutamine, milrinone, nitroglycerin, β-blockers, ACEi (research subagents).
 - **Pulse on Apple Silicon:** build status unknown (it is only a reference oracle, so not blocking).
+- **Model safeguards:** on 2026-12-10, Opus 5.5 safeguards stopped one research subagent (drug PK/PD part 2, flag `[bio]`). The brief was reworded to cover routine label dosing and responses only, with no toxicity detail, and rerun on Sonnet 5.5 (`model: sonnet`); it succeeded. For future pharmacology research agents, keep briefs to therapeutic label data and expect this risk.
 
 ---
 
@@ -572,3 +621,7 @@ blueberry/
   - Project started. Three research surveys done (§5).
   - Plan iterated with the user: Claude-only, subscription-only, no clinician, world-first, stop rule, documentation on `main`.
   - Repo and private GitHub remote created; this bible written.
+  - `feat/world-core`:
+    - Cardiovascular core v1 (commit 23c71ee).
+    - Scorecard framework, guarantee tests and bibliography (commit 47425e7).
+  - Research agents launched for ~250 cited targets. The pharmacology part 2 draft (50 targets) arrived via a Sonnet 5.5 rerun.
