@@ -1,0 +1,1229 @@
+- id: pharm.furosemide_iv.onset
+  layer: pharmacology
+  kind: steady_state
+  description: Onset of diuresis after IV furosemide
+  population: adults given IV furosemide
+  importance: 3
+  variable: new:onset_min_furosemide_iv
+  expected:
+    value: 5
+    band:
+    - 1
+    - 5
+    units: min
+  source:
+    citation: Furosemide injection prescribing information (Baxter). DailyMed
+    url: https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=c71371a7-75c5-45b8-b762-8d782d4c71bc
+    evidence: Label states diuresis begins within 5 minutes of IV administration, somewhat later after IM.
+    confidence: high
+  notes: Label says 'within 5 minutes'; value 5 is the upper limit. ESC Table 2 gives IV onset 5-10 min.
+- id: pharm.furosemide.half_life
+  layer: pharmacology
+  kind: steady_state
+  description: Terminal half-life of furosemide
+  population: healthy adults
+  importance: 3
+  variable: new:half_life_h_furosemide
+  expected:
+    value: 2
+    band:
+    - 1.5
+    - 3
+    units: h
+  source:
+    citation: Furosemide injection prescribing information (Baxter). DailyMed
+    url: https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=c71371a7-75c5-45b8-b762-8d782d4c71bc
+    evidence: Label gives terminal half-life of approximately 2 hours.
+    confidence: high
+  notes: Band 1.5-3.0 h taken from ESC position statement Table 2 (https://academic.oup.com/eurjhf/article/21/2/137/8408118),
+    which lists furosemide half-life 1.5-3.0 h. Half-life prolongs in renal failure and HF (not quantified in sources opened).
+- id: pharm.furosemide.oral_bioavailability
+  layer: pharmacology
+  kind: steady_state
+  description: Oral bioavailability of furosemide tablets relative to IV
+  population: fasted healthy men
+  importance: 2
+  variable: new:oral_bioavailability_pct_furosemide
+  expected:
+    value: 64
+    band:
+    - 50
+    - 80
+    units: '%'
+  source:
+    citation: Lasix (furosemide) tablets prescribing information (Validus). DailyMed
+    url: https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=2c9b4d8f-0770-482d-a9e6-9c616a440b1a
+    evidence: 'Label: mean bioavailability from tablets is 64% and from oral solution 60% of an IV injection in fasted men.'
+    confidence: high
+  notes: Band is judgement for healthy fasted subjects. ESC statement notes variable absorption (10-90%) in patients; congestion
+    lowers it. Peak plasma time 87 min for tablet per label.
+- id: pharm.furosemide_iv.healthy_40mg_8h
+  layer: pharmacology
+  kind: response
+  description: Urine volume and urinary sodium over 8 h after a 40 mg IV furosemide bolus with fluid replacement
+  population: healthy volunteers, fluid losses replaced isovolumetrically
+  importance: 3
+  protocol:
+    patient: healthy adult volunteer (n=8)
+    intervention: furosemide 40 mg IV bolus at t=0, urine losses replaced with equal volume of fluid
+  observations:
+  - variable: urine_output_ml_cumulative
+    t_min: 480
+    value: 5270
+    band:
+    - 3700
+    - 6800
+    units: mL
+  - variable: urine_na_mmol_cumulative
+    t_min: 480
+    value: 314
+    band:
+    - 220
+    - 410
+    units: mmol
+  source:
+    citation: van Meyel JJ, et al. Diuretic efficiency of furosemide during continuous administration versus bolus injection
+      in healthy volunteers. Clin Pharmacol Ther. 1992;51:440-4
+    url: https://pubmed.ncbi.nlm.nih.gov/1563213/
+    evidence: 'Bolus arm of crossover: 5270 mL urine and 314 mmol sodium excreted per 8 h versus higher values with continuous
+      infusion.'
+    confidence: high
+  notes: 'Band is judgement (about +/-30%): abstract gives means only, no SD. Fluid replacement means volume depletion did
+    not blunt the response; sodium-replete, hydrated state.'
+- id: pharm.loop_hf.spot_urine_na_threshold
+  layer: pharmacology
+  kind: population
+  description: Spot urinary sodium 2 h after a loop diuretic dose below which response is judged insufficient in congested
+    heart failure
+  population: patients with congested heart failure on IV loop diuretic
+  importance: 3
+  variable: new:spot_urine_na_threshold_meql_2h_loop_diuretic
+  expected:
+    value: 60
+    band:
+    - 50
+    - 70
+    units: mEq/L
+  source:
+    citation: 'Mullens W, et al. The use of diuretics in heart failure with congestion: HFA-ESC position statement. Eur J
+      Heart Fail. 2019;21:137-155'
+    url: https://academic.oup.com/eurjhf/article/21/2/137/8408118
+    evidence: Text defines spot urine sodium below 50-70 mEq/L at 2 h as an insufficient diuretic response.
+    confidence: medium
+  notes: Expert position threshold, not a measured mean; value 60 is the midpoint of 50-70. Simulated adequate responders
+    should sit above it and poor responders below.
+- id: pharm.loop_hf.urine_output_threshold
+  layer: pharmacology
+  kind: population
+  description: Hourly urine output over the first 6 h after IV loop diuretic below which response is insufficient in congestion
+  population: patients with congested heart failure on IV loop diuretic
+  importance: 3
+  variable: urine_output_mlh
+  expected:
+    value: 125
+    band:
+    - 100
+    - 150
+    units: mL/h
+  source:
+    citation: 'Mullens W, et al. The use of diuretics in heart failure with congestion: HFA-ESC position statement. Eur J
+      Heart Fail. 2019;21:137-155'
+    url: https://academic.oup.com/eurjhf/article/21/2/137/8408118
+    evidence: Text defines urine output below 100-150 mL/h during the first 6 h as insufficient diuretic response.
+    confidence: medium
+  notes: Expert position threshold; value 125 is midpoint of 100-150.
+- id: pharm.bumetanide.furosemide_equivalence
+  layer: pharmacology
+  kind: steady_state
+  description: Diuretic potency of bumetanide relative to furosemide (mg of furosemide equivalent to 1 mg bumetanide)
+  population: adults, IV or oral loop diuretic
+  importance: 3
+  variable: new:furosemide_equivalent_mg_per_1mg_bumetanide
+  expected:
+    value: 40
+    band:
+    - 40
+    - 40
+    units: mg
+  source:
+    citation: Bumetanide injection prescribing information (Lupin). DailyMed
+    url: https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=2c71a17e-ed76-4545-b23e-9f4997b13c2f
+    evidence: Label states 1 mg bumetanide has diuretic potency approximately equal to 40 mg furosemide.
+    confidence: high
+  notes: Label gives a single approximate ratio; band is the point value. ESC statement gives oral 40 mg furosemide = 0.5-1
+    mg bumetanide.
+- id: pharm.bumetanide.half_life
+  layer: pharmacology
+  kind: steady_state
+  description: Elimination half-life of bumetanide
+  population: adults
+  importance: 3
+  variable: new:half_life_h_bumetanide
+  expected:
+    value: 1.25
+    band:
+    - 1
+    - 1.5
+    units: h
+  source:
+    citation: Bumetanide injection prescribing information (Lupin). DailyMed
+    url: https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=2c71a17e-ed76-4545-b23e-9f4997b13c2f
+    evidence: 'Label: bumetanide given orally or parenterally is eliminated rapidly with half-life between 1 and 1.5 hours.'
+    confidence: high
+  notes: Value 1.25 is midpoint.
+- id: pharm.torsemide.half_life
+  layer: pharmacology
+  kind: steady_state
+  description: Elimination half-life of torsemide in normal subjects
+  population: healthy adults
+  importance: 3
+  variable: new:half_life_h_torsemide
+  expected:
+    value: 3.5
+    band:
+    - 3
+    - 4
+    units: h
+  source:
+    citation: Torsemide tablets prescribing information (Chartwell). DailyMed
+    url: https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=a3d68763-95e0-4ad6-89c2-c4b1c0b43948
+    evidence: 'Label: elimination half-life of torsemide in normal subjects is approximately 3.5 hours.'
+    confidence: high
+  notes: Band is a judgement window around the label value (label gives no range or SD). ESC Table 2 lists 3-6 h.
+- id: pharm.torsemide.bioavailability
+  layer: pharmacology
+  kind: steady_state
+  description: Oral bioavailability of torsemide tablets
+  population: healthy adults
+  importance: 3
+  variable: new:oral_bioavailability_pct_torsemide
+  expected:
+    value: 80
+    band:
+    - 75
+    - 89
+    units: '%'
+  source:
+    citation: Torsemide tablets prescribing information (Chartwell). DailyMed
+    url: https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=a3d68763-95e0-4ad6-89c2-c4b1c0b43948
+    evidence: 'Label: bioavailability about 80% with little first-pass metabolism; 90% CI 75-89%.'
+    confidence: high
+  notes: Band is the label 90% CI.
+- id: pharm.torsemide.volume_distribution
+  layer: pharmacology
+  kind: steady_state
+  description: Volume of distribution of torsemide
+  population: normal adults, mild-moderate renal failure, or CHF
+  importance: 2
+  variable: new:vd_l_torsemide
+  expected:
+    value: 13.5
+    band:
+    - 12
+    - 15
+    units: L
+  source:
+    citation: Torsemide tablets prescribing information (Chartwell). DailyMed
+    url: https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=a3d68763-95e0-4ad6-89c2-c4b1c0b43948
+    evidence: 'Label: volume of distribution is 12 to 15 liters in normal adults and in mild to moderate renal failure or
+      CHF; doubled in cirrhosis.'
+    confidence: high
+  notes: Value is midpoint of 12-15 L.
+- id: pharm.torsemide.hf_clearance
+  layer: pharmacology
+  kind: qualitative
+  description: Torsemide clearance in decompensated heart failure and renal failure
+  population: patients with decompensated CHF; patients with renal failure
+  importance: 3
+  rule: In decompensated CHF total torsemide clearance is about half that of healthy volunteers, so half-life and AUC rise;
+    in renal failure renal clearance falls markedly but total clearance is little changed, and less drug reaches the tubular
+    site so natriuresis per dose is reduced.
+  source:
+    citation: Torsemide tablets prescribing information (Chartwell). DailyMed
+    url: https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=a3d68763-95e0-4ad6-89c2-c4b1c0b43948
+    evidence: 'Heart failure and renal impairment subsections: total clearance about 50% of healthy in CHF; renal failure
+      lowers renal clearance but not total clearance.'
+    confidence: high
+  notes: Half-life figure for these populations not given in label.
+- id: pharm.torsemide.furosemide_equivalence_oral
+  layer: pharmacology
+  kind: relationship
+  description: Oral furosemide to torsemide dose ratio producing similar natriuresis in heart failure
+  population: outpatients with heart failure on oral loop diuretics (n=88)
+  importance: 3
+  variable: new:oral_furosemide_to_torsemide_dose_ratio_equal_natriuresis
+  expected:
+    value: 4
+    band:
+    - 3
+    - 5
+    units: ratio
+  source:
+    citation: Rao VS, et al. Mechanistic Differences between Torsemide and Furosemide. J Am Soc Nephrol. 2025;36:99-107
+    url: https://pubmed.ncbi.nlm.nih.gov/39196651/
+    evidence: Abstract reports roughly 4:1 oral furosemide:torsemide dosing gave similar natriuresis; 2:1 conversion gave
+      greater natriuresis with torsemide.
+    confidence: medium
+  notes: Conventional equivalence is 40 mg furosemide = 10-20 mg torsemide (ESC statement, https://academic.oup.com/eurjhf/article/21/2/137/8408118);
+    this study suggests 4:1. Band 3-5 is judgement.
+- id: pharm.hctz.onset_peak_duration
+  layer: pharmacology
+  kind: steady_state
+  description: Time to peak diuresis after oral hydrochlorothiazide
+  population: adults given oral hydrochlorothiazide
+  importance: 2
+  variable: new:time_to_peak_diuresis_h_hydrochlorothiazide
+  expected:
+    value: 4
+    band:
+    - 3
+    - 5
+    units: h
+  source:
+    citation: Hydrochlorothiazide tablets prescribing information (QPharma). DailyMed
+    url: https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=9cd5d16e-3db7-4b25-847d-6de91543463b
+    evidence: 'Label: after oral use diuresis begins within 2 hours, peaks in about 4 hours, and lasts about 6 to 12 hours.'
+    confidence: high
+  notes: Onset within 2 h and duration 6-12 h also from label. Band is a judgement window around the label value (label gives
+    no range or SD).
+- id: pharm.chlorthalidone.diuretic_onset_duration
+  layer: pharmacology
+  kind: steady_state
+  description: Time of onset of diuretic effect of chlorthalidone
+  population: adults given oral chlorthalidone
+  importance: 2
+  variable: new:onset_diuretic_h_chlorthalidone
+  expected:
+    value: 2.6
+    band:
+    - 1.5
+    - 3.5
+    units: h
+  source:
+    citation: Chlorthalidone tablets prescribing information (Nivagen). DailyMed
+    url: https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=36ef8d83-45f2-4873-b7cb-1be096d14d18
+    evidence: 'Label: diuretic effect occurs in approximately 2.6 hours and continues for up to 72 hours.'
+    confidence: high
+  notes: Duration up to 72 h also from label. Band is a judgement window around the label value (label gives no range or SD).
+- id: pharm.metolazone.onset_peak_level
+  layer: pharmacology
+  kind: steady_state
+  description: Time to maximum blood level of metolazone
+  population: adults given oral metolazone
+  importance: 2
+  variable: new:time_to_max_level_h_metolazone
+  expected:
+    value: 8
+    band:
+    - 6
+    - 10
+    units: h
+  source:
+    citation: Metolazone tablets prescribing information (Ingenus). DailyMed
+    url: https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=1e566c10-4498-4f79-8874-4cc8c4216213
+    evidence: 'Label: maximum blood levels of metolazone are found approximately eight hours after dosing; diuresis begins
+      within one hour.'
+    confidence: high
+  notes: Band is a judgement window around the label value (label gives no range or SD). Diuresis may persist 24 h or more
+    per label. Label also states metolazone can produce diuresis when GFR is below 20 mL/min (unlike thiazides) and works
+    synergistically with furosemide in refractory edema; heart-failure dose 5-20 mg daily.
+- id: pharm.spironolactone.half_life
+  layer: pharmacology
+  kind: steady_state
+  description: Half-life of spironolactone and active metabolite canrenone
+  population: healthy volunteers
+  importance: 3
+  variable: new:half_life_h_canrenone
+  expected:
+    value: 16.5
+    band:
+    - 14
+    - 19
+    units: h
+  source:
+    citation: Aldactone (spironolactone) prescribing information (Pfizer). DailyMed
+    url: https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=0fed2822-3a03-4b64-9857-c682fcd462bc
+    evidence: 'Label: spironolactone half-life 1.4 h; canrenone 16.5 h, TMS 13.8 h, HTMS 15 h.'
+    confidence: high
+  notes: Parent drug half-life is 1.4 h. Band is a judgement window around the label value (label gives no range or SD).
+- id: pharm.spironolactone.hf_potassium_rise
+  layer: pharmacology
+  kind: population
+  description: Serum potassium after one month of spironolactone 25 mg in severe heart failure (RALES)
+  population: severe HFrEF (NYHA III-IV, EF<35%), spironolactone 25 mg daily
+  importance: 3
+  variable: serum_k_mmol
+  expected:
+    value: 4.54
+    band:
+    - 4.0
+    - 5.1
+    units: mmol/L
+  source:
+    citation: Vardeny O, et al. Incidence, predictors, and outcomes related to hypo- and hyperkalemia in patients with severe
+      heart failure treated with a mineralocorticoid receptor antagonist. Circ Heart Fail. 2014;7:573-9
+    url: https://pubmed.ncbi.nlm.nih.gov/24812304/
+    evidence: After 1 month RALES mean potassium was 4.54 mmol/L on spironolactone versus 4.28 on placebo.
+    confidence: high
+  notes: Placebo 4.28 +/- 0.50; spironolactone 4.54 +/- 0.49 (mean +/- SD), band approx mean +/- 1 SD. Rise of 0.26 mmol/L
+    relative to placebo.
+- id: pharm.eplerenone.half_life
+  layer: pharmacology
+  kind: steady_state
+  description: Elimination half-life of eplerenone
+  population: healthy adults
+  importance: 3
+  variable: new:half_life_h_eplerenone
+  expected:
+    value: 4.5
+    band:
+    - 3
+    - 6
+    units: h
+  source:
+    citation: Eplerenone tablets prescribing information (Breckenridge). DailyMed
+    url: https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=e2a51c12-bdc2-4b3b-8e9e-bf363c2817ed
+    evidence: 'Label: elimination half-life approximately 3 to 6 hours; steady state within 2 days.'
+    confidence: high
+  notes: Value is midpoint of 3-6 h.
+- id: pharm.eplerenone.ephesus_hyperkalemia
+  layer: pharmacology
+  kind: population
+  description: Incidence of serum potassium above 5.5 mEq/L on eplerenone after MI with LV dysfunction (EPHESUS)
+  population: post-MI heart failure, eplerenone 25-50 mg daily
+  importance: 3
+  variable: new:pct_patients_serum_k_above_5p5_eplerenone
+  expected:
+    value: 15.6
+    band:
+    - 13
+    - 18
+    units: '%'
+  source:
+    citation: Eplerenone tablets prescribing information (Breckenridge). DailyMed
+    url: https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=e2a51c12-bdc2-4b3b-8e9e-bf363c2817ed
+    evidence: 'Label Table 2 in EPHESUS: potassium above 5.5 mEq/L in 508 of 3251 (15.6%) on eplerenone versus 11.2% on placebo.'
+    confidence: high
+  notes: Band is judgement (about +/-2.5 percentage points; binomial 95% CI for 508/3251 is roughly 14.4-16.9%). Potassium
+    >=6.0 in 5.5% vs 3.9%. 1 mEq/L = 1 mmol/L.
+- id: pharm.eplerenone.ephesus_hyperkalemia_low_crcl
+  layer: pharmacology
+  kind: population
+  description: Incidence of potassium above 5.5 mEq/L on eplerenone by baseline creatinine clearance 30 mL/min or less (EPHESUS)
+  population: post-MI heart failure with CrCl 30 mL/min or less
+  importance: 3
+  variable: new:pct_patients_serum_k_above_5p5_eplerenone_crcl_le30
+  expected:
+    value: 32
+    band:
+    - 26
+    - 38
+    units: '%'
+  source:
+    citation: Eplerenone tablets prescribing information (Breckenridge). DailyMed
+    url: https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=e2a51c12-bdc2-4b3b-8e9e-bf363c2817ed
+    evidence: 'Label Table 3: hyperkalemia above 5.5 mEq/L in 160 of those with CrCl 30 or less on eplerenone (32%) versus
+      23% on placebo.'
+    confidence: high
+  notes: 'Same table: 24% (CrCl 31-50), 17% (51-70), 11% (>70) on eplerenone. Band is judgement. Eplerenone is contraindicated
+    at CrCl 30 or less by label.'
+- id: pharm.acetazolamide.advor
+  layer: pharmacology
+  kind: response
+  description: Decongestion and diuresis effect of IV acetazolamide added to loop diuretic in acute decompensated heart failure
+    (ADVOR)
+  population: acute decompensated HF with volume overload, NT-proBNP >1000 pg/mL
+  importance: 3
+  protocol:
+    patient: acute decompensated HF, volume overloaded, on IV loop diuretic at twice oral maintenance dose
+    intervention: acetazolamide 500 mg IV daily versus placebo added to IV loop diuretic, up to 3 days
+  observations:
+  - variable: new:pct_successful_decongestion_day3_acetazolamide
+    t_min: 4320
+    value: 42.2
+    band:
+    - 36
+    - 48
+    units: '%'
+  source:
+    citation: Mullens W, et al. Acetazolamide in Acute Decompensated Heart Failure with Volume Overload. N Engl J Med. 2022;387:1185-1195
+    url: https://pubmed.ncbi.nlm.nih.gov/36027559/
+    evidence: Successful decongestion within 3 days in 108/256 (42.2%) with acetazolamide versus 79/259 (30.5%) with placebo;
+      cumulative urine output and natriuresis higher.
+    confidence: high
+  notes: Placebo arm 30.5% (band approx 25-36). Abstract states higher cumulative urine output and natriuresis with acetazolamide
+    but gives no numbers; numeric urinary sodium not sourced. Band is judgement (approx binomial 95% CI).
+- id: pharm.metoprolol_iv.peak_blockade_time
+  layer: pharmacology
+  kind: steady_state
+  description: Time to maximal beta blockade after a 10-minute IV metoprolol infusion
+  population: healthy volunteers
+  importance: 3
+  variable: new:time_to_max_beta_blockade_min_metoprolol_iv
+  expected:
+    value: 20
+    band:
+    - 15
+    - 30
+    units: min
+  source:
+    citation: Metoprolol tartrate injection prescribing information (Baxter). DailyMed
+    url: https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=09566368-f91d-43a3-b683-30c844fb125a
+    evidence: 'Label: when infused over 10 minutes in normal volunteers, maximum beta blockade was reached at approximately
+      20 minutes.'
+    confidence: high
+  notes: Band is judgement. IV to oral dose potency ratio about 1:2.5 per label.
+- id: pharm.metoprolol.half_life
+  layer: pharmacology
+  kind: steady_state
+  description: Plasma half-life of metoprolol
+  population: adults
+  importance: 3
+  variable: new:half_life_h_metoprolol
+  expected:
+    value: 5
+    band:
+    - 3
+    - 7
+    units: h
+  source:
+    citation: Metoprolol tartrate injection prescribing information (Baxter). DailyMed
+    url: https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=09566368-f91d-43a3-b683-30c844fb125a
+    evidence: 'Label: plasma half-life ranges from approximately 3 hours to 7 hours; elimination mainly hepatic by CYP2D6.'
+    confidence: high
+  notes: Value is midpoint of 3-7 h.
+- id: pharm.esmolol.half_life
+  layer: pharmacology
+  kind: steady_state
+  description: Elimination half-life of esmolol
+  population: adults
+  importance: 3
+  variable: new:half_life_min_esmolol
+  expected:
+    value: 9
+    band:
+    - 7
+    - 11
+    units: min
+  source:
+    citation: Brevibloc (esmolol) prescribing information (Baxter). DailyMed
+    url: https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=220a07b8-5c68-41a3-8705-fd91f14c50b4
+    evidence: 'Label: rapid distribution half-life about 2 minutes and elimination half-life about 9 minutes; clearance about
+      20 L/kg/h.'
+    confidence: high
+  notes: Band is a judgement window around the label value (label gives no range or SD).
+- id: pharm.esmolol.offset_beta_blockade
+  layer: pharmacology
+  kind: steady_state
+  description: Time for substantial recovery from beta blockade after stopping esmolol
+  population: adults, esmolol infusion
+  importance: 3
+  variable: new:recovery_beta_blockade_min_esmolol
+  expected:
+    value: 15
+    band:
+    - 10
+    - 20
+    units: min
+  source:
+    citation: Brevibloc (esmolol) prescribing information (Baxter). DailyMed
+    url: https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=220a07b8-5c68-41a3-8705-fd91f14c50b4
+    evidence: 'Label: substantial recovery from beta blockade is seen 10-20 minutes after the infusion stops; haemodynamics
+      back to baseline by 30 minutes.'
+    confidence: high
+  notes: Value is midpoint of 10-20 min; all haemodynamic parameters returned to pretreatment 30 min after stopping per label.
+- id: pharm.diltiazem_iv.hr_response_rate
+  layer: pharmacology
+  kind: population
+  description: Fraction of AF/flutter patients with at least 20% heart-rate reduction after IV diltiazem bolus
+  population: atrial fibrillation or flutter with rapid ventricular rate, diltiazem 0.25 mg/kg IV bolus
+  importance: 3
+  variable: new:pct_patients_hr_reduction_ge20_diltiazem_iv
+  expected:
+    value: 95
+    band:
+    - 85
+    - 100
+    units: '%'
+  source:
+    citation: Diltiazem hydrochloride injection prescribing information (Hikma). DailyMed
+    url: https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=734beeef-3968-4137-af2c-276e8a9317df
+    evidence: 'Label: in domestic controlled trials a bolus reduced heart rate by at least 20% in 95% of patients with AF
+      or flutter.'
+    confidence: high
+  notes: Band is judgement. Label says it rarely converts AF to sinus rhythm.
+- id: pharm.diltiazem_iv.time_to_max_effect
+  layer: pharmacology
+  kind: steady_state
+  description: Time to maximal heart-rate reduction after IV diltiazem bolus
+  population: atrial fibrillation or flutter, IV diltiazem bolus
+  importance: 3
+  variable: new:time_to_max_hr_reduction_min_diltiazem_iv
+  expected:
+    value: 4.5
+    band:
+    - 2
+    - 7
+    units: min
+  source:
+    citation: Diltiazem hydrochloride injection prescribing information (Hikma). DailyMed
+    url: https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=734beeef-3968-4137-af2c-276e8a9317df
+    evidence: 'Label: response usually within 3 minutes and maximal heart-rate reduction generally in 2 to 7 minutes.'
+    confidence: high
+  notes: Value is midpoint of 2-7 min. Heart-rate reduction lasts 1-3 h per label.
+- id: pharm.diltiazem_iv.hypotension_support
+  layer: pharmacology
+  kind: population
+  description: Fraction needing blood pressure intervention after IV diltiazem in controlled trials
+  population: atrial fibrillation/flutter or PSVT trials of IV diltiazem
+  importance: 3
+  variable: new:pct_patients_bp_support_needed_diltiazem_iv
+  expected:
+    value: 3.2
+    band:
+    - 1
+    - 6
+    units: '%'
+  source:
+    citation: Diltiazem hydrochloride injection prescribing information (Hikma). DailyMed
+    url: https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=734beeef-3968-4137-af2c-276e8a9317df
+    evidence: 'Label: 3.2% of patients in controlled trials needed an intervention such as IV fluid or Trendelenburg position
+      for blood pressure support.'
+    confidence: high
+  notes: Band is judgement. Hypotension, when it occurs, is usually short-lived but may last 1-3 h. Pooled routine ED data
+    (Hintze 2025, PMID 39764905) report 19% hypotension and/or bradycardia with IV diltiazem vs 10% with metoprolol.
+- id: pharm.digoxin.therapeutic_low
+  layer: pharmacology
+  kind: steady_state
+  description: Serum digoxin concentration below which efficacy is diminished
+  population: adults on digoxin
+  importance: 3
+  variable: conc_digoxin_ngml
+  expected:
+    value: 0.5
+    band:
+    - 0.5
+    - 0.5
+    units: ng/mL
+  source:
+    citation: Lanoxin (digoxin) injection prescribing information (Covis). DailyMed
+    url: https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=9ec84cac-6ecc-43dc-8006-6ccc029e2707
+    evidence: 'Label section 2.5: levels below 0.5 ng/mL associated with diminished efficacy; levels above 2 ng/mL with increased
+      toxicity without added benefit.'
+    confidence: high
+  notes: Label gives thresholds, not a single therapeutic range; lower threshold 0.5. See pharm.digoxin.toxic_threshold.
+- id: pharm.digoxin.toxic_threshold
+  layer: pharmacology
+  kind: steady_state
+  description: Serum digoxin concentration above which toxicity risk increases without added benefit
+  population: adults on digoxin
+  importance: 3
+  variable: conc_digoxin_ngml
+  expected:
+    value: 2.0
+    band:
+    - 2.0
+    - 2.0
+    units: ng/mL
+  source:
+    citation: Lanoxin (digoxin) injection prescribing information (Covis). DailyMed
+    url: https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=9ec84cac-6ecc-43dc-8006-6ccc029e2707
+    evidence: 'Label: levels above 2 ng/mL are associated with increased toxicity without increased benefit; toxicity usually
+      with levels above 2 ng/mL.'
+    confidence: high
+  notes: Toxicity may occur at lower levels with low body weight, advanced age, renal impairment, hypokalemia, hypercalcemia
+    or hypomagnesemia (label).
+- id: pharm.digoxin.half_life_normal
+  layer: pharmacology
+  kind: steady_state
+  description: Elimination half-life of digoxin with normal renal function
+  population: healthy volunteers with normal renal function
+  importance: 3
+  variable: new:half_life_h_digoxin_normal_renal
+  expected:
+    value: 42
+    band:
+    - 36
+    - 48
+    units: h
+  source:
+    citation: Lanoxin (digoxin) injection prescribing information (Covis). DailyMed
+    url: https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=9ec84cac-6ecc-43dc-8006-6ccc029e2707
+    evidence: 'Label: in healthy volunteers with normal renal function digoxin has a half-life of 1.5-2 days.'
+    confidence: high
+  notes: 1.5-2 days converted to 36-48 h; value is midpoint 42 h.
+- id: pharm.digoxin.half_life_anuric
+  layer: pharmacology
+  kind: steady_state
+  description: Elimination half-life of digoxin in anuric patients
+  population: anuric patients
+  importance: 3
+  variable: new:half_life_h_digoxin_anuric
+  expected:
+    value: 102
+    band:
+    - 84
+    - 120
+    units: h
+  source:
+    citation: Lanoxin (digoxin) injection prescribing information (Covis). DailyMed
+    url: https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=9ec84cac-6ecc-43dc-8006-6ccc029e2707
+    evidence: 'Label: half-life is prolonged to 3.5-5 days in anuric patients; clearance correlates with creatinine clearance.'
+    confidence: high
+  notes: 3.5-5 days converted to 84-120 h; value is midpoint 102 h. Not removed by dialysis.
+- id: pharm.digoxin.volume_distribution
+  layer: pharmacology
+  kind: steady_state
+  description: Apparent volume of distribution of digoxin
+  population: adults
+  importance: 3
+  variable: new:vd_l_digoxin
+  expected:
+    value: 487
+    band:
+    - 475
+    - 500
+    units: L
+  source:
+    citation: Lanoxin (digoxin) injection prescribing information (Covis). DailyMed
+    url: https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=9ec84cac-6ecc-43dc-8006-6ccc029e2707
+    evidence: 'Label: digoxin is concentrated in tissues with an apparent volume of distribution of approximately 475-500
+      L; correlates with lean body weight.'
+    confidence: high
+  notes: Value is midpoint. Lower in elderly with reduced lean mass.
+- id: pharm.digoxin_iv.onset_peak
+  layer: pharmacology
+  kind: steady_state
+  description: Time to peak effect of IV digoxin
+  population: adults, ventricular response in AF, inotropy or ECG changes
+  importance: 3
+  variable: new:time_to_peak_effect_h_digoxin_iv
+  expected:
+    value: 2.5
+    band:
+    - 1
+    - 4
+    units: h
+  source:
+    citation: Lanoxin (digoxin) injection prescribing information (Covis). DailyMed
+    url: https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=9ec84cac-6ecc-43dc-8006-6ccc029e2707
+    evidence: 'Label Table 7: IV digoxin onset 5-30 minutes depending on infusion rate; peak effect 1-4 hours (oral tablets
+      onset 0.5-2 h, peak 2-6 h).'
+    confidence: high
+  notes: Value midpoint of 1-4 h. Onset 5-30 min.
+- id: pharm.digoxin_iv.af_rate_control_onset
+  layer: pharmacology
+  kind: response
+  description: Time to onset of rate control with IV digoxin in AF with rapid ventricular response in the ED
+  population: ED patients with rapid AF and contraindication to CCB/beta-blocker (n=42 digoxin)
+  importance: 2
+  variable: new:onset_rate_control_min_digoxin_iv
+  expected:
+    value: 135
+    band:
+    - 25
+    - 540
+    units: min
+  source:
+    citation: 'Shojaee M, et al. Intravenous amiodarone versus digoxin in atrial fibrillation rate control: a clinical trial.
+      Emergency (Tehran). 2017;5:e29'
+    url: https://pubmed.ncbi.nlm.nih.gov/28286836/
+    evidence: Mean onset of action was 135 min (range 25-540) with IV digoxin; treatment failure 59.5%.
+    confidence: medium
+  notes: Band is observed range. Small open trial. Treatment failure rate 59.5% (25/42) for digoxin.
+- id: pharm.amiodarone_iv.af_rate_control_onset
+  layer: pharmacology
+  kind: response
+  description: Time to onset of rate control with IV amiodarone in AF with rapid ventricular response in the ED
+  population: ED patients with rapid AF and contraindication to CCB/beta-blocker (n=42 amiodarone)
+  importance: 2
+  variable: new:onset_rate_control_min_amiodarone_iv
+  expected:
+    value: 57
+    band:
+    - 10
+    - 180
+    units: min
+  source:
+    citation: 'Shojaee M, et al. Intravenous amiodarone versus digoxin in atrial fibrillation rate control: a clinical trial.
+      Emergency (Tehran). 2017;5:e29'
+    url: https://pubmed.ncbi.nlm.nih.gov/28286836/
+    evidence: Mean onset was 56.7 min (range 10-180) with IV amiodarone; failure 21.4% versus 59.5% for digoxin.
+    confidence: medium
+  notes: Band is observed range; value 56.66 rounded to 57. Failure rate 21.4% (9/42).
+- id: pharm.amiodarone_iv.loading_regimen
+  layer: pharmacology
+  kind: qualitative
+  description: Labelled IV amiodarone loading and maintenance regimen
+  population: adults with VF or haemodynamically unstable VT
+  importance: 3
+  rule: 'First 24 h: 150 mg over 10 min (15 mg/min), then 360 mg over 6 h (1 mg/min), then 540 mg over the remaining 18 h
+    (0.5 mg/min); afterwards 0.5 mg/min (720 mg/24 h). Breakthrough: 150 mg over 10 min. Daily doses above 2100 mg raise hypotension
+    risk.'
+  source:
+    citation: Nexterone (amiodarone) injection prescribing information (Baxter). DailyMed
+    url: https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=e9108958-b8d7-4fba-87c3-9a32990de551
+    evidence: Dosage table 1 lists rapid, slow and maintenance infusion steps plus the supplemental infusion; daily doses
+      above 2100 mg tied to hypotension.
+    confidence: high
+- id: pharm.amiodarone_iv.hypotension_rate
+  layer: pharmacology
+  kind: population
+  description: Incidence of drug-related hypotension during IV amiodarone for refractory VF or unstable VT
+  population: patients with refractory VF or haemodynamically unstable VT in clinical studies (n=1836)
+  importance: 3
+  variable: new:pct_patients_hypotension_amiodarone_iv
+  expected:
+    value: 16
+    band:
+    - 14
+    - 18
+    units: '%'
+  source:
+    citation: Nexterone (amiodarone) injection prescribing information (Baxter). DailyMed
+    url: https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=e9108958-b8d7-4fba-87c3-9a32990de551
+    evidence: 'Label: treatment-emergent drug-related hypotension in 288 of 1836 patients (16%) given IV amiodarone, unrelated
+      to baseline ejection fraction.'
+    confidence: high
+  notes: Band is judgement (binomial 95% CI roughly 14-17%).
+- id: pharm.amiodarone.terminal_half_life
+  layer: pharmacology
+  kind: steady_state
+  description: Terminal elimination half-life of amiodarone after single IV dose
+  population: healthy subjects, 5 mg/kg over 15 min
+  importance: 3
+  variable: new:terminal_half_life_days_amiodarone
+  expected:
+    value: 22
+    band:
+    - 9
+    - 36
+    units: days
+  source:
+    citation: Nexterone (amiodarone) injection prescribing information (Baxter). DailyMed
+    url: https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=e9108958-b8d7-4fba-87c3-9a32990de551
+    evidence: 'Label: after single IV 5 mg/kg, terminal half-life of amiodarone is 9-36 days (DEA 9-30 days).'
+    confidence: high
+  notes: Band is the label range; value 22 is midpoint. Concentrations fall to 10% of peak within 30-45 min of a 10-min infusion
+    due to distribution.
+- id: pharm.amiodarone_iv.af_conversion
+  layer: pharmacology
+  kind: relationship
+  description: Relative risk of conversion to sinus rhythm with amiodarone versus control in AF of 48 h or less
+  population: AF of 48 h or less duration, pooled randomized trials (mixed IV and oral)
+  importance: 3
+  variable: new:af_conversion_rr_amiodarone_recent_onset
+  expected:
+    value: 1.4
+    band:
+    - 1.25
+    - 1.57
+    units: relative risk
+  source:
+    citation: 'Letelier LM, et al. Effectiveness of amiodarone for conversion of atrial fibrillation to sinus rhythm: a meta-analysis.
+      Arch Intern Med. 2003;163:777-85'
+    url: https://pubmed.ncbi.nlm.nih.gov/12695268/
+    evidence: For AF of 48 h or less, relative risk of sinus rhythm with amiodarone was 1.40 (95% CI 1.25-1.57); risk difference
+      26%, NNT 4.
+    confidence: high
+  notes: Conversion assessed over up to 4 weeks, pooled IV and oral regimens; absolute rates not in abstract. Risk difference
+    26%.
+- id: pharm.adenosine.half_life
+  layer: pharmacology
+  kind: steady_state
+  description: Half-life of adenosine in whole blood
+  population: adults given IV adenosine
+  importance: 3
+  variable: new:half_life_s_adenosine
+  expected:
+    value: 10
+    band:
+    - 1
+    - 10
+    units: s
+  source:
+    citation: Adenosine injection prescribing information (Sagent). DailyMed
+    url: https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=546642f2-662f-46cf-9d82-5bb3bdcc7677
+    evidence: 'Label: extracellular adenosine is cleared by cellular uptake with a half-life of less than 10 seconds in whole
+      blood.'
+    confidence: high
+  notes: Label gives only an upper limit; value 10 s is that limit. Renal or hepatic failure not expected to alter effect.
+- id: pharm.adenosine.psvt_conversion_6mg
+  layer: pharmacology
+  kind: population
+  description: Cumulative conversion of PSVT to sinus rhythm within one minute of IV adenosine 6 mg
+  population: patients with paroxysmal supraventricular tachycardia
+  importance: 3
+  variable: new:psvt_conversion_pct_adenosine_6mg
+  expected:
+    value: 60
+    band:
+    - 50
+    - 70
+    units: '%'
+  source:
+    citation: Adenosine injection prescribing information (Sagent). DailyMed
+    url: https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=546642f2-662f-46cf-9d82-5bb3bdcc7677
+    evidence: 'Label: cumulative 60% of PSVT patients converted within one minute after a 6 mg bolus; 92% after 12 mg; 7-16%
+      converted with placebo.'
+    confidence: high
+  notes: 'Band is judgement. 12 mg cumulative: 92%. Ineffective for AF, flutter or VT.'
+- id: pharm.norepinephrine.half_life
+  layer: pharmacology
+  kind: steady_state
+  description: Half-life of norepinephrine
+  population: adults
+  importance: 3
+  variable: new:half_life_min_norepinephrine
+  expected:
+    value: 2.4
+    band:
+    - 1.5
+    - 3.5
+    units: min
+  source:
+    citation: Norepinephrine in sodium chloride injection prescribing information (Civica). DailyMed
+    url: https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=a780de58-8e50-4e61-ade8-0b6224708231
+    evidence: 'Label: mean half-life approximately 2.4 minutes; steady-state plasma concentration reached in 5 min; Vd 8.8
+      L; clearance 3.1 L/min.'
+    confidence: high
+  notes: Band is a judgement window around the label value (label gives no range or SD). Pressor action stops within 1-2 min
+    of stopping infusion.
+- id: pharm.norepinephrine.dosing
+  layer: pharmacology
+  kind: qualitative
+  description: Usual norepinephrine infusion rates
+  population: adults with acute hypotension
+  importance: 3
+  rule: Start at 8-12 mcg/min and titrate to a low-normal blood pressure (usually systolic 80-100 mmHg) sufficient to perfuse
+    vital organs; average maintenance dose 2-4 mcg/min.
+  source:
+    citation: Norepinephrine in sodium chloride injection prescribing information (Civica). DailyMed
+    url: https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=a780de58-8e50-4e61-ade8-0b6224708231
+    evidence: Dosage section gives initial 8-12 mcg/min, systolic target 80-100 mmHg, and average maintenance 2-4 mcg/min.
+    confidence: high
+  notes: Septic-shock requirements are often higher; label gives these as general guidance.
+- id: pharm.norepinephrine.septic_hemodynamics
+  layer: pharmacology
+  kind: response
+  description: Mean arterial pressure and cardiac index response to norepinephrine in volume-resuscitated septic shock
+  population: septic shock after volume resuscitation, MAP below 65 mmHg (n=105)
+  importance: 3
+  protocol:
+    patient: septic shock, volume resuscitated, MAP 54 mmHg, CI 3.2 L/min/m2
+    intervention: norepinephrine titrated early to reach MAP 65 mmHg or more
+  observations:
+  - variable: map_mmhg
+    t_min: null
+    value: 76
+    band:
+    - 65
+    - 94
+    units: mmHg
+  - variable: ci_lpm_m2
+    t_min: null
+    value: 3.6
+    band:
+    - 1.5
+    - 5.8
+    units: L/min/m2
+  source:
+    citation: Hamzaoui O, et al. Early administration of norepinephrine increases cardiac preload and cardiac output in septic
+      patients with life-threatening hypotension. Crit Care. 2010;14:R142
+    url: https://pubmed.ncbi.nlm.nih.gov/20670424/
+    evidence: Norepinephrine raised MAP from 54 to 76 mmHg and cardiac index from 3.2 to 3.6 L/min/m2; stroke volume index
+      rose from 34 to 39 mL/m2.
+    confidence: high
+  notes: Post-treatment time and dose not given in abstract (t_min null). Bands are mean +/- 2 SD (SD 9 mmHg; 1.1 L/min/m2);
+    MAP lower edge set to 65 because inclusion required MAP>=65. No CI rise in 17 patients with LVEF<=45% reaching MAP>=75.
+- id: pharm.epinephrine.dose_range
+  layer: pharmacology
+  kind: steady_state
+  description: Labelled IV epinephrine infusion range for septic-shock hypotension
+  population: adults with septic shock
+  importance: 3
+  variable: new:epinephrine_infusion_dose_range_mcg_kg_min_upper
+  expected:
+    value: 2
+    band:
+    - 0.05
+    - 2
+    units: mcg/kg/min
+  source:
+    citation: Epinephrine injection prescribing information (Apotex). DailyMed
+    url: https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=8ef128d4-2e5c-feca-cb90-bb6957879e5d
+    evidence: 'Label: IV infusion 0.05 mcg/kg/min up to 2 mcg/kg/min titrated to desired mean arterial pressure and weaned
+      gradually.'
+    confidence: high
+  notes: Range is 0.05-2 mcg/kg/min; value is the upper limit. PK dose-proportional over 0.03-1.7 mcg/kg/min in septic shock.
+- id: pharm.epinephrine_iv.onset_offset
+  layer: pharmacology
+  kind: steady_state
+  description: Time for blood pressure rise to appear and to offset after IV epinephrine
+  population: adults given IV epinephrine for hypotension
+  importance: 3
+  variable: new:bp_onset_min_epinephrine_iv
+  expected:
+    value: 5
+    band:
+    - 1
+    - 5
+    units: min
+  source:
+    citation: Epinephrine injection prescribing information (Apotex). DailyMed
+    url: https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=8ef128d4-2e5c-feca-cb90-bb6957879e5d
+    evidence: 'Label: onset of blood pressure increase after an IV dose is under 5 minutes, and the blood pressure response
+      offsets within 15 minutes.'
+    confidence: high
+  notes: Value is the upper limit of "<5 min". Offset within 15 min.
+- id: pharm.dopamine.half_life
+  layer: pharmacology
+  kind: steady_state
+  description: Plasma half-life of dopamine in adults
+  population: adults
+  importance: 3
+  variable: new:half_life_min_dopamine
+  expected:
+    value: 2
+    band:
+    - 1
+    - 2
+    units: min
+  source:
+    citation: Dopamine in dextrose injection prescribing information (Hospira). DailyMed
+    url: https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=08f23f6e-150d-45ea-098e-f2edf64c21a1
+    evidence: 'Label: half-life of dopamine in adults is under 2 minutes; onset within 5 minutes; duration of action under
+      about 10 minutes.'
+    confidence: high
+  notes: 'Value is the upper limit of "<2 min". Label dose-dependent effects: under 5 mcg/kg/min renal/mesenteric/coronary
+    vasodilation, 5-10 beta-1 (heart rate, contractility), over 10 alpha-1 vasoconstriction; recommended start 2-5 mcg/kg/min,
+    titrate in 5-10 steps to at most 50.'
+- id: pharm.dobutamine.half_life
+  layer: pharmacology
+  kind: steady_state
+  description: Plasma half-life of dobutamine
+  population: adults
+  importance: 3
+  variable: new:half_life_min_dobutamine
+  expected:
+    value: 2
+    band:
+    - 1.5
+    - 2.5
+    units: min
+  source:
+    citation: Dobutamine in dextrose injection prescribing information (Hospira). DailyMed
+    url: https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=9943a961-3b50-4847-8a84-d8414ce38daa
+    evidence: 'Label: plasma half-life is 2 minutes; onset within 1-2 minutes; up to 10 minutes may be needed to reach peak
+      effect.'
+    confidence: high
+  notes: Band is a judgement window around the label value (label gives no range or SD).
+- id: pharm.dobutamine.dosing_effect
+  layer: pharmacology
+  kind: qualitative
+  description: Usual dobutamine infusion range and haemodynamic profile
+  population: adults with depressed cardiac contractility
+  importance: 3
+  rule: Start 0.5-1 mcg/kg/min, usual optimal rate 2-20 mcg/kg/min (occasionally up to 40); dobutamine increases cardiac output
+    mainly through stroke volume with only mild heart-rate change and usually lowers systemic vascular resistance.
+  source:
+    citation: Dobutamine in dextrose injection prescribing information (Hospira). DailyMed
+    url: https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=9943a961-3b50-4847-8a84-d8414ce38daa
+    evidence: Dosage section gives 0.5-1 start, 2-20 usual and 40 ceiling; clinical pharmacology describes raised stroke volume,
+      mild chronotropy and usually lower SVR.
+    confidence: high
+  notes: No numeric CI/HR change per dose in label.
+- id: pharm.milrinone.half_life
+  layer: pharmacology
+  kind: steady_state
+  description: Terminal elimination half-life of milrinone in heart failure
+  population: congestive heart failure patients, IV injection or infusion
+  importance: 3
+  variable: new:half_life_h_milrinone
+  expected:
+    value: 2.3
+    band:
+    - 2.0
+    - 2.6
+    units: h
+  source:
+    citation: Milrinone lactate in dextrose injection prescribing information (Hikma). DailyMed
+    url: https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=4c2f052b-7ba2-4122-a50b-37ef2a834d61
+    evidence: 'Label: terminal half-life 2.3 h after IV injections and 2.4 h after infusions; clearance 0.13-0.14 L/kg/h;
+      Vd 0.38-0.45 L/kg.'
+    confidence: high
+  notes: Band is a judgement window around the label value (label gives no range or SD). Vd 0.38 L/kg (bolus) and 0.45 L/kg
+    (infusion); clearance 0.13-0.14 L/kg/h; renal clearance about 0.3 L/min; 70% protein bound.
+- id: pharm.milrinone.renal_half_life_oral
+  layer: pharmacology
+  kind: population
+  description: Plasma half-life of milrinone in healthy subjects versus renal impairment (oral dose)
+  population: healthy subjects and patients with creatinine clearance 30-63 mL/min or severe renal impairment
+  importance: 3
+  variable: new:half_life_h_milrinone_crcl_30_63
+  expected:
+    value: 1.78
+    band:
+    - 1.2
+    - 2.4
+    units: h
+  source:
+    citation: Larsson R, et al. Pharmacokinetics and effects on blood pressure of a single oral dose of milrinone in healthy
+      subjects and in patients with renal impairment. Eur J Clin Pharmacol. 1986;29:549-53
+    url: https://pubmed.ncbi.nlm.nih.gov/3956560/
+    evidence: 'Single oral 5 mg: half-life 0.94 h in healthy, 1.78 h in moderate (CrCl 30-63) and 3.24 h in severe renal impairment;
+      urinary recovery 82%.'
+    confidence: medium
+  notes: Oral dose study, n=7 per group, not IV; band is judgement. Healthy 0.94 h, severe impairment 3.24 h. Renal clearance
+    288 mL/min in healthy.
+- id: pharm.milrinone.renal_dose_table
+  layer: pharmacology
+  kind: steady_state
+  description: Labelled milrinone maintenance infusion rate at creatinine clearance 30 mL/min
+  population: patients with renal impairment
+  importance: 3
+  variable: new:milrinone_infusion_rate_mcg_kg_min_crcl_30
+  expected:
+    value: 0.33
+    band:
+    - 0.33
+    - 0.33
+    units: mcg/kg/min
+  source:
+    citation: Milrinone lactate in dextrose injection prescribing information (Hikma). DailyMed
+    url: https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=4c2f052b-7ba2-4122-a50b-37ef2a834d61
+    evidence: 'Label table: infusion rate 0.20 (CrCl 5), 0.23 (10), 0.28 (20), 0.33 (30), 0.38 (40), 0.43 mcg/kg/min (50 mL/min/1.73
+      m2).'
+    confidence: high
+  notes: Full table 0.20-0.43 mcg/kg/min for CrCl 5-50. Label notes renal impairment significantly increases terminal half-life.
+    Woolfrey 1995 (PMID 8583366) tested 0.35-0.45 and kept levels at 100-300 ng/mL.
+- id: pharm.milrinone.hemodynamics_mid_regimen
+  layer: pharmacology
+  kind: response
+  description: Haemodynamic response to milrinone 50 mcg/kg load then 0.5 mcg/kg/min in heart failure
+  population: congestive heart failure
+  importance: 3
+  protocol:
+    patient: congestive heart failure patients
+    intervention: milrinone 50 mcg/kg loading injection then 0.5 mcg/kg/min infusion
+  observations:
+  - variable: new:ci_change_pct_milrinone
+    t_min: null
+    value: 38
+    band:
+    - 28
+    - 48
+    units: '%'
+  - variable: new:pcwp_change_pct_milrinone
+    t_min: null
+    value: -23
+    band:
+    - -33
+    - -13
+    units: '%'
+  - variable: svr_change_pct
+    t_min: null
+    value: -21
+    band:
+    - -31
+    - -11
+    units: '%'
+  source:
+    citation: Milrinone lactate in dextrose injection prescribing information (Hikma). DailyMed
+    url: https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=4c2f052b-7ba2-4122-a50b-37ef2a834d61
+    evidence: 'Label: this regimen raised cardiac index 38% and cut wedge pressure 23% and SVR 21%; MAP fell up to 5% at lower
+      regimens.'
+    confidence: high
+  notes: 'Time not stated ("initial" effects; most patients improve within 5-15 min). Bands are judgement (about +/-10 points;
+    no SD in label). Lowest regimen (37.5/0.375): CI +25%, PCWP -20%, SVR -17%.'
+- id: pharm.phenylephrine.half_life
+  layer: pharmacology
+  kind: steady_state
+  description: Effective half-life of IV phenylephrine
+  population: adults given IV phenylephrine infusion
+  importance: 3
+  variable: new:half_life_min_phenylephrine
+  expected:
+    value: 5
+    band:
+    - 3
+    - 7
+    units: min
+  source:
+    citation: Phenylephrine in sodium chloride injection prescribing information (Dr. Reddy's). DailyMed
+    url: https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=71b8fb8a-e13a-246f-f7b4-aa912b9ccd54
+    evidence: 'Label: effective half-life approximately 5 minutes; Vd at steady state 340 L; average serum clearance 2095
+      mL/min; 12% excreted unchanged.'
+    confidence: high
+  notes: Band is a judgement window around the label value (label gives no range or SD). Pressor effect after a bolus may
+    persist up to 20 min.
+- id: pharm.phenylephrine.dosing_response
+  layer: pharmacology
+  kind: qualitative
+  description: Phenylephrine dosing and haemodynamic effect
+  population: adults with perioperative hypotension
+  importance: 3
+  rule: Phenylephrine raises SBP, DBP, MAP and total peripheral resistance with reflex bradycardia as MAP rises; dosing is
+    50-250 mcg IV bolus or 0.5-1.4 mcg/kg/min infusion (not over 200 mcg/min); a bolus effect may last up to 20 min.
+  source:
+    citation: Phenylephrine in sodium chloride injection prescribing information (Dr. Reddy's). DailyMed
+    url: https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=71b8fb8a-e13a-246f-f7b4-aa912b9ccd54
+    evidence: Pharmacodynamics and dosage sections give the pressor profile, reflex bradycardia, bolus and infusion ranges
+      and the 200 mcg/min cap.
+    confidence: high
+- id: pharm.vasopressin.pressor_time
+  layer: pharmacology
+  kind: steady_state
+  description: Time to peak pressor effect of a vasopressin infusion
+  population: adults with vasodilatory shock
+  importance: 3
+  variable: new:time_to_peak_pressor_effect_min_vasopressin
+  expected:
+    value: 15
+    band:
+    - 1
+    - 15
+    units: min
+  source:
+    citation: Vasostrict (vasopressin) prescribing information (Par). DailyMed
+    url: https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=b1147beb-743e-4c62-8927-91192447f8b8
+    evidence: 'Label: pressor effect peaks within 15 minutes and fades within 20 minutes after stopping; steady-state concentration
+      after 30 minutes.'
+    confidence: high
+  notes: Value is the upper limit of "within 15 min". Offset within 20 min.
+- id: pharm.vasopressin.half_life
+  layer: pharmacology
+  kind: steady_state
+  description: Apparent half-life of vasopressin at shock doses
+  population: patients with vasodilatory shock, 0.01-0.1 units/min
+  importance: 3
+  variable: new:half_life_min_vasopressin
+  expected:
+    value: 10
+    band:
+    - 1
+    - 10
+    units: min
+  source:
+    citation: Vasostrict (vasopressin) prescribing information (Par). DailyMed
+    url: https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=b1147beb-743e-4c62-8927-91192447f8b8
+    evidence: 'Label: at 0.01-0.1 units/min apparent half-life is 10 minutes or less; clearance 9-25 mL/min/kg; volume of
+      distribution 140 mL/kg.'
+    confidence: high
+  notes: Value is the upper limit; Vd 140 mL/kg; about 6% excreted unchanged in urine.
+- id: pharm.vasopressin.dosing_hemodynamics
+  layer: pharmacology
+  kind: qualitative
+  description: Vasopressin dosing and haemodynamic profile in vasodilatory shock
+  population: adults with septic or post-cardiotomy vasodilatory shock
+  importance: 3
+  rule: Start 0.01 units/min in septic shock or 0.03 units/min after cardiotomy, titrate by 0.005 units/min every 10-15 min;
+    data above 0.07 (septic) or 0.1 units/min (post-cardiotomy) are limited. It raises SVR and MAP, lowers norepinephrine
+    needs, and tends to lower heart rate and cardiac output.
+  source:
+    citation: Vasostrict (vasopressin) prescribing information (Par). DailyMed
+    url: https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=b1147beb-743e-4c62-8927-91192447f8b8
+    evidence: Dosage section gives starting doses, titration step and dose limits; pharmacodynamics section gives the SVR/MAP
+      rise and tendency to lower HR and CO.
+    confidence: high
+  notes: No numeric MAP gain per dose in label.

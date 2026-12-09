@@ -171,6 +171,14 @@ def observables(res: ChunkResult) -> dict[str, float]:
     o["muscle_other_flow_mlmin"] = mean("q_oth") * 60.0
     o["blood_volume_ml"] = mean("v_total")
     o["pericardial_pressure_mmhg"] = mean("p_peri")
+    # compartment pressures used by slow layers (absolute, mmHg)
+    o["p_cer_mmhg"] = mean("p_cer")
+    o["p_ren_mmhg"] = mean("p_ren")
+    o["p_spl_mmhg"] = mean("p_spl")
+    o["p_oth_mmhg"] = mean("p_oth")
+    o["p_pc_mmhg"] = mean("p_pc")
+    o["p_it_mmhg"] = mean("p_it")
+    o["p_vc_mmhg"] = mean("p_vc")
     o["f_es"] = mean("f_es")
     o["f_ev"] = mean("f_ev")
     if len(b) >= 2:

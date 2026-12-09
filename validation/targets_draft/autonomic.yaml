@@ -1,0 +1,1187 @@
+- id: auto.baro.young_men_cardiac_gain
+  layer: autonomic
+  kind: steady_state
+  description: Cardiac baroreflex gain (R-R interval vs systolic pressure, drug-bolus method) in young men
+  population: healthy men, mean age 27 y, n=36, supine rest
+  importance: 3
+  variable: baroreflex_gain_ms_per_mmhg
+  expected:
+    value: 21
+    band:
+    - 9
+    - 33
+    units: ms/mmHg
+  source:
+    citation: 'Barnes JN, et al. Association of cardiac baroreflex sensitivity with blood pressure transients: influence of
+      sex and menopausal status. Front Physiol. 2012;3:187'
+    url: https://pubmed.ncbi.nlm.nih.gov/22701103/
+    evidence: Abstract reports cardiac baroreflex sensitivity of 21 (SE 2) ms/mmHg in young men from the R-R versus systolic
+      pressure slope.
+    confidence: high
+  notes: Reported as mean +/- SE (2). SD is about 12 (SE x sqrt(36)); mean +/- 2 SD would reach zero, so the band is mean
+    +/- ~1 SD (judgement). The same paper gives 19 (SE 1) ms/mmHg for young women (n=51), not entered separately.
+- id: auto.baro.older_women_cardiac_gain
+  layer: autonomic
+  kind: steady_state
+  description: Cardiac baroreflex gain in postmenopausal older women, much lower than in young adults
+  population: healthy women, mean age 58 y, n=14, supine rest
+  importance: 3
+  variable: baroreflex_gain_ms_per_mmhg
+  expected:
+    value: 7
+    band:
+    - 2
+    - 14
+    units: ms/mmHg
+  source:
+    citation: 'Barnes JN, et al. Association of cardiac baroreflex sensitivity with blood pressure transients: influence of
+      sex and menopausal status. Front Physiol. 2012;3:187'
+    url: https://pubmed.ncbi.nlm.nih.gov/22701103/
+    evidence: 'Abstract: older women had lower cardiac baroreflex sensitivity, 7 (SE 1) ms/mmHg versus about 20 in young adults,
+      p<0.05.'
+    confidence: high
+  notes: SE 1 with n=14 gives SD about 3.7; band is mean +/- ~2 SD rounded. Roughly a two-thirds fall from age 27 to 58 y
+    (21 to 7).
+- id: auto.baro.age_relationship_sequence
+  layer: autonomic
+  kind: relationship
+  description: Spontaneous (sequence-method) cardiac baroreflex sensitivity falls exponentially with age in healthy adults
+  population: 1134 healthy volunteers aged 18-60 y, 10 min Finapres and ECG recording
+  importance: 2
+  variable: baroreflex_gain_ms_per_mmhg
+  rule: ln(BRS in ms/mmHg) = 3.24 - 0.03 x age(y); mean trend only (r2=0.23), so individual scatter is large
+  expected:
+    value: null
+    band:
+    - 4.2
+    - 14.0
+    units: ms/mmHg
+  source:
+    citation: Kardos A, et al. Determinants of spontaneous baroreflex sensitivity in a healthy working population. Hypertension.
+      2001;37:911-916
+    url: https://pubmed.ncbi.nlm.nih.gov/11244017/
+    evidence: Abstract gives the regression lnBRS = 3.24 - 0.03 x age for sequence-method BRS in 1134 healthy volunteers aged
+      18-60.
+    confidence: high
+  notes: 'Derived trend values: age 20 -> 14.0, 30 -> 10.4, 40 -> 7.7, 50 -> 5.7, 60 -> 4.2 ms/mmHg (exp of 3.24-0.03 x age).
+    Band spans the trend over ages 20-60 only; units assumed ms/mmHg (sequence method; abstract does not print the unit).'
+- id: auto.baro.elderly_spontaneous_range
+  layer: autonomic
+  kind: steady_state
+  description: Spontaneous cardiac baroreflex gain in healthy older adults supine at rest
+  population: 191 healthy adults aged 50-75 y (Hoorn Study), supine
+  importance: 2
+  variable: baroreflex_gain_ms_per_mmhg
+  expected:
+    value: null
+    band:
+    - 5.0
+    - 8.9
+    units: ms/mmHg
+  source:
+    citation: 'Gerritsen J, et al. Baroreflex sensitivity in the elderly: influence of age, breathing and spectral methods.
+      Clin Sci (Lond). 2000;99:371-381'
+    url: https://pubmed.ncbi.nlm.nih.gov/11052917/
+    evidence: 'Abstract: BRS values ranged from 5.0 to 8.9 ms/mmHg across breathing modes and spectral variants.'
+    confidence: medium
+  notes: Range reflects different breathing modes and gain/alpha analysis variants, not an individual SD; abstract states
+    BRS decreased with age but gives no mean by age band.
+- id: auto.baro.control_spontaneous_gain
+  layer: autonomic
+  kind: steady_state
+  description: Spontaneous baroreflex sensitivity in healthy control subjects, comparator for heart failure
+  population: 21 healthy controls, supine, spontaneous breathing
+  importance: 2
+  variable: baroreflex_gain_ms_per_mmhg
+  expected:
+    value: 9.4
+    band:
+    - 3
+    - 16
+    units: ms/mmHg
+  source:
+    citation: Bernardi L, et al. Slow breathing increases arterial baroreflex sensitivity in patients with chronic heart failure.
+      Circulation. 2002;105:143-145
+    url: https://pubmed.ncbi.nlm.nih.gov/11790690/
+    evidence: 'Abstract: baroreflex sensitivity in 21 controls was 9.4 (+/-0.7) ms/mmHg at spontaneous breathing, rising to
+      13.8 with 6 breaths/min.'
+    confidence: medium
+  notes: Mean +/- SE (0.7) so SD about 3.2; band mean +/- ~2 SD. Abstract does not state the measurement method (spontaneous),
+    nor control age.
+- id: auto.baro.heart_failure_gain
+  layer: autonomic
+  kind: steady_state
+  description: Baroreflex sensitivity is roughly halved in stable chronic heart failure
+  population: 81 patients, stable chronic HF, age 58 y, NYHA I-IV (6/33/27/15)
+  importance: 3
+  variable: baroreflex_gain_ms_per_mmhg
+  expected:
+    value: 5.0
+    band:
+    - 1
+    - 10
+    units: ms/mmHg
+  source:
+    citation: Bernardi L, et al. Slow breathing increases arterial baroreflex sensitivity in patients with chronic heart failure.
+      Circulation. 2002;105:143-145
+    url: https://pubmed.ncbi.nlm.nih.gov/11790690/
+    evidence: 'Abstract: baroreflex sensitivity 5.0 (+/-0.3) ms/mmHg in HF patients versus 9.4 in controls at spontaneous
+      breathing.'
+    confidence: medium
+  notes: Mean +/- SE 0.3, SD about 2.7; band mean +/- ~2 SD. Paced breathing at 6/min raised it only to 6.1. Population is
+    HF; abstract does not specify the BRS method.
+- id: auto.tilt.immediate_time_course
+  layer: autonomic
+  kind: qualitative
+  description: Time course of the first 30 s after assuming the upright posture in healthy young adults
+  population: healthy young adults, head-up posture (review of studies)
+  importance: 3
+  rule: Heart rate rises promptly and peaks at about 8-15 s then tapers; arterial pressure and total vascular resistance dip
+    sharply at 5-10 s then rebound with overshoot; thoracic blood volume and stroke volume decline steadily over 30 s; cardiac
+    output first surges then declines
+  source:
+    citation: Smith JJ, Porth CM, Erickson M. Hemodynamic response to the upright posture. J Clin Pharmacol. 1994;34:375-386
+    url: https://pubmed.ncbi.nlm.nih.gov/8089249/
+    evidence: 'Review abstract describes the immediate (first 30 s) response: HR peak at 8-15 s, pressure and resistance nadir
+      at 5-10 s with overshoot.'
+    confidence: high
+  notes: Applies to active standing (muscle pump); passive tilt has a smoother onset (see auto.tilt.hut_ramp).
+- id: auto.tilt.hut_ramp
+  layer: autonomic
+  kind: qualitative
+  description: Passive head-up tilt changes haemodynamics gradually, reaching a plateau within about 20-30 s
+  population: 8 healthy men, intra-arterial pressure, pulse-contour stroke volume
+  importance: 2
+  rule: After head-up tilt, haemodynamic variables change gradually and plateau within about 20-30 s, with no transient pressure
+    dip of the kind seen on active standing
+  source:
+    citation: Sprangers RL, et al. Initial blood pressure fall on stand up and exercise explained by changes in total peripheral
+      resistance. J Appl Physiol. 1991;70:523-530
+    url: https://pubmed.ncbi.nlm.nih.gov/2022542/
+    evidence: 'Abstract: head-up tilt produced gradual haemodynamic change reaching plateau levels in 20-30 s, unlike standing.'
+    confidence: high
+  notes: The 'no dip' clause is inferred from the contrast with standing in the abstract; Wieling 2007 (PMID 17199559) also
+    states the vascular resistance fall is absent during head-up tilting.
+- id: auto.tilt.steady.hr_change_pct
+  layer: autonomic
+  kind: steady_state
+  description: Steady-state heart rate rise during upright posture (30 s to 20 min)
+  population: healthy adults, upright, 30 s-20 min
+  importance: 3
+  variable: new:hr_change_pct_upright
+  expected:
+    value: null
+    band:
+    - 15
+    - 30
+    units: '%'
+  source:
+    citation: Smith JJ, Porth CM, Erickson M. Hemodynamic response to the upright posture. J Clin Pharmacol. 1994;34:375-386
+    url: https://pubmed.ncbi.nlm.nih.gov/8089249/
+    evidence: 'Review abstract: stabilised response (30 s-20 min) shows average heart rate increase of about 15-30%.'
+    confidence: high
+  notes: Band is the range quoted by the review.
+- id: auto.tilt.steady.dbp_change_pct
+  layer: autonomic
+  kind: steady_state
+  description: Steady-state diastolic pressure rise during upright posture
+  population: healthy adults, upright, 30 s-20 min
+  importance: 3
+  variable: new:dbp_change_pct_upright
+  expected:
+    value: null
+    band:
+    - 10
+    - 15
+    units: '%'
+  source:
+    citation: Smith JJ, Porth CM, Erickson M. Hemodynamic response to the upright posture. J Clin Pharmacol. 1994;34:375-386
+    url: https://pubmed.ncbi.nlm.nih.gov/8089249/
+    evidence: 'Review abstract: stabilised response shows diastolic pressure up about 10-15%.'
+    confidence: high
+  notes: Band is the range quoted by the review.
+- id: auto.tilt.steady.svr_change_pct
+  layer: autonomic
+  kind: steady_state
+  description: Steady-state total vascular resistance rise during upright posture
+  population: healthy adults, upright, 30 s-20 min
+  importance: 3
+  variable: svr_change_pct
+  expected:
+    value: null
+    band:
+    - 30
+    - 40
+    units: '%'
+  source:
+    citation: Smith JJ, Porth CM, Erickson M. Hemodynamic response to the upright posture. J Clin Pharmacol. 1994;34:375-386
+    url: https://pubmed.ncbi.nlm.nih.gov/8089249/
+    evidence: 'Review abstract: stabilised response shows total vascular resistance up about 30-40%.'
+    confidence: high
+  notes: Band is the range quoted by the review.
+- id: auto.tilt.steady.co_change_pct
+  layer: autonomic
+  kind: steady_state
+  description: Cardiac output fall at 5-20 min of upright posture
+  population: healthy adults, upright, 5-20 min
+  importance: 3
+  variable: new:co_change_pct_upright
+  expected:
+    value: null
+    band:
+    - -30
+    - -15
+    units: '%'
+  source:
+    citation: Smith JJ, Porth CM, Erickson M. Hemodynamic response to the upright posture. J Clin Pharmacol. 1994;34:375-386
+    url: https://pubmed.ncbi.nlm.nih.gov/8089249/
+    evidence: 'Review abstract: during the 5th to 20th minutes cardiac output falls about 15-30%.'
+    confidence: high
+  notes: Band is the range quoted by the review.
+- id: auto.tilt.blood_shift_fraction
+  layer: autonomic
+  kind: steady_state
+  description: Fraction of blood volume displaced from thorax to lower body on standing
+  population: healthy adults, upright posture
+  importance: 3
+  variable: new:blood_volume_shift_to_lower_body_pct
+  expected:
+    value: 10
+    band:
+    - 7
+    - 13
+    units: '% of blood volume'
+  source:
+    citation: 'Smith JJ, Porth CJ. Posture and the circulation: the age effect. Exp Gerontol. 1991;26:141-162'
+    url: https://pubmed.ncbi.nlm.nih.gov/1915687/
+    evidence: 'Review abstract: rapid displacement of about 10% of blood volume from thorax to lower body instigates the response
+      to upright posture.'
+    confidence: medium
+  notes: Band +/-3 points is judgement (review gives 'about 10%'). For ~5 L blood volume this is ~500 mL (derived, not in
+    source).
+- id: auto.tilt.hut60.sv_co
+  layer: autonomic
+  kind: response
+  description: Stroke volume and cardiac output fall at 60 degree head-up tilt
+  population: 26 healthy adults, supine rest then 60 degree HUT, Finometer
+  importance: 3
+  protocol:
+    patient: healthy adults, n=26
+    intervention: supine rest to 60 degree head-up tilt
+  observations:
+  - variable: new:sv_change_ml
+    value: -23
+    band:
+    - -30
+    - -16
+    units: mL
+  - variable: new:co_change_lpm
+    value: -0.9
+    band:
+    - -1.4
+    - -0.4
+    units: L/min
+  source:
+    citation: Bundgaard-Nielsen M, et al. Relationship between stroke volume, cardiac output and filling of the heart during
+      tilt. Acta Anaesthesiol Scand. 2009;53:1324-1328
+    url: https://pubmed.ncbi.nlm.nih.gov/19650800/
+    evidence: 'Abstract: from supine to 60 degrees HUT, SV fell 23 mL (23%) and CO 0.9 L/min (14%).'
+    confidence: high
+  notes: Bands are the reported 95% confidence intervals of the mean change (SV 16-30 mL; CO 0.4-1.4 L/min), i.e. narrower
+    than an individual-variation band; widen if scoring individuals.
+- id: auto.tilt.hut60.graded_responses
+  layer: autonomic
+  kind: response
+  description: Haemodynamic changes at 60 degree tilt after graded tilting in young adults
+  population: 23 healthy adults aged 25 y (13 men, 10 women); 16 min per angle; mean of last 4 min
+  importance: 3
+  protocol:
+    patient: healthy adults aged 25 y
+    intervention: graded tilt 0, 20, 40, 60 degrees (16 min each); change supine to 60 degrees
+  observations:
+  - variable: hr_change_bpm
+    value: 24
+    band:
+    - 14
+    - 34
+    units: bpm
+  - variable: new:map_change_pct
+    value: 10
+    band:
+    - 5
+    - 15
+    units: '%'
+  - variable: new:sv_change_pct_men
+    value: -36
+    band:
+    - -46
+    - -26
+    units: '%'
+  - variable: new:sv_change_pct_women
+    value: -22
+    band:
+    - -32
+    - -12
+    units: '%'
+  - variable: svr_change_pct
+    value: 16
+    band:
+    - 8
+    - 24
+    units: '%'
+  source:
+    citation: Sarafian D, Miles-Chan JL. The influence of gender and anthropometry on haemodynamic status at rest and in response
+      to graded incremental head-up tilt in young, healthy adults. Front Physiol. 2016;7:656
+    url: https://www.frontiersin.org/articles/10.3389/fphys.2016.00656/full
+    evidence: 'Text reports at 60 degrees: HR +41% (+24 bpm), MAP +10%, SV -36% men / -22% women, TPR +16%.'
+    confidence: high
+  notes: Cardiac output barely changed on average (-1.7%; men -8.9%). SDs are not in the text, so bands are judgement (about
+    +/-40% of the change for HR, +/-10 points for SV, +/-8 points for TPR).
+- id: auto.tilt.hut70.taneja
+  layer: autonomic
+  kind: response
+  description: Heart rate and pulse pressure at 70 degree head-up tilt with mean pressure preserved
+  population: 8 healthy subjects, graded HUT 20/40/70 degrees, 10 min each
+  importance: 2
+  protocol:
+    patient: healthy adults, n=8
+    intervention: graded HUT to 70 degrees, 10 min per stage
+  observations:
+  - variable: hr_bpm
+    value: 96
+    band:
+    - 80
+    - 110
+    units: bpm
+  - variable: map_change_mmhg
+    value: 0
+    band:
+    - -5
+    - 5
+    units: mmHg
+  - variable: pulse_pressure_mmhg
+    value: 40
+    band:
+    - 30
+    - 50
+    units: mmHg
+  source:
+    citation: Taneja I, et al. Differential effects of lower body negative pressure and upright tilt on splanchnic blood volume.
+      Am J Physiol Heart Circ Physiol. 2007 (online Nov 2006), doi:10.1152/ajpheart.01096.2006
+    url: https://pmc.ncbi.nlm.nih.gov/articles/PMC4517828/
+    evidence: 'Results: HR rose 62 to 96 bpm during HUT; SBP and MAP unchanged; pulse pressure fell 53 to 40 mmHg.'
+    confidence: medium
+  notes: Supine values HR 62, PP 53 mmHg. HR given as mean +/- 6 (SE or SD not stated); bands are judgement.
+- id: auto.tilt.hut70.regional_volumes
+  layer: autonomic
+  kind: response
+  description: 'Regional blood volume shifts at 70 degree tilt: thorax empties, splanchnic bed fills'
+  population: 8 healthy subjects, impedance plethysmography
+  importance: 2
+  protocol:
+    patient: healthy adults, n=8
+    intervention: graded head-up tilt to 70 degrees
+  observations:
+  - variable: new:thoracic_blood_volume_change_pct
+    value: -12
+    band:
+    - -18
+    - -6
+    units: '%'
+  - variable: new:splanchnic_blood_volume_change_pct
+    value: 18
+    band:
+    - 8
+    - 28
+    units: '%'
+  source:
+    citation: Taneja I, et al. Differential effects of lower body negative pressure and upright tilt on splanchnic blood volume.
+      Am J Physiol Heart Circ Physiol. 2007 (online Nov 2006), doi:10.1152/ajpheart.01096.2006
+    url: https://pmc.ncbi.nlm.nih.gov/articles/PMC4517828/
+    evidence: 'Results: in tilt, thoracic volume fell 12% and splanchnic volume rose 18% (P<0.001); leg change is reported
+      inconsistently.'
+    confidence: medium
+  notes: Segmental impedance volumes, not absolute mL. Leg/pelvic changes (-8%/-5% in text) conflict with the abstract and
+    are deliberately not used. Bands are judgement.
+- id: auto.tilt.plasma_volume_fall_standing
+  layer: autonomic
+  kind: response
+  description: Plasma volume loss during quiet standing
+  population: 10 healthy subjects on stable Na/K intake, supine then standing
+  importance: 3
+  protocol:
+    patient: healthy adults, n=10
+    intervention: supine to quiet standing for 30 min
+  observations:
+  - variable: new:plasma_volume_change_ml
+    t_min: 14
+    value: -375
+    band:
+    - -480
+    - -270
+    units: mL
+  source:
+    citation: Jacob G, et al. Effect of standing on neurohumoral responses and plasma volume in healthy subjects. J Appl Physiol.
+      1998;84:914-921
+    url: https://pubmed.ncbi.nlm.nih.gov/9480952/
+    evidence: 'Abstract: plasma volume fell 13% (375 +/- 35 mL) over about 14 min of standing, then stayed stable.'
+    confidence: high
+  notes: 375 +/- 35 mL is mean +/- SE (assumed; abstract does not say) giving SD about 110 mL; band is about +/-1 SD (judgement).
+    Heart rate rose and systolic pressure fell, peaking with the PV nadir.
+- id: auto.tilt.age_pattern
+  layer: autonomic
+  kind: qualitative
+  description: Age shifts the upright strategy from tachycardia towards vasoconstriction
+  population: 63 healthy adults aged 23-77 y, 70 degree HUT for 5 min
+  importance: 2
+  rule: With ageing the head-up tilt heart rate rise, HF-power and baroreflex responses are attenuated while the peripheral
+    resistance rise is relatively larger; upright blood pressure is maintained at all ages
+  source:
+    citation: Laitinen T, et al. Age dependency of cardiovascular autonomic responses to head-up tilt in healthy subjects.
+      J Appl Physiol. 2004;96:2333-2340
+    url: https://pubmed.ncbi.nlm.nih.gov/14766788/
+    evidence: 'Abstract: tilt-induced heart rate rise was larger in younger subjects whereas resistance rise predominated
+      in older ones; blood pressure well maintained.'
+    confidence: high
+  notes: 'Correlations with age: HF-power response r=-0.61, local BRS response r=-0.62.'
+- id: auto.lbnp.graded_cvp_forearm
+  layer: autonomic
+  kind: response
+  description: Graded LBNP lowers central venous pressure and forearm vascular conductance
+  population: 11 healthy men, supine, forearm plethysmography
+  importance: 3
+  protocol:
+    patient: healthy men, n=11
+    intervention: LBNP at -5, -10, -20, -40 mmHg
+  observations:
+  - variable: new:cvp_change_pct
+    value: -42
+    band:
+    - -52
+    - -32
+    units: '% (LBNP -5)'
+  - variable: new:cvp_change_pct
+    value: -59
+    band:
+    - -69
+    - -49
+    units: '% (LBNP -10)'
+  - variable: new:cvp_change_pct
+    value: -74
+    band:
+    - -84
+    - -64
+    units: '% (LBNP -20)'
+  - variable: new:cvp_change_pct
+    value: -93
+    band:
+    - -100
+    - -83
+    units: '% (LBNP -40)'
+  - variable: new:forearm_vascular_conductance_change_pct
+    value: -24
+    band:
+    - -32
+    - -16
+    units: '% (LBNP -5)'
+  - variable: new:forearm_vascular_conductance_change_pct
+    value: -29
+    band:
+    - -37
+    - -21
+    units: '% (LBNP -10)'
+  - variable: new:forearm_vascular_conductance_change_pct
+    value: -34
+    band:
+    - -42
+    - -26
+    units: '% (LBNP -20)'
+  - variable: new:forearm_vascular_conductance_change_pct
+    value: -40
+    band:
+    - -48
+    - -32
+    units: '% (LBNP -40)'
+  source:
+    citation: Zoller RP, Mark AL, Abboud FM, Schmid PG, Heistad DD. The role of low pressure baroreceptors in reflex vasoconstrictor
+      responses in man. J Clin Invest. 1972;51:2967-2972
+    url: https://pmc.ncbi.nlm.nih.gov/articles/PMC292447/
+    evidence: 'Abstract: LBNP -5,-10,-20,-40 lowered CVP by 42, 59, 74, 93% and forearm vascular conductance by 24, 29, 34,
+      40%.'
+    confidence: high
+  notes: 'Abstract gives no SDs; bands are judgement (+/-10 points CVP, +/-8 points conductance). t_min omitted: steady-state
+    at each level. Conductance fall of 24-40% corresponds to resistance rise of about 32-67% (derived as 1/(1-x)-1).'
+- id: auto.lbnp.low_level_cardiopulmonary_rule
+  layer: autonomic
+  kind: qualitative
+  description: Low-level LBNP raises forearm resistance without changing heart rate or arterial pressure (cardiopulmonary
+    reflex)
+  population: healthy men, LBNP -5 and -10 mmHg versus -20 and -40 mmHg
+  importance: 3
+  rule: At LBNP -5 and -10 mmHg forearm vasoconstriction occurs with no significant change in arterial pressure or heart rate;
+    about 73% of the forearm conductance fall seen at -40 mmHg is already present at -10 mmHg; at -20 and -40 mmHg arterial
+    pressure falls and heart rate rises
+  source:
+    citation: Zoller RP, et al. The role of low pressure baroreceptors in reflex vasoconstrictor responses in man. J Clin
+      Invest. 1972;51:2967-2972
+    url: https://pmc.ncbi.nlm.nih.gov/articles/PMC292447/
+    evidence: Abstract states these low-level findings and the 73% figure explicitly.
+    confidence: high
+  notes: 'Caution: later work (Fu 2009; see auto.lbnp.fu_low_level) reports transient arterial pressure dips at -15 mmHg,
+    i.e. arterial baroreceptors may be partly unloaded even at low levels.'
+- id: auto.lbnp.fu_low_level
+  layer: autonomic
+  kind: response
+  description: Steady-state haemodynamics at LBNP -15 and -30 mmHg
+  population: 14 healthy adults, supine, invasive right atrial pressure
+  importance: 3
+  protocol:
+    patient: healthy adults, n=14, baseline HR 63, SV 90 mL, CO 6.02 L/min, RAP 8.1 mmHg
+    intervention: LBNP -15 then -30 mmHg, steady state
+  observations:
+  - variable: sv_ml
+    value: 74
+    band:
+    - 56
+    - 92
+    units: mL (LBNP -15)
+  - variable: co_lpm
+    value: 5.23
+    band:
+    - 4.1
+    - 6.4
+    units: L/min (LBNP -15)
+  - variable: rap_mean_mmhg
+    value: 4.1
+    band:
+    - 2.8
+    - 5.4
+    units: mmHg (LBNP -15)
+  - variable: svr_dyn_s_cm5
+    value: 1343
+    band:
+    - 950
+    - 1730
+    units: dyn s cm-5 (LBNP -15)
+  - variable: hr_bpm
+    value: 65
+    band:
+    - 56
+    - 74
+    units: bpm (LBNP -15)
+  - variable: sv_ml
+    value: 58
+    band:
+    - 43
+    - 73
+    units: mL (LBNP -30)
+  - variable: co_lpm
+    value: 4.51
+    band:
+    - 3.6
+    - 5.4
+    units: L/min (LBNP -30)
+  - variable: rap_mean_mmhg
+    value: 2.3
+    band:
+    - 1.4
+    - 3.2
+    units: mmHg (LBNP -30)
+  - variable: svr_dyn_s_cm5
+    value: 1525
+    band:
+    - 1160
+    - 1890
+    units: dyn s cm-5 (LBNP -30)
+  - variable: hr_bpm
+    value: 72
+    band:
+    - 60
+    - 84
+    units: bpm (LBNP -30)
+  source:
+    citation: Fu Q, et al. Evidence for unloading arterial baroreceptors during low levels of lower body negative pressure
+      in humans. Am J Physiol Heart Circ Physiol. 2009;296:H480-H488
+    url: https://pmc.ncbi.nlm.nih.gov/articles/PMC2643881
+    evidence: Table 1 gives steady-state SV, CO, RAP, SVR and HR at baseline, -15 and -30 mmHg LBNP (mean +/- SD, n=14).
+    confidence: high
+  notes: 'Bands are mean +/- 1 SD (SD in table; +/-2 SD would span baseline to -30 mmHg). HR unchanged at -15 (P=0.226) but
+    rose at -30 (P<0.001): SV and CO fall and SVR rises with little HR change at low level. Cuff SBP 122 -> 118 -> 113 mmHg;
+    DBP unchanged 72/72/71.'
+- id: auto.lbnp.minus60_halliwill
+  layer: autonomic
+  kind: response
+  description: Heart rate and forearm resistance rise at LBNP -60 mmHg with mean pressure maintained
+  population: 16 healthy men and women, graded LBNP to -60 mmHg, no anti-shock trousers
+  importance: 3
+  protocol:
+    patient: healthy adults, n=16
+    intervention: graded LBNP to -60 mmHg (control condition)
+  observations:
+  - variable: hr_change_bpm
+    value: 28
+    band:
+    - 12
+    - 44
+    units: bpm
+  - variable: map_change_mmhg
+    value: -3
+    band:
+    - -11
+    - 5
+    units: mmHg
+  - variable: new:forearm_vascular_resistance_change_units
+    value: 51
+    band:
+    - 15
+    - 87
+    units: resistance units
+  source:
+    citation: Halliwill JR, et al. Reflex responses to regional venous pooling during lower body negative pressure in humans.
+      J Appl Physiol. 1998;84:454-458
+    url: https://pubmed.ncbi.nlm.nih.gov/9475852/
+    evidence: 'Abstract: at -60 mmHg without trouser inflation HR +28, MAP -3 mmHg, forearm vascular resistance +51 units.'
+    confidence: high
+  notes: Values are mean +/- SE (4, 2, 9); bands are mean +/- ~1 SD (SD = SE x 4). Resistance units are the paper's own (not
+    converted).
+- id: auto.stand.initial_fall
+  layer: autonomic
+  kind: response
+  description: Initial transient fall in mean pressure on active standing from supine, driven by resistance fall
+  population: 8 healthy men, intra-arterial pressure
+  importance: 3
+  protocol:
+    patient: healthy men, n=8
+    intervention: active standing from supine
+  observations:
+  - variable: map_change_mmhg
+    value: -23
+    band:
+    - -30
+    - -16
+    units: mmHg
+  - variable: svr_change_pct
+    value: -36
+    band:
+    - -45
+    - -27
+    units: '%'
+  source:
+    citation: Sprangers RL, et al. Initial blood pressure fall on stand up and exercise explained by changes in total peripheral
+      resistance. J Appl Physiol. 1991;70:523-530
+    url: https://pubmed.ncbi.nlm.nih.gov/2022542/
+    evidence: 'Abstract: standing produced a transient 25% (23 mmHg) fall in mean pressure from a 36% fall in total peripheral
+      resistance.'
+    confidence: high
+  notes: Transient nadir (about 5-10 s per Smith 1994, PMID 8089249); t_min omitted because the abstract does not give it.
+    Bands are judgement (+/-7 mmHg, +/-9 points). Right atrial pressure rose 10-15 mmHg in 2 subjects, pointing to the cardiopulmonary
+    reflex.
+- id: auto.stand.ioh_definition
+  layer: autonomic
+  kind: qualitative
+  description: Definition and thresholds for initial orthostatic hypotension versus classic orthostatic hypotension
+  population: healthy and symptomatic adults, active standing, beat-to-beat pressure
+  importance: 2
+  rule: Initial orthostatic hypotension is a transient pressure fall within 15 s of standing of more than 40 mmHg systolic
+    and/or 20 mmHg diastolic; classic orthostatic hypotension is more than 20 systolic and/or 10 diastolic after 3 min; passive
+    tilt does not reproduce the initial fall
+  source:
+    citation: 'Wieling W, et al. Initial orthostatic hypotension: review of a forgotten condition. Clin Sci (Lond). 2007;112:157-165'
+    url: https://pubmed.ncbi.nlm.nih.gov/17199559/
+    evidence: Abstract defines IOH thresholds within 15 s and contrasts them with the 3-minute criteria; passive tilting is
+      of no diagnostic value.
+    confidence: high
+  notes: Thresholds are for the pathological case; healthy standing falls (e.g. -23 mmHg MAP, Sprangers) are smaller and recover.
+- id: auto.stand.hr_30_15_pattern
+  layer: autonomic
+  kind: qualitative
+  description: 'Immediate heart-rate response to standing: tachycardia peaking near beat 15 then relative bradycardia near
+    beat 30, vagally mediated'
+  population: 22 healthy controls (3 given atropine and propranolol separately)
+  importance: 3
+  rule: On standing, tachycardia is maximal around the 15th beat and relative bradycardia around the 30th beat; atropine abolishes
+    the response, propranolol does not
+  source:
+    citation: 'Ewing DJ, et al. Immediate heart-rate response to standing: simple test for autonomic neuropathy in diabetes.
+      Br Med J. 1978;1:145-147'
+    url: https://pubmed.ncbi.nlm.nih.gov/620228/
+    evidence: Abstract describes peak tachycardia at about the 15th beat, bradycardia at about the 30th, abolished by atropine
+      in three controls.
+    confidence: high
+  notes: 'Ewing 1980 (PMID 7429902): response altered by atropine, not propranolol alone; the rebound lengthening is due to
+    muscular activity of standing, not speed.'
+- id: auto.stand.ratio_30_15_normal
+  layer: autonomic
+  kind: qualitative
+  description: Normal limit of the 30:15 ratio (immediate heart-rate response to standing)
+  population: adults tested with R-R interval at beats 30 and 15 after standing
+  importance: 2
+  rule: A 30:15 ratio of at least 1.04 is normal, 1.01-1.03 borderline and 1.00 or less abnormal
+  source:
+    citation: 'Serhiyenko VA, Serhiyenko AA. Cardiac autonomic neuropathy: risk factors, diagnosis and treatment. World J
+      Diabetes. 2018;9:1-24'
+    url: https://www.wjgnet.com/1948-9358/full/v9/i1/1-T5.htm
+    evidence: Table 5 lists 30:15 ratio normal >=1.04, borderline 1.01-1.03, abnormal <=1.00.
+    confidence: medium
+  notes: Secondary review table (attributes to its ref 27); original Ewing text not seen. Same table gives Valsalva ratio
+    >=1.21 normal.
+- id: auto.valsalva.phases
+  layer: autonomic
+  kind: qualitative
+  description: Four-phase blood pressure and heart rate pattern of the Valsalva manoeuvre
+  population: healthy adults, 40 mmHg expiratory strain, continuous Finapres
+  importance: 3
+  rule: 'Early phase II: systolic and diastolic fall with tachycardia; late phase II: compensatory pressure rise; phase III:
+    brief abrupt pressure drop on release with further tachycardia; phase IV: sustained systolic overshoot above baseline
+    with bradycardia'
+  source:
+    citation: 'Khurana RK, Mittal D, et al. Valsalva maneuver: shortest optimal expiratory strain duration. J Community Hosp
+      Intern Med Perspect. 2011;1(2)'
+    url: https://pmc.ncbi.nlm.nih.gov/articles/PMC3714035/
+    evidence: Introduction lists phase II early fall with tachycardia, late rise, phase III drop, phase IV overshoot with
+      bradycardia.
+    confidence: high
+  notes: Phase I (brief transient pressure rise at strain onset) is mentioned in Singh 2022 (PMC9350810) methods as the baseline-to-peak
+    amplitude; Looga 2001 (PMID 11173075) cites the classical four-phase course. Phase IV overshoot magnitude in mmHg not
+    sourced.
+- id: auto.valsalva.ratio_young_men
+  layer: autonomic
+  kind: steady_state
+  description: Valsalva ratio in healthy men aged 20-30 y
+  population: healthy men 20-30 y (Indian cohort, 249 subjects overall)
+  importance: 2
+  variable: new:valsalva_ratio
+  expected:
+    value: 2.01
+    band:
+    - 1.68
+    - 2.49
+    units: ratio
+  source:
+    citation: Singh S, et al. Establishment of normative data for autonomic function tests in Indian population. Ann Indian
+      Acad Neurol. 2022;25:457-463
+    url: https://pmc.ncbi.nlm.nih.gov/articles/PMC9350810/
+    evidence: 'Table 2: Valsalva ratio men 20-30 y mean 2.01 (SD 0.22), 2.5th-97.5th percentile 1.68-2.49.'
+    confidence: high
+  notes: 'Women 20-30 y: 1.79 (1.40-2.24). Single-centre South Asian cohort; ratio = max HR in strain / lowest HR after release.'
+- id: auto.valsalva.ratio_old_men
+  layer: autonomic
+  kind: steady_state
+  description: Valsalva ratio falls with age (men 71 y and older)
+  population: healthy men 71 y and over (Indian cohort)
+  importance: 2
+  variable: new:valsalva_ratio
+  expected:
+    value: 1.39
+    band:
+    - 1.11
+    - 1.78
+    units: ratio
+  source:
+    citation: Singh S, et al. Establishment of normative data for autonomic function tests in Indian population. Ann Indian
+      Acad Neurol. 2022;25:457-463
+    url: https://pmc.ncbi.nlm.nih.gov/articles/PMC9350810/
+    evidence: 'Table 2: men aged 71 y and over mean 1.39 (SD 0.29), 2.5th-97.5th percentile 1.11-1.78; VR correlated with
+      age r=-0.575.'
+    confidence: high
+  notes: 'Women 71 y and over: 1.42 (1.23-1.70). Together with auto.valsalva.ratio_young_men gives the age slope (about -0.6
+    over 50 y in men).'
+- id: auto.valsalva.ratio_cutoff
+  layer: autonomic
+  kind: qualitative
+  description: Normal limit of the Valsalva ratio
+  population: adults, standard Valsalva heart-rate test
+  importance: 2
+  rule: Valsalva ratio of at least 1.21 is normal, 1.11-1.20 borderline, 1.10 or less abnormal
+  source:
+    citation: 'Serhiyenko VA, Serhiyenko AA. Cardiac autonomic neuropathy: risk factors, diagnosis and treatment. World J
+      Diabetes. 2018;9:1-24'
+    url: https://www.wjgnet.com/1948-9358/full/v9/i1/1-T5.htm
+    evidence: Table 5 lists Valsalva ratio normal >=1.21, borderline 1.11-1.20, abnormal <=1.10.
+    confidence: medium
+  notes: Secondary review table; cut-offs are not age-adjusted (see age-specific ratios above).
+- id: auto.valsalva.strain_duration_response
+  layer: autonomic
+  kind: response
+  description: Valsalva ratio and late phase II diastolic rise at 10, 12 and 15 s strain at 40 mmHg
+  population: 34 healthy young subjects, expiratory strain 40 mmHg, Finapres
+  importance: 2
+  protocol:
+    patient: healthy young adults, n=34
+    intervention: Valsalva 40 mmHg for 10, 12 or 15 s
+  observations:
+  - variable: new:valsalva_ratio
+    t_min: 0.167
+    value: 1.86
+    band:
+    - 1.4
+    - 2.3
+    units: ratio (10 s)
+  - variable: new:valsalva_ratio
+    t_min: 0.25
+    value: 2.0
+    band:
+    - 1.5
+    - 2.5
+    units: ratio (15 s)
+  - variable: new:valsalva_late_phase2_dbp_rise_mmhg
+    t_min: 0.167
+    value: 8.6
+    band:
+    - 3.5
+    - 14
+    units: mmHg (10 s)
+  - variable: new:valsalva_late_phase2_dbp_rise_mmhg
+    t_min: 0.25
+    value: 17.3
+    band:
+    - 7
+    - 27
+    units: mmHg (15 s)
+  source:
+    citation: 'Khurana RK, Mittal D, et al. Valsalva maneuver: shortest optimal expiratory strain duration. J Community Hosp
+      Intern Med Perspect. 2011;1(2)'
+    url: https://pmc.ncbi.nlm.nih.gov/articles/PMC3714035/
+    evidence: 'Table 1 (mean +/- SEM): VR 1.86/1.95/2.0 and late phase II DBP rise 8.58/11.80/17.27 mmHg at 10/12/15 s.'
+    confidence: high
+  notes: 'Table values are mean +/- SEM (0.04 for VR; 0.44-0.85 mmHg for IIL), so SD is about 0.23 for VR; bands are widened
+    judgement windows (about +/-2 SD). Early phase II DBP change was ~0 to -2 mmHg and did not differ with strain duration.
+    12 s: VR 1.95, IIL 11.80.'
+- id: auto.donation.bp_hr
+  layer: autonomic
+  kind: response
+  description: Blood pressure and heart rate immediately after 450 mL whole-blood donation
+  population: 30 healthy donors (12 women), 450 mL, measured within 10 min before and after
+  importance: 3
+  protocol:
+    patient: healthy donors, n=30
+    intervention: 450 mL whole blood donation
+  observations:
+  - variable: sbp_mmhg
+    t_min: 10
+    value: 127
+    band:
+    - 116
+    - 134
+    units: mmHg
+  - variable: dbp_mmhg
+    t_min: 10
+    value: 74
+    band:
+    - 70
+    - 85
+    units: mmHg
+  - variable: hr_bpm
+    t_min: 10
+    value: 74
+    band:
+    - 64
+    - 81
+    units: bpm
+  source:
+    citation: Yazdani B, et al. Changes in central and peripheral hemodynamic parameters during blood donation. Front Cardiovasc
+      Med. 2025;12:1628366
+    url: https://www.frontiersin.org/articles/10.3389/fcvm.2025.1628366/full
+    evidence: 'Median (IQR) before vs after: SBP 131 to 127 (p=0.002), DBP 75 to 74, HR 72 to 74, the last two not significant.'
+    confidence: high
+  notes: 'Bands are the post-donation IQRs (median 127 mmHg SBP IQR 116-134 etc.). ''Within 10 min after'' is the paper''s
+    window; t_min=10 is the upper limit, not an exact time. Pre-donation: SBP 131, DBP 75, HR 72.'
+- id: auto.donation.fluid_shift
+  layer: autonomic
+  kind: response
+  description: Interstitial fluid enters plasma during donation of 400 mL
+  population: 736 voluntary donors, 400 mL, haemoglobin before and after
+  importance: 3
+  protocol:
+    patient: voluntary donors, n=736
+    intervention: 400 mL whole blood collection
+  observations:
+  - variable: new:interstitial_fluid_shift_ml_men
+    value: 188
+    band:
+    - 28
+    - 348
+    units: mL
+  - variable: new:interstitial_fluid_shift_ml_women
+    value: 211
+    band:
+    - 47
+    - 375
+    units: mL
+  source:
+    citation: Saito F, et al. Interstitial fluid shifts to plasma compartment during blood donation. Transfusion. 2013;53:2744-2750
+    url: https://pubmed.ncbi.nlm.nih.gov/23441629/
+    evidence: 'Abstract: by end of 400 mL collection about 188 +/- 80 (men) and 211 +/- 82 (women) mL of fluid had entered
+      the vascular space.'
+    confidence: high
+  notes: Band mean +/- 2 SD. Shifted volume is inferred from haemoglobin dilution and estimated blood volume (a calculation,
+    not a direct measurement). Equals about half of the withdrawn volume.
+- id: auto.donation.central_volume_preserved
+  layer: autonomic
+  kind: qualitative
+  description: Central blood volume and stroke volume are preserved with 450 mL donation; stroke volume falls only at 900
+    mL
+  population: 21 healthy semi-recumbent men, 2 x 450 mL versus sham
+  importance: 2
+  rule: Donation of 450 mL does not change thoracic-impedance indices of central blood volume or plasma proANP relative to
+    sham; stroke volume falls (about 12 mL vs sham) only after 900 mL
+  source:
+    citation: Gybel-Brask M, et al. The central blood volume as measured by thoracic electrical impedance and plasma proANP
+      is not compromised by donation of 900 mL of blood in men. Transfus Med. 2020;30:450-455
+    url: https://pubmed.ncbi.nlm.nih.gov/33030269/
+    evidence: 'Abstract: impedance and proANP changes were similar after 450 and 900 mL versus sham; SV fell 12 +/- 12 mL
+      after 900 mL.'
+    confidence: high
+  notes: Semi-recumbent, not seated; an upright donor may react more.
+- id: auto.donation.hb_mass_recovery
+  layer: autonomic
+  kind: population
+  description: Time to recover total haemoglobin mass after a standard whole-blood donation
+  population: 29 healthy men, about 550 mL donation
+  importance: 2
+  variable: new:hb_mass_recovery_days
+  expected:
+    value: 36
+    band:
+    - 20
+    - 59
+    units: days
+  source:
+    citation: Pottgiesser T, et al. Recovery of hemoglobin mass after blood donation. Transfusion. 2008;48:1390-1397
+    url: https://pubmed.ncbi.nlm.nih.gov/18466177/
+    evidence: 'Abstract: lost haemoglobin mass (75 g, 8.8%) was recovered after a mean of 36 days (range 20-59).'
+    confidence: high
+  notes: Red-cell recovery, not plasma volume; plasma volume restoration timing was not sourced. Band is the observed range.
+- id: auto.hrv.sdnn_5min
+  layer: autonomic
+  kind: population
+  description: SDNN from short (about 5 min) resting recordings in healthy adults
+  population: healthy adults, pooled from 27 studies
+  importance: 2
+  variable: new:sdnn_ms_5min
+  expected:
+    value: 50
+    band:
+    - 32
+    - 93
+    units: ms
+  source:
+    citation: Shaffer F, Ginsberg JP. An overview of heart rate variability metrics and norms. Front Public Health. 2017;5:258
+      (table of Nunan DS, Sandercock GRH, Brodie DA. Pacing Clin Electrophysiol 2010;33:1407-1417)
+    url: https://pmc.ncbi.nlm.nih.gov/articles/PMC5624990/
+    evidence: 'Table 6 (Nunan et al): SDNN mean 50 ms, SD 16, range 32-93 across 27 studies.'
+    confidence: medium
+  notes: Band is the range of study means as reported. Nunan abstract (PMID 20663071) confirms 44 studies, 21,438 participants,
+    and that short-term norms were lower than Task Force values.
+- id: auto.hrv.rmssd_5min
+  layer: autonomic
+  kind: population
+  description: RMSSD from short (about 5 min) resting recordings in healthy adults
+  population: healthy adults, pooled from 15 studies
+  importance: 2
+  variable: new:rmssd_ms_5min
+  expected:
+    value: 42
+    band:
+    - 19
+    - 75
+    units: ms
+  source:
+    citation: Shaffer F, Ginsberg JP. An overview of heart rate variability metrics and norms. Front Public Health. 2017;5:258
+      (table of Nunan DS, Sandercock GRH, Brodie DA. Pacing Clin Electrophysiol 2010;33:1407-1417)
+    url: https://pmc.ncbi.nlm.nih.gov/articles/PMC5624990/
+    evidence: 'Table 6 (Nunan et al): RMSSD mean 42 ms, SD 15, range 19-75 across 15 studies.'
+    confidence: medium
+  notes: Band is the range of study means as reported; RMSSD falls with age (Agelink 2001, PMID 11570610).
+- id: auto.hrv.rsa_deep_breathing_hr_difference
+  layer: autonomic
+  kind: population
+  description: Respiratory sinus arrhythmia amplitude as max-min heart rate during deep breathing
+  population: 249 healthy adults aged 20-84 y (mean 43), Indian cohort
+  importance: 2
+  variable: new:hr_deep_breathing_difference_bpm
+  expected:
+    value: 21.1
+    band:
+    - 3
+    - 39
+    units: bpm
+  source:
+    citation: Singh S, et al. Establishment of normative data for autonomic function tests in Indian population. Ann Indian
+      Acad Neurol. 2022;25:457-463
+    url: https://pmc.ncbi.nlm.nih.gov/articles/PMC9350810/
+    evidence: 'Results: average heart rate difference during deep breathing 21.1 (SD 9.09) bpm, range 3.5-47.0.'
+    confidence: high
+  notes: Band mean +/- 2 SD. Falls with age (inverse correlation reported); young adults are higher, and age-specific percentiles
+    are in the paper's Table 1.
+- id: auto.hrv.rsa_ei_ratio
+  layer: autonomic
+  kind: population
+  description: Expiration:inspiration R-R ratio during deep breathing
+  population: 249 healthy adults aged 20-84 y, Indian cohort
+  importance: 2
+  variable: new:ei_ratio_deep_breathing
+  expected:
+    value: 1.35
+    band:
+    - 1.0
+    - 1.71
+    units: ratio
+  source:
+    citation: Singh S, et al. Establishment of normative data for autonomic function tests in Indian population. Ann Indian
+      Acad Neurol. 2022;25:457-463
+    url: https://pmc.ncbi.nlm.nih.gov/articles/PMC9350810/
+    evidence: 'Results: mean E:I ratio 1.35 (SD 0.18), observed range 1.05-1.93.'
+    confidence: high
+  notes: Band mean +/- 2 SD, floored at 1.0. Declines from about 1.5 at 20-30 y to about 1.2 at 70+ y (Table 1 percentiles).
+- id: auto.hrv.intrinsic_hr_age_regression
+  layer: autonomic
+  kind: relationship
+  description: Intrinsic heart rate after combined propranolol and atropine blockade falls linearly with age
+  population: 39 patients (age 5-78 y) undergoing SVT ablation, under anaesthesia with propranolol plus atropine
+  importance: 2
+  variable: new:intrinsic_hr_bpm
+  rule: IHR (bpm) = 113 - 0.54 x age(y)
+  expected:
+    value: null
+    band:
+    - 80
+    - 102
+    units: bpm
+  source:
+    citation: Weiser-Bitoun I, et al. Age-dependent contribution of intrinsic mechanisms to sinoatrial node function in humans.
+      Sci Rep. 2023;13:18875
+    url: https://pmc.ncbi.nlm.nih.gov/articles/PMC10620402/
+    evidence: Results give IHR = 113 - 0.54 x age after blockade; no age correlation for basal or anaesthesia-only rate.
+    confidence: medium
+  notes: Gives about 102 bpm at 20 y and 81 bpm at 60 y (band for ages 20-60 y). Anaesthetised patients, not healthy volunteers;
+    no R2 reported.
+- id: auto.hrv.intrinsic_hr_jose
+  layer: autonomic
+  kind: relationship
+  description: Classic intrinsic heart rate prediction equation (Jose and Collison) from healthy adults aged 16-70 y
+  population: 432 healthy adults aged 16-70 y (original study); equation quoted in 2023 paper
+  importance: 2
+  variable: new:intrinsic_hr_bpm
+  rule: IHR (bpm) = 118.1 - 0.57 x age(y)
+  expected:
+    value: null
+    band:
+    - 84
+    - 107
+    units: bpm
+  source:
+    citation: Jose AD, Collison D. The normal range and determinants of the intrinsic heart rate in man. Cardiovasc Res. 1970;4:160-167
+      (equation as quoted in Weiser-Bitoun I, et al. Sci Rep 2023;13:18875)
+    url: https://pmc.ncbi.nlm.nih.gov/articles/PMC10620402/
+    evidence: 2023 paper states its regression is similar to Jose and Collison's 118.1 minus 0.57 times age; original 1970
+      text was not opened.
+    confidence: medium
+  notes: Gives 107 bpm at 20 y and 84 bpm at 60 y. The 1970 abstract (Scilit/PubMed 4192616) confirms n=432, ages 16-70 and
+    age as the only important determinant, but not the coefficients. Secondary quotation of the equation.
+- id: auto.cpt.map_rise
+  layer: autonomic
+  kind: response
+  description: Mean pressure rise during cold pressor test in young healthy adults
+  population: young healthy men (n=10) and women (n=11), 3 min cold pressor test
+  importance: 2
+  protocol:
+    patient: young healthy adults
+    intervention: 3 min cold pressor test
+  observations:
+  - variable: map_change_mmhg
+    value: 10
+    band:
+    - 4
+    - 16
+    units: mmHg (men)
+  - variable: map_change_mmhg
+    value: 7
+    band:
+    - 1
+    - 13
+    units: mmHg (women)
+  source:
+    citation: Coovadia Y, et al. Sex differences in sympathetic neurovascular and neurohemodynamic relationships during cold
+      pressor test. Am J Physiol Regul Integr Comp Physiol. 2022;322:R411-R420
+    url: https://pubmed.ncbi.nlm.nih.gov/35293259/
+    evidence: 'Abstract: CPT raised MAP 7 +/- 3 mmHg in women and 10 +/- 3 mmHg in men; muscle sympathetic bursts rose 19
+      and 26/100 beats.'
+    confidence: high
+  notes: Mean +/- SD assumed (abstract does not say); band mean +/- 2 SD. Baseline MAP 86 (women) and 92 mmHg (men). Timing
+    within the test and immersion site not stated in the abstract; femoral vascular resistance rose 27% in men.
+- id: auto.handgrip.50pct_onset
+  layer: autonomic
+  kind: response
+  description: Heart rate, pressure and cardiac output at onset of isometric handgrip at 50% MVC in young adults
+  population: 12 young adults aged 24 y, 20 s handgrip bouts
+  importance: 2
+  protocol:
+    patient: healthy young adults, n=12, baseline HR 63, MAP 82, CO 5.9 L/min, SV 94 mL
+    intervention: isometric handgrip at 50% MVC for 20 s
+  observations:
+  - variable: hr_bpm
+    value: 77
+    band:
+    - 55
+    - 99
+    units: bpm
+  - variable: map_mmhg
+    value: 86
+    band:
+    - 72
+    - 100
+    units: mmHg
+  - variable: co_lpm
+    value: 6.8
+    band:
+    - 3.2
+    - 10.4
+    units: L/min
+  - variable: sv_ml
+    value: 88
+    band:
+    - 44
+    - 132
+    units: mL
+  source:
+    citation: Lalande S, Sawicki CP, Baker JR, Shoemaker JK. Effect of age on the hemodynamic and sympathetic responses at
+      the onset of isometric handgrip exercise. J Appl Physiol. 2014 (online Dec 2013), doi:10.1152/japplphysiol.01022.2013
+    url: https://pmc.ncbi.nlm.nih.gov/articles/PMC3921359/
+    evidence: 'Table 2 (mean +/- SD, young): at 50% MVC HR 77, MAP 86, cardiac output 6.8, SV 88; baseline 63, 82, 5.9, 94.'
+    confidence: high
+  notes: 'Bands mean +/- 2 SD. Rise is mostly heart-rate driven (vagal withdrawal); stroke volume unchanged or slightly lower.
+    At 30% MVC change is minimal (HR 65, MAP 81). Older adults (63 y): HR 61 to 67, MAP 90 to 96.'
+- id: auto.stand.ne_spillover
+  layer: autonomic
+  kind: response
+  description: Noradrenaline spillover rises and clearance falls with 30 min of standing
+  population: 10 healthy subjects on stable Na/K diet, supine then standing 30 min
+  importance: 2
+  protocol:
+    patient: healthy adults, n=10
+    intervention: supine to quiet standing for 30 min
+  observations:
+  - variable: new:ne_spillover_change_pct
+    t_min: 30
+    value: 80
+    band:
+    - 40
+    - 120
+    units: '%'
+  - variable: new:ne_clearance_change_pct
+    t_min: 30
+    value: -30
+    band:
+    - -50
+    - -10
+    units: '%'
+  source:
+    citation: Jacob G, et al. Effect of standing on neurohumoral responses and plasma volume in healthy subjects. J Appl Physiol.
+      1998;84:914-921
+    url: https://pubmed.ncbi.nlm.nih.gov/9480952/
+    evidence: 'Abstract: with 30 min standing NE spillover rose 80% and clearance fell 30%; plasma NE and epinephrine rose
+      rapidly early, epinephrine near baseline by 20 min.'
+    confidence: high
+  notes: Abstract gives no absolute plasma NE (pg/mL); bands are judgement (+/-40 and +/-20 points). Plasma renin and vasopressin
+    also rose.

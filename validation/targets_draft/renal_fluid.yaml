@@ -1,0 +1,1277 @@
+- id: renal.bodywater.tbw_male
+  layer: renal_fluid
+  kind: steady_state
+  description: Total body water per kg body weight, adult men
+  population: healthy adult man, average build
+  importance: 3
+  variable: new:tbw_ml_per_kg_male
+  expected:
+    value: 600
+    band:
+    - 500
+    - 700
+    units: mL/kg
+  source:
+    citation: Lewis JL III. Water and sodium balance. MSD Manual Professional Edition (reviewed June 2026)
+    url: https://www.msdmanuals.com/professional/endocrine-and-metabolic-disorders/fluid-metabolism/water-and-sodium-balance
+    evidence: About 60% of body weight in men is water; about 50% in obesity and up to 70% in lean people.
+    confidence: high
+  notes: 60% of body weight, taking 1 kg of water as 1000 mL (42 L in a 70 kg man; page text). Band is the source's
+    stated spread (about 50% obese to 70% lean).
+- id: renal.bodywater.tbw_female
+  layer: renal_fluid
+  kind: steady_state
+  description: Total body water per kg body weight, adult women
+  population: healthy adult woman, average build
+  importance: 3
+  variable: new:tbw_ml_per_kg_female
+  expected:
+    value: 500
+    band:
+    - 450
+    - 550
+    units: mL/kg
+  source:
+    citation: Lewis JL III. Water and sodium balance. MSD Manual Professional Edition (reviewed June 2026)
+    url: https://www.msdmanuals.com/professional/endocrine-and-metabolic-disorders/fluid-metabolism/water-and-sodium-balance
+    evidence: About 50% of body weight in women is water.
+    confidence: high
+  notes: 50% of body weight; 1 kg water = 1000 mL. Band +/-10% is a judgement (source gives only the central figure
+    for women plus the general 50-70% spread).
+- id: renal.bodywater.ecf_fraction
+  layer: renal_fluid
+  kind: steady_state
+  description: Extracellular fluid as a fraction of total body water
+  population: healthy adult
+  importance: 3
+  variable: new:ecf_fraction_of_tbw
+  expected:
+    value: 0.33
+    band:
+    - 0.3
+    - 0.36
+    units: fraction
+  source:
+    citation: Lewis JL III. Water and sodium balance. MSD Manual Professional Edition (reviewed June 2026)
+    url: https://www.msdmanuals.com/professional/endocrine-and-metabolic-disorders/fluid-metabolism/water-and-sodium-balance
+    evidence: Almost two-thirds of total body water is intracellular; the other one-third is extracellular.
+    confidence: high
+  notes: One-third = 0.33. Band +/-10% is a judgement. 70 kg man with TBW 42 L implies ECF about 14 L (arithmetic).
+- id: renal.bodywater.plasma_fraction_of_ecf
+  layer: renal_fluid
+  kind: steady_state
+  description: Intravascular (plasma) share of extracellular fluid; the remainder is interstitial
+  population: healthy adult
+  importance: 3
+  variable: new:plasma_fraction_of_ecf
+  expected:
+    value: 0.25
+    band:
+    - 0.2
+    - 0.3
+    units: fraction
+  source:
+    citation: Lewis JL III. Water and sodium balance. MSD Manual Professional Edition (reviewed June 2026)
+    url: https://www.msdmanuals.com/professional/endocrine-and-metabolic-disorders/fluid-metabolism/water-and-sodium-balance
+    evidence: Roughly 25% of extracellular fluid is intravascular and 75% interstitial.
+    confidence: high
+  notes: Interstitial = 0.75 of ECF. In a 70 kg man (TBW 0.60*70 = 42 L, ECF 14 L) this gives plasma about 3.5 L
+    and interstitial about 10.5 L (derived arithmetic, not read from the figure). Band +/-20% is a judgement.
+- id: renal.bodywater.plasma_osm
+  layer: renal_fluid
+  kind: steady_state
+  description: Normal plasma osmolality
+  population: healthy adult
+  importance: 3
+  variable: plasma_osm_mosm
+  expected:
+    value: null
+    band:
+    - 275
+    - 290
+    units: mOsm/kg
+  source:
+    citation: Lewis JL III. Water and sodium balance. MSD Manual Professional Edition (reviewed June 2026)
+    url: https://www.msdmanuals.com/professional/endocrine-and-metabolic-disorders/fluid-metabolism/water-and-sodium-balance
+    evidence: Osmolality is normally between 275 and 290 mOsm/kg.
+    confidence: high
+  notes: Reference range stated by the source; no central value given.
+- id: renal.bodywater.blood_volume_male
+  layer: renal_fluid
+  kind: population
+  description: Blood volume per kg body mass, men (CO-rebreathing method)
+  population: healthy men, wide age and BMI range (age 10-93 y overall sample)
+  importance: 3
+  variable: new:blood_volume_ml_per_kg_male
+  expected:
+    value: 80.3
+    band:
+    - 58.7
+    - 101.9
+    units: mL/kg
+  source:
+    citation: Oberholzer L, Montero D, Robach P, et al. Determinants and reference values for blood volume and total
+      hemoglobin mass in women and men. Am J Hematol 2024;99:88-98
+    url: https://pubmed.ncbi.nlm.nih.gov/38032792/
+    evidence: Blood volume per kg body mass averaged 80.3 +/- 10.8 mL/kg in men (319 men, 263 women studied).
+    confidence: high
+  notes: 'Band = mean +/- 2 SD (SD 10.8). Per kg of total body mass; lower in people with high fat mass. Method:
+    CO rebreathing for Hb mass, so applies to that method. Age did not affect BV in the paper.'
+- id: renal.bodywater.blood_volume_female
+  layer: renal_fluid
+  kind: population
+  description: Blood volume per kg body mass, women (CO-rebreathing method)
+  population: healthy women, wide age and BMI range
+  importance: 3
+  variable: new:blood_volume_ml_per_kg_female
+  expected:
+    value: 70.3
+    band:
+    - 47.7
+    - 92.9
+    units: mL/kg
+  source:
+    citation: Oberholzer L, Montero D, Robach P, et al. Determinants and reference values for blood volume and total
+      hemoglobin mass in women and men. Am J Hematol 2024;99:88-98
+    url: https://pubmed.ncbi.nlm.nih.gov/38032792/
+    evidence: Blood volume per kg body mass averaged 70.3 +/- 11.3 mL/kg in women, 25% lower than in men in absolute
+      terms.
+    confidence: high
+  notes: Band = mean +/- 2 SD (SD 11.3). The paper's '25% lower' refers to Hb mass/mass framing; use the stated
+    means.
+- id: renal.bodywater.evlw
+  layer: renal_fluid
+  kind: population
+  description: Normal extravascular lung water by single transpulmonary thermodilution, indexed to predicted body
+    weight
+  population: adults without lung disease (autopsy-validated reference)
+  importance: 2
+  variable: evlw_ml_kg
+  expected:
+    value: 7.4
+    band:
+    - 4.1
+    - 10.7
+    units: mL/kg PBW
+  source:
+    citation: 'Tagami T, Kushimoto S, Yamamoto Y, et al. Validation of extravascular lung water measurement by single
+      transpulmonary thermodilution: human autopsy study. Crit Care 2010;14:R162'
+    url: https://pmc.ncbi.nlm.nih.gov/articles/PMC3219254/
+    evidence: Normal EVLW from autopsy-calibrated regression was about 7.4 +/- 3.3 mL/kg predicted body weight (7.5
+      men, 7.3 women).
+    confidence: high
+  notes: Band = mean +/- 1 SD (SD 3.3); +/-2 SD would reach non-physiological values. Indexed to predicted, not
+    actual, body weight.
+- id: renal.bodywater.lymph_flow
+  layer: renal_fluid
+  kind: steady_state
+  description: Total lymphatic transport in an average human at rest
+  population: average-sized resting adult
+  importance: 2
+  variable: lymph_flow_mlh
+  expected:
+    value: 417
+    band:
+    - 333
+    - 500
+    units: mL/h
+  source:
+    citation: Breslin JW, Yang Y, Scallan JP, et al. Lymphatic vessel network structure and physiology. Compr Physiol
+      2018;9:207-299
+    url: https://pmc.ncbi.nlm.nih.gov/articles/PMC6459625/
+    evidence: Lymph transport is about 8-12 L per day, half re-entering via lymph nodes and half via the great veins.
+    confidence: medium
+  notes: 8-12 L/day / 24 h = 333-500 mL/h; midpoint 417. Other texts quote net lymph formation of only 2-4 L/day
+    (not opened by me); definitions differ (total transport incl. recirculation vs net return of filtrate).
+- id: renal.gfr.young_adult
+  layer: renal_fluid
+  kind: steady_state
+  description: Measured GFR in healthy young adults (living-donor meta-analysis)
+  population: healthy potential kidney donors, age up to 40 y, Caucasian
+  importance: 3
+  variable: gfr_mlmin
+  expected:
+    value: 107
+    band:
+    - 90
+    - 125
+    units: mL/min/1.73 m2
+  source:
+    citation: 'Pottel H, Hoste L, Yayo E, Delanaye P. Glomerular filtration rate in healthy living potential kidney
+      donors: a meta-analysis supporting the full age spectrum equation. Nephron 2017;135:105-119'
+    url: https://pubmed.ncbi.nlm.nih.gov/27764827/
+    evidence: Mean measured GFR was about 107 mL/min/1.73 m2 up to age 40 y (5,482 donors), with no difference between
+      men and women.
+    confidence: high
+  notes: Per 1.73 m2 body surface area (about 107 mL/min for a 1.73 m2 adult). Band is a judgement (+/-~15%; abstract
+    gives no SD). Older texts quote 120-130; this meta-analysis argues those are too high.
+- id: renal.gfr.age_slope
+  layer: renal_fluid
+  kind: steady_state
+  description: Rate of fall in creatinine clearance with age (longitudinal)
+  population: '"normal" men (n=254) of the Baltimore Longitudinal Study, serial measurements 1958-1981'
+  importance: 3
+  variable: new:gfr_slope_mlmin_per_year
+  expected:
+    value: -0.75
+    band:
+    - -1.0
+    - -0.5
+    units: mL/min/year
+  source:
+    citation: Lindeman RD, Tobin J, Shock NW. Longitudinal studies on the rate of decline in renal function with
+      age. J Am Geriatr Soc 1985;33:278-285
+    url: https://pubmed.ncbi.nlm.nih.gov/3989190/
+    evidence: Mean decrease in creatinine clearance was 0.75 mL/min per year; slopes Gaussian, one third of subjects
+      showed no decrease.
+    confidence: high
+  notes: Creatinine clearance, not isotopic GFR; men only. Individual slopes vary widely (one third flat or rising),
+    so the band applies to the population mean, not a single simulated patient. Band is a judgement.
+- id: renal.rbf.fraction_co
+  layer: renal_fluid
+  kind: steady_state
+  description: Renal blood flow as share of cardiac output
+  population: healthy adult
+  importance: 3
+  variable: new:renal_blood_flow_fraction_of_co_pct
+  expected:
+    value: 20
+    band:
+    - 15
+    - 25
+    units: '% of CO'
+  source:
+    citation: Dalal R, Bruss ZS, Sehdev JS. Physiology, renal blood flow and filtration. StatPearls [Internet].
+      2023
+    url: https://www.ncbi.nlm.nih.gov/books/NBK482248/
+    evidence: Renal blood flow is roughly 20% of cardiac output, about 1 L/min.
+    confidence: medium
+  notes: Band is a judgement (source says 'roughly 20%').
+- id: renal.rbf.filtration_fraction
+  layer: renal_fluid
+  kind: steady_state
+  description: Filtration fraction (GFR/renal plasma flow)
+  population: healthy adult
+  importance: 3
+  variable: filtration_fraction
+  expected:
+    value: 0.2
+    band:
+    - 0.15
+    - 0.25
+    units: fraction
+  source:
+    citation: Dalal R, Bruss ZS, Sehdev JS. Physiology, renal blood flow and filtration. StatPearls [Internet].
+      2023
+    url: https://www.ncbi.nlm.nih.gov/books/NBK482248/
+    evidence: Filtration fraction is about 20%, so the other 80% of plasma flow continues through the renal circulation.
+    confidence: medium
+  notes: Band is a judgement.
+- id: renal.rbf.autoregulation_range
+  layer: renal_fluid
+  kind: qualitative
+  description: Renal autoregulation pressure range
+  population: healthy adult
+  importance: 3
+  rule: Renal blood flow and GFR stay nearly constant while renal perfusion pressure is between about 80 and 180
+    mmHg (myogenic response plus tubuloglomerular feedback on the afferent arteriole); below this range flow and
+    GFR fall with pressure.
+  source:
+    citation: Carlstrom M, Wilcox CS, Arendshorst WJ. Renal autoregulation in health and disease. Physiol Rev 2015;95:405-511
+    url: https://pubmed.ncbi.nlm.nih.gov/25834230/
+    evidence: Autoregulation keeps renal blood flow and GFR independent of renal perfusion pressure over a defined
+      range of 80-180 mmHg.
+    confidence: high
+  notes: The 'below this range' clause is the generally expected consequence of the definition; the numeric range
+    80-180 mmHg is what the abstract states.
+- id: renal.urine.daily_volume
+  layer: renal_fluid
+  kind: steady_state
+  description: Normal 24-hour urine volume
+  population: healthy adult, fluid intake about 2 L/day
+  importance: 3
+  variable: urine_output_mlh
+  expected:
+    value: null
+    band:
+    - 33
+    - 83
+    units: mL/h
+  source:
+    citation: MedlinePlus Medical Encyclopedia. Urine 24-hour volume
+    url: https://medlineplus.gov/ency/article/003425.htm
+    evidence: Normal 24-hour urine volume is 800 to 2,000 mL per day with fluid intake of about 2 L per day.
+    confidence: medium
+  notes: 800-2000 mL/day divided by 24 h = 33-83 mL/h.
+- id: renal.urine.osm_max
+  layer: renal_fluid
+  kind: steady_state
+  description: Maximal urine osmolality in water deprivation
+  population: healthy adult
+  importance: 3
+  variable: new:urine_osm_max_mosm
+  expected:
+    value: 1100
+    band:
+    - 1000
+    - 1200
+    units: mOsm/kg
+  source:
+    citation: de Fost M, et al. The water deprivation test and a potential role for the arginine vasopressin precursor
+      copeptin to differentiate diabetes insipidus from primary polydipsia. Endocr Connect 2015;4:86-91
+    url: https://pmc.ncbi.nlm.nih.gov/articles/PMC4401105/
+    evidence: In healthy subjects water deprivation raises urine osmolality to a maximum of 1000-1200 mOsmol/kg
+      and returns plasma osmolality toward normal.
+    confidence: medium
+  notes: Introductory statement in the paper, citing earlier work. Value 1100 is the midpoint of the stated range.
+    Palmer 2019 independently gives about 1200 as the upper end.
+- id: renal.k.distal_delivery
+  layer: renal_fluid
+  kind: steady_state
+  description: Share of filtered potassium reaching the distal nephron
+  population: healthy adult
+  importance: 2
+  variable: new:k_filtered_load_to_distal_nephron_pct
+  expected:
+    value: null
+    band:
+    - 0
+    - 10
+    units: '% of filtered K'
+  source:
+    citation: Palmer BF. Regulation of potassium homeostasis. Clin J Am Soc Nephrol 2015;10:1050-1060
+    url: https://pmc.ncbi.nlm.nih.gov/articles/PMC4455213/
+    evidence: Potassium is freely filtered; less than 10% of the filtered load reaches the distal nephron because
+      the proximal tubule and loop reabsorb the bulk.
+    confidence: high
+  notes: Upper limit stated as 'less than 10%'.
+- id: renal.k.extracellular_share
+  layer: renal_fluid
+  kind: steady_state
+  description: Share of total body potassium that is extracellular
+  population: healthy adult
+  importance: 3
+  variable: new:k_extracellular_share_pct
+  expected:
+    value: 2
+    band:
+    - 1
+    - 3
+    units: '% of total body K'
+  source:
+    citation: Merck/MSD Manual Professional Edition. Overview of disorders of potassium concentration
+    url: https://www.msdmanuals.com/professional/nephrology/electrolyte-disorders/overview-of-disorders-of-potassium-concentration
+    evidence: Potassium is the major intracellular cation; only approximately 2% of total body potassium is extracellular.
+    confidence: high
+  notes: So about 98% of body potassium is intracellular. Band is a judgement (+/-1 percentage point).
+- id: renal.k.deficit_slope_aafp
+  layer: renal_fluid
+  kind: relationship
+  description: Fall in serum potassium per 100 mmol drop in total body potassium
+  population: adults with potassium losses (rule of thumb)
+  importance: 3
+  variable: serum_k_mmol
+  expected:
+    value: 0.3
+    band:
+    - 0.25
+    - 0.5
+    units: mmol/L fall per 100 mmol deficit
+  source:
+    citation: 'Viera AJ, Wouk N. Potassium disorders: hypokalemia and hyperkalemia. Am Fam Physician 2015;92:487-495'
+    url: https://www.aafp.org/pubs/afp/issues/2015/0915/p487.html
+    evidence: Serum potassium falls about 0.3 mmol/L for every 100-mmol reduction in total body potassium.
+    confidence: medium
+  notes: Slope value 0.3 from AAFP; band lower edge 0.25 and upper 0.5 span the MSD Manual figure (see next target).
+    Not Sterns 1981 itself (abstract of Sterns 1981, PMID 6268928, has no numbers).
+- id: renal.k.deficit_slope_msd
+  layer: renal_fluid
+  kind: relationship
+  description: Total body potassium deficit implied by a 1 mmol/L fall in serum potassium
+  population: adults with stable potassium concentration
+  importance: 3
+  variable: new:k_deficit_mmol_per_1mmol_l_serum_k_fall
+  expected:
+    value: 300
+    band:
+    - 200
+    - 400
+    units: mmol per (mmol/L)
+  source:
+    citation: Merck/MSD Manual Professional Edition. Overview of disorders of potassium concentration
+    url: https://www.msdmanuals.com/professional/nephrology/electrolyte-disorders/overview-of-disorders-of-potassium-concentration
+    evidence: Once concentrations are stable, a 1 mEq/L fall in serum potassium indicates a total potassium deficit
+      of about 200-400 mEq.
+    confidence: high
+  notes: Equals 0.25-0.5 mmol/L fall per 100 mmol. Value 300 is the midpoint of the stated range. mEq = mmol for
+    K.
+- id: renal.creat.generation_male
+  layer: renal_fluid
+  kind: population
+  description: Creatinine generation (24-h urinary excretion per kg) in men
+  population: adult men, Swiss population survey, wide age range
+  importance: 3
+  variable: new:creatinine_generation_mg_kg_day_male
+  expected:
+    value: 21.8
+    band:
+    - 12.5
+    - 31.1
+    units: mg/kg/day
+  source:
+    citation: Forni Ogna V, Ogna A, Vuistiner P, et al. New anthropometry-based age- and sex-specific reference
+      values for urinary 24-hour creatinine excretion. BMC Med 2015;13:40
+    url: https://pmc.ncbi.nlm.nih.gov/articles/PMC4354997/
+    evidence: Mean urinary creatinine excretion was 193 +/- 41 micromol/kg/24 h in men, inversely related to age
+      and BMI.
+    confidence: high
+  notes: 193/8.84 = 21.8 mg/kg/day; SD 41/8.84 = 4.6; band = mean +/- 2 SD. At steady state, excretion equals generation.
+    Falls with age and BMI. Older textbook figure 20-25 mg/kg is consistent.
+- id: renal.creat.generation_female
+  layer: renal_fluid
+  kind: population
+  description: Creatinine generation (24-h urinary excretion per kg) in women
+  population: adult women, Swiss population survey, wide age range
+  importance: 3
+  variable: new:creatinine_generation_mg_kg_day_female
+  expected:
+    value: 17.1
+    band:
+    - 8.5
+    - 25.7
+    units: mg/kg/day
+  source:
+    citation: Forni Ogna V, Ogna A, Vuistiner P, et al. New anthropometry-based age- and sex-specific reference
+      values for urinary 24-hour creatinine excretion. BMC Med 2015;13:40
+    url: https://pmc.ncbi.nlm.nih.gov/articles/PMC4354997/
+    evidence: Mean urinary creatinine excretion was 151 +/- 38 micromol/kg/24 h in women.
+    confidence: high
+  notes: 151/8.84 = 17.1 mg/kg/day; SD 38/8.84 = 4.3; band = mean +/- 2 SD.
+- id: renal.creat.serum_male
+  layer: renal_fluid
+  kind: steady_state
+  description: Typical serum creatinine, adult men
+  population: healthy adult men
+  importance: 3
+  variable: serum_creatinine_mgdl
+  expected:
+    value: null
+    band:
+    - 0.74
+    - 1.35
+    units: mg/dL
+  source:
+    citation: 'Mayo Clinic Staff. Creatinine test: about (results). Mayo Clinic, June 2025'
+    url: https://www.mayoclinic.org/tests-procedures/creatinine-test/about/pac-20384646
+    evidence: Typical serum creatinine for adult men is 0.74 to 1.35 mg/dL (65.4 to 119.3 micromol/L).
+    confidence: medium
+  notes: Reference interval; no central value given.
+- id: renal.creat.serum_female
+  layer: renal_fluid
+  kind: steady_state
+  description: Typical serum creatinine, adult women
+  population: healthy adult women
+  importance: 3
+  variable: serum_creatinine_mgdl
+  expected:
+    value: null
+    band:
+    - 0.59
+    - 1.04
+    units: mg/dL
+  source:
+    citation: 'Mayo Clinic Staff. Creatinine test: about (results). Mayo Clinic, June 2025'
+    url: https://www.mayoclinic.org/tests-procedures/creatinine-test/about/pac-20384646
+    evidence: Typical serum creatinine for adult women is 0.59 to 1.04 mg/dL (52.2 to 91.9 micromol/L).
+    confidence: medium
+  notes: Reference interval; no central value given.
+- id: renal.creat.rise_after_gfr_fall
+  layer: renal_fluid
+  kind: response
+  description: Rise in serum creatinine 24 h after a 90% fall in creatinine clearance (mass-balance simulation)
+  population: adult with normal baseline kidney function; creatinine generation and distribution volume constant
+  importance: 3
+  protocol:
+    patient: adult, normal baseline GFR and steady-state creatinine
+    intervention: creatinine clearance falls by 90% at t=0 and stays low
+  observations:
+  - variable: new:serum_creatinine_rise_pct
+    t_min: 1440
+    value: 246
+    band:
+    - 210
+    - 280
+    units: '% over baseline'
+  - variable: new:serum_creatinine_rise_mgdl
+    t_min: 1440
+    value: 1.9
+    band:
+    - 1.8
+    - 2.0
+    units: mg/dL
+  source:
+    citation: Waikar SS, Bonventre JV. Creatinine kinetics and the definition of acute kidney injury. J Am Soc Nephrol
+      2009;20:672-679
+    url: https://pmc.ncbi.nlm.nih.gov/articles/PMC2653692/
+    evidence: Twenty-four hours after a 90% reduction in creatinine clearance the SCr rise was 246% with normal
+      baseline kidney function; absolute rise 1.8-2.0 mg/dL.
+    confidence: medium
+  notes: Modelled (differential equations from mass balance), not measured. Absolute rise (1.8-2.0 mg/dL) is almost
+    the same at every baseline GFR. Band for % is a judgement (+/-15%). A 90% fall implies an eventual +900% rise
+    at steady state, so 246% at 24 h is about a quarter of it (arithmetic); see steady-state target. 48 h value
+    not obtained.
+- id: renal.creat.time_to_steady_state
+  layer: renal_fluid
+  kind: relationship
+  description: Time for serum creatinine to settle within 0.1 mg/dL of its new steady state after a 50% fall in
+    creatinine clearance
+  population: adult with normal baseline kidney function (two-compartment model)
+  importance: 3
+  variable: new:scr_hours_to_steady_state_after_50pct_crcl_fall
+  expected:
+    value: 34
+    band:
+    - 27
+    - 41
+    units: h
+  source:
+    citation: Waikar SS, Bonventre JV. Creatinine kinetics and the definition of acute kidney injury. J Am Soc Nephrol
+      2009;20:672-679
+    url: https://pmc.ncbi.nlm.nih.gov/articles/PMC2653692/
+    evidence: 'Table 3: with normal baseline, time to within 0.1 mg/dL of new steady state is 34 h after a 50% clearance
+      fall.'
+    confidence: medium
+  notes: 'Same table: 75% fall -> 102 h; 25% fall -> 10 h. Slower in CKD (stage 3: 139 h for 50%). Band +/-20% is
+    a judgement. Text also says steady state may not be reached for several days after AKI.'
+- id: renal.saline.lobo_response
+  layer: renal_fluid
+  kind: response
+  description: Excretion after a 2 L 0.9% saline infusion over 1 h in healthy men
+  population: 10 healthy men, 2 L 0.9% saline over 1 h, observed hourly for 6 h
+  importance: 3
+  protocol:
+    patient: healthy adult men (n=10)
+    intervention: 0.9% saline 2000 mL IV over 60 min at t=0, crossover with 5% dextrose
+  observations:
+  - variable: new:infused_na_water_excreted_fraction
+    t_min: 360
+    value: 0.33
+    band:
+    - 0.23
+    - 0.43
+    units: fraction of infused
+  - variable: urine_output_ml_cumulative
+    t_min: 360
+    value: 563
+    band:
+    - 394
+    - 732
+    units: mL
+  - variable: urine_na_mmol_cumulative
+    t_min: 360
+    value: 95
+    band:
+    - 66
+    - 124
+    units: mmol
+  - variable: new:urine_osm_mosm
+    t_min: 360
+    value: 630
+    band:
+    - 440
+    - 820
+    units: mOsm/kg
+  source:
+    citation: 'Lobo DN, Stanga Z, Simpson JA, et al. Dilution and redistribution effects of rapid 2-litre infusions
+      of 0.9% saline and 5% dextrose on haematological parameters and serum biochemistry in normal subjects: a double-blind
+      crossover study. Clin Sci 2001;101:173-179'
+    url: https://pubmed.ncbi.nlm.nih.gov/11473492/
+    evidence: Only one third of the saline sodium and water had been excreted by 6 h; voided urine 563 mL, osmolality
+      630, sodium 95 mmol.
+    confidence: high
+  notes: 'Abstract gives means without SDs, so bands are +/-30% judgement. Voided totals are for the 6 h study period
+    (period not stated explicitly in the abstract). Compare Reid 2003 (same group) for saline: 450 mL / 73 mmol
+    (medians, n=9).'
+- id: renal.saline.hb_dilution
+  layer: renal_fluid
+  kind: relationship
+  description: Fall in haemoglobin/haematocrit after a 2 L saline infusion
+  population: 10 healthy men, 2 L 0.9% saline over 1 h
+  importance: 3
+  variable: new:hb_fall_pct_after_2l_saline
+  expected:
+    value: 7.5
+    band:
+    - 5
+    - 10
+    units: '%'
+  source:
+    citation: 'Lobo DN, Stanga Z, Simpson JA, et al. Dilution and redistribution effects of rapid 2-litre infusions
+      of 0.9% saline and 5% dextrose on haematological parameters and serum biochemistry in normal subjects: a double-blind
+      crossover study. Clin Sci 2001;101:173-179'
+    url: https://pubmed.ncbi.nlm.nih.gov/11473492/
+    evidence: Changes in haematocrit and haemoglobin were 7.5% after saline (6.5% after dextrose); serum albumin
+      fell 20%, more than dilution explains.
+    confidence: high
+  notes: Time of the 7.5% value not stated in the abstract (presumably peak). For Hb 14 g/dL that is about 1 g/dL
+    (arithmetic). Band is a judgement. Albumin falls 20% for >6 h after saline, more than dilution alone.
+- id: renal.saline.reid_saline
+  layer: renal_fluid
+  kind: response
+  description: Retention and excretion after 2 L 0.9% saline over 1 h in healthy men
+  population: 9 healthy young men, 2 L 0.9% saline over 1 h, 6 h observation
+  importance: 3
+  protocol:
+    patient: healthy young men (n=9)
+    intervention: 0.9% saline 2000 mL IV over 60 min at t=0
+  observations:
+  - variable: new:infused_volume_retained_fraction
+    t_min: 360
+    value: 0.56
+    band:
+    - 0.42
+    - 0.7
+    units: fraction (by body weight)
+  - variable: urine_output_ml_cumulative
+    t_min: 360
+    value: 450
+    band:
+    - 315
+    - 585
+    units: mL
+  - variable: urine_na_mmol_cumulative
+    t_min: 360
+    value: 73
+    band:
+    - 51
+    - 95
+    units: mmol
+  - variable: new:time_to_first_void_min
+    t_min: 185
+    value: 185
+    band:
+    - 130
+    - 240
+    units: min
+  source:
+    citation: 'Reid F, Lobo DN, Williams RN, Rowlands BJ, Allison SP. (Ab)normal saline and physiological Hartmann''s
+      solution: a randomized double-blind crossover study. Clin Sci 2003;104:17-24'
+    url: https://pubmed.ncbi.nlm.nih.gov/12519083/
+    evidence: At 6 h body weight suggested 56% of saline retained; urine median 450 mL, 73 mmol sodium; first void
+      at median 185 min.
+    confidence: high
+  notes: After saline all subjects had serum Cl >105 mmol/L for >6 h (normal after Hartmann's); serum Na, K, urea,
+    osmolality did not differ. Medians, n=9; bands +/-30% judgement. Urine values are pooled post-infusion urine
+    (period 6 h). Last observation is the median time to first micturition (t_min = value).
+- id: renal.saline.reid_hartmann
+  layer: renal_fluid
+  kind: response
+  description: Retention and excretion after 2 L Hartmann's (balanced) solution over 1 h in healthy men
+  population: 9 healthy young men, 2 L Hartmann's over 1 h, 6 h observation
+  importance: 3
+  protocol:
+    patient: healthy young men (n=9)
+    intervention: Hartmann's solution 2000 mL IV over 60 min at t=0
+  observations:
+  - variable: new:infused_volume_retained_fraction
+    t_min: 360
+    value: 0.3
+    band:
+    - 0.22
+    - 0.38
+    units: fraction (by body weight)
+  - variable: urine_output_ml_cumulative
+    t_min: 360
+    value: 1000
+    band:
+    - 700
+    - 1300
+    units: mL
+  - variable: urine_na_mmol_cumulative
+    t_min: 360
+    value: 122
+    band:
+    - 85
+    - 159
+    units: mmol
+  - variable: new:time_to_first_void_min
+    t_min: 70
+    value: 70
+    band:
+    - 45
+    - 95
+    units: min
+  source:
+    citation: 'Reid F, Lobo DN, Williams RN, Rowlands BJ, Allison SP. (Ab)normal saline and physiological Hartmann''s
+      solution: a randomized double-blind crossover study. Clin Sci 2003;104:17-24'
+    url: https://pubmed.ncbi.nlm.nih.gov/12519083/
+    evidence: At 6 h about 30% of Hartmann's was retained; urine median 1000 mL with 122 mmol sodium; first void
+      at median 70 min.
+    confidence: high
+  notes: Medians, n=9; bands +/-30% judgement (time to first void +/-~35%). Hartmann's gave more urine and sodium
+    excretion despite less sodium given.
+- id: renal.saline.chowdhury_rbf
+  layer: renal_fluid
+  kind: qualitative
+  description: Renal perfusion after 2 L saline versus Plasma-Lyte 148
+  population: 12 healthy men, MRI over 90 min
+  importance: 2
+  rule: A 2 L 0.9% saline infusion over 1 h causes sustained hyperchloraemia and lowers renal artery flow velocity
+    and renal cortical perfusion; 2 L Plasma-Lyte 148 does not. Blood volume expansion is the same, but extravascular
+    expansion is greater after saline.
+  source:
+    citation: Chowdhury AH, Cox EF, Francis ST, Lobo DN. A randomized, controlled, double-blind crossover study
+      on the effects of 2-L infusions of 0.9% saline and Plasma-Lyte 148 on renal blood flow velocity and renal
+      cortical tissue perfusion in healthy volunteers. Ann Surg 2012;256:18-24
+    url: https://pubmed.ncbi.nlm.nih.gov/22580944/
+    evidence: Renal artery flow velocity (P=0.045) and cortical perfusion (P=0.008) fell after saline but not Plasma-Lyte;
+      blood volume change was identical; saline expanded extravascular fluid more.
+    confidence: high
+  notes: No magnitudes in the abstract (only P values), so no numeric band.
+- id: renal.saline.drummer_weight_halflife
+  layer: renal_fluid
+  kind: steady_state
+  description: Half-life of the body-weight excess after a 2 L saline infusion
+  population: 6 healthy volunteers
+  importance: 3
+  variable: new:body_weight_excess_half_life_h
+  expected:
+    value: 7
+    band:
+    - 5
+    - 9
+    units: h
+  source:
+    citation: Drummer C, Gerzer R, Heer M, et al. Effects of an acute saline infusion on fluid and electrolyte metabolism
+      in humans. Am J Physiol 1992;262:F744-F754
+    url: https://pubmed.ncbi.nlm.nih.gov/1590419/
+    evidence: Elevated body weights returned to baseline with an approximate half-life of 7 h.
+    confidence: high
+  notes: Approximate figure; band is a judgement. Gives roughly 90% gone by 24 h if first-order (arithmetic).
+- id: renal.water.pedersen_response
+  layer: renal_fluid
+  kind: response
+  description: Urine flow and osmolality after an oral water load of 20 mL/kg in healthy adults
+  population: 10 healthy adults, 18-65 y, BMI <30; 20 mL/kg water drunk in first 15 min; hourly collections
+  importance: 3
+  protocol:
+    patient: healthy adult (n=10)
+    intervention: oral water 20 mL/kg drunk within 15 min starting at t=0
+  observations:
+  - variable: urine_output_mlh
+    t_min: 30
+    value: 144
+    band:
+    - 0
+    - 324
+    units: mL/h
+  - variable: urine_output_mlh
+    t_min: 90
+    value: 642
+    band:
+    - 264
+    - 1020
+    units: mL/h
+  - variable: urine_output_mlh
+    t_min: 150
+    value: 444
+    band:
+    - 192
+    - 696
+    units: mL/h
+  - variable: urine_output_mlh
+    t_min: 210
+    value: 126
+    band:
+    - 0
+    - 372
+    units: mL/h
+  - variable: urine_output_mlh
+    t_min: 270
+    value: 72
+    band:
+    - 0
+    - 162
+    units: mL/h
+  - variable: urine_output_ml_cumulative
+    t_min: 240
+    value: 1376
+    band:
+    - 911
+    - 1841
+    units: mL
+  - variable: new:urine_osm_mosm
+    t_min: 90
+    value: 72
+    band:
+    - 26
+    - 118
+    units: mOsm/L
+  - variable: plasma_osm_mosm
+    t_min: 30
+    value: 283
+    band:
+    - 280
+    - 286
+    units: mOsm/L
+  source:
+    citation: Pedersen EB, Thomsen IM, Lauridsen TG. Abnormal function of the vasopressin-cyclic-AMP-aquaporin2
+      axis during urine concentrating and diluting in patients with reduced renal function. BMC Nephrol 2010;11:26
+    url: https://pmc.ncbi.nlm.nih.gov/articles/PMC2965705/
+    evidence: 'Healthy controls: urine flow peaked at median 10.7 mL/min at 60-120 min; 1376 mL excreted in 4 h;
+      urine osmolality fell to 72.'
+    confidence: high
+  notes: Medians with interquartile range (IQR) in brackets; band = median +/- 1 IQR, floored at 0. Source reports
+    UV in mL/min (0.8 baseline; 2.4, 10.7, 7.4, 2.1, 1.2 in successive hours); x60 for mL/h; t_min is the midpoint
+    of each hourly collection (30, 90, 150, 210, 270 min after start of drinking). 4-h total 1376 mL = median 100%
+    of the load. Plasma osmolality fell from 290 to 283 at 0-60 min.
+- id: renal.water.pedersen_adh
+  layer: renal_fluid
+  kind: response
+  description: Plasma vasopressin response to a 20 mL/kg water load in healthy adults
+  population: 10 healthy adults, 20 mL/kg oral water over 15 min
+  importance: 3
+  protocol:
+    patient: healthy adult (n=10)
+    intervention: oral water 20 mL/kg drunk within 15 min starting at t=0
+  observations:
+  - variable: adh_pgml
+    t_min: 0
+    value: 1.08
+    band:
+    - 0.65
+    - 1.52
+    units: pg/mL
+  - variable: adh_pgml
+    t_min: 90
+    value: 0.65
+    band:
+    - 0.38
+    - 0.92
+    units: pg/mL
+  - variable: adh_pgml
+    t_min: 270
+    value: 1.08
+    band:
+    - 0.63
+    - 1.53
+    units: pg/mL
+  source:
+    citation: Pedersen EB, Thomsen IM, Lauridsen TG. Abnormal function of the vasopressin-cyclic-AMP-aquaporin2
+      axis during urine concentrating and diluting in patients with reduced renal function. BMC Nephrol 2010;11:26
+    url: https://pmc.ncbi.nlm.nih.gov/articles/PMC2965705/
+    evidence: In healthy controls plasma AVP fell from median 1.00 to 0.60 pmol/L by 60-120 min after the water
+      load and recovered by 240-300 min.
+    confidence: high
+  notes: 'Source units pmol/L: 1.00 (IQR 0.40), 0.60 (0.25), 1.00 (0.45). Converted at 1 pmol/L = 1.084 pg/mL (AVP
+    molar mass 1084 g/mol; my arithmetic, not from the paper). Band = median +/- 1 IQR.'
+- id: renal.water.deprivation_12h
+  layer: renal_fluid
+  kind: steady_state
+  description: Urine osmolality after 12 h fluid deprivation
+  population: 10 healthy adults, overnight 12 h thirsting (19:30-07:30), then 1 h urine collection
+  importance: 3
+  variable: new:urine_osm_mosm
+  expected:
+    value: 823
+    band:
+    - 610
+    - 1036
+    units: mOsm/L
+  source:
+    citation: Pedersen EB, Thomsen IM, Lauridsen TG. Abnormal function of the vasopressin-cyclic-AMP-aquaporin2
+      axis during urine concentrating and diluting in patients with reduced renal function. BMC Nephrol 2010;11:26
+    url: https://pmc.ncbi.nlm.nih.gov/articles/PMC2965705/
+    evidence: In healthy controls urine osmolarity was 823 mosmol/L in the hour after 12 h of fluid deprivation,
+      up from 561 over the previous 24 h.
+    confidence: high
+  notes: Median with IQR 213; band = median +/- 1 IQR. This is a 12 h overnight deprivation, not a maximal concentrating
+    test (see renal.urine.osm_max). Plasma sodium/osmolality change during deprivation not reported in the text
+    I read.
+- id: renal.adh.osmoregulation
+  layer: renal_fluid
+  kind: relationship
+  description: Plasma vasopressin versus plasma osmolality during hypertonic saline infusion
+  population: 11 healthy volunteers, hypertonic saline infusion
+  importance: 3
+  variable: adh_pgml
+  expected:
+    value: 0.63
+    band:
+    - 0.4
+    - 0.9
+    units: pg/mL per mOsm/kg (slope); threshold ~284 mOsm/kg
+  source:
+    citation: Baylis PH, Robertson GL. Plasma vasopressin response to hypertonic saline infusion to assess posterior
+      pituitary function. J R Soc Med 1980;73:255-260
+    url: https://pmc.ncbi.nlm.nih.gov/articles/PMC1437414/
+    evidence: Plasma AVP followed PAVP = 0.63 x (Pos - 284), r = 0.80, giving slope 0.63 pg/mL per mOsm/kg and threshold
+      near 284.
+    confidence: high
+  notes: 'Relationship: ADH (pg/mL) = 0.63 x (plasma osm - 284) above the threshold of 284 mOsm/kg. Band on slope
+    is a judgement (+/-~30%; abstract gives r only). Other labs and assays give thresholds near 280.'
+- id: renal.raas.pra_salt_replete_upright
+  layer: renal_fluid
+  kind: steady_state
+  description: Plasma renin activity, sodium-replete, upright, adults 18-39 y
+  population: healthy adults, sodium-replete diet, upright peripheral-vein sample
+  importance: 3
+  variable: renin_activity
+  expected:
+    value: 1.9
+    band:
+    - 0.6
+    - 4.3
+    units: ng/mL/h
+  source:
+    citation: Mayo Clinic Laboratories test catalog. Renin activity, plasma (PRA)
+    url: https://www.mayocliniclabs.com/test-catalog/overview/8060/renin-activity-plasma
+    evidence: 'Na-replete upright, age 18-39: mean 1.9 ng/mL/h, range up to 4.3 (lower limit at or below 0.6).'
+    confidence: medium
+  notes: 'Age 40 and over: mean 1.0, range 0.6-3.0 (same page). Lower limit is stated as ''less than or equal to
+    0.6''.'
+- id: renal.raas.pra_salt_depleted_upright
+  layer: renal_fluid
+  kind: steady_state
+  description: Plasma renin activity, sodium-depleted, upright, adults 18-39 y
+  population: healthy adults, sodium-depleted, upright peripheral-vein sample
+  importance: 3
+  variable: renin_activity
+  expected:
+    value: 10.8
+    band:
+    - 2.9
+    - 24.0
+    units: ng/mL/h
+  source:
+    citation: Mayo Clinic Laboratories test catalog. Renin activity, plasma (PRA)
+    url: https://www.mayocliniclabs.com/test-catalog/overview/8060/renin-activity-plasma
+    evidence: 'Na-depleted upright, age 18-39: mean 10.8 ng/mL/h, range 2.9-24.0.'
+    confidence: medium
+  notes: 'Age 40 and over: mean 5.9, range 2.9-10.8. Page is silent on exact sodium intake defining ''depleted''.
+    Ratio to replete is about 5.7x.'
+- id: renal.raas.aldosterone_normal
+  layer: renal_fluid
+  kind: steady_state
+  description: Serum aldosterone, adults, morning peripheral sample
+  population: healthy adults >=11 y, morning peripheral vein
+  importance: 3
+  variable: aldosterone_ngdl
+  expected:
+    value: null
+    band:
+    - 0
+    - 21
+    units: ng/dL
+  source:
+    citation: Mayo Clinic Laboratories test catalog. Aldosterone, serum (ALDS)
+    url: https://www.mayocliniclabs.com/test-catalog/overview/8557
+    evidence: Reference value for age 11 years and over is up to 21 ng/dL in a morning peripheral vein sample.
+    confidence: medium
+  notes: 'Upper limit only. Same page: supine values average about 50% lower than upright; sodium-deplete patients
+    exceed the salt-replete upright range several-fold.'
+- id: renal.raas.aldosterone_posture
+  layer: renal_fluid
+  kind: relationship
+  description: Rise in plasma aldosterone on moving from supine to upright
+  population: 47 healthy subjects, controlled sodium intake and sampling times
+  importance: 3
+  variable: new:aldosterone_rise_upright_pct
+  expected:
+    value: 230
+    band:
+    - 150
+    - 300
+    units: '% increase'
+  source:
+    citation: Demers LM, Sampson E, Hayes M, et al. Plasma and urinary aldosterone measurement in healthy subjects
+      with a radioimmunoassay kit not requiring chromatography. Clin Biochem 1976;9:243-246
+    url: https://pubmed.ncbi.nlm.nih.gov/975494/
+    evidence: Rising from supine to upright gave a 230% increase in plasma aldosterone concentrations.
+    confidence: high
+  notes: PRA rose 284% on the same posture change. Wording is 'a 230% increase'; whether that means +230% or to
+    230% of baseline is ambiguous in the abstract. Band is a judgement. Mean plasma aldosterone on normal sodium
+    diet 0.332 +/- 0.211 nmol/L (about 12 ng/dL, arithmetic).
+- id: renal.raas.renin_salt_restriction
+  layer: renal_fluid
+  kind: response
+  description: Rise in plasma renin activity with dietary sodium reduction (meta-analysis)
+  population: adults in randomised sodium-diet trials; intake cut from about 200 to about 65 mmol/day
+  importance: 3
+  protocol:
+    patient: adults (mostly normotensive), 82 trials
+    intervention: dietary sodium cut from about 200 to about 65 mmol/day for at least a week
+  observations:
+  - variable: renin_activity
+    t_min: 10080
+    value: 1.56
+    band:
+    - 1.39
+    - 1.73
+    units: ng/mL/h increase
+  source:
+    citation: Graudal NA, Hubeck-Graudal T, Jurgens G. Effects of low sodium diet versus high sodium diet on blood
+      pressure, renin, aldosterone, catecholamines, cholesterol, and triglyceride. Cochrane Database Syst Rev 2020;12:CD004022
+    url: https://pubmed.ncbi.nlm.nih.gov/33314019/
+    evidence: During sodium reduction renin increased 1.56 ng/mL/h (95% CI 1.39-1.73) across 82 trials and 2904
+      participants.
+    confidence: high
+  notes: t_min 10080 = at least 1 week, the minimum trial duration in the 2017 version (abstract says effects stable
+    in trials of at least one week). Band is the 95% CI of the pooled mean. Intake figures (203 to 65 mmol/day in
+    white participants) from the same abstract.
+- id: renal.raas.aldosterone_salt_restriction
+  layer: renal_fluid
+  kind: response
+  description: Rise in plasma aldosterone with dietary sodium reduction (meta-analysis)
+  population: adults in randomised sodium-diet trials; intake cut from about 200 to about 65 mmol/day
+  importance: 3
+  protocol:
+    patient: adults (mostly normotensive), 66 trials
+    intervention: dietary sodium cut from about 200 to about 65 mmol/day for at least a week
+  observations:
+  - variable: aldosterone_ngdl
+    t_min: 10080
+    value: 10.4
+    band:
+    - 8.84
+    - 11.97
+    units: ng/dL increase
+  source:
+    citation: Graudal NA, Hubeck-Graudal T, Jurgens G. Effects of low sodium diet versus high sodium diet on blood
+      pressure, renin, aldosterone, catecholamines, cholesterol, and triglyceride. Cochrane Database Syst Rev 2020;12:CD004022
+    url: https://pubmed.ncbi.nlm.nih.gov/33314019/
+    evidence: During sodium reduction aldosterone increased 104 pg/mL (95% CI 88.4-119.7) in 2506 participants over
+      66 trials.
+    confidence: high
+  notes: 104 pg/mL / 10 = 10.4 ng/dL (1 ng/dL = 10 pg/mL). Band is the 95% CI of the pooled mean (converted). Duration
+    'at least a week' from the 2017 version of the review.
+- id: renal.np.bnp_normal
+  layer: renal_fluid
+  kind: steady_state
+  description: BNP rule-out cut-off for chronic HF (upper limit of normal in the outpatient setting)
+  population: adults with mild symptoms, non-acute setting
+  importance: 3
+  variable: bnp_pgml
+  expected:
+    value: null
+    band:
+    - 0
+    - 35
+    units: pg/mL
+  source:
+    citation: Mueller C, McDonald K, de Boer RA, et al. Heart Failure Association of the ESC practical guidance
+      on the use of natriuretic peptide concentrations. Eur J Heart Fail 2019;21:715-731
+    url: https://onlinelibrary.wiley.com/doi/full/10.1002/ejhf.1494
+    evidence: In the non-acute setting a BNP below 35 pg/mL makes heart failure unlikely.
+    confidence: high
+  notes: Clinical rule-out threshold, used here as the practical upper normal limit. Acute-setting rule-out is BNP
+    <100 pg/mL.
+- id: renal.np.ntprobnp_normal
+  layer: renal_fluid
+  kind: steady_state
+  description: NT-proBNP rule-out cut-off for chronic HF (upper limit of normal in the outpatient setting)
+  population: adults with mild symptoms, non-acute setting
+  importance: 3
+  variable: ntprobnp_pgml
+  expected:
+    value: null
+    band:
+    - 0
+    - 125
+    units: pg/mL
+  source:
+    citation: Mueller C, McDonald K, de Boer RA, et al. Heart Failure Association of the ESC practical guidance
+      on the use of natriuretic peptide concentrations. Eur J Heart Fail 2019;21:715-731
+    url: https://onlinelibrary.wiley.com/doi/full/10.1002/ejhf.1494
+    evidence: In the non-acute setting an NT-proBNP below 125 pg/mL makes heart failure unlikely.
+    confidence: high
+  notes: Acute-setting rule-out is NT-proBNP <300 pg/mL.
+- id: renal.np.bnp_halflife
+  layer: renal_fluid
+  kind: steady_state
+  description: Plasma half-life of BNP
+  population: adults
+  importance: 2
+  variable: new:bnp_half_life_min
+  expected:
+    value: 20
+    band:
+    - 15
+    - 25
+    units: min
+  source:
+    citation: Weber M, Hamm C. Role of B-type natriuretic peptide (BNP) and NT-proBNP in clinical routine. Heart
+      2006;92:843-849
+    url: https://pmc.ncbi.nlm.nih.gov/articles/PMC1860679/
+    evidence: The half-life of BNP is 20 minutes.
+    confidence: high
+  notes: Band +/-25% is a judgement (single figure given).
+- id: renal.np.ntprobnp_halflife
+  layer: renal_fluid
+  kind: steady_state
+  description: Plasma half-life of NT-proBNP
+  population: adults
+  importance: 2
+  variable: new:ntprobnp_half_life_min
+  expected:
+    value: 120
+    band:
+    - 90
+    - 150
+    units: min
+  source:
+    citation: Weber M, Hamm C. Role of B-type natriuretic peptide (BNP) and NT-proBNP in clinical routine. Heart
+      2006;92:843-849
+    url: https://pmc.ncbi.nlm.nih.gov/articles/PMC1860679/
+    evidence: NT-proBNP has a half-life of 120 minutes, explaining about six-fold higher concentrations than BNP.
+    confidence: high
+  notes: Band +/-25% is a judgement. Other reviews quote different NT-proBNP values (60-120 min); I opened only
+    this one.
+- id: renal.np.kidney_function
+  layer: renal_fluid
+  kind: qualitative
+  description: Kidney function and natriuretic peptide concentrations
+  population: adults with and without reduced eGFR
+  importance: 3
+  rule: NT-proBNP and BNP rise as eGFR falls. Only about 25% of natriuretic peptide clearance is by renal filtration
+    (the rest by other high-flow organs), so the rise is partly counter-regulatory. With eGFR below 60 mL/min the
+    BNP rule-out cut-off is raised from 100 to 200 pg/mL; for NT-proBNP age-adjusted cut-offs suffice.
+  source:
+    citation: Mueller C, McDonald K, de Boer RA, et al. Heart Failure Association of the ESC practical guidance
+      on the use of natriuretic peptide concentrations. Eur J Heart Fail 2019;21:715-731
+    url: https://onlinelibrary.wiley.com/doi/full/10.1002/ejhf.1494
+    evidence: About 25% of NP clearance is renal filtration; with eGFR below 60 mL/min the BNP rule-out cut-off
+      becomes 200 rather than 100 pg/mL.
+    confidence: high
+  notes: Mueller 2019 text; simulated NT-proBNP should be higher at low GFR than BNP is, at equal cardiac stress.
+- id: renal.na.halftime
+  layer: renal_fluid
+  kind: steady_state
+  description: Half-time of transitions between sodium-balance steady states
+  population: healthy adult with change in sodium intake
+  importance: 3
+  variable: new:na_balance_transition_halftime_h
+  expected:
+    value: 21
+    band:
+    - 15
+    - 27
+    units: h
+  source:
+    citation: 'Bie P. Mechanisms of sodium balance: total body sodium, surrogate variables, and renal sodium excretion.
+      Am J Physiol Regul Integr Comp Physiol 2018;315:R945-R962'
+    url: https://pubmed.ncbi.nlm.nih.gov/30110176/
+    evidence: 'Classical concept: asymptotic transitions between sodium steady states with a half-time of 21 h;
+      intake varies 0.03-6 mmol/kg/day.'
+    confidence: high
+  notes: Band +/-30% is a judgement. Implies about 3.8 days to reach ~95% of a new steady state (4.3 half-times;
+    arithmetic).
+- id: renal.na.days_to_balance
+  layer: renal_fluid
+  kind: steady_state
+  description: Days for urinary sodium to match intake after a step change in intake, then held constant
+  population: healthy adults
+  importance: 3
+  variable: new:days_to_na_balance_after_intake_step
+  expected:
+    value: 3
+    band:
+    - 2
+    - 5
+    units: days
+  source:
+    citation: 'Cogswell ME, Maalouf J, Elliott P, Loria CM, Patel S, Bowman BA. Use of urine biomarkers to assess
+      sodium intake: challenges and opportunities. Annu Rev Nutr 2015;35:349-387'
+    url: https://pmc.ncbi.nlm.nih.gov/articles/PMC5497310/
+    evidence: When sodium intake is lowered or raised and then held constant, it takes about three days for urinary
+      sodium to equal intake.
+    confidence: medium
+  notes: Review statement citing earlier work; band is a judgement. The same review says about two days are needed
+    to excrete an acute 30 mL/kg isotonic saline load (Drummer 1992).
+- id: renal.na.heer2000_plasma_volume
+  layer: renal_fluid
+  kind: response
+  description: Plasma volume and body mass across a wide range of NaCl intake
+  population: 32 healthy men in a metabolic ward, NaCl 50 to 550 mEq/day groups
+  importance: 3
+  protocol:
+    patient: healthy men (n=32)
+    intervention: dietary NaCl 50, 200, 400 or 550 mEq/day (randomised groups)
+  observations:
+  - variable: new:plasma_volume_change_ml
+    t_min: null
+    value: 315
+    band:
+    - 241
+    - 389
+    units: mL (550 mEq/day group)
+  source:
+    citation: Heer M, Baisch F, Kropp J, Gerzer R, Drummer C. High dietary sodium chloride consumption may not induce
+      body fluid retention in humans. Am J Physiol Renal Physiol 2000;278:F585-F595
+    url: https://pubmed.ncbi.nlm.nih.gov/10751219/
+    evidence: Plasma volume rose dose-dependently, by 315 +/- 37 mL at 550 mEq NaCl/day, while total body water
+      and body mass did not increase.
+    confidence: high
+  notes: 'Duration of each diet not in the abstract (t_min omitted). 315 +/- 37 (likely SEM); band = +/-2 x 37.
+    Total body water and body mass did not rise: sodium retention without matching weight gain. Reference level
+    for the increment not stated in abstract.'
+- id: renal.hf.cvp_wrf_admission
+  layer: renal_fluid
+  kind: population
+  description: Admission CVP in patients who later developed worsening renal function
+  population: 145 patients with advanced decompensated HF (EF 20%, CI 1.9), PA-catheter guided therapy
+  importance: 3
+  variable: cvp_mmhg
+  expected:
+    value: 18
+    band:
+    - 11
+    - 25
+    units: mmHg
+  source:
+    citation: Mullens W, Abrahams Z, Francis GS, et al. Importance of venous congestion for worsening of renal function
+      in advanced decompensated heart failure. J Am Coll Cardiol 2009;53:589-596
+    url: https://pubmed.ncbi.nlm.nih.gov/19215833/
+    evidence: Patients who developed WRF had admission CVP 18 +/- 7 mmHg versus 12 +/- 6 mmHg in those who did not
+      (p<0.001).
+    confidence: high
+  notes: WRF = creatinine rise >=0.3 mg/dL; 58/145 (40%) developed WRF. Band = mean +/- 1 SD (SD 7). Non-WRF group
+    12 +/- 6.
+- id: renal.hf.cvp_threshold
+  layer: renal_fluid
+  kind: relationship
+  description: CVP after therapy and risk of worsening renal function
+  population: 145 patients with advanced decompensated HF
+  importance: 3
+  variable: cvp_mmhg
+  expected:
+    value: 8
+    band:
+    - 0
+    - 8
+    units: mmHg
+  source:
+    citation: Mullens W, Abrahams Z, Francis GS, et al. Importance of venous congestion for worsening of renal function
+      in advanced decompensated heart failure. J Am Coll Cardiol 2009;53:589-596
+    url: https://pubmed.ncbi.nlm.nih.gov/19215833/
+    evidence: After therapy CVP was 11 +/- 8 mmHg with WRF versus 8 +/- 5 without; WRF was less frequent at CVP
+      below 8 mmHg.
+    confidence: high
+  notes: WRF occurred less often in those achieving CVP <8 mmHg; the ability of CVP to stratify risk held across
+    systemic pressure, wedge pressure, cardiac index and eGFR strata. Association, single-centre, observational.
+- id: renal.hf.urine_na_threshold
+  layer: renal_fluid
+  kind: qualitative
+  description: Spot urine sodium that defines insufficient diuretic response
+  population: congested acute heart failure patient after first IV loop diuretic dose (bladder emptied beforehand)
+  importance: 3
+  rule: In a congested patient a spot urine sodium below 50-70 mmol/L measured 2 h after an IV loop diuretic dose
+    marks an insufficient natriuretic response.
+  source:
+    citation: 'Mullens W, Damman K, Harjola VP, et al. The use of diuretics in heart failure with congestion: a
+      position statement from the Heart Failure Association of the ESC. Eur J Heart Fail 2019;21:137-155'
+    url: https://onlinelibrary.wiley.com/doi/full/10.1002/ejhf.1369
+    evidence: A spot urinary sodium below 50-70 mEq/L after 2 h generally identifies an insufficient diuretic response.
+    confidence: high
+  notes: 'mEq/L = mmol/L for sodium. Same statement: hourly urine output below 100-150 mL/h over the first 6 h also
+    marks insufficient response. HFA position statement; evidence level moderate.'
