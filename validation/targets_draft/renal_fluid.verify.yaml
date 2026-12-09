@@ -1,0 +1,238 @@
+- id: renal.bodywater.tbw_male
+  verdict: ok
+  checked_url: https://www.msdmanuals.com/professional/endocrine-and-metabolic-disorders/fluid-metabolism/water-and-sodium-balance
+  finding: Page states about 60% of body weight in men and about 50% in women is water, 50% in obesity to 70% in people with normal or low BMI, and works 70 kg x 0.60 = 42 L. Author Lewis, review date Jun 2026 match. Band equals the stated spread.
+- id: renal.bodywater.tbw_female
+  verdict: ok
+  checked_url: https://www.msdmanuals.com/professional/endocrine-and-metabolic-disorders/fluid-metabolism/water-and-sodium-balance
+  finding: Page gives about 50% of body weight for women; 500 mL/kg is correct. The plus or minus 10% band is a judgement and is declared as such in notes.
+- id: renal.bodywater.ecf_fraction
+  verdict: ok
+  checked_url: https://www.msdmanuals.com/professional/endocrine-and-metabolic-disorders/fluid-metabolism/water-and-sodium-balance
+  finding: Page says almost two-thirds of TBW is intracellular and the other one-third extracellular. 0.33 and the judgement band 0.30-0.36 are consistent and declared.
+- id: renal.bodywater.plasma_fraction_of_ecf
+  verdict: ok
+  checked_url: https://www.msdmanuals.com/professional/endocrine-and-metabolic-disorders/fluid-metabolism/water-and-sodium-balance
+  finding: Page states approximately 25% of ECF is intravascular and 75% interstitial. Derived 3.5 L / 10.5 L arithmetic is correct and labelled as derived; band is a declared judgement.
+- id: renal.bodywater.plasma_osm
+  verdict: ok
+  checked_url: https://www.msdmanuals.com/professional/endocrine-and-metabolic-disorders/fluid-metabolism/water-and-sodium-balance
+  finding: Page states osmolality is normally between 275 and 290 mOsm/kg (mmol/kg). Band matches exactly; no central value is given, so value null is right.
+- id: renal.bodywater.blood_volume_male
+  verdict: ok
+  checked_url: https://pubmed.ncbi.nlm.nih.gov/38032792/ (abstract read via PubMed record 38032792)
+  finding: Abstract gives BV/BM 80.3 +/- 10.8 mL/kg in men (319 men, 263 women; age 10-93 y, BMI 14-41; CO rebreathing caveat stated). Mean +/- 2 SD = 58.7-101.9 is correct. Citation (Oberholzer et al., Am J Hematol 2024;99:88-98) matches the PMID. Population is a general sample, not strictly healthy, but the draft says wide age and BMI range.
+- id: renal.bodywater.blood_volume_female
+  verdict: fix
+  checked_url: https://pubmed.ncbi.nlm.nih.gov/38032792/ (abstract read via PubMed record 38032792)
+  finding: Number 70.3 +/- 11.3 mL/kg and band 47.7-92.9 are correct. But the evidence line misreads the abstract (it says BV/BM was 25% lower in women than men, not "in absolute terms"), and the notes wrongly say the 25% refers to Hb mass framing (Hb mass/BM is 34% lower in the abstract). Note also 70.3 vs 80.3 is only about 12.5% lower, so the abstract's 25% figure is internally odd; do not rely on it.
+  fixes:
+    source.evidence: Blood volume per kg body mass averaged 70.3 +/- 11.3 mL/kg in women (80.3 +/- 10.8 in men); sample of 263 women and 319 men, age 10-93 y, CO rebreathing method.
+    notes: Band = mean +/- 2 SD (SD 11.3). The abstract states BV/BM is 25% lower in women, which does not match its own means (70.3 vs 80.3 is about 12.5% lower); use the stated means, not the percentage. BV/lean mass is slightly higher in women (110.9 vs 105.3 mL/kg LBM). Valid for CO-rebreathing methods only.
+- id: renal.bodywater.evlw
+  verdict: fix
+  checked_url: https://pmc.ncbi.nlm.nih.gov/articles/PMC3219254/
+  finding: Paper states normal EVLW about 7.4 +/- 3.3 mL/kg (7.5 male, 7.3 female) and is the Tagami et al. autopsy study (Crit Care 2010). However these normals were not measured in healthy living people; they come from applying the authors' regression to reference lung weights from a Japanese autopsy study, so confidence is better medium and the population wording should say so.
+  fixes:
+    source.confidence: medium
+    population: adults without lung disease (reference value derived by applying an autopsy-calibrated regression to published normal lung weights; not measured in living volunteers)
+    notes: Band = mean +/- 1 SD (SD 3.3); +/-2 SD would reach non-physiological values. Indexed to predicted, not actual, body weight. Normal value is derived from reference lung weights via the paper's regression, not directly measured in healthy people.
+- id: renal.bodywater.lymph_flow
+  verdict: fix
+  checked_url: https://pmc.ncbi.nlm.nih.gov/articles/PMC6459625/
+  finding: Breslin et al. (Compr Physiol 2018) Overview says a much slower transport of lymph, approximately 8-12 L/day, with half re-entering the circulation at lymph nodes and the other half via the great veins. So 8-12 L/day is total lymph transport through the network, explicitly not lymph formation or net filtrate returned to blood; the text I read gives no 2-4 L/day figure (not checked in the unread remainder of this 700 kB page). The description and note should not present it as net return, and the target should not be used as the net transcapillary filtration rate.
+  fixes:
+    description: Total lymph transport (lymph moved through the lymphatic network, about half re-entering blood at lymph nodes and half via the great veins) in a resting adult; not net transcapillary filtration
+    source.evidence: Lymph transport is described as about 8-12 L per day, with half re-entering the circulation at lymph nodes and half returning through the great veins.
+    notes: 8-12 L/day / 24 h = 333-500 mL/h; midpoint 417. Source calls this lymph transport (the reservoir through which filtered plasma passes), not formation. Net lymph returned to blood is quoted lower in other texts (2-4 L/day, not verified here); do not mix definitions in the simulator.
+- id: renal.gfr.young_adult
+  verdict: ok
+  checked_url: https://pubmed.ncbi.nlm.nih.gov/27764827/ (abstract read via PubMed record 27764827)
+  finding: Abstract confirms meta-analysis of healthy Caucasian living potential donors (n = 5,482, 46.8% men), mean GFR about 107 mL/min/1.73 m2 up to age 40, no difference between sexes by age group. Citation matches. Band is declared a judgement.
+- id: renal.gfr.age_slope
+  verdict: ok
+  checked_url: https://pubmed.ncbi.nlm.nih.gov/3989190/ (abstract read via PubMed record 3989190)
+  finding: Abstract gives 254 "normal" subjects of the Baltimore Longitudinal Study, mean decline in creatinine clearance 0.75 mL/min/yr, Gaussian slopes, one third with no decrease. The abstract does not itself say men only (the cohort was male at that time); minor. Band is a declared judgement.
+- id: renal.rbf.fraction_co
+  verdict: ok
+  checked_url: https://www.ncbi.nlm.nih.gov/books/NBK482248/
+  finding: StatPearls (Dalal, Bruss, Sehdev) states RBF is roughly 20% of cardiac output, about 1 L/min. Band is a declared judgement.
+- id: renal.rbf.filtration_fraction
+  verdict: ok
+  checked_url: https://www.ncbi.nlm.nih.gov/books/NBK482248/
+  finding: StatPearls states filtration fraction is about 20%, leaving 80% of plasma continuing through the renal circulation. Matches.
+- id: renal.rbf.autoregulation_range
+  verdict: ok
+  checked_url: https://pubmed.ncbi.nlm.nih.gov/25834230/ (abstract read via PubMed record 25834230)
+  finding: Carlstrom, Wilcox, Arendshorst, Physiol Rev 2015;95:405-511 abstract says autoregulation keeps RBF and GFR independent of perfusion pressure over a defined range (80-180 mmHg) via myogenic and TGF mechanisms on the afferent arteriole. The below-range clause is an inference and is flagged as such in notes.
+- id: renal.urine.daily_volume
+  verdict: ok
+  checked_url: https://medlineplus.gov/ency/article/003425.htm
+  finding: MedlinePlus says the normal range for 24-hour urine volume is 800 to 2,000 mL per day with normal fluid intake of about 2 L per day. 800/24 = 33.3 and 2000/24 = 83.3 mL/h, correct. Evidence paraphrase is close to the source wording but short.
+- id: renal.urine.osm_max
+  verdict: ok
+  checked_url: https://pmc.ncbi.nlm.nih.gov/articles/PMC4401105/ (full text read via Europe PMC)
+  finding: de Fost et al. (Endocr Connect 2015) introduction says water deprivation raises urine osmolality to a maximum of 1000-1200 mOsmol/kg and restores plasma osmolality toward the reference range. It is an introductory statement citing earlier work, as the draft notes say. Midpoint 1100 is a legitimate summary.
+- id: renal.k.distal_delivery
+  verdict: ok
+  checked_url: https://pmc.ncbi.nlm.nih.gov/articles/PMC4455213/
+  finding: Palmer (CJASN 2015;10:1050-1060, online 2014) says the bulk of filtered K is reabsorbed in the proximal tubule and loop of Henle so that less than 10% of the filtered load reaches the distal nephron. Matches band 0-10.
+- id: renal.k.extracellular_share
+  verdict: ok
+  checked_url: https://www.msdmanuals.com/professional/nephrology/electrolyte-disorders/overview-of-disorders-of-potassium-concentration
+  finding: Page says potassium is the most abundant intracellular cation and only approximately 2% of total body potassium is extracellular. Band 1-3 is a declared judgement.
+- id: renal.k.deficit_slope_aafp
+  verdict: ok
+  checked_url: https://www.aafp.org/pubs/afp/issues/2015/0915/p487.html
+  finding: Viera and Wouk, Am Fam Physician 2015;92(6):487-495 says serum potassium drops approximately 0.3 mEq/L for every 100-mEq reduction in total body potassium. Matches value 0.3; band is a judgement spanning the MSD figure and is declared.
+- id: renal.k.deficit_slope_msd
+  verdict: ok
+  checked_url: https://www.msdmanuals.com/professional/nephrology/electrolyte-disorders/overview-of-disorders-of-potassium-concentration
+  finding: Page says once concentrations are stable, a decrease in serum K of about 1 mEq/L indicates a total deficit of about 200-400 mEq. Matches; 300 is the midpoint and equivalent to 0.25-0.5 mmol/L per 100 mmol.
+- id: renal.creat.generation_male
+  verdict: ok
+  checked_url: https://pmc.ncbi.nlm.nih.gov/articles/PMC4354997/ (full text read via Europe PMC)
+  finding: Forni Ogna et al. (BMC Med 2015;13:40) report 193 +/- 41 umol/kg/24 h in men (n = 550 Swiss Survey on Salt). 193/8.84 = 21.8 mg/kg/day, SD 4.64, band 12.5-31.1 is correct. Cohort is a general adult population (mean age 48, eGFR >= 60, includes treated hypertension and diabetes), not strictly healthy; the draft calls it a population survey.
+- id: renal.creat.generation_female
+  verdict: ok
+  checked_url: https://pmc.ncbi.nlm.nih.gov/articles/PMC4354997/ (full text read via Europe PMC)
+  finding: Paper gives 151 +/- 38 umol/kg/24 h in women (n = 587). 151/8.84 = 17.08 mg/kg/day, SD 4.30, band 8.5-25.7 correct.
+- id: renal.creat.serum_male
+  verdict: ok
+  checked_url: https://www.mayoclinic.org/tests-procedures/creatinine-test/about/pac-20384646
+  finding: Mayo Clinic Staff page dated June 12, 2025 gives 0.74 to 1.35 mg/dL (65.4 to 119.3 umol/L) for adult men. Matches.
+- id: renal.creat.serum_female
+  verdict: ok
+  checked_url: https://www.mayoclinic.org/tests-procedures/creatinine-test/about/pac-20384646
+  finding: Same page gives 0.59 to 1.04 mg/dL (52.2 to 91.9 umol/L) for adult women. Matches.
+- id: renal.creat.rise_after_gfr_fall
+  verdict: ok
+  checked_url: https://pmc.ncbi.nlm.nih.gov/articles/PMC2653692/
+  finding: Waikar and Bonventre (JASN 2009;20:672-679) is a theoretical mass-balance simulation (Matlab/Simulink); abstract says 24 h after a 90% fall in creatinine clearance SCr rose 246% with normal baseline (baseline 0.8 mg/dL) and absolute rise was 1.8-2.0 mg/dL. 0.8 x 2.46 = 1.97 consistent. The draft correctly labels it modelled. Percent band is a declared judgement.
+- id: renal.creat.time_to_steady_state
+  verdict: ok
+  checked_url: https://pmc.ncbi.nlm.nih.gov/articles/PMC2653692/
+  finding: Table 3 for no CKD gives time to within 0.1 mg/dL of the new steady state of 102 h (75% fall), 34 h (50%), 10 h (25%); stage 3 CKD 139 h for 50%. Matches notes. Model-derived; band is a declared judgement.
+- id: renal.saline.lobo_response
+  verdict: ok
+  checked_url: https://pubmed.ncbi.nlm.nih.gov/11473492/ (abstract read via PubMed record 11473492)
+  finding: Abstract confirms 10 male volunteers, 2 L 0.9% saline over 1 h, voided 563 mL, osmolality 630 mOsm/kg, sodium 95 mmol after saline, and one third of the sodium and water excreted by 6 h. Means only, so plus or minus 30% bands are a declared judgement. Arithmetic consistent (95 of 308 mmol is 31%).
+- id: renal.saline.hb_dilution
+  verdict: ok
+  checked_url: https://pubmed.ncbi.nlm.nih.gov/11473492/ (abstract read via PubMed record 11473492)
+  finding: Abstract says haematocrit and haemoglobin changes were 7.5% after saline (6.5% after dextrose) and albumin fell 20%, more than dilution alone explains. Matches; timing is unstated, as the notes admit.
+- id: renal.saline.reid_saline
+  verdict: ok
+  checked_url: https://pubmed.ncbi.nlm.nih.gov/12519083/ (abstract read via PubMed record 12519083)
+  finding: Abstract confirms 9 young men, 2 L saline over 1 h, 56% retained at 6 h by body weight, urine median 450 mL and 73 mmol Na, first micturition median 185 min, hyperchloraemia over 6 h. Minor wording nit - bands described as plus or minus 30% are actually about 25% for the retained fraction (0.42-0.70); harmless.
+- id: renal.saline.reid_hartmann
+  verdict: ok
+  checked_url: https://pubmed.ncbi.nlm.nih.gov/12519083/ (abstract read via PubMed record 12519083)
+  finding: Abstract confirms Hartmann's 2 L over 1 h, 30% retained, urine median 1000 mL and 122 mmol Na, first void median 70 min. All values match.
+- id: renal.saline.chowdhury_rbf
+  verdict: ok
+  checked_url: https://pubmed.ncbi.nlm.nih.gov/22580944/ (abstract read via PubMed record 22580944)
+  finding: Abstract confirms 12 healthy men, 2 L over 1 h, MRI for 90 min, sustained hyperchloraemia with saline only, identical blood volume change, greater extravascular expansion with saline, reduced renal artery flow velocity (P=0.045) and cortical perfusion (P=0.008). Qualitative rule is accurate; no magnitudes given.
+- id: renal.saline.drummer_weight_halflife
+  verdict: ok
+  checked_url: https://pubmed.ncbi.nlm.nih.gov/1590419/ (abstract read via PubMed record 1590419)
+  finding: Abstract says six healthy supine volunteers, 2 L isotonic saline within 25 min, elevated body weights returned to baseline with an approximate half-life of 7 h, and about 2 days needed to regulate the load. Matches; 24 h arithmetic (3.4 half-lives, about 90% gone) is right.
+- id: renal.water.pedersen_response
+  verdict: ok
+  checked_url: https://pmc.ncbi.nlm.nih.gov/articles/PMC2965705/ (full text read via Europe PMC)
+  finding: Group 1 is 10 healthy controls (age 30-54), 20 mL/kg water in the first 15 min. Table 2 UV 0.8, 2.4, 10.7, 7.4, 2.1, 1.2 mL/min, u-osm 72 (IQR 46) at 60-120 min, 1376 (465) mL in 4 h, Table 3 p-osm 283 (3) in the first hour - all match, x60 conversions and median +/- IQR bands recomputed correctly. Band basis (median +/- one full IQR) is wide but declared.
+- id: renal.water.pedersen_adh
+  verdict: fix
+  checked_url: https://pmc.ncbi.nlm.nih.gov/articles/PMC2965705/ (full text read via Europe PMC)
+  finding: Table 3 AVP medians 1.00 (IQR 0.40), 0.60 (0.25) and 1.00 (0.45) pmol/L match, and the 1.084 pg/mL per pmol/L conversion is right. The first two bands were converted (0.4 x 1.084) but the third was not - 0.45 pmol/L was applied as 0.45 pg/mL, giving [0.63, 1.53] instead of 1.08 +/- 0.49.
+  fixes:
+    observations.2.band: [0.59, 1.57]
+- id: renal.water.deprivation_12h
+  verdict: ok
+  checked_url: https://pmc.ncbi.nlm.nih.gov/articles/PMC2965705/ (full text read via Europe PMC)
+  finding: Table 1 gives healthy-group u-osm 823 (IQR 213) mosmol/L in the 07:30-08:30 collection after thirsting 19:30-07:30, versus 561 over 24 h before. Matches; band 610-1036 correct.
+- id: renal.adh.osmoregulation
+  verdict: fix
+  checked_url: https://pmc.ncbi.nlm.nih.gov/articles/PMC1437414/
+  finding: Baylis and Robertson (J R Soc Med 1980;73:255-260, PMID 7241442) abstract confirms 11 volunteers, PAVP = 0.63 (Pos - 284), r = 0.80. The abstract does not state units for the slope; pg/mL per mOsm/kg is the standard expression for that assay but is not in the text I could read. The expected.units field currently holds a mixed string with the threshold embedded, which is machine-unfriendly; clean the field and keep the threshold in notes.
+  fixes:
+    expected.units: pg/mL per mOsm/kg
+    notes: "Relationship: ADH (pg/mL) = 0.63 x (plasma osm - 284) above a threshold of about 284 mOsm/kg (formula from abstract; slope units not stated in the abstract and assumed to be pg/mL per mOsm/kg). Band on slope is a judgement (+/-~30%; abstract gives only r = 0.80). Plasma osmolality at onset of thirst was 298.5 mmol/kg in the same study."
+- id: renal.raas.pra_salt_replete_upright
+  verdict: ok
+  checked_url: https://www.mayocliniclabs.com/test-catalog/overview/8060/renin-activity-plasma
+  finding: Page lists Na-replete upright 18-39 y mean 1.9 ng/mL/h, range less than or equal to 0.6 to 4.3; age 40 and over mean 1.0, range 0.6-3.0. Matches.
+- id: renal.raas.pra_salt_depleted_upright
+  verdict: ok
+  checked_url: https://www.mayocliniclabs.com/test-catalog/overview/8060/renin-activity-plasma
+  finding: Page lists Na-depleted upright 18-39 y mean 10.8, range 2.9-24.0; 40 and over mean 5.9, range 2.9-10.8. Ratio 10.8/1.9 = 5.7 correct. Page does not define the depletion regimen, as noted.
+- id: renal.raas.aldosterone_normal
+  verdict: ok
+  checked_url: https://www.mayocliniclabs.com/test-catalog/overview/8557
+  finding: Page gives 11 years and over up to 21 ng/dL (morning peripheral vein) and states supine values average 50% lower than upright and sodium-deplete values can exceed the upper limit several-fold. Matches.
+- id: renal.raas.aldosterone_posture
+  verdict: ok
+  checked_url: https://pubmed.ncbi.nlm.nih.gov/975494/ (abstract read via PubMed record 975494)
+  finding: Demers et al. (Clin Biochem 1976;9:243-246) abstract says 47 subjects under controlled sodium, posture and timing; supine to upright gave a 230% increase in plasma aldosterone and 284% in PRA; mean 0.332 +/- 0.211 nmol/L on normal sodium (about 12 ng/dL, correct). The "230% increase" ambiguity is acknowledged in notes and band is a judgement.
+- id: renal.raas.renin_salt_restriction
+  verdict: fix
+  checked_url: https://pubmed.ncbi.nlm.nih.gov/33314019/ (abstract read via PubMed record 33314019; full text PMC8094404 searched for duration)
+  finding: Renin +1.56 ng/mL/h (95% CI 1.39-1.73), 82 trials, 2904 participants is correct. But the time point and population are not supported. The 2020 review (CD004022.pub5) states that a minimum duration of intervention was not defined (only a sensitivity analysis of 7 days or more), so t_min 10080 and "for at least a week" are wrong for this version. The 203 to 65 mmol/day figure in the abstract belongs to the blood-pressure analysis in white participants, and "mostly normotensive" is not stated.
+  fixes:
+    protocol.intervention: dietary sodium reduction versus high sodium in randomised trials (about 203 to 65 mmol/day in the white-participant blood-pressure analysis); no minimum trial duration was defined in this review
+    protocol.patient: adults in randomised trials of low versus high sodium diets, normotensive and hypertensive combined (82 trials, 2904 participants)
+    observations.0.t_min: null
+    notes: Band is the 95% CI of the pooled mean difference. The Cochrane 2020 version did not set a minimum duration (7 day or longer trials were only a sensitivity analysis); intake change of about 203 to 65 mmol/day is quoted in the abstract for the blood-pressure outcome.
+- id: renal.raas.aldosterone_salt_restriction
+  verdict: fix
+  checked_url: https://pubmed.ncbi.nlm.nih.gov/33314019/ (abstract read via PubMed record 33314019; full text PMC8094404 searched for duration)
+  finding: Aldosterone +104 pg/mL (95% CI 88.4-119.7), 66 trials, 2506 participants is correct; 104 pg/mL = 10.4 ng/dL (1 ng/dL = 10 pg/mL), CI 8.84-11.97 correct. Same duration and population problems as the renin target - no minimum duration was defined in the 2020 version.
+  fixes:
+    protocol.intervention: dietary sodium reduction versus high sodium in randomised trials (about 203 to 65 mmol/day in the white-participant blood-pressure analysis); no minimum trial duration was defined in this review
+    protocol.patient: adults in randomised trials of low versus high sodium diets, normotensive and hypertensive combined (66 trials, 2506 participants)
+    observations.0.t_min: null
+    notes: 104 pg/mL / 10 = 10.4 ng/dL (1 ng/dL = 10 pg/mL). Band is the 95% CI of the pooled mean (converted). The 2020 Cochrane version defined no minimum trial duration.
+- id: renal.np.bnp_normal
+  verdict: ok
+  checked_url: https://onlinelibrary.wiley.com/doi/full/10.1002/ejhf.1494
+  finding: Mueller et al. (Eur J Heart Fail 2019;21:715-731) table gives non-acute, mild symptoms HF unlikely BNP below 35 pg/mL and NT-proBNP below 125; acute dyspnoea BNP below 100, NT-proBNP below 300. Text also says BNP below 35 excludes HF with high confidence. This is a rule-out cut-off rather than a reference interval, which the notes state.
+- id: renal.np.ntprobnp_normal
+  verdict: ok
+  checked_url: https://onlinelibrary.wiley.com/doi/full/10.1002/ejhf.1494
+  finding: Same table and text confirm NT-proBNP below 125 pg/mL in the non-acute setting and below 300 in the acute setting. As above, a rule-out threshold, not a reference range.
+- id: renal.np.bnp_halflife
+  verdict: ok
+  checked_url: https://pmc.ncbi.nlm.nih.gov/articles/PMC1860679/
+  finding: Weber and Hamm (Heart 2006;92:843-849) state the half-life of BNP is 20 min. Matches; band is a declared judgement.
+- id: renal.np.ntprobnp_halflife
+  verdict: ok
+  checked_url: https://pmc.ncbi.nlm.nih.gov/articles/PMC1860679/
+  finding: Same paper states NT-proBNP half-life is 120 min, explaining about six-fold higher concentrations than BNP. Matches; the caveat about other reviews is fair.
+- id: renal.np.kidney_function
+  verdict: ok
+  checked_url: https://onlinelibrary.wiley.com/doi/full/10.1002/ejhf.1494
+  finding: Text says only 25% of NP clearance is related to renal filtration, that elevated NPs in renal dysfunction partly reflect a counter-regulatory cardiac response, that cut-offs may need raising when eGFR is below 60, that no extra adjustment seems necessary for NT-proBNP when age-adjusted cut-offs are used, and that raising the BNP rule-out to 200 instead of 100 seems sufficient. The draft's "is raised" is slightly firmer than the source's "seems sufficient" but acceptable.
+- id: renal.na.halftime
+  verdict: ok
+  checked_url: https://pubmed.ncbi.nlm.nih.gov/30110176/ (abstract read via PubMed record 30110176)
+  finding: Bie (Am J Physiol Regul Integr Comp Physiol 2018;315:R945-R962) abstract lists classical concepts including intake variation 0.03 to about 6 mmol/kg/day and a transition half-time of 21 h. Matches; 4.3 half-times = 90 h = 3.8 days correct. It is a review of classical concepts, which the evidence line states.
+- id: renal.na.days_to_balance
+  verdict: ok
+  checked_url: https://pmc.ncbi.nlm.nih.gov/articles/PMC5497310/
+  finding: Cogswell et al. (Annu Rev Nutr 2015;35:349-387) say that after intake is changed and held constant it takes about three days for urinary sodium to equal intake, and almost two days to excrete an acute isotonic saline load (30 mL/kg over 25 min, citing another paper). The notes attribute that to Drummer 1992; the review's wording is its own reference and I did not confirm it is Drummer.
+- id: renal.na.heer2000_plasma_volume
+  verdict: ok
+  checked_url: https://pubmed.ncbi.nlm.nih.gov/10751219/ (abstract read via PubMed record 10751219)
+  finding: Abstract confirms 32 healthy men in a metabolic ward, NaCl 50/200/400/550 mEq/day, plasma volume up 315 +/- 37 mL in the 550 group while total body water and body mass did not rise. Band 241-389 is 2 x 37 and declared; SEM versus SD is unstated in the abstract, as the notes say.
+- id: renal.hf.cvp_wrf_admission
+  verdict: ok
+  checked_url: https://pubmed.ncbi.nlm.nih.gov/19215833/ (abstract read via PubMed record 19215833)
+  finding: Mullens et al. (JACC 2009;53:589-596) abstract confirms 145 patients, EF 20 +/- 8%, CI 1.9 +/- 0.6, 58 (40%) developed WRF, admission CVP 18 +/- 7 vs 12 +/- 6 mmHg. Band 11-25 is mean +/- 1 SD; correct.
+- id: renal.hf.cvp_threshold
+  verdict: ok
+  checked_url: https://pubmed.ncbi.nlm.nih.gov/19215833/ (abstract read via PubMed record 19215833)
+  finding: Abstract confirms post-therapy CVP 11 +/- 8 (WRF) vs 8 +/- 5 mmHg, and that WRF occurred less often when CVP below 8 mmHg (p=0.01), across blood pressure, wedge pressure, cardiac index and eGFR strata. Observational association, as noted.
+- id: renal.hf.urine_na_threshold
+  verdict: ok
+  checked_url: https://onlinelibrary.wiley.com/doi/full/10.1002/ejhf.1369
+  finding: Mullens et al. (Eur J Heart Fail 2019;21:137-155) say that with congestion a spot urine sodium below 50-70 mEq/L after 2 h and/or hourly urine output below 100-150 mL in the first 6 h generally identifies insufficient diuretic response, and that patients should empty their bladder before diuretic administration. The sentence I read does not itself say "IV" or "first dose"; those details likely come from the position statement's algorithm figure, which I did not read.

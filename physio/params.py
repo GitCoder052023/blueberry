@@ -1,0 +1,234 @@
+"""Default parameters for the reference patient, with provenance.
+
+Every entry is (value, provenance, note). Provenance is one of:
+  * a source key in validation/sources.yaml (e.g. "ursino1998"),
+  * "calibrated:<what it was tuned against>" for values fitted so the model hits
+    cited realism targets (the targets themselves carry the citations),
+  * "structural" for numerical/scaling choices with no physiological meaning.
+
+Reference patient: healthy adult male, 40 y, 70 kg, 175 cm, supine, at rest.
+Calibration targets (to be replaced by cited targets from validation/targets):
+HR ~65-70, BP ~120/80 (MAP ~93), CO ~5.5 L/min, LVEDV ~140 mL, LVEF ~60%,
+RAP ~4, PA ~25/10, PCWP ~8, blood volume ~70 mL/kg.
+"""
+from __future__ import annotations
+
+import math
+
+import numpy as np
+
+from . import cv_core as cv
+
+# name: (value, provenance, note)
+DEFAULTS: dict[str, tuple[float, str, str]] = {
+    # ---------------- chambers ----------------------------------------------
+    "lv_ees": (2.3, "calibrated:LVESV/LVEF/ESP", "end-systolic elastance; human normal ~2 mmHg/mL"),
+    "lv_vd": (10.0, "calibrated:LVESV", "ESPVR volume intercept"),
+    "lv_p0": (0.9, "calibrated:LVEDP vs LVEDV", "EDPVR scale"),
+    "lv_lam": (0.027, "calibrated:LVEDP vs LVEDV", "EDPVR stiffness"),
+    "lv_v0": (40.0, "calibrated:LVEDP vs LVEDV", "EDPVR zero-pressure volume"),
+    "rv_ees": (0.7, "calibrated:RVSP/RVESV", "RV end-systolic elastance"),
+    "rv_vd": (24.0, "calibrated:RVESV", ""),
+    "rv_p0": (0.5, "calibrated:RVEDP vs RVEDV", ""),
+    "rv_lam": (0.0252, "calibrated:RVEDP vs RVEDV", ""),
+    "rv_v0": (40.0, "calibrated:RVEDP vs RVEDV", ""),
+    "la_ees": (0.4, "calibrated:atrial contribution to LV filling", ""),
+    "la_vd": (10.0, "calibrated:LA end-systolic volume / atrial kick share of LV filling", ""),
+    "la_p0": (0.5, "calibrated:LAP vs LA volume", ""),
+    "la_lam": (0.079, "calibrated:LAP vs LA volume", ""),
+    "la_v0": (20.0, "calibrated:LA minimum volume", ""),
+    "ra_ees": (0.25, "calibrated:RA a-wave", ""),
+    "ra_vd": (10.0, "calibrated:RA end-systolic volume / RA a-wave", ""),
+    "ra_p0": (0.5, "calibrated:RAP vs RA volume", ""),
+    "ra_lam": (0.0792, "calibrated:RAP vs RA volume", ""),
+    "ra_v0": (20.0, "calibrated:RA minimum volume", ""),
+    # ---------------- interventricular septum ------------------------------------
+    "spt_ees": (48.754, "smith2004", "septal end-systolic elastance, mmHg/mL"),
+    "spt_vd": (2.0, "smith2004", "mL"),
+    "spt_p0": (0.555, "calibrated:smith2004 P0=1.1101 halved so the symmetric sinh passive curve keeps "
+                      "the published small-deflection stiffness and allows septal inversion", "mmHg"),
+    "spt_lam": (0.435, "smith2004", "1/mL"),
+    "spt_v0": (2.0, "smith2004", "mL"),
+    # ---------------- activation timing ----------------------------------------
+    "tc_v": (0.28, "calibrated:LV ejection time vs HR", "s at RR=1 s; scales with sqrt(RR)"),
+    "tr_v": (0.15, "calibrated:isovolumic relaxation", "s at RR=1 s; scales with sqrt(RR)"),
+    "tc_a": (0.08, "calibrated:atrial systole duration", "s"),
+    "tr_a": (0.08, "calibrated:atrial systole duration", "s"),
+    "pr": (0.16, "calibrated:normal PR interval", "s from atrial to ventricular activation"),
+    # ---------------- pericardium -------------------------------------------------
+    "peri_p0": (0.5, "calibrated:normal pericardial pressure ~0", ""),
+    "peri_lam": (0.01827, "calibrated:acute tamponade with ~150-200 mL effusion", ""),
+    "peri_v0": (382.0, "calibrated:normal total heart volume", ""),
+    "peri_veff": (0.0, "structural", "target effusion volume, mL (disease module sets this)"),
+    "peri_rate": (10.0, "structural", "max effusion accumulation/drainage rate, mL/s (numerical "
+                                      "safety; keeps abrupt changes physical)"),
+    # ---------------- valves -------------------------------------------------------
+    "mv_eoa": (4.5, "calibrated:normal mitral valve area 4-6 cm2", "cm2"),
+    "mv_l": (1.0e-4, "calibrated:mitral E-wave timing and diastolic flow profile", "mmHg s2/mL"),
+    "mv_r": (0.001, "structural", ""),
+    "mv_reg": (0.0, "structural", "regurgitant orifice cm2 (0 = competent)"),
+    "av_eoa": (3.5, "calibrated:normal aortic valve area 3-4 cm2", "cm2"),
+    "av_l": (3.0e-4, "calibrated:aortic ejection flow profile (peak at ~1/3 of ejection)", ""),
+    "av_r": (0.001, "structural", ""),
+    "av_reg": (0.0, "structural", ""),
+    "tv_eoa": (6.0, "calibrated:normal tricuspid area (larger than mitral)", ""),
+    "tv_l": (8.0e-5, "calibrated:tricuspid diastolic flow profile", ""),
+    "tv_r": (0.001, "structural", ""),
+    "tv_reg": (0.0, "structural", ""),
+    "pv_eoa": (3.5, "calibrated:normal pulmonary valve area; no resting RV-PA gradient", ""),
+    "pv_l": (1.5e-4, "calibrated:pulmonary ejection flow profile", ""),
+    "pv_r": (0.001, "structural", ""),
+    "pv_reg": (0.0, "structural", ""),
+    # ---------------- systemic vasculature --------------------------------------------
+    "ao_c": (0.5, "calibrated:pulse pressure", "mL/mmHg (thoracic aorta)"),
+    "ao_v0": (51.0, "calibrated:blood volume distribution", "mL"),
+    "r_ao_sa": (0.015, "calibrated:aortic root to arterial-tree pressure drop (small)", ""),
+    "sa_c": (1.2, "calibrated:pulse pressure / total arterial compliance", ""),
+    "sa_v0": (488.0, "calibrated:blood volume distribution", ""),
+    "cer_ra": (6.64, "calibrated:cerebral blood flow ~750 mL/min", ""),
+    "cer_c": (3.0, "calibrated:cerebral blood volume ~ 100 mL", ""),
+    "cer_v0": (70.0, "calibrated:cerebral blood volume ~ 100 mL", ""),
+    "cer_rv": (0.4, "calibrated:cerebral venous pressure a few mmHg above CVP", ""),
+    "ren_ra": (4.33, "calibrated:renal blood flow ~20% of CO", ""),
+    "ren_c": (5.0, "calibrated:renal blood volume", ""),
+    "ren_v0": (100.0, "calibrated:renal blood volume", ""),
+    "ren_rv": (0.26, "calibrated:renal venous pressure a few mmHg above CVP", ""),
+    "spl_ra": (3.32, "calibrated:splanchnic flow ~25-27% of CO", ""),
+    "spl_c": (55.0, "calibrated:venous capacitance", ""),
+    "spl_v0": (750.0, "calibrated:splanchnic blood volume", ""),
+    "spl_rv": (0.2, "calibrated:portal/splanchnic venous pressure a few mmHg above CVP", ""),
+    "oth_ra": (2.69, "calibrated:remaining CO", ""),
+    "oth_c": (50.0, "calibrated:venous capacitance", ""),
+    "oth_v0": (1185.0, "calibrated:total blood volume ~70 mL/kg with ~70% unstressed", ""),
+    "oth_rv": (0.162, "calibrated:peripheral venous pressure a few mmHg above CVP", ""),
+    "cor_r": (16.8, "calibrated:resting coronary flow ~250 mL/min (~4-5% of CO)", "autoregulated by coronary module"),
+    "cor_k": (4.0, "calibrated:systolic coronary flow impediment", ""),
+    "vc_c": (15.0, "calibrated:great-vein compliance; CVP response to volume", "thoracic great veins"),
+    "vc_v0": (103.0, "calibrated:great-vein volume at CVP ~ 3-4 mmHg", ""),
+    "r_vc_ra": (0.0114, "calibrated:small great-vein to RA gradient", ""),
+    # ---------------- pulmonary vasculature -----------------------------------------------
+    "pa_c": (4.0, "calibrated:PA pulse pressure", ""),
+    "pa_v0": (51.0, "calibrated:pulmonary arterial blood volume", ""),
+    "r_pa_pc": (0.0436, "calibrated:PVR ~1.3 WU", ""),
+    "pc_c": (5.0, "calibrated:pulmonary capillary blood volume ~ 75-100 mL", ""),
+    "pc_v0": (41.0, "calibrated:pulmonary capillary blood volume ~ 75-100 mL", ""),
+    "r_pc_pv": (0.0218, "calibrated:PVR ~1-2 WU split between arterial and venous segments", ""),
+    "pv_c": (10.0, "calibrated:pulmonary venous capacitance; PCWP response to volume", ""),
+    "pv_v0": (112.0, "calibrated:pulmonary blood volume ~ 450-500 mL", ""),
+    "r_pv_la": (0.0109, "calibrated:small pulmonary-vein to LA gradient", ""),
+    # ---------------- thorax ---------------------------------------------------------
+    "pit0": (-3.7, "calibrated:end-expiratory pleural pressure ~-5 cmH2O", "mmHg"),
+    "pit_amp": (2.2, "calibrated:quiet-breathing pleural swing", "mmHg"),
+    "resp_rate": (14.0, "calibrated:normal respiratory rate", "breaths/min"),
+    "k_abd": (0.0, "structural", "abdominal pressure rise per mmHg inspiratory fall in pleural pressure "
+                                 "(splanchnic venous pump). Mechanism switch: 0 until calibrated against "
+                                 "a cited abdominal-pressure-swing target"),
+    # ---------------- baroreflex (Ursino 1998 structure and afferent/efferent constants) --------
+    "br_on": (1.0, "structural", ""),
+    "br_pn": (92.0, "ursino1998", "set-point of carotid sinus pressure"),
+    "br_ka": (11.758, "ursino1998", ""),
+    "br_fmin": (2.52, "ursino1998", "spikes/s"),
+    "br_fmax": (47.78, "ursino1998", ""),
+    "br_tauz": (6.37, "ursino1998", "s, derivative time constant"),
+    "br_taup": (2.076, "ursino1998", "s"),
+    "br_fes0": (16.11, "ursino1998", ""),
+    "br_fesinf": (2.10, "ursino1998", ""),
+    "br_kes": (0.0675, "ursino1998", ""),
+    "br_fev0": (3.2, "ursino1998", ""),
+    "br_fevinf": (6.3, "ursino1998", ""),
+    "br_fcs0": (25.0, "ursino1998", ""),
+    "br_kev": (7.06, "ursino1998", ""),
+    "br_fesmin": (2.66, "ursino1998", ""),
+    "br_sigref": (0.0, "structural", "computed: sympathetic sigma at the set-point"),
+    "br_fevref": (0.0, "structural", "computed: vagal firing at the set-point"),
+    # relative gains = Ursino absolute gain / Ursino resting effector value
+    "g_elv": (0.163, "ursino1998", "0.475/2.915 relative change per unit sigma"),
+    "tau_elv": (8.0, "ursino1998", "s"),
+    "d_elv": (2.0, "ursino1998", "s"),
+    "g_erv": (0.164, "ursino1998", "0.282/1.722"),
+    "tau_erv": (8.0, "ursino1998", ""),
+    "d_erv": (2.0, "ursino1998", ""),
+    "g_rspl": (0.2135, "ursino1998", "0.695/3.255"),
+    "tau_rspl": (6.0, "ursino1998", ""),
+    "d_rspl": (2.0, "ursino1998", ""),
+    "g_roth": (0.389, "ursino1998", "0.53/1.3635"),
+    "tau_roth": (6.0, "ursino1998", ""),
+    "d_roth": (2.0, "ursino1998", ""),
+    "g_vuspl": (-174.0, "ursino1998", "-265.4 mL scaled by unstressed-volume ratio 750/1143"),
+    "tau_vuspl": (20.0, "ursino1998", ""),
+    "d_vuspl": (5.0, "ursino1998", ""),
+    "g_vuoth": (-90.0, "ursino1998", "-107.5 mL scaled by 1185/1418"),
+    "tau_vuoth": (20.0, "ursino1998", ""),
+    "d_vuoth": (5.0, "ursino1998", ""),
+    "g_ts": (-0.13, "ursino1998", "s per unit sigma (absolute)"),
+    "tau_ts": (2.0, "ursino1998", ""),
+    "d_ts": (2.0, "ursino1998", ""),
+    "g_tv": (0.09, "ursino1998", "s per spike/s (absolute)"),
+    "tau_tv": (1.5, "ursino1998", ""),
+    "d_tv": (0.2, "ursino1998", ""),
+    "t0_heart": (0.63, "calibrated:resting HR ~65 bpm; intrinsic HR (~95 bpm) above resting (jose1970)",
+                 "intrinsic (denervated) heart period"),
+    # ---------------- multipliers (drugs, disease, slow layers) -----------------------
+    "m_elv": (1.0, "structural", ""),
+    "m_erv": (1.0, "structural", ""),
+    "m_ela": (1.0, "structural", ""),
+    "m_era": (1.0, "structural", ""),
+    "m_rspl": (1.0, "structural", ""),
+    "m_roth": (1.0, "structural", ""),
+    "m_rren": (1.0, "structural", ""),
+    "m_rcer": (1.0, "structural", ""),
+    "m_vu": (1.0, "structural", ""),
+    "m_hp": (1.0, "structural", ""),
+    # ---------------- rhythm ---------------------------------------------------------------
+    "rhythm": (0.0, "structural", "0 sinus, 1 AF, 2 CHB, 3 VT, 4 arrest"),
+    "af_rate": (7.0, "calibrated:AF ventricular rate untreated", "atrial impulses/s reaching AV node"),
+    "avn_erp": (0.30, "calibrated:AF ventricular rate untreated", "s"),
+    "avn_pcond": (0.6, "calibrated:AF ventricular rate untreated", ""),
+    "avn_delay": (0.12, "calibrated:AV nodal conduction time in AF", "s"),
+    "avn_conceal": (0.3, "calibrated:AF RR irregularity", ""),
+    "esc_rate": (38.0, "calibrated:junctional escape rate", "bpm"),
+    "vt_rate": (180.0, "calibrated:typical monomorphic VT rate", "bpm"),
+    "vt_eff": (0.6, "calibrated:BP during sustained VT", "contractile efficiency in VT"),
+    "tilt": (0.0, "structural", "reserved"),
+    "pace_rate": (0.0, "structural", "atrial pacing rate, bpm (0 = sinus node)"),
+}
+
+# Reference compartment volumes (mL) used to build the initial state; organ venous
+# pressures ~10 mmHg, great-vein ~5, RA ~4, PA ~15, PCWP ~8 (absolute).
+INITIAL_VOLUMES = {
+    "V_la": 55.0, "V_lv": 120.0, "V_ra": 55.0, "V_rv": 130.0,
+    "V_ao": 100.0, "V_sa": 600.0,
+    "V_cer": 100.0, "V_ren": 150.0, "V_spl": 1300.0, "V_oth": 1685.0,
+    "V_vc": 250.0,
+    "V_pa": 130.0, "V_pc": 120.0, "V_pv": 250.0,
+}
+
+
+def default_params(**overrides: float) -> np.ndarray:
+    """Return the parameter vector for the reference patient (with overrides)."""
+    p = np.zeros(cv.N_PARAM)
+    for name, (val, _prov, _note) in DEFAULTS.items():
+        p[cv.PARAM_NAMES.index(name)] = val
+    for name, val in overrides.items():
+        if name not in cv.PARAM_NAMES:
+            raise KeyError(f"unknown parameter {name}")
+        p[cv.PARAM_NAMES.index(name)] = val
+    _derive_reflex_refs(p)
+    return p
+
+
+def _derive_reflex_refs(p: np.ndarray) -> None:
+    """Sympathetic sigma and vagal firing at the baroreceptor set-point, so the relative
+    effector states are zero at rest."""
+    g = lambda n: p[cv.PARAM_NAMES.index(n)]  # noqa: E731
+    fcs = 0.5 * (g("br_fmin") + g("br_fmax"))
+    fes = g("br_fesinf") + (g("br_fes0") - g("br_fesinf")) * math.exp(-g("br_kes") * fcs)
+    sig = math.log(max(fes - g("br_fesmin"), 0.0) + 1.0)
+    zv = (fcs - g("br_fcs0")) / g("br_kev")
+    fev = (g("br_fev0") + g("br_fevinf") * math.exp(zv)) / (1.0 + math.exp(zv))
+    p[cv.PARAM_NAMES.index("br_sigref")] = sig
+    p[cv.PARAM_NAMES.index("br_fevref")] = fev
+
+
+def provenance_table() -> list[tuple[str, float, str, str]]:
+    return [(n, v, prov, note) for n, (v, prov, note) in DEFAULTS.items()]

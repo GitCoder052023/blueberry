@@ -1,0 +1,26 @@
+[project]
+name = "blueberry"
+version = "0.1.0"
+description = "A realistic digital cardiology ward (physiology world) for evaluating Claude models as autonomous ward physicians"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "numpy>=2.0",
+    "scipy>=1.13",
+    "numba>=0.60",
+    "pyyaml>=6.0",
+    "matplotlib>=3.9",
+]
+
+[dependency-groups]
+dev = ["pytest>=8.0"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["physio", "validation"]

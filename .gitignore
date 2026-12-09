@@ -29,3 +29,4 @@ validation/report/plots/*.png
 
 # Local Claude settings
 .claude/settings.local.json
+validation/.expcache/

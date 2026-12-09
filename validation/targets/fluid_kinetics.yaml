@@ -1,0 +1,2012 @@
+# Verified targets merged from targets_draft/fluid_kinetics.yaml on 2026-12-10.
+# Do not edit numbers here to make the simulator pass (see CLAUDE.md rule 5).
+- id: fluidk.hemorrhage.refill_450ml
+  layer: renal_fluid
+  kind: response
+  description: Spontaneous plasma dilution (capillary refill) during a 450 mL blood withdrawal, with no fluid given
+  population: 10 healthy men, mean age 28 y (23-33), mean 76 kg (65-85), lying on a bed (recumbent); same cohort
+    as Drobin and Hahn 1999
+  importance: 3
+  protocol:
+    patient: healthy man 76 kg, supine, conscious
+    intervention: 450 mL whole blood withdrawn via donor set over 10-15 min (t=0 to 15), no infusion
+  observations:
+  - variable: new:plasma_dilution_hb_pct
+    t_min: 15
+    value: 3.5
+    band:
+    - 1.8
+    - 5.3
+    units: '% (Hb-derived)'
+  - variable: new:fluid_recruited_to_plasma_ml
+    t_min: 15
+    value: 100
+    band:
+    - 50
+    - 150
+    units: mL
+  - variable: map_mmhg
+    t_min: 15
+    value: 81
+    band:
+    - 63
+    - 99
+    units: mmHg
+  source:
+    citation: 'Hahn RG. Interstitial washdown during crystalloid fluid loading in graded hypovolemia: a retrospective
+      analysis in volunteers. Clin Hemorheol Microcirc 2023;83:105-116 (Table 1 and Results)'
+    url: https://pmc.ncbi.nlm.nih.gov/articles/PMC9986696/
+    evidence: Haemoglobin-derived plasma dilution averaged 3.5% during 450 mL withdrawal; the recruited fluid was
+      estimated at about 100 mL.
+    confidence: high
+  notes: Table 1 gives Hb-derived plasma dilution 3.5 (IQR 1.5-4.5)% at 450 mL (median/IQR; text says 'averaged').
+    Band +/-50% (1.8-5.3) is a declared judgement, a little wider than the IQR. Recruited volume about 100 mL is
+    the author's estimate from the Hb change; band 50-150 is judgement. MAP 87 (SD 10) normovolaemic, 81 (SD 9)
+    after 450 mL; band = 81 +/- 2 SD. Albumin-derived dilution (median 0.0%) was smaller than Hb-derived, so the
+    recruited fluid looks lymph-like.
+  verification:
+    verdict: fix
+    finding: 'Hahn 2023 (Clin Hemorheol Microcirc 83:105-116, 10 men, mean 28 y, 76 kg) confirmed: Hb-derived dilution
+      3.5% during 450 mL, recruited fluid about 100 mL (Discussion 4.1), MAP 87 (SD 10) -> 81 (SD 9). But the notes
+      say the paper gives no SD: Table 1 prints 3.5 (IQR 1.5-4.5), a median with interquartile range, and the legend
+      says mean (SD) or median (IQR). The paper does not say the men were conscious or supine (they voided recumbent
+      on a bed); ''conscious'' is carried over from the 1999 cohort paper.'
+    checked_url: https://pmc.ncbi.nlm.nih.gov/articles/PMC9986696/
+    date: '2026-12-10'
+    by: independent verifier agent
+- id: fluidk.hemorrhage.refill_900ml
+  layer: renal_fluid
+  kind: response
+  description: Spontaneous plasma dilution (capillary refill) during a 900 mL blood withdrawal, with no fluid given
+  population: 10 healthy men, mean age 28 y (23-33), mean 76 kg, conscious, supine (same cohort as Drobin and Hahn
+    1999)
+  importance: 3
+  protocol:
+    patient: healthy man 76 kg, supine, conscious
+    intervention: 900 mL whole blood withdrawn via donor set over 10-15 min (t=0 to 15), no infusion
+  observations:
+  - variable: new:plasma_dilution_hb_pct
+    t_min: 15
+    value: 5.1
+    band:
+    - 2.6
+    - 7.7
+    units: '% (Hb-derived)'
+  - variable: new:fluid_recruited_to_plasma_ml
+    t_min: 15
+    value: 150
+    band:
+    - 100
+    - 200
+    units: mL
+  - variable: map_mmhg
+    t_min: 15
+    value: 75
+    band:
+    - 59
+    - 91
+    units: mmHg
+  source:
+    citation: 'Hahn RG. Interstitial washdown during crystalloid fluid loading in graded hypovolemia: a retrospective
+      analysis in volunteers. Clin Hemorheol Microcirc 2023;83:105-116 (Table 1 and Results)'
+    url: https://pmc.ncbi.nlm.nih.gov/articles/PMC9986696/
+    evidence: Haemoglobin-derived plasma dilution averaged 5.1% during 900 mL withdrawal; recruited fluid was up
+      to about 150 mL.
+    confidence: high
+  notes: 'Table 1: Hb-derived dilution 5.1 (IQR 4.4-7.3)% at 900 mL (median/IQR). Band +/-50% (2.6-7.7) is a declared
+    judgement; the 450 vs 900 mL difference was not statistically significant. Recruited volume ''up to about 150
+    mL'' (author''s estimate); deficit after withdrawal about 750 mL. MAP 75 (SD 8), baseline 87 (SD 10); band 75
+    +/- 2 SD. Two men had transient nausea needing 5-10 mg ephedrine.'
+  verification:
+    verdict: fix
+    finding: 'Same paper: Hb-derived dilution 5.1% at 900 mL, recruited fluid up to about 150 mL, MAP 75 (SD 8),
+      two men with transient nausea given 5-10 mg ephedrine (all confirmed). The notes again say there is no spread,
+      but Table 1 prints 5.1 (IQR 4.4-7.3). The 450 vs 900 difference was not significant (confirmed), so these
+      two targets are not distinguishable by the dilution alone.'
+    checked_url: https://pmc.ncbi.nlm.nih.gov/articles/PMC9986696/
+    date: '2026-12-10'
+    by: independent verifier agent
+- id: fluidk.hemorrhage.crystalloid_restoration
+  layer: renal_fluid
+  kind: qualitative
+  description: A 25 mL/kg Ringer's infusion after 450 or 900 mL haemorrhage restores blood volume only transiently
+  population: 10 healthy men, 25 mL/kg Ringer's acetate (mean 1.85 L at 62 mL/min) infused right after 0, 450 or
+    900 mL blood withdrawal; 3 h follow-up
+  importance: 3
+  rule: After 450 or 900 mL haemorrhage, a rapid 25 mL/kg Ringer's infusion brings blood volume back to normal only
+    briefly (end of infusion); a deficit persists at 3 h, clearly so after 900 mL, because fluid redistributes and
+    is excreted.
+  source:
+    citation: 'Hahn RG. Interstitial washdown during crystalloid fluid loading in graded hypovolemia: a retrospective
+      analysis in volunteers. Clin Hemorheol Microcirc 2023;83:105-116 (Discussion, Results)'
+    url: https://pmc.ncbi.nlm.nih.gov/articles/PMC9986696/
+    evidence: Infusions began at deficits of about 350 and 750 mL; normovolaemia was reached only transiently at
+      end of infusion and not held at 3 h.
+    confidence: high
+  notes: Deficits 350 and 750 mL = withdrawn volume minus the capillary refill during withdrawal (paper's arithmetic).
+    The paper says normovolaemia was not fully restored at 3 h, clearly not after 900 mL. Complements Drobin and
+    Hahn 1999 (elimination fell with hypovolaemia, separate target).
+  verification:
+    verdict: ok
+    finding: Discussion 4.4 states infusions began at deficits of about 350 and 750 mL (withdrawn minus refill),
+      normovolaemia was reached at end of infusion only transiently and was not fully restored at 3 h, clearly not
+      after 900 mL. Mean infusion 1.85 L at 62 mL/min is in Results. Qualitative rule is a fair paraphrase.
+    checked_url: https://pmc.ncbi.nlm.nih.gov/articles/PMC9986696/
+    date: '2026-12-10'
+    by: independent verifier agent
+- id: fluidk.hemorrhage.hb_fall_20pct
+  layer: renal_fluid
+  kind: response
+  description: Haemoglobin barely falls during stepwise acute venesection of 20% of blood volume
+  population: 8 healthy adult men (venesection then reinfusion), stepwise 5% blood-volume aliquots up to 20% of
+    total blood volume
+  importance: 2
+  protocol:
+    patient: healthy man, normovolaemic
+    intervention: venesection in 5% blood-volume aliquots to 20% of total blood volume (about 1 L in an adult man;
+      not stated)
+  observations:
+  - variable: new:hb_change_gdl_at_20pct_loss
+    t_min: null
+    value: -0.51
+    band:
+    - -0.8
+    - -0.22
+    units: g/dL
+  source:
+    citation: Corcoran TB, Mas E, Barden AE, Roberts LJ 2nd, Mori TA, O'Loughlin E. Controlled moderate hypovolaemia
+      in healthy volunteers is not associated with the development of oxidative stress assessed by plasma F2-isoprostanes
+      and isofurans. Prostaglandins Other Lipid Mediat 2016;124:34-8
+    url: https://pubmed.ncbi.nlm.nih.gov/27381810/
+    evidence: Between baseline and maximal blood loss, haemoglobin fell only from 143.9 to 138.8 g/L (95% CI of
+      fall 2.2-8.0 g/L).
+    confidence: high
+  notes: Fall = 5.1 g/L = 0.51 g/dL (-3.5%). Band is the abstract's 95% CI of the mean fall (2.2-8.0 g/L = 0.22-0.80
+    g/dL). Time per aliquot is not in the abstract (t_min null); read as acute loss over the venesection session.
+    Shows that Hb under-reads acute blood loss, in line with Hahn 2023 (3.5-5.1% for 450-900 mL).
+  verification:
+    verdict: fix
+    finding: 'Abstract confirms 8 adult male volunteers, venesection in 5% blood-volume aliquots to 20%, Hb 143.9
+      -> 138.8 g/L (p=0.004, 95% CI of fall 2.2-8.0 g/L); 0.51 g/dL arithmetic and band conversion are correct.
+      Only error: the title in the citation is shortened and misses the end of the real title. The band is a CI
+      of the mean, not an individual range, as notes say.'
+    checked_url: https://pubmed.ncbi.nlm.nih.gov/27381810/ (abstract via PubMed record)
+    date: '2026-12-10'
+    by: independent verifier agent
+- id: fluidk.donation.plasma_donation_hb_hct
+  layer: renal_fluid
+  kind: response
+  description: Haemoconcentration after donating about 680 mL of plasma (plasmapheresis) and recovery by 24 h
+  population: 15 healthy adults (7 women), age 25 +/- 5 y; plasma donation (mean about 682 mL removed, red cells
+    returned); venous blood immediately after and at 24 h
+  importance: 3
+  protocol:
+    patient: healthy adult, Hb about 14.5 g/dL
+    intervention: plasmapheresis removing about 682 mL plasma, red cells reinfused, at t=0
+  observations:
+  - variable: hb_gdl
+    t_min: 16
+    value: 15.7
+    band:
+    - 14.1
+    - 17.3
+    units: g/dL
+  - variable: hct_pct
+    t_min: 16
+    value: 45.3
+    band:
+    - 40.1
+    - 50.5
+    units: '%'
+  - variable: hb_gdl
+    t_min: 1440
+    value: 14.7
+    band:
+    - 12.9
+    - 16.5
+    units: g/dL
+  - variable: hct_pct
+    t_min: 1440
+    value: 42.2
+    band:
+    - 37.0
+    - 47.4
+    units: '%'
+  source:
+    citation: Steele AR, Kightley-Kauser LA, Dizon JC, Ainslie PN. Effects of plasma donation on blood rheology
+      and peripheral vascular function. J Physiol 2026;604(17):7076-7091
+    url: https://pmc.ncbi.nlm.nih.gov/articles/PMC13532819/
+    evidence: Plasma donation raised Hb by 7.6% and Hct by 7.2% immediately; both were back to baseline by 24 h.
+    confidence: high
+  notes: 'Table 1 means +/- SD: Hb 14.5+/-1.0 (pre), 15.7+/-0.8 (immediately after), 14.7+/-0.9 g/dL (24 h); Hct
+    42.0+/-3.0, 45.3+/-2.6, 42.2+/-2.6%. Bands = mean +/- 2 SD (between-subject). The immediate post sample was
+    16 +/- 4 min after donation was completed (t_min is relative to the end of donation). Plasma donated 682.2 mL:
+    SD is 182.3 in the text but 118.3 in Table 1 (source inconsistency; not used). Plasma removed by centrifugal
+    apheresis with 70-90 mL ACD-A anticoagulant; no saline replacement mentioned in the paper. Plasma-only removal,
+    red cell mass unchanged; Hb and Hct back to baseline by 24 h (P=0.26, 0.89).'
+  verification:
+    verdict: fix
+    finding: 'Steele 2026 Table 1 confirmed (Hb 14.5/15.7/14.7 g/dL, Hct 42.0/45.3/42.2%, n=15, 7 women, 25 +/-
+      5 y, mean +/- SD; Hb +7.6% and Hct +7.2% in text). The SD inconsistency is real: text says plasma donated
+      682.2 +/- 182.3 mL, Table 1 says 682.2 +/- 118.3 mL; the draft flags it correctly and does not rely on it.
+      Bands (mean +/- 2 SD) are arithmetically right. One timing error: the ''immediate'' sample was taken 16 +/-
+      4 min after the donation ended, not at t=0. Anticoagulant was 70-90 mL ACD-A; no saline replacement is mentioned
+      (the draft said ''not checked'').'
+    checked_url: https://pmc.ncbi.nlm.nih.gov/articles/PMC13532819/
+    date: '2026-12-10'
+    by: independent verifier agent
+- id: fluidk.donation.whole_blood_hb_hct_day3
+  layer: renal_fluid
+  kind: response
+  description: Haemoglobin and haematocrit 3 days and 28 days after a standard whole-blood donation
+  population: 19 healthy men, standard whole-blood donation (volume not stated in the abstract), measured before
+    and 3, 7, 14, 28 days after
+  importance: 3
+  protocol:
+    patient: healthy man, aged adult, Hb 15.0 g/dL, Hct 43.8%
+    intervention: standard whole-blood donation at t=0
+  observations:
+  - variable: new:hb_change_pct
+    t_min: 4320
+    value: -7.9
+    band:
+    - -10.4
+    - -5.4
+    units: '%'
+  - variable: hct_pct
+    t_min: 4320
+    value: 40.6
+    band:
+    - 35.4
+    - 45.8
+    units: '%'
+  - variable: hct_pct
+    t_min: 40320
+    value: 42.8
+    band:
+    - 38.4
+    - 47.2
+    units: '%'
+  source:
+    citation: Ziegler AK, Grand J, Stangerup I, et al. Time course for the recovery of physical performance, blood
+      hemoglobin, and ferritin content after blood donation. Transfusion 2015;55:898-905
+    url: https://pubmed.ncbi.nlm.nih.gov/25512178/
+    evidence: Hb fell 7.9% (9.3 to 8.6 mmol/L) by day 3 and matched baseline by day 28; Hct fell 43.8 to 40.6% and
+      was 42.8% at day 28.
+    confidence: high
+  notes: 'Hb 9.3 -> 8.6 mmol/L = 15.0 -> 13.9 g/dL (x1.611 g/dL per mmol/L). Abstract ''+/-'' values (Hb +/-0.11,
+    Hct +/-0.5-0.6) look like SEM (n=19); SD estimated as SEM x sqrt(19) = 4.36 x SEM (Hct 40.6: SD 2.6; day 28:
+    SD 2.2), and bands are mean +/- 2 estimated SD (judgement). Hb change -7.9% band +/-2.5 points is a judgement.
+    Hct at day 28 was still slightly below baseline (p=0.028) while Hb was not different. Total Hb mass takes about
+    36 days to recover (Pottgiesser target); concentration here is also affected by plasma volume.'
+  verification:
+    verdict: ok
+    finding: Abstract confirms 19 healthy men, Hb 9.3 -> 8.6 mmol/L (-7.9%) on day 3, not different from baseline
+      at day 28, Hct 43.8 -> 40.6% (day 3) and 42.8% (day 28, still below baseline p=0.028). Unit conversion (x1.611)
+      and the SEM-to-SD estimate (SEM x sqrt(19)) are correct and declared; bands are declared judgements. Donation
+      volume is indeed not in the abstract.
+    checked_url: https://pubmed.ncbi.nlm.nih.gov/25512178/ (abstract via PubMed record)
+    date: '2026-12-10'
+    by: independent verifier agent
+- id: fluidk.donation.hb_mass_recovery
+  layer: renal_fluid
+  kind: response
+  description: Loss and recovery time of total haemoglobin mass after about 550 mL whole-blood donation
+  population: 29 healthy men, age 30 +/- 10 y, 76.6 +/- 11.2 kg, one standard unit (about 550 mL) donated; CO-rebreathing
+    tHb measurements until recovery
+  importance: 3
+  protocol:
+    patient: healthy man 76 kg
+    intervention: whole-blood donation of about 550 mL at t=0
+  observations:
+  - variable: new:total_hb_mass_lost_g
+    t_min: 0
+    value: 75
+    band:
+    - 45
+    - 105
+    units: g
+  - variable: new:total_hb_mass_lost_pct
+    t_min: 0
+    value: 8.8
+    band:
+    - 5.0
+    - 12.6
+    units: '%'
+  - variable: new:time_to_hb_mass_recovery_days
+    t_min: null
+    value: 36
+    band:
+    - 20
+    - 59
+    units: days
+  source:
+    citation: Pottgiesser T, Specker W, Umhau M, Dickhuth HH, Roecker K, Schumacher YO. Recovery of hemoglobin mass
+      after blood donation. Transfusion 2008;48:1390-7
+    url: https://pubmed.ncbi.nlm.nih.gov/18466177/
+    evidence: Donation of about 550 mL removed 75 g (8.8%) of total Hb mass, recovered after a mean of 36 days (range
+      20-59).
+    confidence: high
+  notes: Loss 75 +/- 15 g = 8.8 +/- 1.9%; bands = mean +/- 2 SD (45-105 g; 5.0-12.6%). Recovery 36 +/- 11 days,
+    band is the reported range 20-59 days. t_min null for the recovery time; 36 d = 51840 min. Red-cell restoration
+    is far slower than plasma restoration (24-48 h).
+  verification:
+    verdict: ok
+    finding: Abstract confirms 29 men (30 +/- 10 y, 76.6 +/- 11.2 kg), about 550 mL, tHb lost 75 +/- 15 g (8.8 +/-
+      1.9%), recovered after 36 +/- 11 days (range 20-59). Bands (+/-2 SD and reported range) are arithmetically
+      right.
+    checked_url: https://pubmed.ncbi.nlm.nih.gov/18466177/ (abstract via PubMed record)
+    date: '2026-12-10'
+    by: independent verifier agent
+- id: fluidk.donation.plasma_volume_restoration
+  layer: renal_fluid
+  kind: qualitative
+  description: Plasma and blood volume are restored within about 1-2 days after whole-blood donation; red cell mass
+    takes weeks
+  population: healthy adult blood donors, 400-500 mL whole-blood donation
+  importance: 3
+  rule: After a 400-500 mL whole-blood donation in a healthy adult, blood volume is back to near normal within about
+    24-48 h (up to 72 h in some sources) because plasma volume expands, while red cell mass and Hb need weeks (3-6
+    weeks in one source, 6-12 weeks per blood-service guidance; total Hb mass about 36 days in Pottgiesser 2008),
+    so Hb/Hct stay below baseline after volume has been restored.
+  source:
+    citation: 'Johnson DM, Roberts J, Gordon D. The acute effects of whole blood donation on cardiorespiratory and
+      haematological factors in exercise: a systematic review. PLoS One 2019;14:e0215346 (secondary statement; also
+      Meurrens J et al. Sports Med Open 2016, doi 10.1186/s40798-016-0067-7, which states 24-48 h)'
+    url: https://pmc.ncbi.nlm.nih.gov/articles/PMC6467450/
+    evidence: Blood volume returns to normal within 24-48 h (48-72 h in one cited source) through plasma expansion;
+      Hb restoration takes 3-6 weeks.
+    confidence: medium
+  notes: 'Secondary/review statement, not a primary measurement: Johnson 2019 cites Klein and Anstee (Mollison''s
+    Blood Transfusion in Clinical Medicine) and NHSBT guidelines; the Meurrens 2016 sentence was not independently
+    opened by the verifier. Treat the 24-48 h figure as soft (range 24-72 h). Consistent with the plasma-donation
+    target (Hb back to baseline by 24 h).'
+  verification:
+    verdict: fix
+    finding: Johnson 2019 does say blood volume returns to normal within 24-48 h (48-72 h in one cited source) through
+      plasma volume expansion, and attributes the Hb timeline to Klein and Anstee (Mollison) and NHS Blood and Transplant.
+      But it gives 3-6 weeks for one source and 6-12 weeks for the NHSBT guidelines, so '3-6 weeks' alone is incomplete.
+      I did not open Meurrens 2016, so the draft's second citation is unverified. It is a soft secondary statement;
+      confidence medium is right.
+    checked_url: https://pmc.ncbi.nlm.nih.gov/articles/PMC6467450/ (Johnson 2019 review text; Meurrens 2016 not
+      opened)
+    date: '2026-12-10'
+    by: independent verifier agent
+- id: fluidk.diuretic.furosemide40_oral_4h
+  layer: renal_fluid
+  kind: response
+  description: Haemoconcentration and urine volume 4 h after a 40 mg oral furosemide dose in euhydrated healthy
+    adults
+  population: 13 healthy adults (6 women), age 24 +/- 5 y, urine specific gravity <=1.020 before dosing; oral frusemide
+    40 mg; blood and urine collected 4 h later (posture and fluid intake during the 4 h not stated)
+  importance: 3
+  protocol:
+    patient: healthy adult, Hb 14.0 g/dL, Hct 43.1%
+    intervention: furosemide 40 mg orally at t=0; blood and urine at t=240 min
+  observations:
+  - variable: hb_gdl
+    t_min: 240
+    value: 15.2
+    band:
+    - 12.8
+    - 17.6
+    units: g/dL
+  - variable: hct_pct
+    t_min: 240
+    value: 46.8
+    band:
+    - 40.4
+    - 53.2
+    units: '%'
+  - variable: urine_output_ml_cumulative
+    t_min: 240
+    value: 1718
+    band:
+    - 1144
+    - 2292
+    units: mL
+  source:
+    citation: Steele AR, Kightley-Kauser LA, Dizon JC, Ainslie PN. Effects of plasma donation on blood rheology
+      and peripheral vascular function (Investigation 2). J Physiol 2026;604(17):7076-7091
+    url: https://pmc.ncbi.nlm.nih.gov/articles/PMC13532819/
+    evidence: Oral frusemide 40 mg gave 1718 mL urine in 4 h and raised Hb from 14.0 to 15.2 g/dL and Hct from 43.1
+      to 46.8%.
+    confidence: high
+  notes: 'Table 3: Hb 14.0 +/- 1.1 -> 15.2 +/- 1.2 g/dL (+8.6%), Hct 43.1 +/- 2.8 -> 46.8 +/- 3.2% (+8.6%); urine
+    1718 +/- 287 mL over 4 h. Bands are mean +/- 2 SD (between-subject). Single 4 h time point only. Whole blood
+    viscosity rose 15% (3.75 to 4.34 cP) with stable BP and HR. Derived estimate (not in paper): with red cell mass
+    fixed, blood volume falls about 8% and plasma volume about 14%.'
+  verification:
+    verdict: fix
+    finding: 'Table 3 confirmed: Hb 14.0 +/- 1.1 -> 15.2 +/- 1.2, Hct 43.1 +/- 2.8 -> 46.8 +/- 3.2, urine 1718 +/-
+      287 mL in 4 h, n=13 (6 women, 24 +/- 5 y), urine SG <=1.020, whole blood viscosity 3.75 -> 4.34 cP (all correct,
+      bands = +/-2 SD are right). Two issues: the Methods do not say that Investigation 2 measurements were supine
+      (that is stated for plasma donation only), and fluid intake during the 4 h is not reported. My recomputation
+      from Hb 14.0->15.2 (fixed red cell mass) gives a plasma volume fall of about 14%, not ''roughly 15%''.'
+    checked_url: https://pmc.ncbi.nlm.nih.gov/articles/PMC13532819/
+    date: '2026-12-10'
+    by: independent verifier agent
+- id: fluidk.diuretic.meta_rbv_time_course
+  layer: renal_fluid
+  kind: response
+  description: 'Pooled relative blood volume change after a single loop-diuretic dose: nadir in hours 1-3, back
+    to baseline later'
+  population: '220 adults in 16 older studies (1968-1984): 131 without and 89 with heart-failure congestion, mostly
+    IV furosemide (also ethacrynic acid, bumetanide), measurements 1-7.4 h after dose; MIXED POPULATION, not purely
+    healthy'
+  importance: 3
+  protocol:
+    patient: adult (healthy or heart-failure patient), single dose of loop diuretic
+    intervention: single loop-diuretic dose (mostly furosemide IV, dose 30-300 mg) at t=0
+  observations:
+  - variable: new:relative_blood_volume_change_pct
+    t_min: 120
+    value: -7.2
+    band:
+    - -10.4
+    - -4.1
+    units: '% (mean of the first 2 h period)'
+  - variable: new:relative_blood_volume_change_pct
+    t_min: 180
+    value: -9.2
+    band:
+    - -12.0
+    - -6.6
+    units: '% (third-hour period)'
+  - variable: new:relative_blood_volume_change_pct
+    t_min: null
+    value: null
+    band:
+    - -6.3
+    - 0.7
+    units: '% (after the third hour)'
+  source:
+    citation: 'Lucas BP, Misra S, Donnelly WT, Daubenspeck JA, Leiter JC. Relative blood volume profiles hours after
+      loop diuretic administration: a systematic review and meta-analysis. CJC Open 2023;5:641-649'
+    url: https://pmc.ncbi.nlm.nih.gov/articles/PMC10502431/
+    evidence: Average blood volume fell 7.2% in the first 2 h and 9.2% in the third hour, then did not differ from
+      baseline.
+    confidence: high
+  notes: 'Pooled changes with 95% CI: first 2 h -7.2% (-10.4 to -4.1); third hour -9.2% (-12.0 to -6.6); after the
+    third hour no different from baseline (CI -6.3 to +0.7, P=0.11, central estimate not given so value null). Blood
+    volume was mixed from direct blood/plasma volume or Hct-derived estimates. Doses and routes varied widely, and
+    the authors call the findings provisional. Bands = the 95% CI of the pooled mean (not a prediction interval).'
+  verification:
+    verdict: ok
+    finding: 'Lucas 2023 (CJC Open 5:641-649) confirmed: 16 studies, 220 subjects (89 congested, 131 not), -7.2%
+      (CI -10.4 to -4.1) in first 2 h, -9.2% (-12.0 to -6.6) in the third hour, after hour 3 not different from
+      baseline (-6.3 to +0.7, P=0.11). Population correctly flagged as mixed (includes healthy controls and heart-failure
+      patients, studies 1968-1984); authors call the findings provisional. Bands are the CI of the pooled mean,
+      as stated.'
+    checked_url: https://pmc.ncbi.nlm.nih.gov/articles/PMC10502431/
+    date: '2026-12-10'
+    by: independent verifier agent
+- id: fluidk.diuretic.meta_noncongested_residual
+  layer: renal_fluid
+  kind: response
+  description: After the diuresis, subjects without congestion stay about 9 percentage points lower in relative
+    blood volume than congested subjects, who refill to baseline
+  population: 'meta-analysis of loop-diuretic studies: about 129-131 subjects without congestion vs 84-89 with decompensated
+    heart failure; MIXED POPULATION'
+  importance: 1
+  protocol:
+    patient: adult WITHOUT clinical congestion (healthy or low-congestion)
+    intervention: single loop-diuretic dose at t=0
+  observations:
+  - variable: new:relative_blood_volume_difference_noncongested_minus_congested_pct
+    t_min: null
+    value: -8.6
+    band:
+    - -14.1
+    - -3.2
+    units: percentage points (beyond the third hour; 95% CI of the pooled difference)
+  source:
+    citation: Lucas BP, Misra S, Donnelly WT, Daubenspeck JA, Leiter JC. Relative blood volume profiles hours after
+      loop diuretic administration. CJC Open 2023;5:641-649
+    url: https://pmc.ncbi.nlm.nih.gov/articles/PMC10502431/
+    evidence: Beyond the third hour, blood volume was 8.6 points lower in non-congested than congested subjects
+      (CI 3.2-14.1); congested subjects had returned to baseline by the third hour.
+    confidence: medium
+  notes: 'Fig. 1 legend: non-congested minus congested = -5.4 (first 2 h), -6.2 (third hour), -8.6 (beyond third
+    hour, CI -14.1 to -3.2, P=0.002). Text also prints non-congested -3.4% (CI -7.9 to -1.1, asymmetric as printed,
+    not re-derivable) beyond hour 3 and congested -3.7% (CI -9.4 to +2.0, P=0.2) in the THIRD hour, so the draft''s
+    ''congestion -3.7% beyond hour 3'' is a misreading. The absolute beyond-hour-3 estimates are not mutually consistent
+    with the pooled estimate, so use the contrast only. Mixed populations, 1968-1984 studies, provisional per authors;
+    healthy-subject analogue is the Steele 2026 oral-furosemide target.'
+  verification:
+    verdict: fix
+    finding: 'The printed non-congested interval is real (-3.4%, CI -7.9 to -1.1, text of Results) but the draft
+      misreads the congested comparator: the paper says congested subjects returned to baseline in the THIRD HOUR
+      (-3.7%, CI -9.4 to +2.0, P=0.2), not beyond hour 3. The Figure 1 legend gives the supported contrast: beyond
+      hour 3 non-congested blood volume was 8.6% lower than congested (CI 3.2-14.1, P=0.002). The absolute beyond-hour-3
+      numbers are internally awkward (-3.4 and an 8.6-point gap imply congested about +5%, yet the pooled all-subject
+      estimate is -6.3 to +0.7), so the single -3.4 value with its asymmetric interval is shaky. Better to encode
+      the paper''s difference, and mark population as mixed, not healthy.'
+    checked_url: https://pmc.ncbi.nlm.nih.gov/articles/PMC10502431/
+    date: '2026-12-10'
+    by: independent verifier agent
+- id: fluidk.diuretic.furosemide_dehydration_ringer
+  layer: renal_fluid
+  kind: response
+  description: 'Furosemide-induced 2% body-weight deficit slows crystalloid elimination: clearance falls to about
+    30%, half-life triples'
+  population: 10 conscious healthy men; 1.5-2.0 L deficit (about 2% body weight) induced with furosemide, then acetated
+    Ringer's 5 or 10 mL/kg over 15 min; Hb followed 120 min
+  importance: 3
+  protocol:
+    patient: healthy man, euhydrated or furosemide-dehydrated (about 2% BW deficit)
+    intervention: acetated Ringer's 5-10 mL/kg IV over 15 min; kinetics from Hb over 120 min
+  observations:
+  - variable: new:crystalloid_elimination_clearance_mlkgmin_euhydrated
+    t_min: null
+    value: 1.84
+    band:
+    - 1.23
+    - 2.57
+    units: mL/kg/min
+  - variable: new:crystalloid_elimination_clearance_mlkgmin_dehydrated
+    t_min: null
+    value: 0.53
+    band:
+    - 0.41
+    - 0.79
+    units: mL/kg/min
+  - variable: new:crystalloid_halflife_min_euhydrated
+    t_min: null
+    value: 23
+    band:
+    - 12
+    - 37
+    units: min
+  - variable: new:crystalloid_halflife_min_dehydrated
+    t_min: null
+    value: 76
+    band:
+    - 57
+    - 101
+    units: min
+  source:
+    citation: Zdolsek J, Li Y, Hahn RG. Detection of dehydration by using volume kinetics. Anesth Analg 2012;115:814-22
+    url: https://pubmed.ncbi.nlm.nih.gov/22763905/
+    evidence: Dehydration cut elimination clearance from 1.84 to 0.53 mL/kg/min and lengthened half-life from 23
+      to 76 min.
+    confidence: high
+  notes: 'Median (25th-75th percentile): clearance 1.84 (1.23-2.57) -> 0.53 (0.41-0.79) mL/kg/min; half-life 23
+    (12-37) -> 76 (57-101) min. Bands are those interquartile ranges. Euhydrated half-life 23 min also appears in
+    the Hahn and Lyons 2016 review table (see sex/hydration half-life targets).'
+  verification:
+    verdict: ok
+    finding: Abstract confirms 10 conscious healthy male volunteers, 1.5-2.0 L (about 2% BW) furosemide-induced
+      deficit, 5 or 10 mL/kg acetated Ringer's over 15 min, clearance 1.84 (1.23-2.57) -> 0.53 (0.41-0.79) mL/kg/min,
+      half-life 23 (12-37) -> 76 (57-101) min, medians (IQR). The Hahn and Lyons review Table 1 repeats 23 (12-37)
+      and 76 (57-101). Bands are IQRs as stated.
+    checked_url: https://pubmed.ncbi.nlm.nih.gov/22763905/ (abstract via PubMed record); half-life cross-check in
+      https://pmc.ncbi.nlm.nih.gov/articles/PMC4890831/
+    date: '2026-12-10'
+    by: independent verifier agent
+- id: fluidk.crystalloid.hahn1997_retained_fraction
+  layer: renal_fluid
+  kind: response
+  description: Fraction of an infused Ringer's volume still in blood over time after 25 mL/kg over 30 min
+  population: 6 healthy adult women, 25 mL/kg acetated Ringer's over 30 min, Hb followed 120+ min
+  importance: 2
+  protocol:
+    patient: healthy woman, about 60 kg
+    intervention: acetated Ringer's 25 mL/kg IV from t=0 to 30 min
+  observations:
+  - variable: new:fraction_infused_retained_in_blood_pct
+    t_min: 10
+    value: 67
+    band:
+    - 57
+    - 77
+    units: '%'
+  - variable: new:fraction_infused_retained_in_blood_pct
+    t_min: 20
+    value: 48
+    band:
+    - 38
+    - 58
+    units: '%'
+  - variable: new:fraction_infused_retained_in_blood_pct
+    t_min: 30
+    value: 34
+    band:
+    - 24
+    - 44
+    units: '%'
+  - variable: new:fraction_infused_retained_in_blood_pct
+    t_min: 40
+    value: 28
+    band:
+    - 18
+    - 38
+    units: '%'
+  - variable: new:fraction_infused_retained_in_blood_pct
+    t_min: 50
+    value: 22
+    band:
+    - 12
+    - 32
+    units: '%'
+  - variable: new:fraction_infused_retained_in_blood_pct
+    t_min: 60
+    value: 18
+    band:
+    - 8
+    - 28
+    units: '%'
+  - variable: new:fraction_infused_retained_in_blood_pct
+    t_min: 120
+    value: 10
+    band:
+    - 2
+    - 20
+    units: '%'
+  source:
+    citation: Hahn RG, Drobin D, Stahle L. Volume kinetics of Ringer's solution in female volunteers. Br J Anaesth
+      1997;78:144-8 (Figure 2 data table)
+    url: https://www.bjanaesthesia.org.uk/article/S0007-0912(17)41972-6/pdf
+    evidence: 'Figure 2 plots the fraction of the infused fluid retained in blood: above the expected 20% during
+      infusion and for about 30 min after.'
+    confidence: medium
+  notes: 'Values are the 30-min-infusion column of a data table extracted from Figure 2 (time from start of infusion):
+    10 min 67%, 20 min 48%, 30 min 34%, 40 min 28%, 50 min 22%, 60 min 18%, 120 min 10%. These are machine-extracted
+    from the figure, not authors'' printed numbers; treat as approximate (+/-10 percentage-point band is a judgement;
+    late points are noisy, e.g. 8% at 70 min, 12% at 80-100 min). Plausibility: 34% of 25 mL/kg for a 60 kg woman
+    is about 510 mL, near the paper''s 550 mL maximum blood-volume rise. The text confirms only that retention exceeded
+    20% during infusion and for the first 30 min after. Fraction = blood volume change / infused volume, blood volume
+    from Nadler formula and Hb dilution, no correction for sampling. Distribution from plasma to interstitium takes
+    25-30 min (Hahn 2020 review wording).'
+  verification:
+    verdict: fix
+    finding: 'Text confirms that retention exceeded the expected 20% during infusion and the first 30 min after,
+      that slower infusions were more effective, and that mean body weight was 60 kg (50-75). The 30-min column
+      of the data table matches the draft digit for digit (67/48/34/28/22/18/8/12/12/12/11/10 at 10-120 min). However
+      that table is not an authors'' printed table: it is a data extraction attached to the Figure 2 chart by the
+      PDF reader, and I could not compare it with the figure image. Plausibility check passes: 34% of 25 mL/kg x
+      60 kg = about 510 mL at 30 min, close to the paper''s 550 mL maximum blood-volume rise. The fraction is of
+      BLOOD volume, not plasma, and uses Nadler-estimated blood volume, uncorrected for sampling.'
+    checked_url: https://www.bjanaesthesia.org/article/S0007-0912(17)41972-6/pdf (full text via scraper; the figure
+      image itself could not be rendered)
+    date: '2026-12-10'
+    by: independent verifier agent
+- id: fluidk.crystalloid.hahn1997_max_pv_expansion
+  layer: renal_fluid
+  kind: response
+  description: Maximum blood-volume expansion by 25 mL/kg Ringer's is about 550 mL regardless of infusion rate
+  population: 6 healthy adult women given 25 mL/kg acetated Ringer's over 15, 30, 45 or 80 min (crossover)
+  importance: 3
+  protocol:
+    patient: healthy woman
+    intervention: acetated Ringer's 25 mL/kg over 15, 30, 45 or 80 min
+  observations:
+  - variable: new:plasma_volume_expansion_max_ml
+    t_min: null
+    value: 550
+    band:
+    - 450
+    - 650
+    units: mL
+  source:
+    citation: Hahn RG, Drobin D, Stahle L. Volume kinetics of Ringer's solution in female volunteers. Br J Anaesth
+      1997;78:144-8
+    url: https://pubmed.ncbi.nlm.nih.gov/9068329/
+    evidence: Volume expansion approached steady state at a plasma volume rise of about 550 mL.
+    confidence: high
+  notes: 'Both abstract and Results state about 550 mL (mean, SEM in Fig. 3). No SD, so +/-100 mL band is a judgement.
+    About 550 mL of a 25 mL/kg (about 1.5 L in 60 kg) load: roughly a third. Slower infusions retain a larger fraction
+    of the infused volume during the infusion.'
+  verification:
+    verdict: ok
+    finding: 'Abstract: plasma volume expansion approached steady state at about 550 mL. Results: blood volume rose
+      by a maximum of 550 mL regardless of infusion speed (Fig. 3); slower infusions retained more. Discussion says
+      the steady-state level was approximately 550 mL in these healthy women. Band is a declared judgement.'
+    checked_url: https://pubmed.ncbi.nlm.nih.gov/9068329/ and full text https://www.bjanaesthesia.org/article/S0007-0912(17)41972-6/pdf
+    date: '2026-12-10'
+    by: independent verifier agent
+- id: fluidk.crystalloid.hahn1997_space_and_elimination
+  layer: renal_fluid
+  kind: response
+  description: Size of the fluid space expanded by Ringer's and elimination constant in female volunteers
+  population: 6 healthy adult women, 25 mL/kg acetated Ringer's over 15-80 min and 12.5 mL/kg over 30 min
+  importance: 2
+  protocol:
+    patient: healthy woman
+    intervention: acetated Ringer's 25 mL/kg over 30-80 min
+  observations:
+  - variable: new:expanded_fluid_space_l
+    t_min: null
+    value: 4.8
+    band:
+    - 3.8
+    - 5.8
+    units: L
+  - variable: new:elimination_rate_constant_mlmin
+    t_min: null
+    value: 95
+    band:
+    - 68
+    - 122
+    units: mL/min
+  source:
+    citation: Hahn RG, Drobin D, Stahle L. Volume kinetics of Ringer's solution in female volunteers. Br J Anaesth
+      1997;78:144-8
+    url: https://pubmed.ncbi.nlm.nih.gov/9068329/
+    evidence: Expanded fluid space 4.8 L (95% CI 3.8-5.8) except 9.0 L for the fastest infusion; elimination equals
+      dilution times about 95 mL/min.
+    confidence: high
+  notes: One-fluid-space model. The fastest infusion (25 mL/kg over 15 min) gave 9.0 L. Elimination rate = plasma
+    dilution x kr, kr 95 mL/min (95% CI 68-122); bands = those 95% CIs.
+  verification:
+    verdict: ok
+    finding: Abstract confirms 4.8 L (95% CI 3.8-5.8) except 9.0 L for the fastest infusion, and elimination rate
+      = plasma dilution x 95 (68-122) mL/min, six adult women. Bands are the stated 95% CIs. Doses 25 mL/kg over
+      15-80 min and 12.5 mL/kg over 30 min are right.
+    checked_url: https://pubmed.ncbi.nlm.nih.gov/9068329/ (abstract via PubMed record)
+    date: '2026-12-10'
+    by: independent verifier agent
+- id: fluidk.crystalloid.svensen1997_male
+  layer: renal_fluid
+  kind: response
+  description: Expanded fluid space and elimination constant for Ringer's 25 mL/kg over 30 min in healthy men
+  population: 8 healthy men aged 25-36 y (mean 31), acetated Ringer's 25 mL/kg over 30 min; Hb, albumin and blood
+    water followed
+  importance: 2
+  protocol:
+    patient: healthy man, about 31 y
+    intervention: acetated Ringer's 25 mL/kg IV over 30 min
+  observations:
+  - variable: new:expanded_fluid_space_l
+    t_min: null
+    value: 5.9
+    band:
+    - 4.3
+    - 7.5
+    units: L
+  - variable: new:elimination_rate_constant_mlmin
+    t_min: null
+    value: 94
+    band:
+    - 10
+    - 178
+    units: mL/min
+  source:
+    citation: Svensen C, Hahn RG. Volume kinetics of Ringer solution, dextran 70, and hypertonic saline in male
+      volunteers. Anesthesiology 1997;87:204-12
+    url: https://pubmed.ncbi.nlm.nih.gov/9286883/
+    evidence: Blood-water dilution gave an expanded space of 5.9 L (SEM 0.8) and kr 94 mL/min (SEM 42) for Ringer's.
+    confidence: high
+  notes: Means with SEM as stated; bands = mean +/- 2 SEM (V 4.3-7.5 L; kr 10-178 mL/min). SEM-based bands are narrower
+    than an SD band would be for individuals. Hb dilution gave similar results; albumin indicated a larger space.
+  verification:
+    verdict: ok
+    finding: Abstract confirms 8 men aged 25-36 y, 25 mL/kg Ringer acetate over 30 min, V 5.9 L (+/-0.8 SEM), kr
+      94 (+/-42 SEM) mL/min by blood water; Hb gave similar dilution, albumin a larger space. Bands mean +/- 2 SEM
+      (4.3-7.5; 10-178) are arithmetically right and the narrowness caveat is declared.
+    checked_url: https://pubmed.ncbi.nlm.nih.gov/9286883/ (abstract via PubMed record)
+    date: '2026-12-10'
+    by: independent verifier agent
+- id: fluidk.crystalloid.halflife_by_sex
+  layer: renal_fluid
+  kind: population
+  description: Elimination half-life of Ringer's acetate in female vs male volunteers
+  population: 'healthy volunteers: 44 infusions in women and 67 in men (retrospective pooled analysis of 7 experiment
+    series), Ringer''s acetate, mostly 25 mL/kg over 30 min'
+  importance: 2
+  variable: new:crystalloid_elimination_halflife_min
+  expected:
+    value: 38
+    band:
+    - 33
+    - 42
+    units: min (male subjects; elimination half-life from population kinetic model)
+  source:
+    citation: 'Hahn RG. The elimination half-life of crystalloid fluid is shorter in female than in male volunteers:
+      a retrospective population kinetic analysis. Biol Sex Differ 2016;7:54'
+    url: https://pmc.ncbi.nlm.nih.gov/articles/PMC5055668/
+    evidence: Elimination half-life was 24 min (95% CI 21-27) in women and 38 min (33-42) in men.
+    confidence: high
+  notes: 'Population kinetic model (irreversible elimination half-life). Bands are 95% CIs of population means,
+    not individual ranges. Women: 24 min (CI 21-27); add as a separate target if a female simulated subject is needed.
+    Hahn and Lyons 2016 review quotes pooled medians of 55 (men) vs 27 (women) min from per-study medians, a different
+    estimator.'
+  verification:
+    verdict: fix
+    finding: 'Hahn 2016 confirmed: seven series, 44 infusions in women, 67 in men, half-life 24 min (95% CI 21-27)
+      women and 38 min (33-42) men, a model-based irreversible-elimination half-life. Problems are in presentation:
+      the units string carries the women''s value, and the notes say ''two observations written here use separate
+      variable names'' but only one variable/value is present. The sentence ''mostly 25 mL/kg over 30 min'' is from
+      the Hahn and Lyons review, not this paper. Citation lacks volume/page (Biol Sex Differ 2016;7:54). Note the
+      review reports pooled median half-lives of 55 (men) and 27 (women) min from a different (urine-based) method,
+      so the two numbers are not interchangeable.'
+    checked_url: https://pmc.ncbi.nlm.nih.gov/articles/PMC5055668/
+    date: '2026-12-10'
+    by: independent verifier agent
+- id: fluidk.crystalloid.halflife_by_fluid
+  layer: renal_fluid
+  kind: response
+  description: Elimination half-life of isotonic saline versus acetated and lactated Ringer's in healthy men
+  population: 10 healthy men, 25 mL/kg over 30 min of each fluid (crossover, Drobin and Hahn 2002 data as summarised
+    in a 2016 review)
+  importance: 2
+  protocol:
+    patient: healthy man
+    intervention: 25 mL/kg of 0.9% saline, acetated Ringer's or lactated Ringer's over 30 min
+  observations:
+  - variable: new:elimination_halflife_min_saline
+    t_min: null
+    value: 110
+    band:
+    - 66
+    - 154
+    units: min
+  - variable: new:elimination_halflife_min_acetated_ringer
+    t_min: null
+    value: 56
+    band:
+    - 34
+    - 78
+    units: min
+  - variable: new:elimination_halflife_min_lactated_ringer
+    t_min: null
+    value: 50
+    band:
+    - 30
+    - 70
+    units: min
+  source:
+    citation: 'Hahn RG, Lyons G. The half-life of infusion fluids: an educational review. Eur J Anaesthesiol 2016;33:475-482
+      (text, citing Drobin and Hahn, Anesthesiology 2002;96:1371)'
+    url: https://pmc.ncbi.nlm.nih.gov/articles/PMC4890831/
+    evidence: In 10 male volunteers the median half-life was 110 min for isotonic saline, 56 for acetated and 50
+      for lactated Ringer's (text of the review).
+    confidence: medium
+  notes: Secondary source (review quoting the primary study, reference 7 = Drobin and Hahn 2002); the primary abstract
+    gives efficiency ratios only. Medians only; band is a +/-40% judgement. Saline eliminated about 2x slower than
+    Ringer's (review attributes this to chloride-induced renal vasoconstriction). The 56 min acetated-Ringer's median
+    is not comparable with the model-based 38 min male half-life in Hahn 2016.
+  verification:
+    verdict: fix
+    finding: 'The review text confirms: in 10 male volunteers the median half-life was 110, 56 and 50 min for isotonic
+      saline, acetated and lactated Ringer''s, citing reference 7 = Drobin and Hahn, Anesthesiology 2002;96:1371.
+      These numbers appear in the text, not Table 1. The journal pages in the draft citation are wrong: the review
+      is Eur J Anaesthesiol 2016;33(7):475-482 (the draft has 488-94). The 56 min for acetated Ringer''s in this
+      cohort is longer than the 38 min men value in Hahn 2016 (different method); a +/-40% band is a declared judgement.'
+    checked_url: https://pmc.ncbi.nlm.nih.gov/articles/PMC4890831/
+    date: '2026-12-10'
+    by: independent verifier agent
+- id: fluidk.crystalloid.compartment_recruitment
+  layer: renal_fluid
+  kind: relationship
+  description: 'Volume-dependent recruitment of interstitial fluid spaces by infused Ringer''s: the slow ''third
+    space'' opens after 700-800 mL'
+  population: 326 infusion experiments mainly in conscious healthy volunteers (plus a few anaesthetised patients),
+    Ringer's 250-2700 mL over 15-30 min; population kinetics from Hb and urine
+  importance: 2
+  variable: new:fast_interstitial_expansion_threshold_for_third_space_ml
+  expected:
+    value: 750
+    band:
+    - 700
+    - 800
+    units: mL
+  source:
+    citation: Hahn RG. Sequential recruitment of body fluid spaces for increasing volumes of crystalloid fluid.
+      Front Physiol 2024;15:1439035
+    url: https://pmc.ncbi.nlm.nih.gov/articles/PMC11387178/
+    evidence: 250-500 mL stays in plasma, 500-1000 mL enters fast interstitium; the remote space fills once fast-space
+      expansion hits 700-800 mL (11-13%).
+    confidence: medium
+  notes: 'Model-derived: 700-800 mL is the expansion of the fast-exchange space (Vt1) at which the fitted slow space
+    (Vt2) starts to fill (11-13% volume increase). Central space 3.46 L (N=37, 250-500 mL group). Plasma half-life
+    25x longer after 2000-2700 mL than after 250-500 mL (14 h vs 30 min); 31 min half-life for ''extended'' 51-min
+    infusions vs about 290 min for 30-min infusions of similar volume (exploratory, data not shown). Vt2 filling
+    is negligible at end of infusion and builds over later hours. Larger expansion needed after haemorrhage and
+    during anaesthesia. Single-author model interpretation; use as a soft qualitative check.'
+  verification:
+    verdict: fix
+    finding: 'Hahn 2024 (Front Physiol 15:1439035) confirmed: 326 experiments from 13 studies, 250-500 mL fills
+      plasma only, 500-1000 mL also the fast interstitial space, the remote space opens at 700-800 mL expansion
+      of the fast space (11-13%), plasma half-life 25x longer (14 h vs 30 min), central space 3.46 L (N=37), extended
+      51 min infusions of 1321 mL showed no Vt2 filling, 31 vs 290 min half-lives (the 290 min is ''data not shown'').
+      But the threshold is a structural property of a fitted three-volume kinetic model, a single author''s interpretation
+      (gel phase hypothesis), not a measured quantity, so ''high'' confidence overstates it.'
+    checked_url: https://pmc.ncbi.nlm.nih.gov/articles/PMC11387178/
+    date: '2026-12-10'
+    by: independent verifier agent
+- id: fluidk.hypovolemia.ringer_elimination_vs_deficit
+  layer: renal_fluid
+  kind: response
+  description: Crystalloid elimination rate constant falls with the size of the preceding blood loss
+  population: 10 healthy men aged 23-33 y (mean 28); 25 mL/kg acetated Ringer's after 0, 450 and 900 mL blood withdrawal;
+    Hb and albumin followed
+  importance: 3
+  protocol:
+    patient: healthy man 28 y
+    intervention: withdrawal of 0, 450 or 900 mL blood then Ringer's acetate 25 mL/kg
+  observations:
+  - variable: new:elimination_rate_constant_mlmin_normovolemic
+    t_min: null
+    value: 133
+    band:
+    - 89
+    - 177
+    units: mL/min
+  - variable: new:elimination_rate_constant_mlmin_after_450ml
+    t_min: null
+    value: 100
+    band:
+    - 22
+    - 178
+    units: mL/min
+  - variable: new:elimination_rate_constant_mlmin_after_900ml
+    t_min: null
+    value: 34
+    band:
+    - 20
+    - 48
+    units: mL/min
+  source:
+    citation: Drobin D, Hahn RG. Volume kinetics of Ringer's solution in hypovolemic volunteers. Anesthesiology
+      1999;90:81-91
+    url: https://pubmed.ncbi.nlm.nih.gov/9915316/
+    evidence: The elimination constant was 133, 100 and 34 mL/min at 0, 450 and 900 mL blood withdrawn; systolic
+      and diastolic BP fell about 10 mmHg.
+    confidence: high
+  notes: 'kr values with SEM: 133 (22), 100 (39), 34 (7) mL/min; bands = mean +/- 2 SEM (SEM-based, so narrow).
+    Expanded space 10.7 L (+/-0.9 SEM) by Hb. Hypovolaemia roughly 4-fold slower elimination at 900 mL.'
+  verification:
+    verdict: ok
+    finding: Abstract confirms 10 men 23-33 y (mean 28), 25 mL/kg Ringer acetate at 0/450/900 mL withdrawal, kr
+      133 (22 SEM), 100 (39), 34 (7) mL/min, expanded space 10.7 L (+/-0.9 SEM), BP down about 10 mmHg. Bands mean
+      +/- 2 SEM are arithmetically right (89-177; 22-178; 20-48).
+    checked_url: https://pubmed.ncbi.nlm.nih.gov/9915316/ (abstract via PubMed record)
+    date: '2026-12-10'
+    by: independent verifier agent
+- id: fluidk.colloid.albumin20_volunteers
+  layer: renal_fluid
+  kind: response
+  description: Plasma volume expansion by 20% albumin 3 mL/kg over 30 min, over 6 h
+  population: 12 healthy volunteers (crossover), baseline plasma volume 2.9 +/- 0.5 L (anthropometric), albumin
+    40.1 +/- 2.6 g/L, COP 25.1 +/- 1.1 mmHg; 219 +/- 33 mL of 20% albumin over 30 min
+  importance: 3
+  protocol:
+    patient: healthy adult volunteer
+    intervention: 20% albumin 3 mL/kg IV from t=0 to 30 min
+  observations:
+  - variable: new:plasma_volume_expansion_pct
+    t_min: 40
+    value: 16.0
+    band:
+    - 3.2
+    - 28.8
+    units: '%'
+  - variable: new:plasma_volume_expansion_ml
+    t_min: 60
+    value: 360
+    band:
+    - 240
+    - 478
+    units: mL
+  - variable: new:plasma_volume_expansion_ml
+    t_min: 360
+    value: 115
+    band:
+    - 50
+    - 258
+    units: mL
+  - variable: urine_output_ml_cumulative
+    t_min: 360
+    value: 547
+    band:
+    - 316
+    - 780
+    units: mL
+  - variable: new:albumin_capillary_leak_fraction_pct
+    t_min: 360
+    value: 42
+    band:
+    - 12
+    - 72
+    units: '% of infused albumin'
+  - variable: new:plasma_volume_expansion_halflife_h
+    t_min: null
+    value: 5.0
+    band:
+    - 1.0
+    - 10.6
+    units: h
+  source:
+    citation: 'Zdolsek M, Hahn RG. Kinetics of 5% and 20% albumin: a controlled crossover trial in volunteers. Acta
+      Anaesthesiol Scand 2022;66:847-858 (Results, Table 1)'
+    url: https://pmc.ncbi.nlm.nih.gov/articles/PMC9541965/
+    evidence: 20% albumin expanded plasma volume by 16% at most, twice the infused volume; half-life of the expansion
+      about 5 h.
+    confidence: high
+  notes: 'Max expansion 16.0 +/- 6.4% (SD) at 10 min after infusion end (t_min 40) = 200 +/- 66% of infused volume.
+    Table 1 medians (IQR): 360 (240-478) mL at 1 h, 115 (50-258) mL at 6 h (times from start of infusion); half-life
+    of expansion 5.0 +/- 2.8 h (mean - 2 SD is below zero, so the lower bound is set at 1 h by judgement); albumin
+    half-life 9.5 +/- 3.3 h; cumulative urine 6 h 547 (316-780) mL in Table 1 (548 in text), 2.8 +/- 1.6 x the infused
+    volume; capillary albumin leakage 42 +/- 15% of infused albumin at 6 h. Bands: max% = mean +/- 2 SD; mL and
+    urine = IQR. Abstract also says 16.0%.'
+  verification:
+    verdict: fix
+    finding: 'Zdolsek and Hahn 2022 (Acta Anaesthesiol Scand 66:847-858) confirmed: 12 volunteers, 219 +/- 33 mL
+      20% albumin over 30 min, plasma volume 2.9 +/- 0.5 L, maximum expansion 16.0 +/- 6.4% at 10 min after infusion
+      end, Table 1 medians (360 at 1 h, 115 at 6 h), half-life 5.0 +/- 2.8 h, leak 42 +/- 15% at 6 h. Minor issues:
+      the half-life band lower bound is 0 h (mean - 2 SD), which is not physical; cumulative urine is 548 mL in
+      the text but 547 in Table 1; the text also gives urine as 2.8 +/- 1.6 times the infused volume.'
+    checked_url: https://pmc.ncbi.nlm.nih.gov/articles/PMC9541965/
+    date: '2026-12-10'
+    by: independent verifier agent
+- id: fluidk.colloid.albumin5_volunteers
+  layer: renal_fluid
+  kind: response
+  description: Plasma volume expansion by 5% albumin 12 mL/kg over 30 min, over 6 h
+  population: same 12 healthy volunteers as the 20% arm (equal albumin mass); 877 +/- 132 mL of 5% albumin over
+    30 min
+  importance: 3
+  protocol:
+    patient: healthy adult volunteer
+    intervention: 5% albumin 12 mL/kg IV from t=0 to 30 min
+  observations:
+  - variable: new:plasma_volume_expansion_pct
+    t_min: 30
+    value: 19.4
+    band:
+    - 9.0
+    - 29.8
+    units: '%'
+  - variable: new:plasma_volume_expansion_ml
+    t_min: 60
+    value: 515
+    band:
+    - 313
+    - 588
+    units: mL
+  - variable: new:plasma_volume_expansion_ml
+    t_min: 360
+    value: 185
+    band:
+    - 68
+    - 375
+    units: mL
+  - variable: urine_output_ml_cumulative
+    t_min: 360
+    value: 687
+    band:
+    - 626
+    - 1080
+    units: mL
+  - variable: new:albumin_capillary_leak_fraction_pct
+    t_min: 360
+    value: 47
+    band:
+    - 25
+    - 69
+    units: '% of infused albumin'
+  - variable: new:plasma_volume_expansion_halflife_h
+    t_min: null
+    value: 6.5
+    band:
+    - 1.0
+    - 14.7
+    units: h
+  source:
+    citation: 'Zdolsek M, Hahn RG. Kinetics of 5% and 20% albumin: a controlled crossover trial in volunteers. Acta
+      Anaesthesiol Scand 2022;66:847-858 (Results, Table 1)'
+    url: https://pmc.ncbi.nlm.nih.gov/articles/PMC9541965/
+    evidence: 5% albumin expanded plasma by 19% at most, only about two thirds of the infused volume; one third
+      left the plasma quickly.
+    confidence: high
+  notes: 'Maximum 19.4 +/- 5.2% at end of infusion (t_min 30) in the Results text; the abstract prints 19.0%: source
+    inconsistency, 19.4 used (both lie inside the band). Equals 66 +/- 12% of infused volume. Table 1 medians (IQR):
+    515 (313-588) mL at 1 h, 185 (68-375) mL at 6 h; half-life of expansion 6.5 +/- 4.1 h (lower bound set at 1
+    h by judgement since mean - 2 SD is below zero); urine at 6 h 687 (626-1080) mL; albumin leakage 47 +/- 11%
+    at 6 h. Early leakage is attributed to the infusate COP (19.1 mmHg) being below plasma COP (24.5). Bands: max%
+    = mean +/- 2 SD; mL and urine = IQR.'
+  verification:
+    verdict: fix
+    finding: 'Confirmed: 877 +/- 132 mL of 5% albumin, max expansion 19.4 +/- 5.2% at end of infusion in Results
+      (abstract prints 19.0%, so the 19.0 vs 19.4 inconsistency is real and the draft handles it correctly), 66
+      +/- 12% of infused volume, Table 1 medians 515 and 185 mL, half-life 6.5 +/- 4.1 h, urine 687 (626-1080) mL,
+      leak 47 +/- 11%, infusate COP 19.1 vs plasma 24.5 mmHg. Same non-physical lower band bound (0 h) on the half-life
+      as the 20% target.'
+    checked_url: https://pmc.ncbi.nlm.nih.gov/articles/PMC9541965/
+    date: '2026-12-10'
+    by: independent verifier agent
+- id: fluidk.colloid.albumin20_second_cohort
+  layer: renal_fluid
+  kind: response
+  description: '20% albumin in a second volunteer cohort: expansion about twice the infused volume, urine 2.5x infused
+    volume, albumin leak 2.5%/h'
+  population: 15 healthy volunteers (control arm of a burn-patient study), 20% albumin 3 mL/kg over 30 min, blood
+    and urine for 5 h
+  importance: 2
+  protocol:
+    patient: healthy volunteer
+    intervention: 20% albumin 3 mL/kg IV over 30 min at t=0
+  observations:
+  - variable: new:albumin_capillary_leak_pct_per_h
+    t_min: null
+    value: 2.5
+    band:
+    - 0.1
+    - 4.9
+    units: '%/h of intravascular albumin'
+  - variable: new:plasma_volume_expansion_halflife_h
+    t_min: null
+    value: 6.9
+    band:
+    - 3.4
+    - 8.5
+    units: h
+  - variable: new:urine_to_infused_volume_ratio
+    t_min: 300
+    value: 2.5
+    band:
+    - 1.5
+    - 3.5
+    units: ratio (5 h urine / infused volume)
+  source:
+    citation: Zdolsek M, Hahn RG, Sjoberg F, Zdolsek J. Plasma volume expansion and capillary leakage of 20% albumin
+      in burned patients and volunteers. Crit Care 2020;24:191
+    url: https://pubmed.ncbi.nlm.nih.gov/32366324/
+    evidence: In volunteers, 20% albumin expanded plasma by almost 15%, about twice the infused volume; leak 2.5%
+      of intravascular albumin per hour.
+    confidence: high
+  notes: 'Volunteers: albumin leakage 3.7 +/- 1.6 g/h = 2.5 +/- 1.2 %/h of the intravascular pool; half-life of
+    expansion 6.9 (3.4-8.5) h (median, IQR); urinary excretion 2.5 x the infused volume (no spread given in the
+    abstract; band 1.5-3.5 is a judgement; the 2022 crossover cohort gave 2.8 +/- 1.6 at 6 h). Burn-patient arm
+    gave similar values (not used). Bands: leak = mean +/- 2 SD; half-life = IQR. ''Almost 15%'' expansion is abstract
+    wording with no SD.'
+  verification:
+    verdict: fix
+    finding: Abstract confirms 15 healthy volunteers, 20% albumin 3 mL/kg over 30 min, 5 h sampling, expansion almost
+      15% (twice infused volume), urinary excretion exceeded the infused volume by a factor of 2.5, leak 3.7 +/-
+      1.6 g/h = 2.5 +/- 1.2 %/h, half-life of expansion 6.9 (3.4-8.5) h. The leak band (0.1-4.9) and half-life IQR
+      are correct. The 1.5-3.5 band on the urine ratio is an undeclared judgement, and 'almost 15%' has no SD in
+      the abstract.
+    checked_url: https://pubmed.ncbi.nlm.nih.gov/32366324/ (abstract via PubMed record)
+    date: '2026-12-10'
+    by: independent verifier agent
+- id: fluidk.colloid.hypertonic_saline_volume_space
+  layer: renal_fluid
+  kind: response
+  description: Fluid space expanded by 3 mL/kg 7.5% NaCl, and by dextran, compared with Ringer's
+  population: 8 healthy men aged 25-36 y; 25 mL/kg Ringer's acetate, 5 mL/kg 6% dextran 70 in 0.9% NaCl, or 3 mL/kg
+    7.5% NaCl, each over 30 min
+  importance: 2
+  protocol:
+    patient: healthy man about 31 y
+    intervention: 7.5% NaCl 3 mL/kg over 30 min at t=0 (observation 2 is from a separate 5 mL/kg 6% dextran 70 infusion
+      in the same men)
+  observations:
+  - variable: new:expanded_fluid_space_l_hypertonic_saline
+    t_min: null
+    value: 1.2
+    band:
+    - 1.0
+    - 1.4
+    units: L
+  - variable: new:expanded_fluid_space_l_dextran70
+    t_min: null
+    value: 2.6
+    band:
+    - 2.0
+    - 3.2
+    units: L
+  - variable: new:elimination_rate_constant_mlmin_hypertonic_saline
+    t_min: null
+    value: 30
+    band:
+    - 22
+    - 38
+    units: mL/min
+  source:
+    citation: Svensen C, Hahn RG. Volume kinetics of Ringer solution, dextran 70, and hypertonic saline in male
+      volunteers. Anesthesiology 1997;87:204-12
+    url: https://pubmed.ncbi.nlm.nih.gov/9286883/
+    evidence: 'Expanded space by blood water: 5.9 L Ringer''s, 2.6 L dextran, 1.2 L hypertonic saline; kr 94, 12,
+      30 mL/min.'
+    confidence: high
+  notes: 'Means (SEM): V 5.9 (0.8), 2.6 (0.3), 1.2 (0.1) L; kr 94 (42), 12 (6), 30 (4) mL/min. Bands = mean +/-
+    2 SEM. The hypertonic space of 1.2 L for 3 mL/kg (about 230 mL if body weight is about 77 kg; weight not in
+    the abstract) reflects osmotic water drawn mostly from cells and interstitium.'
+  verification:
+    verdict: fix
+    finding: 'Abstract confirms V 5.9, 2.6, 1.2 L and kr 94, 12, 30 mL/min (SEM 0.8/0.3/0.1 and 42/6/4) for Ringer,
+      dextran 70, hypertonic saline in 8 men; bands mean +/- 2 SEM (hypertonic 1.0-1.4 L; dextran 2.0-3.2 L; kr
+      22-38) are right. Problems: the protocol lists only the 7.5% NaCl infusion but one observation is for dextran,
+      and the ''about 230 mL'' conversion (3 mL/kg) uses a body weight the abstract does not give.'
+    checked_url: https://pubmed.ncbi.nlm.nih.gov/9286883/ (abstract via PubMed record)
+    date: '2026-12-10'
+    by: independent verifier agent
+- id: fluidk.colloid.plasma_dilution_efficiency
+  layer: renal_fluid
+  kind: relationship
+  description: Plasma-dilution efficiency (area under the dilution curve per infused volume) of 5 mL/kg 7.5% saline
+    relative to 0.9% saline (= 1) in healthy men
+  population: '10 healthy men, constant infusion over 30 min: 25 mL/kg 0.9% saline, lactated or acetated Ringer''s;
+    5 mL/kg 7.5% saline; 3 mL/kg 7.5% saline in 6% dextran; Hb over 240 min'
+  importance: 2
+  variable: new:plasma_dilution_efficiency_vs_saline_hypertonic_nacl
+  expected:
+    value: 3.97
+    band:
+    - 3.0
+    - 5.0
+    units: ratio (0.9% saline = 1)
+  source:
+    citation: Drobin D, Hahn RG. Kinetics of isotonic and hypertonic plasma volume expanders. Anesthesiology 2002;96:1371-80
+    url: https://pubmed.ncbi.nlm.nih.gov/12170049/
+    evidence: 'Area under the dilution curve per infused volume, saline = 1: lactated Ringer''s 0.88, acetated 0.91,
+      hypertonic saline 3.97, hypertonic saline in dextran 7.22.'
+    confidence: high
+  notes: 'Efficiency = AUC of plasma dilution divided by infused volume, relative to 0.9% saline (''area approach'').
+    Other values in the same paper: lactated Ringer''s 0.88, acetated 0.91, hypertonic saline in 6% dextran 7.22;
+    target-dilution approach 0.94, 0.97, 4.44, 6.15. No spread in the abstract; +/-25% band is a judgement.'
+  verification:
+    verdict: fix
+    finding: Abstract confirms 10 healthy men, 30 min infusions, area-approach efficiencies relative to 0.9% saline
+      0.88 (lactated), 0.91 (acetated), 3.97 (hypertonic saline), 7.22 (hypertonic saline in dextran), and the target-dilution
+      comparison 0.94, 0.97, 4.44, 6.15. Value 3.97 is right. The description promises both 5 mL/kg 7.5% saline
+      and the dextran combination but the target carries only the hypertonic saline value.
+    checked_url: https://pubmed.ncbi.nlm.nih.gov/12170049/ (abstract via PubMed record)
+    date: '2026-12-10'
+    by: independent verifier agent
+- id: fluidk.albumin.ter_healthy_vervoort
+  layer: renal_fluid
+  kind: steady_state
+  description: Transcapillary escape rate of albumin in healthy adults (I-125 albumin disappearance curve)
+  population: 46 healthy adult controls (compared with 39 normo-albuminuric type 1 diabetic patients), 125I-albumin
+    plasma disappearance curve
+  importance: 3
+  variable: new:ter_albumin_pct_per_h
+  expected:
+    value: 4.39
+    band:
+    - 1.5
+    - 7.2
+    units: '%/h of intravascular albumin'
+  source:
+    citation: Vervoort G, Lutterman JA, Smits P, Berden JH, Wetzels JF. Transcapillary escape rate of albumin is
+      increased and related to haemodynamic changes in normo-albuminuric type 1 diabetic patients. J Hypertens 1999;17:1911-6
+    url: https://pubmed.ncbi.nlm.nih.gov/10703889/
+    evidence: TERalb was 4.39 +/- 0.21 %/h in 46 healthy controls versus 5.53 in type 1 diabetic patients.
+    confidence: medium
+  notes: '''+/-'' is not defined in the abstract; assumed SEM (SD would be 0.21 x sqrt(46) = 1.42; band = mean +/-
+    2 assumed SD = 1.5-7.2 %/h, a judgement). Method dependence: a healthy group using the 1-hour decline gave 7.4
+    +/- 1.7 %/h (Pedrinelli target). Levitt and Levitt 2016 review states normal TER about 5%/h (half-time 13 h).'
+  verification:
+    verdict: fix
+    finding: Abstract confirms TERalb 4.39 +/- 0.21 %/h in 46 healthy controls vs 5.53 +/- 0.40 in 39 normo-albuminuric
+      type 1 diabetic patients, from the 125I-albumin disappearance curve; the +/- is not defined. SEM is the plausible
+      reading (SD would be about 1.4 in controls; for patients 0.40 as an SD would make the group difference P=0.01
+      unlikely), so the derived band 1.5-7.2 rests on an assumption and should be said to. The abstract calls them
+      'healthy controls'; 'normotensive, matched' is not stated there.
+    checked_url: https://pubmed.ncbi.nlm.nih.gov/10703889/ (abstract via PubMed record)
+    date: '2026-12-10'
+    by: independent verifier agent
+- id: fluidk.albumin.ter_healthy_pedrinelli
+  layer: renal_fluid
+  kind: steady_state
+  description: Transcapillary escape rate of albumin in healthy men by the 1-hour decline of intravenous I-125 albumin
+  population: 11 healthy age- and sex-matched men (normotensive 121/76 mmHg), 125I-albumin 1 h decline rate
+  importance: 2
+  variable: new:ter_albumin_pct_per_h
+  expected:
+    value: 7.4
+    band:
+    - 4.0
+    - 10.8
+    units: '%/h'
+  source:
+    citation: Pedrinelli R, Penno G, Dell'Omo G, et al. Transvascular and urinary leakage of albumin in atherosclerotic
+      and hypertensive men. Hypertension 1998;32:318-23
+    url: https://pubmed.ncbi.nlm.nih.gov/9719061/
+    evidence: Control men had a TERalb of 7.4 +/- 1.7 %/h versus 10.7 +/- 3.2 in patients with atherosclerosis.
+    confidence: high
+  notes: +/- not defined in the abstract; read as SD (band = mean +/- 2 SD = 4.0-10.8). Controls were normal men
+    matched to the patients. The 1-hour decline method gives higher values than the whole-curve estimate in Vervoort
+    (4.39 %/h); the 4.4-7.4 %/h spread across healthy groups is a method/cohort difference, use both as the plausible
+    range.
+  verification:
+    verdict: fix
+    finding: Abstract confirms 11 normal age- and sex-matched controls (121/76 mmHg) with TERalb (the 1-hour decline
+      of IV 125I-albumin) 7.4 +/- 1.7 %/h vs 10.7 +/- 3.2 in atherosclerotic patients; the +/- is not defined (SD
+      plausible). Numbers fine; the notes contain a speculative mechanism ('1-h decline overestimates early losses?')
+      that no source supports.
+    checked_url: https://pubmed.ncbi.nlm.nih.gov/9719061/ (abstract via PubMed record)
+    date: '2026-12-10'
+    by: independent verifier agent
+- id: fluidk.albumin.total_pool_and_plasma_share
+  layer: renal_fluid
+  kind: steady_state
+  description: Total body albumin mass and the share that is intravascular in healthy adults
+  population: healthy adults (review of radio-iodinated and stable-isotope albumin studies), typical 70 kg
+  importance: 3
+  variable: new:total_body_albumin_g
+  expected:
+    value: 280
+    band:
+    - 260
+    - 350
+    units: g
+  source:
+    citation: 'Levitt DG, Levitt MD. Human serum albumin homeostasis: a new look at the roles of synthesis, catabolism,
+      renal and gastrointestinal excretion, and the clinical value of serum albumin measurements. Int J Gen Med
+      2016;9:229-255'
+    url: https://pmc.ncbi.nlm.nih.gov/articles/PMC4956071/
+    evidence: Total body albumin is about 280 g, about 40% intravascular; interstitial albumin concentration is
+      60-70% of plasma.
+    confidence: medium
+  notes: Value 280 g from the text; band 260-350 g derived from Table 1 rows (plasma albumin mass 101-130 g divided
+    by plasma/total ratio 0.34-0.45 gives about 263-353 g). Review, not a primary measurement. Plasma share about
+    40% (Table 1 range 0.34-0.45); interstitial albumin concentration 60-70% of plasma. Normal TER about 5%/h (half-time
+    13 h); whole-body albumin half-time 17.3 d; synthesis about 150 mg/kg/day (10.5 g/day for 70 kg).
+  verification:
+    verdict: fix
+    finding: 'Levitt and Levitt 2016 (Int J Gen Med 9:229-255) confirmed: total body albumin about 280 g, about
+      40% intravascular, interstitial concentration 60-70% of plasma, synthesis about 150 mg/kg/day = 10.5 g/day,
+      total-body half-time 17.3 days, normal TER about 5%/h (half-time 13 h). My recomputation of the band from
+      Table 1 (plasma albumin mass / plasma-to-total ratio) gives 263-353 g, matching 260-350. One mislabel: 17.3
+      days is the whole-body albumin half-time, not a ''catabolic'' half-time. Description packs total mass and
+      plasma share into one target.'
+    checked_url: https://pmc.ncbi.nlm.nih.gov/articles/PMC4956071/
+    date: '2026-12-10'
+    by: independent verifier agent
+- id: fluidk.interstitial.cop_wick_subcutaneous
+  layer: renal_fluid
+  kind: steady_state
+  description: Colloid osmotic pressure of human subcutaneous interstitial fluid collected by the wick technique
+    (a method-specific value; sub-endothelial COP in Revised Starling theory is far lower)
+  population: 50 healthy adult volunteers (plasma COP measured), nylon wicks implanted subcutaneously 30-120 min,
+    wet wicks
+  importance: 2
+  variable: new:interstitial_cop_wick_mmhg
+  expected:
+    value: 21.0
+    band:
+    - 15
+    - 27
+    units: mmHg
+  source:
+    citation: Guthe HJ, Nedrebo T, Tenstad O, Wiig H, Berg A. Effect of topical anaesthetics on interstitial colloid
+      osmotic pressure in human subcutaneous tissue sampled by wick technique. PLoS One 2012;7:e31332
+    url: https://pmc.ncbi.nlm.nih.gov/articles/PMC3279369/
+    evidence: Mean interstitial COP was 21.0 mmHg without anaesthetic and 20.6 with EMLA; plasma COP averaged 27.6
+      +/- 1.8 mmHg.
+    confidence: medium
+  notes: '21.0 mmHg is the mean over implantation times (30-120 min) for saline-soaked wicks in the no-anaesthetic
+    arm (20 subjects); 20.6 with EMLA. Time dependence: 23.2 +/- 4.4 mmHg at 30 min falling to 19.6 +/- 2.9 at 75
+    min. Plasma COP in the same cohort 27.6 +/- 1.8 mmHg (range 23.8-31.8); ratio 0.76. Band 15-27 is a judgement
+    from these SDs. Three sources disagree on interstitial COP: wick about 21, Guyton textbook 8, Hahn 2026 model
+    fit 1.55 mmHg, with Hahn citing the Revised Starling principle (sub-glycocalyx fluid nearly protein-free). Do
+    not use this value as the Starling back-pressure.'
+  verification:
+    verdict: fix
+    finding: 'Guthe 2012 (PLoS One 7:e31332) confirmed: 50 healthy volunteers (36 men, 14 women, 36 y), plasma COP
+      27.6 +/- 1.8 mmHg, wet-wick interstitial COP mean 21.0 (no anaesthetic) vs 20.6 mmHg (EMLA), time-dependent
+      23.2 +/- 4.4 (30 min) falling to 19.6 +/- 2.9 (75 min). Numbers right, but the 21.0 is a mean across implantation
+      times in the 20-subject wet-wick subgroup, and it is a method-specific value that conflicts with Guyton (8
+      mmHg) and the Hahn 2026 fit (1.55) as the same canonical quantity. A target should carry the measurement method
+      so the simulator is not forced to match three incompatible values.'
+    checked_url: https://pmc.ncbi.nlm.nih.gov/articles/PMC3279369/
+    date: '2026-12-10'
+    by: independent verifier agent
+- id: fluidk.albumin.plasma_cop_volunteers
+  layer: renal_fluid
+  kind: steady_state
+  description: Plasma colloid osmotic pressure in healthy volunteers measured with a membrane osmometer
+  population: 12 healthy volunteers (crossover trial), plasma albumin 40.1 +/- 2.6 and 40.6 +/- 2.4 g/L
+  importance: 2
+  variable: plasma_oncotic_mmhg
+  expected:
+    value: 24.8
+    band:
+    - 22.1
+    - 27.3
+    units: mmHg
+  source:
+    citation: 'Zdolsek M, Hahn RG. Kinetics of 5% and 20% albumin: a controlled crossover trial in volunteers. Acta
+      Anaesthesiol Scand 2022;66:847-858 (Results, Table 1)'
+    url: https://pmc.ncbi.nlm.nih.gov/articles/PMC9541965/
+    evidence: Baseline plasma COP was 25.1 +/- 1.1 mmHg before 20% albumin and 24.5 +/- 1.2 mmHg before 5% albumin.
+    confidence: high
+  notes: Two baselines for the same 12 volunteers on different days; value 24.8 is the mean of the two (derived),
+    band = lowest mean - 2 SD (24.5 - 2.4 = 22.1) to highest mean + 2 SD (25.1 + 2.2 = 27.3). Guthe 2012 measured
+    27.6 +/- 1.8 mmHg in 50 adults (different osmometer). 20% albumin raised COP by 2.8 +/- 1.6 mmHg at the end
+    of the infusion, 5% by 0.8 +/- 1.0 mmHg.
+  verification:
+    verdict: fix
+    finding: 'Zdolsek and Hahn 2022 confirmed baseline plasma COP 25.1 +/- 1.1 mmHg (before 20% albumin) and 24.5
+      +/- 1.2 (before 5% albumin), albumin 40.1 +/- 2.6 and 40.6 +/- 2.4 g/L, rise 2.8 +/- 1.6 and 0.8 +/- 1.0 mmHg.
+      Arithmetic slip in the band: highest mean + 2 SD = 25.1 + 2.2 = 27.3, not 27.5.'
+    checked_url: https://pmc.ncbi.nlm.nih.gov/articles/PMC9541965/
+    date: '2026-12-10'
+    by: independent verifier agent
+- id: fluidk.starling.textbook_forces
+  layer: renal_fluid
+  kind: relationship
+  description: Textbook mean Starling forces across systemic capillaries leave a net outward pressure of 0.3 mmHg
+  population: typical adult, whole-body mean values (textbook, partly from animal data)
+  importance: 3
+  variable: new:net_filtration_pressure_mmhg
+  expected:
+    value: 0.3
+    band:
+    - 0.0
+    - 1.0
+    units: mmHg
+  source:
+    citation: Guyton AC, Hall JE. Textbook of Medical Physiology, 12th ed, Chapter 16 (The Microcirculation and
+      Lymphatic System), section on Starling forces
+    url: https://doctorlib.org/physiology/textbook-medical-physiology/16.html
+    evidence: 'Outward forces 28.3 mmHg (capillary 17.3, negative interstitial 3.0, interstitial COP 8.0) against
+      28.0 inward (plasma COP): net 0.3.'
+    confidence: medium
+  notes: 'Variable is the net filtration pressure 0.3 mmHg (28.3 - 28.0). Individual terms: Pc mean 17.3, interstitial
+    pressure -3.0, interstitial COP 8.0, plasma COP 28.0 mmHg. The textbook gives no band: [0, 1] is a judgement.
+    Textbook interstitial COP 8 mmHg is far below the wick value (about 21) and the ''Revised Starling'' view: sources
+    disagree. Whole-body filtration about 2 mL/min (kidneys excluded).'
+  verification:
+    verdict: ok
+    finding: 'Chapter 16 of Guyton and Hall (12th ed) confirmed: mean capillary pressure 17.3, negative interstitial
+      pressure 3.0, interstitial COP 8.0 (total outward 28.3) against plasma COP 28.0, net outward 0.3 mmHg; net
+      filtration of about 2 mL/min for the body excluding kidneys. Textbook, partly animal-derived, which the draft
+      says; confidence medium is right. The disagreement on interstitial COP is noted and handled by the separate
+      wick-method and Hahn-fit targets.'
+    checked_url: https://doctorlib.org/physiology/textbook-medical-physiology/16.html
+    date: '2026-12-10'
+    by: independent verifier agent
+- id: fluidk.lymph.textbook_flow
+  layer: renal_fluid
+  kind: steady_state
+  description: Lymph returned to the venous system through the thoracic and right lymphatic ducts in a resting adult
+    (net post-nodal flow, about equal to net transcapillary filtration); not the total lymph transport of renal.bodywater.lymph_flow
+  population: resting healthy adult human (textbook estimate)
+  importance: 3
+  variable: new:lymph_duct_return_mlh
+  expected:
+    value: 120
+    band:
+    - 83
+    - 125
+    units: mL/h
+  source:
+    citation: Guyton AC, Hall JE. Textbook of Medical Physiology, 12th ed, Chapter 16
+    url: https://doctorlib.org/physiology/textbook-medical-physiology/16.html
+    evidence: 'About 100 mL/h through the thoracic duct plus about 20 mL/h via other channels: roughly 120 mL/h,
+      2-3 L/day.'
+    confidence: medium
+  notes: '120 mL/h = 2.9 L/day; band 83-125 mL/h = 2-3 L/day (3000/24 = 125). DIFFERENT QUANTITY from renal.bodywater.lymph_flow
+    (8-12 L/day = lymph moved through the network, ~half re-entering at nodes): this one is post-nodal ductal return,
+    consistent with Guyton''s 2 mL/min net filtration. Other reviews quote about 4 L/day efferent flow (Renkin 1986
+    via a flows review); measured human thoracic duct output varies widely. The sources are not fully reconciled
+    (half of 8-12 L/day via great veins would be 4-6 L/day), so do not wire both targets to one simulator variable.'
+  verification:
+    verdict: fix
+    finding: 'Guyton ch.16 confirmed: about 100 mL/h thoracic duct plus about 20 mL/h other channels = about 120
+      mL/h or 2-3 L/day, and the total lymph quantity is about one tenth of filtered fluid, 2-3 L/day. This is lymph
+      RETURNED to the venous system (the net filtrate, about equal to the 2 mL/min net filtration), a different
+      quantity from the committed renal.bodywater.lymph_flow target (Breslin 2018, 8-12 L/day total lymph transport
+      through the network, half re-entering at nodes). A cross-check excerpt (Lymphatic System Flows review citing
+      Renkin 1986) states about 8 L/day of afferent lymph falls to about 4 L/day efferent after node reabsorption,
+      which supports reading 8-12 as pre-nodal transport and 2-4 as post-nodal ductal return. So the target is valid
+      only as a distinct, renamed variable; as drafted it reuses lymph_flow_mlh and would directly contradict the
+      committed 417 mL/h. Remaining caution: even half of 8-12 L/day returning via the great veins (4-6 L/day) exceeds
+      2-3 L/day, so the two sources are not fully reconciled; keep the band wide.'
+    checked_url: https://doctorlib.org/physiology/textbook-medical-physiology/16.html ; also PMC5922450 (Lymphatic
+      System Flows) search excerpt
+    date: '2026-12-10'
+    by: independent verifier agent
+- id: fluidk.cfc.forearm
+  layer: renal_fluid
+  kind: steady_state
+  description: Forearm capillary filtration coefficient by venous occlusion plethysmography in healthy adults
+  population: 22 healthy volunteers in two groups of 11, supine, forearm at heart level; mean +/- SD
+  importance: 2
+  variable: new:cfc_forearm_e3_ml_min_mmhg_100ml
+  expected:
+    value: 5.6
+    band:
+    - 2.7
+    - 8.1
+    units: x1e-3 mL/min/mmHg/100 mL
+  source:
+    citation: 'Mahy IR, Lewis DM, Tooke JE. Limb capillary filtration coefficient in human subjects: the importance
+      of the site of measurement. Physiol Meas 1998;19:339-43'
+    url: https://pubmed.ncbi.nlm.nih.gov/9735884/
+    evidence: Forearm Cfc was 6.1 +/- 1.0 (group A) and 5.1 +/- 1.2 (group B) x 10^-3 mL/min/mmHg/100 mL.
+    confidence: high
+  notes: 'Value 5.6 = mean of the two group means (derived). Band = union of mean +/- 2 SD of both groups (A 4.1-8.1;
+    B 2.7-7.5): 2.7-8.1. Units are x1e-3 mL/min/mmHg per 100 mL tissue (i.e. 0.0056). Textbook average tissue is
+    0.01 mL/min/mmHg/100 g.'
+  verification:
+    verdict: ok
+    finding: Abstract confirms 22 healthy volunteers (two groups of 11), supine, limb at heart level, forearm Cfc
+      6.1 +/- 1.0 (A) and 5.1 +/- 1.2 (B) x1e-3 mL/min/mmHg/100 mL (mean +/- SD), higher than calf. Pooled 5.6 and
+      union band 2.7-8.1 are right. The textbook 0.01 mL/min/mmHg/100 g is in Guyton ch.16.
+    checked_url: https://pubmed.ncbi.nlm.nih.gov/9735884/ (abstract via PubMed record)
+    date: '2026-12-10'
+    by: independent verifier agent
+- id: fluidk.cfc.calf
+  layer: renal_fluid
+  kind: steady_state
+  description: Calf capillary filtration coefficient by venous occlusion plethysmography in healthy adults
+  population: 22 healthy volunteers in two groups of 11, supine, calf at heart level; mean +/- SD
+  importance: 2
+  variable: new:cfc_calf_e3_ml_min_mmhg_100ml
+  expected:
+    value: 3.5
+    band:
+    - 1.0
+    - 5.9
+    units: x1e-3 mL/min/mmHg/100 mL
+  source:
+    citation: 'Mahy IR, Lewis DM, Tooke JE. Limb capillary filtration coefficient in human subjects: the importance
+      of the site of measurement. Physiol Meas 1998;19:339-43'
+    url: https://pubmed.ncbi.nlm.nih.gov/9735884/
+    evidence: Calf Cfc was 3.7 +/- 1.1 (group A) and 3.2 +/- 1.1 (group B) x 10^-3 mL/min/mmHg/100 mL, lower than
+      forearm.
+    confidence: high
+  notes: 'Value 3.5 = mean of the two group means (derived); band = union of mean +/- 2 SD (A 1.5-5.9; B 1.0-5.4):
+    1.0-5.9. Forearm was significantly higher than calf in both groups (p<0.01). Isovolumetric venous pressure was
+    similar at both sites.'
+  verification:
+    verdict: ok
+    finding: Abstract confirms calf Cfc 3.7 +/- 1.1 (A) and 3.2 +/- 1.1 (B), p<0.01 vs forearm in both groups; isovolumetric
+      venous pressure similar. Pooled 3.5 and union band 1.0-5.9 (A 1.5-5.9, B 1.0-5.4) are arithmetically right.
+    checked_url: https://pubmed.ncbi.nlm.nih.gov/9735884/ (abstract via PubMed record)
+    date: '2026-12-10'
+    by: independent verifier agent
+- id: fluidk.cfc.whole_body_textbook
+  layer: renal_fluid
+  kind: steady_state
+  description: Whole-body capillary filtration coefficient at rest (net filtration 2 mL/min for a 0.3 mmHg imbalance)
+  population: typical resting adult, whole body excluding kidneys (textbook)
+  importance: 3
+  variable: new:cfc_whole_body_ml_min_mmhg
+  expected:
+    value: 6.67
+    band:
+    - 3.3
+    - 10.0
+    units: mL/min/mmHg
+  source:
+    citation: Guyton AC, Hall JE. Textbook of Medical Physiology, 12th ed, Chapter 16, 'Filtration Coefficient'
+    url: https://doctorlib.org/physiology/textbook-medical-physiology/16.html
+    evidence: 'A 0.3 mmHg net imbalance gives 2 mL/min whole-body filtration: 6.67 mL/min per mmHg, the whole-body
+      Kf.'
+    confidence: medium
+  notes: 6.67 = 2 / 0.3 (textbook arithmetic on rounded numbers); band +/-50% (3.3-10.0) is a judgement. Average
+    tissue Kf about 0.01 mL/min/mmHg/100 g, varying more than 100-fold between tissues (low in brain and muscle,
+    high in gut, liver and glomerulus).
+  verification:
+    verdict: ok
+    finding: 'Guyton ch.16 ''Filtration Coefficient'' confirmed: 0.3 mmHg imbalance gives 2 mL/min net filtration
+      for the whole body, 6.67 mL/min/mmHg; average tissue 0.01 mL/min/mmHg/100 g, varying more than 100-fold. The
+      value is arithmetic on rounded textbook numbers (declared) and the +/-50% band is a declared judgement; it
+      is within an order of magnitude of a scale-up of the limb Cfc values.'
+    checked_url: https://doctorlib.org/physiology/textbook-medical-physiology/16.html
+    date: '2026-12-10'
+    by: independent verifier agent
+- id: fluidk.starling.hahn2026_estimates
+  layer: renal_fluid
+  kind: relationship
+  description: Albumin reflection coefficient estimated by volume kinetic fitting during crystalloid volume loading
+    (model-dependent)
+  population: adult volunteers and surgical patients, supine, 193 infusions; model-fitted estimates
+  importance: 2
+  variable: new:reflection_coefficient_albumin
+  expected:
+    value: 0.79
+    band:
+    - 0.6
+    - 0.95
+    units: unitless
+  source:
+    citation: Hahn RG. Estimating the Starling equation parameters in living humans by using volume kinetic analysis.
+      Pflugers Arch 2026;478(11):89. doi:10.1007/s00424-026-03219-3
+    url: https://pmc.ncbi.nlm.nih.gov/articles/PMC13658294/
+    evidence: 'Fitted: Pc 15.5 mmHg, Pi -2.2, interstitial COP 1.55, reflection coefficient 0.79 (Table 2, crystalloid
+      loading).'
+    confidence: low
+  notes: 'Table 2: Pc 15.5 (95% CI 12.9-18.3) mmHg; Pi -2.22 (-2.44 to -2.01); pi_i 1.55 (1.53-1.57); sigma 0.79
+    (0.72-0.86). Variable here is sigma only. Values come from a fit conditioned on the model; the fit CI is not
+    variability (between-subject CV of sigma 35.5%), so the band 0.6-0.95 is a judgement bounded above by 1. The
+    interstitial COP of 1.6 mmHg is far below wick values (about 21 mmHg) and textbook 8 mmHg; the paper says fixing
+    pi_i at the conventional value gave unrealistic estimates of the other parameters.'
+  verification:
+    verdict: fix
+    finding: 'Table 2 confirmed: Pc 15.5 (12.9-18.3) mmHg, Pi -2.22 (-2.44 to -2.01), pi_i 1.55 (1.53-1.57), sigma
+      0.79 (0.72-0.86), Kf 306. The target''s variable is sigma only while description and evidence speak of the
+      whole parameter set, and the draft band is the fit CI. Sigma is a latent parameter of the model (between-subject
+      CV 35.5% in the extended analysis), and the paper reports that fixing pi_i at the conventional 10-12 mmHg
+      gave unrealistic parameters, i.e. the estimates are internally tied. Usable only as a soft, model-dependent
+      hint.'
+    checked_url: https://pmc.ncbi.nlm.nih.gov/articles/PMC13658294/
+    date: '2026-12-10'
+    by: independent verifier agent
+- id: fluidk.lung.edema_onset_lap
+  layer: renal_fluid
+  kind: relationship
+  description: 'Left atrial pressure range over which fluid starts to accumulate in healthy lungs: interstitial
+    filtration rises from about 18 mmHg, alveolar oedema near capillary pressure approaching plasma COP (acute safety
+    factor about 16-21 mmHg)'
+  population: textbook prediction for healthy adult human lungs, scaled from dog experiments (plasma COP 25 mmHg
+    in the dogs vs 28 in humans); acute rise in left atrial pressure
+  importance: 3
+  variable: lap_mean_mmhg
+  expected:
+    value: null
+    band:
+    - 18
+    - 28
+    units: mmHg (threshold for acute pulmonary edema)
+  source:
+    citation: Guyton AC, Hall JE. Textbook of Medical Physiology, 12th ed, Chapter 38, 'Pulmonary Edema Safety Factor'
+      (data from Guyton and Lindsey 1959, dogs); Sovari AA, Cardiogenic pulmonary edema, Medscape (updated Oct 2025)
+    url: https://doctorlib.org/physiology/textbook-medical-physiology/38.html ; https://emedicine.medscape.com/article/157452-overview
+    evidence: Edema fluid begins to appear once left atrial pressure exceeds about 23 mmHg (capillary above 25);
+      acute safety factor about 21 mmHg.
+    confidence: medium
+  notes: 'Dog experiments: oedema fluid appeared when LAP exceeded 23 mmHg (capillary above 25) with plasma COP
+    25. Human scaling in the text: capillary pressure must rise from 7 to above 28 mmHg (COP 28), a safety factor
+    of 21; with capillary pressure 1-2 mmHg above LAP this is a LAP of about 26-27. Medscape: capillary pressure
+    8-12, COP 28 (factor 16-20); acute capillary pressure above 18 mmHg may raise filtration faster than lymph removal.
+    Band 18-28 is a judgement spanning these; no central value is asserted because the 23 mmHg figure is dog-derived.
+    Chronic elevation (mitral stenosis): pulmonary capillary pressures of 40-45 mmHg measured without lethal oedema
+    because lymphatics enlarge about 10-fold.'
+  verification:
+    verdict: fix
+    finding: 'Guyton ch.38 confirmed: in dogs (Guyton and Lindsey 1959) fluid began to accumulate once left atrial
+      pressure exceeded 23 mmHg (capillary above 25), plasma COP in those dogs was 25 mmHg; for humans with COP
+      28 and normal capillary pressure 7 the text predicts a threshold capillary pressure above 28 (safety factor
+      21), which is LAP of about 26-27 since capillary pressure runs 1-2 mmHg above LAP. So the value 23 is a dog
+      number matched to a dog COP of 25, not a human prediction. Medscape (Oct 2025) confirms capillary pressure
+      8-12, COP 28 and that an acute rise above 18 mmHg may increase filtration without matching lymph increase.
+      Also the notes'' ''LA pressure 40-45 mmHg'' in mitral stenosis is wrong: Guyton says pulmonary CAPILLARY pressures
+      of 40-45 mmHg were measured.'
+    checked_url: https://doctorlib.org/physiology/textbook-medical-physiology/38.html ; https://emedicine.medscape.com/article/157452-overview
+    date: '2026-12-10'
+    by: independent verifier agent
+- id: fluidk.lung.lymph_flow_baseline_and_chronic
+  layer: renal_fluid
+  kind: response
+  description: Pulmonary lymph removal rate normally and with chronically raised left atrial pressure
+  population: adult human lungs (clinical reference; source not human-specific)
+  importance: 2
+  protocol:
+    patient: adult, lungs
+    intervention: none (baseline) vs chronic left atrial pressure elevation
+  observations:
+  - variable: new:pulmonary_lymph_flow_mlh_baseline
+    t_min: null
+    value: null
+    band:
+    - 10
+    - 20
+    units: mL/h
+  - variable: new:pulmonary_lymph_flow_mlh_chronic_la_elevation
+    t_min: null
+    value: null
+    band:
+    - 100
+    - 250
+    units: mL/h
+  source:
+    citation: 'Sovari AA. Cardiogenic pulmonary edema: background, etiology, pathophysiology. Medscape Drugs and
+      Diseases (updated Oct 2025)'
+    url: https://emedicine.medscape.com/article/157452-overview
+    evidence: Pulmonary lymphatics remove roughly 10-20 mL/h; with chronically elevated left atrial pressure removal
+      can reach 200 mL/h.
+    confidence: low
+  notes: 'Secondary clinical reference (no primary data opened). Baseline 10-20 mL/h (value null, band as given).
+    Chronic elevation: the source says removal ''can be as high as'' 200 mL/h, i.e. an upper figure, so no central
+    value is given; band 100-250 is a judgement. Acute pressure rises do not raise lymph removal in proportion.
+    Whole-body lymph return is about 120 mL/h (Guyton), so lung baseline at 10-20 mL/h is a plausible share.'
+  verification:
+    verdict: fix
+    finding: 'Medscape (Sovari, updated Oct 2025) confirmed: pulmonary lymphatics remove roughly 10-20 mL/h, and
+      with chronically raised LA pressure removal can be as high as 200 mL/h; acute rises in capillary pressure
+      above 18 mmHg do not raise removal proportionally. It is a clinical encyclopedia sentence with no primary
+      citation and not stated as human-measured. The draft encodes ''as high as 200 mL/h'' as a central value (200)
+      with a 100-250 band; the source gives only a maximum.'
+    checked_url: https://emedicine.medscape.com/article/157452-overview
+    date: '2026-12-10'
+    by: independent verifier agent
+- id: fluidk.lung.afc_rate_hydrostatic
+  layer: renal_fluid
+  kind: population
+  description: Alveolar fluid clearance rate in the maximal-clearance subgroup of patients with severe hydrostatic
+    pulmonary oedema (75% of all patients had intact clearance >=3%/h)
+  population: 'PATIENTS: 65 mechanically ventilated adults with severe hydrostatic pulmonary oedema sampled within
+    4 h of intubation; the value 25 +/- 12 %/h is the mean of the subgroup with maximal clearance (>=14%/h, 38%
+    of patients)'
+  importance: 2
+  variable: new:alveolar_fluid_clearance_pct_per_h
+  expected:
+    value: 25
+    band:
+    - 14
+    - 49
+    units: '%/h'
+  source:
+    citation: Verghese GM, Ware LB, Matthay BA, Matthay MA. Alveolar epithelial fluid transport and the resolution
+      of clinically severe hydrostatic pulmonary edema. J Appl Physiol 1999;87:1301-12
+    url: https://pubmed.ncbi.nlm.nih.gov/10517756/
+    evidence: Maximal alveolar fluid clearance (14%/h or more) in 38% of patients, mean 25 +/- 12%/h; wedge pressure
+      did not predict it.
+    confidence: high
+  notes: Rate = % per hour of edema-fluid protein concentration change. 25 +/- 12 %/h applies to the 38% of patients
+    with maximal clearance (>=14%/h); 75% of all patients had intact clearance (>=3%/h). Band 14-49 = lower limit
+    of the subgroup definition to mean + 2 SD (+/- not defined; SD assumed). Patients, not healthy people. Wedge
+    pressure and LVEF did not correlate with clearance.
+  verification:
+    verdict: fix
+    finding: Abstract confirms 65 mechanically ventilated patients sampled within 4 h of intubation, 75% had intact
+      clearance (>=3%/h), maximal clearance (>=14%/h) in 38% with mean 25 +/- 12 %/h; wedge pressure and LVEF did
+      not correlate. The draft's expected value 25 describes only the 38% maximal-clearance subgroup (about 25 patients),
+      but the population field says all 65. These are patients, not healthy adults; the draft labels that. As a
+      Phase A healthy-lung target it is out of scope but acceptable as disease-layer evidence.
+    checked_url: https://pubmed.ncbi.nlm.nih.gov/10517756/ (abstract via PubMed record)
+    date: '2026-12-10'
+    by: independent verifier agent
+- id: fluidk.hd.refill_fraction_by_hour
+  layer: renal_fluid
+  kind: response
+  description: Hourly vascular refilling fraction (refill volume / ultrafiltration volume) during 7 h nocturnal
+    haemodialysis
+  population: 'DIALYSIS PATIENTS: 10 stable chronic HD patients, 7 h nocturnal sessions, specific UF rate 4.8 +/-
+    1.8 mL/kg/h'
+  importance: 3
+  protocol:
+    patient: chronic haemodialysis patient, stable
+    intervention: 7 h haemodialysis, ultrafiltration about 4.8 mL/kg/h from t=0
+  observations:
+  - variable: new:vascular_refill_fraction_pct
+    t_min: 60
+    value: 23
+    band:
+    - 8
+    - 38
+    units: '% of UF volume'
+  - variable: new:vascular_refill_fraction_pct
+    t_min: 120
+    value: 91.5
+    band:
+    - 76
+    - 100
+    units: '% of UF volume'
+  - variable: new:vascular_refill_fraction_pct
+    t_min: 180
+    value: 88.7
+    band:
+    - 74
+    - 100
+    units: '% of UF volume'
+  - variable: new:vascular_refill_fraction_pct
+    t_min: 240
+    value: 91.1
+    band:
+    - 76
+    - 100
+    units: '% of UF volume'
+  - variable: new:vascular_refill_fraction_pct
+    t_min: 300
+    value: 81.3
+    band:
+    - 66
+    - 96
+    units: '% of UF volume'
+  - variable: new:vascular_refill_fraction_pct
+    t_min: 360
+    value: 72.5
+    band:
+    - 58
+    - 88
+    units: '% of UF volume'
+  - variable: new:vascular_refill_fraction_pct
+    t_min: 420
+    value: 70.0
+    band:
+    - 55
+    - 85
+    units: '% of UF volume'
+  source:
+    citation: Kron S, Schneditz D, Leimbach T, Schneider J, Kron J. Dynamics of vascular refilling in extended nocturnal
+      hemodialysis. Hemodial Int 2022;26:540-547
+    url: https://pubmed.ncbi.nlm.nih.gov/35711103/
+    evidence: Refilling was only 23% of UF volume in hour 1, rose to about 90% in hours 2-4, then fell to 70% by
+      hour 7.
+    confidence: high
+  notes: 'Mean fractions: h1 23%, h2 91.5, h3 88.7, h4 91.1, h5 81.3, h6 72.5, h7 70.0. t_min = end of each hour
+    bin. No SD in abstract; +/-15 percentage point bands are a judgement. Refilling volume = absolute blood-volume
+    change plus UF volume removed (indicator dilution plus relative BV monitor). Patients with ESRD, not healthy.'
+  verification:
+    verdict: ok
+    finding: Abstract confirms 10 stable chronic HD patients, 7 h nocturnal sessions, specific UF 4.8 +/- 1.8 mL/kg/h,
+      hourly refill 23% (h1), 91.5, 88.7, 91.1 (h2-4), 81.3, 72.5, 70.0 (h5-7); method (indicator dilution then
+      relative blood volume monitor) is correctly described. Bands (+/-15 points) are declared judgements. Note
+      the 76-100 upper caps in some bands are an unstated cap at 100%.
+    checked_url: https://pubmed.ncbi.nlm.nih.gov/35711103/ (abstract via PubMed record)
+    date: '2026-12-10'
+    by: independent verifier agent
+- id: fluidk.hd.cumulative_refill_fraction
+  layer: renal_fluid
+  kind: steady_state
+  description: Cumulative vascular refilling fraction after 4 h and over a whole haemodialysis session
+  population: 'DIALYSIS PATIENTS: 10 stable chronic HD patients, 7 h nocturnal haemodialysis'
+  importance: 3
+  variable: new:cumulative_refill_fraction
+  expected:
+    value: 0.736
+    band:
+    - 0.59
+    - 0.89
+    units: fraction of UF volume
+  source:
+    citation: Kron S, Schneditz D, Leimbach T, Schneider J, Kron J. Dynamics of vascular refilling in extended nocturnal
+      hemodialysis. Hemodial Int 2022;26:540-547
+    url: https://pubmed.ncbi.nlm.nih.gov/35711103/
+    evidence: Cumulative refilling reached 73.6% of UF volume after 4 h and did not change further; similar to regular
+      haemodialysis.
+    confidence: high
+  notes: Value 0.736; the abstract states overall refilling about 74% and 'not different' from regular HD. No SD
+    given; +/-0.15 band is a judgement. A blood-volume to ECV ratio of 0.326 +/- 0.030 after UF is also reported.
+  verification:
+    verdict: ok
+    finding: Abstract confirms cumulative refilling 73.6% of UF volume after 4 h, unchanged thereafter, overall
+      about 74% and not different from regular HD; blood-volume to extracellular-volume ratio 0.306 +/- 0.029 before
+      and 0.326 +/- 0.030 after UF. Band +/-0.15 is a declared judgement.
+    checked_url: https://pubmed.ncbi.nlm.nih.gov/35711103/ (abstract via PubMed record)
+    date: '2026-12-10'
+    by: independent verifier agent
+- id: fluidk.hd.total_vs_relative_blood_volume
+  layer: renal_fluid
+  kind: response
+  description: Total blood volume vs relative (haematocrit) blood volume fall during haemodialysis with 2.45 L ultrafiltration
+  population: 'DIALYSIS PATIENTS: 7 chronic haemodialysis patients, UF 2450 +/- 770 mL, 125I/123I-albumin and 51Cr
+    red-cell tracers'
+  importance: 3
+  protocol:
+    patient: chronic HD patient
+    intervention: haemodialysis with about 2.45 L ultrafiltration
+  observations:
+  - variable: new:total_blood_volume_change_pct
+    t_min: null
+    value: -17.3
+    band:
+    - -26.1
+    - -8.5
+    units: '%'
+  - variable: new:relative_blood_volume_change_pct
+    t_min: null
+    value: -8.2
+    band:
+    - -15.6
+    - -0.8
+    units: '% (Hct-based)'
+  source:
+    citation: Dasselaar JJ, Lub-de Hooge MN, Pruim J, et al. Relative blood volume changes underestimate total blood
+      volume changes during hemodialysis. Clin J Am Soc Nephrol 2007;2:669-74
+    url: https://pubmed.ncbi.nlm.nih.gov/17699480/
+    evidence: Total blood volume fell 17.3% (5905 to 4877 mL) while the haematocrit-based relative blood volume
+      fell only 8.2%.
+    confidence: high
+  notes: 'End-of-session values (t_min null; session length not in abstract). Bands = mean +/- 2 SD (SD 4.4 and
+    3.7). My arithmetic: blood volume fell 1028 mL while 2450 mL was ultrafiltered, so about 1422 mL (58%) was refilled
+    (group-mean derivation, not in the paper). Haematocrit-based monitors therefore under-read true volume loss
+    (F-cell ratio rose 0.896 to 0.993).'
+  verification:
+    verdict: ok
+    finding: Abstract confirms 7 patients, UF 2450 +/- 770 mL, TBV 5905 +/- 824 -> 4877 +/- 722 mL (-17.3 +/- 4.4%),
+      RBV only -8.2 +/- 3.7%, F-cell ratio 0.896 -> 0.993. Bands mean +/- 2 SD are right (-26.1 to -8.5; -15.6 to
+      -0.8) and the derived 1028 mL fall / 1422 mL (58%) refill arithmetic is correct and labelled derived.
+    checked_url: https://pubmed.ncbi.nlm.nih.gov/17699480/ (abstract via PubMed record)
+    date: '2026-12-10'
+    by: independent verifier agent
+- id: fluidk.posture.standing_jacob1998
+  layer: renal_fluid
+  kind: response
+  description: 'Plasma volume fall on quiet standing in healthy adults: 13% in about 14 min, then stable'
+  population: 10 healthy adults after 3 days of stable Na and K intake, supine then standing 30 min; Evans blue
+    dye and haematocrit
+  importance: 3
+  protocol:
+    patient: healthy adult, supine rest
+    intervention: stand quietly at t=0 for 30 min
+  observations:
+  - variable: new:plasma_volume_change_ml
+    t_min: 14
+    value: -375
+    band:
+    - -490
+    - -260
+    units: mL
+  - variable: new:plasma_volume_change_pct
+    t_min: 14
+    value: -13
+    band:
+    - -17
+    - -9
+    units: '%'
+  source:
+    citation: Jacob G, Ertl AC, Shannon JR, Furlan R, Robertson RM, Robertson D. Effect of standing on neurohumoral
+      responses and plasma volume in healthy subjects. J Appl Physiol 1998;84:914-21
+    url: https://pubmed.ncbi.nlm.nih.gov/9480952/
+    evidence: Plasma volume fell 13% (375 +/- 35 mL) over about 14 min of standing, then remained relatively stable.
+    confidence: high
+  notes: 'Time to plateau about 14 min. 375 +/- 35 mL: ''+/-'' not defined (likely SEM; SD would be about 110 mL);
+    band 260-490 mL is a judgement of about +/-30%. Percent band 9-17% judgement. SBP fell and HR rose, peaking
+    at the PV nadir.'
+  verification:
+    verdict: ok
+    finding: Abstract confirms 10 healthy subjects after 3 days of stable Na and K intake, PV by Evans blue and
+      haematocrit, PV fell 13% (375 +/- 35 mL) over about 14 min then stayed relatively stable, with SBP down and
+      HR up at the nadir. The +/- is undefined; the draft's reading as SEM (SD about 110 mL) is sensible and the
+      +/-30% band is a declared judgement (about 1 SD if SEM). Standing duration of 30 min is supported by the abstract's
+      30 min of standing.
+    checked_url: https://pubmed.ncbi.nlm.nih.gov/9480952/ (abstract via PubMed record)
+    date: '2026-12-10'
+    by: independent verifier agent
+- id: fluidk.posture.standing_hagan1978
+  layer: renal_fluid
+  kind: response
+  description: Haemoconcentration and plasma volume loss on resuming the standing position after supine rest
+  population: 7 men (health status not stated in the abstract), supine 35 min then standing
+  importance: 2
+  protocol:
+    patient: healthy man, supine 35 min
+    intervention: stand at t=0
+  observations:
+  - variable: new:plasma_volume_change_pct
+    t_min: null
+    value: -16.2
+    band:
+    - -21
+    - -11
+    units: '%'
+  - variable: new:fluid_efflux_ml
+    t_min: null
+    value: 593
+    band:
+    - 415
+    - 770
+    units: mL
+  - variable: new:hct_relative_change_pct
+    t_min: null
+    value: 10.3
+    band:
+    - 7
+    - 13.5
+    units: '%'
+  - variable: new:plasma_protein_relative_change_pct
+    t_min: null
+    value: 20.8
+    band:
+    - 14.5
+    - 27
+    units: '%'
+  source:
+    citation: Hagan RD, Diaz FJ, Horvath SM. Plasma volume changes with movement to supine and standing positions.
+      J Appl Physiol Respir Environ Exerc Physiol 1978;45:414-7
+    url: https://pubmed.ncbi.nlm.nih.gov/701126/
+    evidence: Standing raised Hct 10.3%, Hb 10.8% and plasma protein 20.8%; a 593 mL fluid efflux cut plasma volume
+      16.2%, blood volume 9.5%.
+    confidence: high
+  notes: 'Time to plateau not in the abstract (only ''rapid and progressive''; full text not opened). Values as
+    in the abstract: relative increases in Hct +10.3%, Hb +10.8%, plasma protein +20.8%; efflux 593 mL; plasma volume
+    -16.2%; blood volume -9.5%. No SD, so +/-30% bands are judgements. Larger than Jacob 1998 (13%, 375 mL), whose
+    subjects were on controlled salt intake.'
+  verification:
+    verdict: fix
+    finding: Abstract confirms 7 male subjects, 35 min supine gave a 440 mL plasma volume expansion, then standing
+      raised Hct 10.3%, Hb 10.8%, plasma protein 20.8%, 593 mL fluid efflux reduced blood volume 9.5% and plasma
+      volume 16.2%. The citation lacks the title, and 'healthy' is not stated in the abstract.
+    checked_url: https://pubmed.ncbi.nlm.nih.gov/701126/ (abstract via PubMed record)
+    date: '2026-12-10'
+    by: independent verifier agent

@@ -1,0 +1,1430 @@
+# Verified targets merged from targets_draft/ecg_coronary_labs.yaml on 2026-12-10.
+# Do not edit numbers here to make the simulator pass (see CLAUDE.md rule 5).
+- id: rhythm_ecg.interval.pr_normal
+  layer: rhythm_ecg
+  kind: steady_state
+  description: Normal PR interval in an adult in sinus rhythm
+  population: adults, resting 12-lead ECG, sinus rhythm
+  importance: 3
+  variable: pr_ms
+  expected:
+    value: null
+    band:
+    - 100
+    - 200
+    units: ms
+  source:
+    citation: MSD Manual Professional Edition. Electrocardiography (ECG). Merck & Co., Inc.; online, accessed 2026-12-10
+    url: https://www.msdmanuals.com/professional/cardiovascular-disorders/cardiovascular-tests-and-procedures/electrocardiography-ecg
+    evidence: 'Intervals section: PR normally lasts 0.10-0.20 s; a longer PR defines first-degree AV block.'
+    confidence: high
+  notes: Converted seconds to ms (x1000).
+  verification:
+    verdict: ok
+    finding: Page text (re-read via scrape; one fetch redirected to the echocardiography page) says PR normally
+      0.10 to 0.20 s, prolongation defines first-degree AV block. Conversion to 100-200 ms correct. Note the lower
+      bound of 100 ms is looser than the usual 120 ms convention, but it is what the source states.
+    checked_url: https://www.msdmanuals.com/professional/cardiovascular-disorders/cardiovascular-tests-and-procedures/electrocardiography-ecg
+    date: '2026-12-10'
+    by: independent verifier agent
+- id: rhythm_ecg.interval.qrs_normal_men
+  layer: rhythm_ecg
+  kind: steady_state
+  description: QRS duration in healthy adult men
+  population: healthy men older than 18 y, resting 12-lead ECG
+  importance: 2
+  variable: qrs_ms
+  expected:
+    value: 95
+    band:
+    - 74
+    - 114
+    units: ms
+  source:
+    citation: 'Surawicz B, et al. AHA/ACCF/HRS recommendations for the standardization and interpretation of the
+      electrocardiogram: part III: intraventricular conduction disturbances. Circulation. 2009;119:e235-e240'
+    url: https://www.ahajournals.org/doi/10.1161/CIRCULATIONAHA.108.191095
+    evidence: 'QRS duration section: among 725 normal men over 18 years, QRS spanned 74-114 ms with a mean of 95
+      ms.'
+    confidence: high
+  notes: Band is the observed range of the normative sample, not mean +/- 2 SD. The committee regards QRS >110 ms
+    as abnormal in those older than 16 years; complete RBBB or LBBB needs QRS >=120 ms in adults; incomplete RBBB
+    is 110-120 ms.
+  verification:
+    verdict: ok
+    finding: Surawicz part III states 725 normal males over 18 y had QRS 74 to 114 ms, mean 95 ms; >110 ms abnormal
+      over 16 y. Value, band and notes match; citation and pages correct.
+    checked_url: https://www.ahajournals.org/doi/10.1161/CIRCULATIONAHA.108.191095
+    date: '2026-12-10'
+    by: independent verifier agent
+- id: rhythm_ecg.interval.qtc_normal_men
+  layer: rhythm_ecg
+  kind: steady_state
+  description: Heart-rate-corrected QT interval in healthy adult men
+  population: healthy adult men, sinus rhythm
+  importance: 3
+  variable: qtc_ms
+  expected:
+    value: null
+    band:
+    - 350
+    - 450
+    units: ms
+  source:
+    citation: MSD Manual Professional Edition. Electrocardiography (ECG). Merck & Co., Inc.; online, accessed 2026-12-10
+    url: https://www.msdmanuals.com/professional/cardiovascular-disorders/cardiovascular-tests-and-procedures/electrocardiography-ecg
+    evidence: 'Intervals section: normal adult QTc spans 350-450 ms for men and 360-460 ms for women.'
+    confidence: high
+  notes: Correction formula not stated by the source. AHA/ACCF/HRS 2009 part IV (Rautaharju) calls QTc longer than
+    450 ms in men prolonged and 390 ms or less short; Drew 2010 puts the healthy male 99th percentile near 470 ms.
+  verification:
+    verdict: ok
+    finding: 'MSD text: normal adult QTc 350-450 ms in men, 360-460 ms in women; formula is shown only as an image,
+      as the notes say. AHA part IV (450 ms men, 460 women) and Drew (99th percentile 470/480) cross-references
+      confirmed.'
+    checked_url: https://www.msdmanuals.com/professional/cardiovascular-disorders/cardiovascular-tests-and-procedures/electrocardiography-ecg
+    date: '2026-12-10'
+    by: independent verifier agent
+- id: rhythm_ecg.interval.qtc_normal_women
+  layer: rhythm_ecg
+  kind: steady_state
+  description: Heart-rate-corrected QT interval in healthy adult women
+  population: healthy adult women, sinus rhythm
+  importance: 3
+  variable: qtc_ms
+  expected:
+    value: null
+    band:
+    - 360
+    - 460
+    units: ms
+  source:
+    citation: MSD Manual Professional Edition. Electrocardiography (ECG). Merck & Co., Inc.; online, accessed 2026-12-10
+    url: https://www.msdmanuals.com/professional/cardiovascular-disorders/cardiovascular-tests-and-procedures/electrocardiography-ecg
+    evidence: 'Intervals section: normal adult QTc spans 350-450 ms for men and 360-460 ms for women.'
+    confidence: high
+  notes: Correction formula not stated by the source. AHA/ACCF/HRS 2009 part IV (Rautaharju) calls QTc >=460 ms
+    in women prolonged; Drew 2010 puts the healthy female 99th percentile near 480 ms.
+  verification:
+    verdict: ok
+    finding: 'Same MSD sentence gives 360-460 ms for women. AHA part IV: 460 ms or longer prolonged in women; Drew
+      99th percentile 480 ms for females. Matches.'
+    checked_url: https://www.msdmanuals.com/professional/cardiovascular-disorders/cardiovascular-tests-and-procedures/electrocardiography-ecg
+    date: '2026-12-10'
+    by: independent verifier agent
+- id: rhythm_ecg.axis.qrs_frontal_normal
+  layer: rhythm_ecg
+  kind: steady_state
+  description: Normal frontal-plane QRS axis in adults
+  population: healthy adults, 12-lead ECG
+  importance: 2
+  variable: new:qrs_axis_deg
+  expected:
+    value: null
+    band:
+    - -30
+    - 90
+    units: degrees
+  source:
+    citation: 'Surawicz B, et al. AHA/ACCF/HRS recommendations for the standardization and interpretation of the
+      electrocardiogram: part III: intraventricular conduction disturbances. Circulation. 2009;119:e235-e240'
+    url: https://www.ahajournals.org/doi/10.1161/CIRCULATIONAHA.108.191095
+    evidence: 'Axis section and table: adult normal QRS axis lies between -30 and +90 degrees; -30 and beyond is
+      left-axis deviation.'
+    confidence: high
+  notes: Axis drifts leftward with age (same section). Left anterior fascicular block needs an axis of -45 to -90
+    degrees. MSD Manual gives the same normal range.
+  verification:
+    verdict: ok
+    finding: 'Surawicz part III: adult normal QRS axis within -30 and 90 degrees; left axis deviation is -30 and
+      beyond; marked LAD -45 to -90 often with LAFB. MSD also gives 90 to -30. Matches.'
+    checked_url: https://www.ahajournals.org/doi/10.1161/CIRCULATIONAHA.108.191095
+    date: '2026-12-10'
+    by: independent verifier agent
+- id: rhythm_ecg.qtc.bazett_vs_fridericia
+  layer: rhythm_ecg
+  kind: qualitative
+  description: Residual heart-rate dependence of Bazett versus Fridericia QT correction
+  population: adults in sinus rhythm across a range of heart rates
+  importance: 2
+  rule: Bazett-corrected QTc should still rise with heart rate (residual correlation about +0.32), overstating QTc
+    at fast rates, while Fridericia-corrected QTc drifts slightly downward with rate (about -0.26 to -0.32).
+  source:
+    citation: 'Rautaharju PM, et al. AHA/ACCF/HRS recommendations for the standardization and interpretation of
+      the electrocardiogram: part IV: the ST segment, T and U waves, and the QT interval. Circulation. 2009;119:e241-e250'
+    url: https://www.ahajournals.org/doi/10.1161/CIRCULATIONAHA.108.191096
+    evidence: 'QT section: Bazett leaves a strong positive residual correlation with heart rate (r=0.32); Fridericia
+      leaves a negative one (r -0.26 to -0.32).'
+    confidence: high
+  notes: Drew 2010 (AHA torsade statement) adds that Bazett gives overlong QTc at faster rates, particularly above
+    about 85 bpm, which is common in hospital patients.
+  verification:
+    verdict: ok
+    finding: 'Rautaharju part IV: Bazett leaves strong positive residual correlation with HR (r=0.32), Fridericia
+      a negative one (r=-0.26 to -0.32). Drew 2010 notes Bazett overlong above 85 bpm in hospitalised patients;
+      confirmed.'
+    checked_url: https://www.ahajournals.org/doi/10.1161/CIRCULATIONAHA.108.191096
+    date: '2026-12-10'
+    by: independent verifier agent
+- id: rhythm_ecg.qtc.tdp_risk_above_500ms
+  layer: rhythm_ecg
+  kind: relationship
+  description: Relative torsade de pointes risk when QTc exceeds 500 ms
+  population: patients with long QT (congenital LQTS cohorts; drug-induced case series concordant)
+  importance: 3
+  variable: new:tdp_relative_risk_qtc_gt500
+  expected:
+    value: null
+    band:
+    - 2
+    - 3
+    units: ratio
+  source:
+    citation: 'Drew BJ, et al. Prevention of torsade de pointes in hospital settings: a scientific statement from
+      the American Heart Association and the American College of Cardiology Foundation. Circulation. 2010;121:1047-1060'
+    url: https://www.ahajournals.org/doi/10.1161/CIRCULATIONAHA.109.192704
+    evidence: 'Risk section: congenital LQTS data link QTc above 500 ms with 2- to 3-fold higher TdP risk; drug-induced
+      series look similar.'
+    confidence: medium
+  notes: 'Medium because the ratio comes from congenital LQTS. Same statement: each 10-ms QTc rise adds roughly
+    5-7% (exponential) TdP risk; after a QT-prolonging drug, QTc >500 ms or a rise of >=60 ms from baseline calls
+    for prompt action; hospital TdP risk is about 2-fold higher in women.'
+  verification:
+    verdict: ok
+    finding: Drew 2010 states congenital LQTS data show QTc >500 ms carries a 2- to 3-fold higher TdP risk, with
+      drug-induced series similar; 5-7% per 10 ms, >=60 ms rise or >500 ms prompts action, women ~2-fold higher.
+      All confirmed; medium confidence is appropriate.
+    checked_url: https://www.ahajournals.org/doi/10.1161/CIRCULATIONAHA.109.192704
+    date: '2026-12-10'
+    by: independent verifier agent
+- id: rhythm_ecg.drug.amiodarone_ecg_effect
+  layer: rhythm_ecg
+  kind: qualitative
+  description: Expected ECG changes on chronic oral amiodarone
+  population: adults on maintenance oral amiodarone
+  importance: 2
+  rule: On chronic amiodarone, sinus rate should fall about 15-20% and the PR and QT intervals should lengthen by
+    about 10%, with possible U waves and T-wave contour changes; these are drug effects, not toxicity.
+  source:
+    citation: Cordarone (amiodarone HCl) tablets, US prescribing information, NDA 018972 label revision s042. Wyeth
+      Pharmaceuticals; 2010
+    url: https://www.accessdata.fda.gov/Drugsatfda_Docs/Label/2010/018972s042lbl.Pdf
+    evidence: 'Electrophysiology paragraph: sinus rate drops 15-20%, PR and QT lengthen about 10%, U waves and T-wave
+      contour changes appear.'
+    confidence: high
+  notes: 'The label says these changes need not prompt discontinuation. Drew 2010: chronic amiodarone markedly prolongs
+    QT yet very rarely causes TdP. The FDA server may refuse non-browser clients; open the URL in a browser.'
+  verification:
+    verdict: ok
+    finding: 'FDA label PDF opened and text extracted: sinus rate decrease 15 to 20%, PR and QT lengthening about
+      10%, U waves and T-wave contour changes, not a reason to discontinue. Drew confirms chronic amiodarone prolongs
+      QT but very rarely causes TdP.'
+    checked_url: https://www.accessdata.fda.gov/Drugsatfda_Docs/Label/2010/018972s042lbl.Pdf
+    date: '2026-12-10'
+    by: independent verifier agent
+- id: rhythm_ecg.af.rapid_ventricular_rate
+  layer: rhythm_ecg
+  kind: population
+  description: Ventricular rate in atrial fibrillation with a rapid, uncontrolled ventricular response
+  population: adults with symptomatic AF and rapid ventricular response, before rate control
+  importance: 3
+  variable: ventricular_rate_bpm
+  expected:
+    value: null
+    band:
+    - 140
+    - 160
+    units: bpm
+  source:
+    citation: MSD Manual Professional Edition. Atrial fibrillation. Merck & Co., Inc.; online, accessed 2026-12-10
+    url: https://www.msdmanuals.com/professional/cardiovascular-disorders/specific-cardiac-arrhythmias/atrial-fibrillation
+    evidence: 'Symptoms section: symptoms are worst at very fast ventricular rates, often 140-160/min.'
+    confidence: medium
+  notes: 'Band is the textbook ''often'' range, not a measured distribution; not all untreated AF is rapid. Same
+    page: no P waves, f waves above 300/min, irregularly irregular RR; rate control usually aims for <100 bpm at
+    rest.'
+  verification:
+    verdict: ok
+    finding: 'MSD AF page: symptoms particularly when ventricular rate is very rapid (often 140 to 160/min); rate
+      control typically to <100 at rest. Band is a textbook ''often'' range and the notes say so; medium confidence
+      fine.'
+    checked_url: https://www.msdmanuals.com/professional/cardiovascular-disorders/specific-cardiac-arrhythmias/atrial-fibrillation
+    date: '2026-12-10'
+    by: independent verifier agent
+- id: rhythm_ecg.av_block.mobitz_i
+  layer: rhythm_ecg
+  kind: qualitative
+  description: PR behaviour in Mobitz type I (Wenckebach) second-degree AV block
+  population: patients with second-degree AV block
+  importance: 2
+  rule: In Mobitz I block the PR interval lengthens beat by beat until one P wave fails to conduct; with a narrow
+    QRS the block is nearly always in the AV node.
+  source:
+    citation: MSD Manual Professional Edition. Atrioventricular block. Merck & Co., Inc.; online, accessed 2026-12-10
+    url: https://www.msdmanuals.com/professional/cardiovascular-disorders/specific-cardiac-arrhythmias/atrioventricular-block
+    evidence: 'Second-degree block section: PR lengthens beat to beat until one P wave fails to conduct; narrow-QRS
+      Mobitz I is almost always nodal.'
+    confidence: high
+  notes: With a wide QRS (>0.12 s) Mobitz I is infranodal in 60-70% (same page).
+  verification:
+    verdict: ok
+    finding: 'MSD AV block page: PR progressively lengthens until a beat is dropped; narrow QRS nearly always AV
+      node; wide QRS infranodal 60-70%. Matches.'
+    checked_url: https://www.msdmanuals.com/professional/cardiovascular-disorders/specific-cardiac-arrhythmias/atrioventricular-block
+    date: '2026-12-10'
+    by: independent verifier agent
+- id: rhythm_ecg.av_block.mobitz_ii
+  layer: rhythm_ecg
+  kind: qualitative
+  description: PR behaviour and site of block in Mobitz type II second-degree AV block
+  population: patients with second-degree AV block
+  importance: 2
+  rule: In Mobitz II block the PR interval stays constant before and after a suddenly non-conducted P wave; the
+    block is infranodal (His bundle in about 25%, bundle branches in the rest).
+  source:
+    citation: MSD Manual Professional Edition. Atrioventricular block. Merck & Co., Inc.; online, accessed 2026-12-10
+    url: https://www.msdmanuals.com/professional/cardiovascular-disorders/specific-cardiac-arrhythmias/atrioventricular-block
+    evidence: 'Second-degree block section: in Mobitz II the PR stays constant; the block lies in the His bundle
+      in 25%, bundle branches otherwise.'
+    confidence: high
+  notes: The 2018 ACC/AHA/HRS bradycardia guideline lists 2:1 AV block as its own category, separate from Mobitz
+    I and II.
+  verification:
+    verdict: ok
+    finding: 'MSD: Mobitz II PR constant, block at His bundle in 25%, otherwise bundle branches. Matches.'
+    checked_url: https://www.msdmanuals.com/professional/cardiovascular-disorders/specific-cardiac-arrhythmias/atrioventricular-block
+    date: '2026-12-10'
+    by: independent verifier agent
+- id: rhythm_ecg.av_block.complete_junctional_escape_rate
+  layer: rhythm_ecg
+  kind: steady_state
+  description: Ventricular rate in complete AV block with a junctional escape rhythm
+  population: third-degree AV block above the His bifurcation (narrow-QRS junctional escape)
+  importance: 3
+  variable: ventricular_rate_bpm
+  expected:
+    value: null
+    band:
+    - 35
+    - 50
+    units: bpm
+  source:
+    citation: MSD Manual Professional Edition. Atrioventricular block. Merck & Co., Inc.; online, accessed 2026-12-10
+    url: https://www.msdmanuals.com/professional/cardiovascular-disorders/specific-cardiac-arrhythmias/atrioventricular-block
+    evidence: 'Third-degree block section: block above the His bifurcation gives a junctional escape at relatively
+      rapid, reliable rates of 35-50/min.'
+    confidence: high
+  notes: 'The Mobitz I paragraph of the same page quotes 35-55/min for a junctional escape. 2018 ACC/AHA/HRS bradycardia
+    guideline: AV nodal block has a faster, more reliable junctional escape that responds to atropine and isoproterenol.'
+  verification:
+    verdict: ok
+    finding: 'MSD third-degree section: block above His bifurcation gives narrow QRS at relatively rapid 35-50/min;
+      Mobitz I section says 35-55, as noted. Matches.'
+    checked_url: https://www.msdmanuals.com/professional/cardiovascular-disorders/specific-cardiac-arrhythmias/atrioventricular-block
+    date: '2026-12-10'
+    by: independent verifier agent
+- id: rhythm_ecg.av_block.complete_ventricular_escape_rate
+  layer: rhythm_ecg
+  kind: steady_state
+  description: Ventricular rate in complete AV block with a ventricular escape rhythm
+  population: third-degree AV block below the His bifurcation (wide-QRS ventricular escape)
+  importance: 3
+  variable: ventricular_rate_bpm
+  expected:
+    value: null
+    band:
+    - 20
+    - 40
+    units: bpm
+  source:
+    citation: MSD Manual Professional Edition. Atrioventricular block. Merck & Co., Inc.; online, accessed 2026-12-10
+    url: https://www.msdmanuals.com/professional/cardiovascular-disorders/specific-cardiac-arrhythmias/atrioventricular-block
+    evidence: 'Third-degree block section: block below the bifurcation gives a ventricular escape that is slower
+      (20-40/min) and unreliable.'
+    confidence: high
+  notes: '2018 ACC/AHA/HRS bradycardia guideline: block within or below the His bundle can progress suddenly, has
+    a slower, unpredictable escape and does not respond to atropine (catecholamines sometimes help).'
+  verification:
+    verdict: ok
+    finding: 'MSD: block below His bifurcation gives wider QRS, slower 20-40/min. Matches.'
+    checked_url: https://www.msdmanuals.com/professional/cardiovascular-disorders/specific-cardiac-arrhythmias/atrioventricular-block
+    date: '2026-12-10'
+    by: independent verifier agent
+- id: rhythm_ecg.electrolyte.hyperkalaemia_ecg_sequence
+  layer: rhythm_ecg
+  kind: qualitative
+  description: Order of ECG changes as serum potassium rises
+  population: adults with hyperkalaemia
+  importance: 3
+  rule: 'With rising K the ECG should show, in order: tall peaked T waves (changes often visible above 5.5 mmol/L)
+    with PR lengthening and QT shortening; above about 6.5 mmol/L QRS widening, loss of P waves and nodal or ventricular
+    escape rhythms; finally a sine-wave pattern, then VF or asystole.'
+  source:
+    citation: MSD Manual Professional Edition. Hyperkalemia. Merck & Co., Inc.; online, accessed 2026-12-10
+    url: https://www.msdmanuals.com/professional/endocrine-and-metabolic-disorders/electrolyte-disorders/hyperkalemia
+    evidence: ECG changes often appear above 5.5 mmol/L, peaked T first; above 6.5 QRS widens and P waves vanish;
+      a sine wave precedes VF/asystole.
+    confidence: high
+  notes: 'The source gives no K threshold for the sine-wave stage. The sequence is typical, not obligatory: the
+    ECG is insensitive (see rhythm_ecg.electrolyte.hyperkalaemia_ecg_sensitivity).'
+  verification:
+    verdict: ok
+    finding: 'MSD: ECG changes frequently visible above 5.5 mEq/L, peaked T first with PR lengthening and QT shortening;
+      above 6.5 QRS widening, P loss, nodal/escape rhythms; then sine wave, VF or asystole. Page uses mEq/L (equal
+      to mmol/L for K). Pseudohyperkalaemia causes in notes also confirmed.'
+    checked_url: https://www.msdmanuals.com/professional/cardiovascular-disorders/endocrine-and-metabolic-disorders/electrolyte-disorders/hyperkalemia
+    date: '2026-12-10'
+    by: independent verifier agent
+- id: rhythm_ecg.electrolyte.hyperkalaemia_ecg_sensitivity
+  layer: rhythm_ecg
+  kind: population
+  description: Fraction of hyperkalaemic patients whose ECG is abnormal
+  population: emergency-department adults with K >5.5 mEq/L (median 6.6 mEq/L), Colombia, n=494
+  importance: 3
+  variable: new:abnormal_ecg_pct
+  expected:
+    value: 61.5
+    band:
+    - 55.9
+    - 63.9
+    units: '%'
+  source:
+    citation: 'Quintero JA, et al. Electrocardiographic abnormalities in patients with hyperkalemia: a retrospective
+      study in an emergency department in Colombia. Open Access Emerg Med. 2024. doi:10.2147/OAEM.S455159'
+    url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC11215665/fullTextXML
+    evidence: 'Table 1: abnormal ECG in 304/494 (61.5%); by severity 55.9% mild, 63.9% moderate, 62.6% severe; peaked
+      T waves commonest (36.2%).'
+    confidence: high
+  notes: Band is the range of the severity-stratum proportions (mild 5.5-5.9, moderate 6-6.4, severe >=6.5 mEq/L;
+    for K, mEq/L = mmol/L). The abstract quotes 59.9% and 61.2% for mild and severe, unlike the table; table values
+    used. Wide QRS in 16.8%. Montague 2008 (CJASN, PMID 18235147) also found the ECG insensitive, with no diagnostic
+    T-wave threshold, though the chance of changes rises with K.
+  verification:
+    verdict: ok
+    finding: 'Quintero et al full text: n=494, median K 6.6 mEq/L, abnormal ECG 304/494 (61.5%); by group 57/102
+      (55.9%), 78/122 (63.9%), 169/270 (62.6%); peaked T 36.2%, wide QRS 16.8%. Abstract''s 59.9/61.2 for mild/severe
+      differ from the table, as the notes state. Montague 2008 abstract confirms ECG insensitive, no T-wave threshold.'
+    checked_url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC11215665/fullTextXML
+    date: '2026-12-10'
+    by: independent verifier agent
+- id: rhythm_ecg.electrolyte.hypokalaemia_u_wave
+  layer: rhythm_ecg
+  kind: qualitative
+  description: U-wave and T-wave behaviour in hypokalaemia
+  population: adults with hypokalaemia
+  importance: 2
+  rule: Hypokalaemia should enlarge the U wave and shrink the T wave; below about 2.7 mmol/L K the U wave may be
+    taller than the T wave in the same lead (possibly T-U fusion).
+  source:
+    citation: 'Rautaharju PM, et al. AHA/ACCF/HRS recommendations for the standardization and interpretation of
+      the electrocardiogram: part IV: the ST segment, T and U waves, and the QT interval. Circulation. 2009;119:e241-e250'
+    url: https://www.ahajournals.org/doi/10.1161/CIRCULATIONAHA.108.191096
+    evidence: 'U-wave section: hypokalaemia raises U and lowers T amplitude; with K below 2.7 mmol/L, U may exceed
+      T, perhaps through T-U fusion.'
+    confidence: high
+  notes: 'Normal U waves (same document): clearest in V2-V3, about 0.33 mV or 11% of the T wave; present in 90%
+    at heart rates below 65 bpm and rare above 95 bpm.'
+  verification:
+    verdict: ok
+    finding: 'Rautaharju part IV: with K <2.7 mmol/L the U wave may exceed T in the same lead, possibly through
+      T-U fusion; U wave most evident in V2-V3 (~0.33 mV or 11% of T), present in 90% below 65 bpm, rare above 95
+      bpm. Matches. Minor: the draft evidence line should be read as ''increase in U amplitude and decrease in T''
+      per the source''s ''long held'' wording, which is acceptable.'
+    checked_url: https://www.ahajournals.org/doi/10.1161/CIRCULATIONAHA.108.191096
+    date: '2026-12-10'
+    by: independent verifier agent
+- id: rhythm_ecg.drug.digoxin_effect_vs_toxicity
+  layer: rhythm_ecg
+  kind: qualitative
+  description: Distinguishing digoxin effect from digoxin toxicity on the ECG
+  population: adults taking digoxin
+  importance: 3
+  rule: PR prolongation, QT/QTc shortening and sagging ST depression may appear at therapeutic digoxin levels and
+    do not by themselves mean toxicity; toxicity should add AV block of any degree, sinus arrest or exit block,
+    ventricular ectopy, and sometimes bidirectional VT or nonparoxysmal junctional tachycardia above 80 bpm.
+  source:
+    citation: Durán Crane A, Militello M, Faulx MD. Digoxin is still useful, but is still causing toxicity. Cleve
+      Clin J Med. 2024;91(8):489-499
+    url: https://www.ccjm.org/content/91/8/489
+    evidence: 'Toxicity section: PR, QT and sagging-ST changes occur at therapeutic levels; toxicity causes AV block,
+      sinus arrest and ectopy; bidirectional VT is suggestive.'
+    confidence: high
+  notes: 'Same review (1969-70 Boston cohort): mean digoxin 2.3 +/- 1.6 ng/mL with toxicity vs 1.0 +/- 0.5 ng/mL
+    without, with wide overlap; toxicity is commoner above 2.0 ng/mL; arrhythmias occur in about 90% of toxic patients.'
+  verification:
+    verdict: ok
+    finding: 'CCJM review opened: PR prolongation, QT/QTc shortening, sagging ST occur at therapeutic levels without
+      implying toxicity; toxicity gives all degrees of AV block, sinus arrest/exit block, ectopy (not always present),
+      bidirectional VT and NPJT >80 bpm suggestive. Boston cohort 2.3+/-1.6 vs 1.0+/-0.5 ng/mL, overlap, arrhythmias
+      ~90%, toxicity commoner above 2.0 ng/mL. Citation matches.'
+    checked_url: https://www.ccjm.org/content/91/8/489
+    date: '2026-12-10'
+    by: independent verifier agent
+- id: rhythm_ecg.af.incidence_acute_mi
+  layer: rhythm_ecg
+  kind: population
+  description: Incidence of atrial fibrillation complicating acute myocardial infarction
+  population: patients hospitalised with acute myocardial infarction
+  importance: 2
+  variable: new:af_incidence_pct
+  expected:
+    value: null
+    band:
+    - 6
+    - 21
+    units: '%'
+  source:
+    citation: 'Schmitt J, Duray G, Gersh BJ, Hohnloser SH. Atrial fibrillation in acute myocardial infarction: a
+      systematic review of the incidence, clinical features and prognostic implications. Eur Heart J. 2009;30:1038-1045'
+    url: https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:19109347%20AND%20SRC:MED&format=json&resultType=core
+    evidence: 'Abstract: AF often complicates acute MI, with an incidence between 6 and 21%.'
+    confidence: high
+  notes: 'Predictors: older age, heart-failure symptoms, depressed LV function (same abstract).'
+  verification:
+    verdict: ok
+    finding: 'Abstract: AF often complicates AMI with incidence between 6 and 21%; predictors age, HF symptoms,
+      depressed LV function. Eur Heart J 2009 pp 1038-1045 matches.'
+    checked_url: https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:19109347%20AND%20SRC:MED&format=json&resultType=core
+    date: '2026-12-10'
+    by: independent verifier agent
+- id: rhythm_ecg.af.incidence_icu
+  layer: rhythm_ecg
+  kind: population
+  description: Incidence of newly developed atrial fibrillation during an acute ICU stay
+  population: acutely admitted adult ICU patients without persistent/permanent AF or recent cardiac surgery (44
+    ICUs, n=1,415)
+  importance: 2
+  variable: new:af_incidence_pct
+  expected:
+    value: 13.3
+    band:
+    - 11.5
+    - 15.1
+    units: '%'
+  source:
+    citation: 'Wetterslev M, et al. Atrial fibrillation (AFIB) in the ICU: incidence, risk factors, and outcomes:
+      the international AFIB-ICU cohort study. Crit Care Med. 2023;51:1124-1137'
+    url: https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:37078722%20AND%20SRC:MED&format=json&resultType=core
+    evidence: 'Abstract: AF incidence 15.6% (95% CI 13.8-17.6); newly developed AF 13.3% (11.5-15.1); 59% of episodes
+      found by continuous ECG.'
+    confidence: high
+  notes: Band is the 95% CI. Incidence of any AF was 15.6% (13.8-17.6). Amiodarone was used in 51% of AF patients.
+  verification:
+    verdict: ok
+    finding: 'Abstract: 1,415 analysed, 44 ICUs, AF incidence 15.6% (13.8-17.6), newly developed 13.3% (11.5-15.1),
+      59% episodes by continuous ECG, amiodarone 51%. Matches.'
+    checked_url: https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:37078722%20AND%20SRC:MED&format=json&resultType=core
+    date: '2026-12-10'
+    by: independent verifier agent
+- id: rhythm_ecg.af.spontaneous_conversion_48h
+  layer: rhythm_ecg
+  kind: population
+  description: Spontaneous conversion of recent-onset AF to sinus rhythm within 48 h on rate control alone
+  population: haemodynamically stable, symptomatic AF of <36 h in the emergency department, rate-control drugs only
+  importance: 3
+  variable: new:spontaneous_conversion_pct
+  expected:
+    value: 69
+    band:
+    - 62.7
+    - 75.0
+    units: '%'
+  source:
+    citation: Pluymaekers NAHA, et al. Early or delayed cardioversion in recent-onset atrial fibrillation (RACE
+      7 ACWAS). N Engl J Med. 2019;380:1499-1508
+    url: https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:30883054%20AND%20SRC:MED&format=json&resultType=core
+    evidence: 'Abstract: in the wait-and-see arm, 150 of 218 patients (69%) converted to sinus rhythm spontaneously
+      within 48 hours.'
+    confidence: high
+  notes: 'Band derived as a Wald 95% CI: p = 150/218 = 0.688, SE = sqrt(0.688 x 0.312 / 218) = 0.031, +/- 1.96 SE
+    gives 62.7-75.0%. In the early-cardioversion arm 16% converted before cardioversion began.'
+  verification:
+    verdict: ok
+    finding: 'RACE 7 ACWAS abstract: wait-and-see arm 150/218 (69%) converted spontaneously within 48 h; early arm
+      36/219 (16%) before cardioversion. Wald CI recomputed: p=0.688, SE=0.0314, 62.7-75.0%. Correct.'
+    checked_url: https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:30883054%20AND%20SRC:MED&format=json&resultType=core
+    date: '2026-12-10'
+    by: independent verifier agent
+- id: coronary.flow.rest_total
+  layer: coronary
+  kind: steady_state
+  description: Total resting coronary blood flow
+  population: healthy adult at rest
+  importance: 3
+  variable: coronary_flow_mlmin
+  expected:
+    value: 250
+    band:
+    - 164
+    - 452
+    units: mL/min
+  source:
+    citation: Ramanathan T, Skinner H. Coronary blood flow. Contin Educ Anaesth Crit Care Pain. 2005;5(2):61-64
+    url: https://doi.org/10.1093/bjaceaccp/mki012
+    evidence: 'Opening section: resting coronary flow is about 250 mL/min (0.8 mL/min/g of myocardium), roughly
+      5% of cardiac output.'
+    confidence: medium
+  notes: Value from this source; band derived, hence medium confidence. Implied myocardial mass 250 / 0.8 = 312.5
+    g; PET resting MBF mean +/- 2 SD = 0.985 +/- 0.460 = 0.525-1.445 mL/min/g (Chareonthaitawee 2001, see coronary.flow.rest_mbf_per_gram);
+    312.5 g x 0.525-1.445 = 164-452 mL/min. The DOI resolves to the ScienceDirect copy.
+  verification:
+    verdict: ok
+    finding: 'Ramanathan and Skinner: resting coronary flow ~250 mL/min (0.8 mL/min/g), 5% of cardiac output. Redid
+      arithmetic: 250/0.8=312.5 g; x0.525 = 164, x1.445 = 452 mL/min; correct. Band is a derived judgement window
+      and the notes say so.'
+    checked_url: https://www.sciencedirect.com/science/article/pii/S1743181617305693
+    date: '2026-12-10'
+    by: independent verifier agent
+- id: coronary.flow.rest_mbf_per_gram
+  layer: coronary
+  kind: steady_state
+  description: Resting myocardial blood flow per gram measured by PET
+  population: 169 healthy adults (131 men, 38 women), aged 21-86 y, O-15 water PET at rest
+  importance: 2
+  variable: new:mbf_ml_min_g
+  expected:
+    value: 0.985
+    band:
+    - 0.525
+    - 1.445
+    units: mL/min/g
+  source:
+    citation: Chareonthaitawee P, Kaufmann PA, Rimoldi O, Camici PG. Heterogeneity of resting and hyperemic myocardial
+      blood flow in healthy humans. Cardiovasc Res. 2001;50:151-161
+    url: https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:11282088%20AND%20SRC:MED&format=json&resultType=core
+    evidence: 'Abstract: uncorrected baseline MBF ranged 0.590-2.050 mL/min/g, mean 0.985 +/- 0.230, in healthy
+      volunteers.'
+    confidence: high
+  notes: Band is mean +/- 2 SD. Times 100 gives 98.5 (52.5-144.5) mL/min/100 g. The distribution is right-skewed
+    (maximum 2.05); women run higher than men; rate-pressure-product-corrected mean is 1.330 +/- 0.316.
+  verification:
+    verdict: ok
+    finding: 'Abstract: 131 men and 38 women, 21-86 y, O-15 water PET; uncorrected baseline MBF 0.590-2.050, mean
+      0.985+/-0.230 mL/min/g; RPP-corrected 1.330+/-0.316; females higher. Band mean +/-2 SD = 0.525-1.445, correct.'
+    checked_url: https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:11282088%20AND%20SRC:MED&format=json&resultType=core
+    date: '2026-12-10'
+    by: independent verifier agent
+- id: coronary.reserve.mfr_men_60y
+  layer: coronary
+  kind: steady_state
+  description: Myocardial flow reserve (stress/rest MBF, the PET analogue of coronary flow reserve) in healthy men
+    about 60 years old
+  population: healthy men aged about 60 y, Rb-82 PET with adenosine
+  importance: 2
+  variable: new:myocardial_flow_reserve
+  expected:
+    value: 3.09
+    band:
+    - 2.56
+    - 3.89
+    units: ratio
+  source:
+    citation: 'Lassen ML, et al. Establishing normal myocardial blood flow and myocardial flow reserve values: a
+      rubidium-82 positron emission tomography study. Eur J Nucl Med Mol Imaging. 2026;53:6075-6084'
+    url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC13421257/fullTextXML
+    evidence: 'Table 4: predicted normal MFR for men aged 60 y has median 3.09 and 5th-95th percentiles 2.56-3.89.'
+    confidence: high
+  notes: 'Band is the 5th-95th percentile. Women aged 60 y: 3.05 (2.55-3.51). Whole cohort (n=277, 19-79 y): median
+    3.18, IQR 2.77-3.86; MFR falls about 0.6% per year of age. Ramanathan 2005 notes coronary flow can rise about
+    fivefold in exercise.'
+  verification:
+    verdict: ok
+    finding: 'Lassen et al Table 4: men age 60 MFR median 3.09, 5th-95th 2.56-3.89; women 60: 3.05 (2.55-3.51);
+      cohort median 3.18 [2.77, 3.86], n=277, 19-79 y, ~0.6%/y decline. Rest/adenosine Rb-82 protocol confirmed;
+      Eur J Nucl Med Mol Imaging 2026;53:6075-6084 confirmed from the XML.'
+    checked_url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC13421257/fullTextXML
+    date: '2026-12-10'
+    by: independent verifier agent
+- id: coronary.metabolism.mvo2_rest
+  layer: coronary
+  kind: steady_state
+  description: Resting myocardial oxygen consumption measured by the Fick method
+  population: 12 healthy volunteers at rest (arterial and coronary-sinus O2 with N-13 ammonia MBF)
+  importance: 2
+  variable: new:mvo2_ml_min_100g
+  expected:
+    value: null
+    band:
+    - 5.2
+    - 11.1
+    units: mL O2/min/100 g
+  source:
+    citation: Sun KT, et al. Simultaneous measurement of myocardial oxygen consumption and blood flow using [1-carbon-11]acetate.
+      J Nucl Med. 1998;39:272-280
+    url: https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:9476935%20AND%20SRC:MED&format=json&resultType=core
+    evidence: 'Abstract: directly measured MVO2 ranged 5.2-11.1 mL/100 g/min and MBF 0.48-0.88 mL/g/min in twelve
+      healthy volunteers.'
+    confidence: high
+  notes: Band is the observed range in 12 subjects, not mean +/- 2 SD.
+  verification:
+    verdict: ok
+    finding: 'Abstract: 12 healthy volunteers, Fick MVO2 from arterial/coronary sinus O2 with N-13 ammonia MBF,
+      range 5.2-11.1 mL/100 g/min, MBF 0.48-0.88. Matches; band is an observed range as stated.'
+    checked_url: https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:9476935%20AND%20SRC:MED&format=json&resultType=core
+    date: '2026-12-10'
+    by: independent verifier agent
+- id: coronary.metabolism.o2_extraction_rest
+  layer: coronary
+  kind: steady_state
+  description: Myocardial arterial oxygen extraction fraction at rest
+  population: healthy adult heart at rest
+  importance: 3
+  variable: new:myocardial_o2_extraction_pct
+  expected:
+    value: null
+    band:
+    - 70
+    - 80
+    units: '%'
+  source:
+    citation: Ramanathan T, Skinner H. Coronary blood flow. Contin Educ Anaesth Crit Care Pain. 2005;5(2):61-64
+    url: https://doi.org/10.1093/bjaceaccp/mki012
+    evidence: 'Opening section: the heart extracts 70-80% of arterial oxygen versus 25% elsewhere, so extra demand
+      must be met mainly by more flow.'
+    confidence: high
+  notes: 'Consequence for the model: myocardial O2 delivery can rise mainly by increasing coronary flow, not extraction.'
+  verification:
+    verdict: ok
+    finding: 'Ramanathan and Skinner: arterial oxygen extraction 70-80% versus 25% in the rest of the body; extra
+      demand met mainly by flow, which may rise fivefold in exercise. Matches.'
+    checked_url: https://www.sciencedirect.com/science/article/pii/S1743181617305693
+    date: '2026-12-10'
+    by: independent verifier agent
+- id: coronary.autoregulation.pressure_range
+  layer: coronary
+  kind: qualitative
+  description: Pressure range of coronary autoregulation
+  population: healthy coronary circulation
+  importance: 3
+  rule: Coronary blood flow should stay roughly constant across mean arterial pressures of about 60-140 mmHg and
+    become pressure-dependent outside that range.
+  source:
+    citation: Ramanathan T, Skinner H. Coronary blood flow. Contin Educ Anaesth Crit Care Pain. 2005;5(2):61-64
+    url: https://doi.org/10.1093/bjaceaccp/mki012
+    evidence: 'Autoregulation section: coronary flow stays constant for mean arterial pressures of 60-140 mmHg;
+      outside this range it follows pressure.'
+    confidence: high
+  verification:
+    verdict: ok
+    finding: Source states that under resting conditions coronary flow remains constant between mean arterial pressures
+      of 60-140 mmHg and becomes pressure-dependent beyond. Matches (the 'under resting conditions' qualifier is
+      a minor omission).
+    checked_url: https://www.sciencedirect.com/science/article/pii/S1743181617305693
+    date: '2026-12-10'
+    by: independent verifier agent
+- id: coronary.perfusion.cpp_definition
+  layer: coronary
+  kind: invariant
+  description: Definition of left-ventricular coronary perfusion pressure
+  population: any patient
+  importance: 3
+  rule: Coronary perfusion pressure must equal aortic diastolic pressure minus LV end-diastolic pressure (dbp_mmhg
+    - lvedp_mmhg).
+  source:
+    citation: Ramanathan T, Skinner H. Coronary blood flow. Contin Educ Anaesth Crit Care Pain. 2005;5(2):61-64
+    url: https://doi.org/10.1093/bjaceaccp/mki012
+    evidence: 'Coronary perfusion pressure section: defined as aortic diastolic pressure minus left ventricular
+      end-diastolic pressure; LV flow occurs mainly in diastole.'
+    confidence: high
+  notes: 'Same section: systolic compression makes LV flow lowest in systole. Perfusion-time section: a faster heart
+    rate shortens diastole more than systole, cutting perfusion time.'
+  verification:
+    verdict: ok
+    finding: 'Source: coronary perfusion pressure is aortic diastolic pressure minus LVEDP; flow resumes in diastole.
+      Matches.'
+    checked_url: https://www.sciencedirect.com/science/article/pii/S1743181617305693
+    date: '2026-12-10'
+    by: independent verifier agent
+- id: coronary.infarct.wavefront_time_course
+  layer: coronary
+  kind: response
+  description: Growth of necrosis across the wall with duration of coronary occlusion (wavefront phenomenon)
+  population: anaesthetised open-chest dogs, circumflex territory
+  importance: 3
+  protocol:
+    patient: anaesthetised open-chest dog
+    intervention: circumflex coronary occlusion at t=0 (40 min, 3 h or 6 h then reperfusion, or permanent for 24
+      h)
+  observations:
+  - variable: new:transmural_necrosis_pct
+    t_min: 40
+    value: 38
+    band:
+    - 30
+    - 46
+    units: '%'
+  - variable: new:transmural_necrosis_pct
+    t_min: 180
+    value: 57
+    band:
+    - 43
+    - 71
+    units: '%'
+  - variable: new:transmural_necrosis_pct
+    t_min: 360
+    value: 71
+    band:
+    - 57
+    - 85
+    units: '%'
+  - variable: new:transmural_necrosis_pct
+    t_min: 1440
+    value: 85
+    band:
+    - 81
+    - 89
+    units: '%'
+  source:
+    citation: Reimer KA, Lowe JE, Rasmussen MM, Jennings RB. The wavefront phenomenon of ischemic cell death. 1.
+      Myocardial infarct size vs duration of coronary occlusion in dogs. Circulation. 1977;56:786-794
+    url: https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:912839%20AND%20SRC:MED&format=json&resultType=core
+    evidence: 'Abstract: transmural necrosis was 38±4% at 40 min, 57±7% at 3 h, 71±7% at 6 h and 85±2% at 24 h.'
+    confidence: medium
+  notes: 'Bands are value +/- 2 x the reported spread (the abstract does not say SD or SEM). Necrosis starts subendocardially
+    and moves toward the epicardium; a viable subepicardial zone is salvageable for at least 3 and perhaps 6 h.
+    Canine data: use for the shape of the curve, not exact human timing.'
+  verification:
+    verdict: ok
+    finding: 'Reimer 1977 abstract: transmural necrosis 38+/-4% at 40 min, 57+/-7% at 3 h, 71+/-7% at 6 h, 85+/-2%
+      at 24 h (permanent ligation); open-chest dogs, circumflex. Bands = value +/-2x spread: 30-46, 43-71, 57-85,
+      81-89; arithmetic correct and stated as such.'
+    checked_url: https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:912839%20AND%20SRC:MED&format=json&resultType=core
+    date: '2026-12-10'
+    by: independent verifier agent
+- id: coronary.reperfusion.pci_delay_mortality
+  layer: coronary
+  kind: relationship
+  description: One-year mortality per 30 minutes of ischaemic-time delay before primary PCI
+  population: STEMI treated by primary angioplasty (n=1,791)
+  importance: 2
+  variable: new:rr_1y_mortality_per_30min_delay
+  expected:
+    value: 1.075
+    band:
+    - 1.008
+    - 1.15
+    units: relative risk per 30 min
+  source:
+    citation: 'De Luca G, Suryapranata H, Ottervanger JP, Antman EM. Time delay to treatment and mortality in primary
+      angioplasty for acute myocardial infarction: every minute of delay counts. Circulation. 2004;109:1223-1225'
+    url: https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:15007008%20AND%20SRC:MED&format=json&resultType=core
+    evidence: 'Abstract: after adjustment, each 30-minute delay carried a relative risk of 1.075 (95% CI 1.008-1.15)
+      for 1-year death; overall 1-year mortality 5.8%.'
+    confidence: high
+  notes: 'Band is the 95% CI. Fibrinolysis meta-analysis (Boersma 1996, Lancet, PMID 8813982): lives saved per 1000
+    treated were 65, 37, 26 and 29 for treatment at 0-1, 1-2, 2-3 and 3-6 h.'
+  verification:
+    verdict: ok
+    finding: 'De Luca 2004 abstract: n=1,791 STEMI primary angioplasty, RR 1.075 (1.008-1.15) per 30 min for 1-y
+      mortality, overall 5.8%. Boersma 1996 notes (65, 37, 26, 29 lives per 1000) confirmed.'
+    checked_url: https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:15007008%20AND%20SRC:MED&format=json&resultType=core
+    date: '2026-12-10'
+    by: independent verifier agent
+- id: coronary.biomarker.hs_ctnt_99th_percentile
+  layer: coronary
+  kind: population
+  description: 99th-percentile upper reference limit of hs-cTnT (Roche cTnT-hs) in a healthy reference population
+  population: healthy reference population, n=533, aged 20-71 y, Roche Elecsys cTnT-hs
+  importance: 3
+  variable: hs_ctnt_ngl
+  expected:
+    value: 14
+    band:
+    - 9
+    - 16
+    units: ng/L
+  source:
+    citation: 'Collinson PO, Saenger AK, Apple FS, IFCC C-CB. High sensitivity, contemporary and point-of-care cardiac
+      troponin assays: educational aids developed by the IFCC Committee on Clinical Application of Cardiac Bio-Markers.
+      Clin Chem Lab Med. 2019. doi:10.1515/cclm-2018-1211'
+    url: https://www.degruyterbrill.com/document/doi/10.1515/cclm-2018-1211/html
+    evidence: 'Table 1, Roche cTnT-hs row: 99th percentile 14 ng/L overall, 9 women, 16 men; CV under 10%; 71.5%
+      of normals measurable.'
+    confidence: high
+  notes: 'Band spans the female and male URLs (sex mix shifts the overall value). Fourth Universal Definition of
+    MI (Circulation 2018): myocardial injury means cTn above the 99th-percentile URL, ideally sex-specific.'
+  verification:
+    verdict: ok
+    finding: 'IFCC Table 1, Roche cTnT-hs 18-min row: 99th percentile overall 14, F 9, M 16 ng/L; n=533, 20-71 y;
+      71.5% measurable; CV <10%. Matches.'
+    checked_url: https://www.degruyterbrill.com/document/doi/10.1515/cclm-2018-1211/html
+    date: '2026-12-10'
+    by: independent verifier agent
+- id: coronary.biomarker.hs_ctni_99th_percentile
+  layer: coronary
+  kind: population
+  description: 99th-percentile upper reference limit of hs-cTnI (Abbott ARCHITECT) in a healthy reference population
+  population: healthy reference population, n=1,531, aged 21-75 y, Abbott ARCHITECT hs-cTnI
+  importance: 3
+  variable: hs_ctni_ngl
+  expected:
+    value: 26.2
+    band:
+    - 15.6
+    - 34.2
+    units: ng/L
+  source:
+    citation: 'Collinson PO, Saenger AK, Apple FS, IFCC C-CB. High sensitivity, contemporary and point-of-care cardiac
+      troponin assays: educational aids developed by the IFCC Committee on Clinical Application of Cardiac Bio-Markers.
+      Clin Chem Lab Med. 2019. doi:10.1515/cclm-2018-1211'
+    url: https://www.degruyterbrill.com/document/doi/10.1515/cclm-2018-1211/html
+    evidence: 'Table 1, Abbott ARCHITECT hs-cTnI row: 99th percentile 26.2 ng/L overall, 15.6 women, 34.2 men; CV
+      4.0% there.'
+    confidence: high
+  notes: 'Band spans the female and male URLs. URLs are assay-specific (Beckman Access hsTnI on heparin plasma:
+    17.5 ng/L overall in the same table).'
+  verification:
+    verdict: ok
+    finding: 'IFCC Table 1, Abbott ARCHITECT hs-cTnI: overall 26.2, F 15.6, M 34.2 ng/L, n=1531, 21-75 y, CV 4.0%
+      at 99th; Beckman Access 17.5 overall confirmed.'
+    checked_url: https://www.degruyterbrill.com/document/doi/10.1515/cclm-2018-1211/html
+    date: '2026-12-10'
+    by: independent verifier agent
+- id: coronary.biomarker.ctn_time_to_peak_stemi
+  layer: coronary
+  kind: population
+  description: Time from symptom onset to peak hs-troponin after reperfused STEMI
+  population: STEMI treated with primary PCI (n=36), sampled every 3 h for 24 h after PCI
+  importance: 2
+  variable: new:ctn_time_to_peak_h
+  expected:
+    value: null
+    band:
+    - 10.4
+    - 17.3
+    units: h after symptom onset
+  source:
+    citation: Kristensen JH, et al. Kinetics of cardiac troponin and other biomarkers in patients with ST elevation
+      myocardial infarction. Int J Cardiol Heart Vasc. 2023:101250. doi:10.1016/j.ijcha.2023.101250
+    url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC10432699/fullTextXML
+    evidence: 'Section 3.3: hs-cTn peaked 11.67 h (Vitros, earliest) to 14.42 h (Atellica, latest) after symptom
+      onset, about 9-10 h after PCI.'
+    confidence: high
+  notes: 'Band spans the 95% CIs of the earliest (10.42-14.75 h) and latest (11-17.3 h) assays, because individuals
+    vary. Laugaudin 2016 (PMID 25943557, n=106 PCI STEMI): first peaks at 10.2-11.8 h (time zero not given in the
+    abstract); hs-cTnT shows a second peak near 77 h.'
+  verification:
+    verdict: ok
+    finding: 'Kristensen 2023 section 3.3: Vitros peaked 11.67 h (CI 10.42-14.75) and Atellica 14.42 h (CI 11-17.3)
+      after symptom onset, 9.1-9.7 h after PCI; 36 patients sampled 3-hourly. Band spans those CIs as noted. Laugaudin
+      2016 abstract (10.2-11.8 h first peak, second hs-cTnT peak ~77 h) confirmed.'
+    checked_url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC10432699/fullTextXML
+    date: '2026-12-10'
+    by: independent verifier agent
+- id: coronary.biomarker.ctn_apparent_half_life
+  layer: coronary
+  kind: population
+  description: Apparent half-life of hs-troponin decline from its peak after reperfused STEMI
+  population: STEMI treated with primary PCI (n=33-36 per assay)
+  importance: 2
+  variable: new:ctn_apparent_half_life_h
+  expected:
+    value: null
+    band:
+    - 11.0
+    - 20.8
+    units: h
+  source:
+    citation: Kristensen JH, et al. Kinetics of cardiac troponin and other biomarkers in patients with ST elevation
+      myocardial infarction. Int J Cardiol Heart Vasc. 2023:101250. doi:10.1016/j.ijcha.2023.101250
+    url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC10432699/fullTextXML
+    evidence: 'Results: median half-life from peak ranged 12.4 h (Vista hs-cTnI) to 17.3 h (Elecsys hs-cTnT); CK
+      17.8 h; myoglobin 7.6 h.'
+    confidence: high
+  notes: Band spans the 95% CIs of the shortest (11.0-14.1 h) and longest (14.9-20.8 h) assays. The true elimination
+    half-life after autologous plasma retransfusion is only 134-240 min (Kristensen 2024, Circulation, PMID 39253802),
+    so the slow apparent decay reflects ongoing release from the myocardium.
+  verification:
+    verdict: ok
+    finding: 'Kristensen 2023: median half-life from peak 12.4 h (Vista hs-cTnI, CI 11.0-14.1) to 17.3 h (Elecsys
+      hs-cTnT, CI 14.9-20.8); CK 17.8 h, myoglobin 7.6 h; n 33-36. Kristensen 2024 Circulation abstract: elimination
+      half-life 134-240 min. Matches.'
+    checked_url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC10432699/fullTextXML
+    date: '2026-12-10'
+    by: independent verifier agent
+- id: coronary.biomarker.type1_vs_type2_mi_peaks
+  layer: coronary
+  kind: qualitative
+  description: Peak troponin and CK-MB in type 1 versus type 2 non-ST-elevation MI
+  population: non-ST-elevation MI (97 type 1, 103 type 2)
+  importance: 2
+  rule: Peak cTnT and CK-MB, as multiples of the upper reference limit, should be clearly higher in type 1 than
+    in type 2 MI (mean cTnT about 207x vs 86x URL; CK-MB about 9x vs 4x), with a trend (not significant, P=0.06)
+    toward a higher peak cTnT to CK-MB ratio in type 2 (0.09 vs 0.06).
+  source:
+    citation: Pandey AK, Duong T, Swiatkiewicz I, Daniels LB. A comparison of biomarker rise in type 1 and type
+      2 myocardial infarction. Am J Med. 2020;133:1203-1208
+    url: https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:32234496%20AND%20SRC:MED&format=json&resultType=core
+    evidence: 'Abstract: mean peak/URL ratios 207 vs 86 for cTnT and 9 vs 4 for CK-MB; cTnT:CK-MB ratio trend 0.09
+      vs 0.06 (P=0.06), type 2 vs 1.'
+    confidence: medium
+  notes: 'Retrospective single-centre study; STEMI excluded. Kristensen 2023 (reperfused STEMI): median peak hs-cTn
+    exceeded 100x URL, while CK, CK-MB and myoglobin peaked at 5-20x URL.'
+  verification:
+    verdict: fix
+    finding: 'Pandey 2020: 97 type 1 / 103 type 2 NSTEMI; mean peak/URL 207 vs 86 (cTnT) and 9 vs 4 (CK-MB). Numbers
+      right, but the claim that cTnT rises out of proportion to CK-MB in type 2 is only a non-significant trend
+      (peak cTnT:CK-MB ratio 0.09 vs 0.06, P=0.06), so the rule overstates it.'
+    checked_url: https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:32234496%20AND%20SRC:MED&format=json&resultType=core
+    date: '2026-12-10'
+    by: independent verifier agent
+- id: coronary.biomarker.hs_ctnt_chronic_hf
+  layer: coronary
+  kind: qualitative
+  description: hs-troponin T in stable chronic heart failure
+  population: stable chronic heart failure (Val-HeFT, n=4,053)
+  importance: 2
+  rule: In stable chronic heart failure, hs-cTnT should be measurable in nearly all patients (about 92% at >=1 ng/L),
+    with a median around 12 ng/L.
+  source:
+    citation: Latini R, et al. Prognostic value of very low plasma concentrations of troponin T in patients with
+      stable chronic heart failure. Circulation. 2007;116:1242-1249
+    url: https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:17698733%20AND%20SRC:MED&format=json&resultType=core
+    evidence: 'Abstract: troponin T detectable in 92.0% with the hsTnT assay (limit 0.001 ng/mL) vs 10.4% with the
+      older assay; hsTnT median 0.012 ng/mL.'
+    confidence: high
+  notes: 'Units: 0.001 ng/mL = 1 ng/L, 0.012 ng/mL = 12 ng/L. Precommercial hsTnT assay. Fourth Universal Definition
+    of MI: with hs assays nearly all HF patients have measurable cTn and a significant share exceed the URL.'
+  verification:
+    verdict: ok
+    finding: 'Latini 2007: 4,053 Val-HeFT patients; hsTnT (precommercial, limit 0.001 ng/mL) detectable in 92.0%
+      vs 10.4% for the older assay; hsTnT median 0.012 ng/mL = 12 ng/L. Matches.'
+    checked_url: https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:17698733%20AND%20SRC:MED&format=json&resultType=core
+    date: '2026-12-10'
+    by: independent verifier agent
+- id: labs_measurement.biological_variation.sodium_cvi
+  layer: labs_measurement
+  kind: population
+  description: Within-subject biological variation of serum/plasma sodium
+  population: healthy adults, repeated sampling (meta-analysis of BIVAC-compliant studies)
+  importance: 2
+  variable: new:cvi_serum_na_pct
+  expected:
+    value: 0.5
+    band:
+    - 0.2
+    - 1.4
+    units: '%'
+  source:
+    citation: Jonker N, et al. Critical appraisal and meta-analysis of biological variation estimates for kidney
+      related analytes. Clin Chem Lab Med. 2022;60:469-478
+    url: https://www.degruyterbrill.com/document/doi/10.1515/cclm-2020-1168/html
+    evidence: 'Table 2 meta-analysis: sodium CVI 0.5% (95% CI 0.2-1.4), between-subject CVG 1.2%.'
+    confidence: high
+  notes: 'Band is the 95% CI. Derived: at 140 mmol/L a CVI of 0.5% is about 0.7 mmol/L SD of true day-to-day variation,
+    before analytical error.'
+  verification:
+    verdict: ok
+    finding: 'Jonker Table 2 meta-analysis: sodium CVI 0.5 (0.2-1.4), CVG 1.2; 7 studies. Matches; 0.5% of 140 =
+      0.7 mmol/L correct.'
+    checked_url: https://www.degruyterbrill.com/document/doi/10.1515/cclm-2020-1168/html
+    date: '2026-12-10'
+    by: independent verifier agent
+- id: labs_measurement.biological_variation.potassium_cvi
+  layer: labs_measurement
+  kind: population
+  description: Within-subject biological variation of serum/plasma potassium
+  population: healthy adults, repeated sampling (meta-analysis of BIVAC-compliant studies)
+  importance: 3
+  variable: new:cvi_serum_k_pct
+  expected:
+    value: 4.1
+    band:
+    - 3.1
+    - 5.4
+    units: '%'
+  source:
+    citation: Jonker N, et al. Critical appraisal and meta-analysis of biological variation estimates for kidney
+      related analytes. Clin Chem Lab Med. 2022;60:469-478
+    url: https://www.degruyterbrill.com/document/doi/10.1515/cclm-2020-1168/html
+    evidence: 'Table 2 meta-analysis: potassium CVI 4.1% (95% CI 3.1-5.4), between-subject CVG 4.1%.'
+    confidence: high
+  notes: 'Band is the 95% CI. Derived: at 4.0 mmol/L a CVI of 4.1% is about 0.16 mmol/L SD.'
+  verification:
+    verdict: ok
+    finding: 'Jonker Table 2: potassium CVI 4.1 (3.1-5.4), CVG 4.1; 4.1% of 4.0 = 0.16 mmol/L correct.'
+    checked_url: https://www.degruyterbrill.com/document/doi/10.1515/cclm-2020-1168/html
+    date: '2026-12-10'
+    by: independent verifier agent
+- id: labs_measurement.biological_variation.creatinine_cvi
+  layer: labs_measurement
+  kind: population
+  description: Within-subject biological variation of serum/plasma creatinine
+  population: healthy adults, repeated sampling (meta-analysis of BIVAC-compliant studies)
+  importance: 3
+  variable: new:cvi_serum_creatinine_pct
+  expected:
+    value: 4.5
+    band:
+    - 4.4
+    - 5.7
+    units: '%'
+  source:
+    citation: Jonker N, et al. Critical appraisal and meta-analysis of biological variation estimates for kidney
+      related analytes. Clin Chem Lab Med. 2022;60:469-478
+    url: https://www.degruyterbrill.com/document/doi/10.1515/cclm-2020-1168/html
+    evidence: 'Table 2 meta-analysis: creatinine CVI 4.5% (95% CI 4.4-5.7), between-subject CVG 14.2%.'
+    confidence: high
+  notes: 'Band is the 95% CI. Derived: at 1.0 mg/dL a CVI of 4.5% is about 0.045 mg/dL SD.'
+  verification:
+    verdict: ok
+    finding: 'Jonker Table 2: creatinine CVI 4.5 (4.4-5.7), CVG 14.2 (7.0-17.4). Matches; 4.5% of 1.0 mg/dL = 0.045.'
+    checked_url: https://www.degruyterbrill.com/document/doi/10.1515/cclm-2020-1168/html
+    date: '2026-12-10'
+    by: independent verifier agent
+- id: labs_measurement.biological_variation.glucose_cvi
+  layer: labs_measurement
+  kind: population
+  description: Within-subject biological variation of plasma glucose
+  population: healthy adults, repeated sampling (meta-analysis of BIVAC-compliant studies)
+  importance: 2
+  variable: new:cvi_glucose_pct
+  expected:
+    value: 5.0
+    band:
+    - 4.1
+    - 12.0
+    units: '%'
+  source:
+    citation: Ricós C, et al. Critical appraisal and meta-analysis of biological variation studies on glycosylated
+      albumin, glucose and HbA1c. Adv Lab Med. 2020;1:20200029
+    url: https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:37361503%20AND%20SRC:MED&format=json&resultType=core
+    evidence: 'Abstract: glucose CVI 5.0% (4.1-12.0) and CVG 8.1%, consistent with earlier global estimates.'
+    confidence: high
+  notes: Band is the 95% CI reported in parentheses.
+  verification:
+    verdict: ok
+    finding: 'Ricos 2020 abstract: glucose CVI 5.0% (4.1-12.0), CVG 8.1% (2.7-10.8), BIVAC-compliant healthy-subject
+      meta-analysis. Matches.'
+    checked_url: https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:37361503%20AND%20SRC:MED&format=json&resultType=core
+    date: '2026-12-10'
+    by: independent verifier agent
+- id: labs_measurement.biological_variation.haemoglobin_cvi
+  layer: labs_measurement
+  kind: population
+  description: Within-subject biological variation of blood haemoglobin
+  population: healthy adults, repeated sampling (meta-analysis)
+  importance: 2
+  variable: new:cvi_hb_pct
+  expected:
+    value: 2.71
+    band:
+    - 1.72
+    - 2.8
+    units: '%'
+  source:
+    citation: Coskun A, et al. Systematic review and meta-analysis of within-subject and between-subject biological
+      variation estimates of 20 haematological parameters. Clin Chem Lab Med. 2019. doi:10.1515/cclm-2019-0658
+    url: https://www.degruyterbrill.com/document/doi/10.1515/cclm-2019-0658/html
+    evidence: 'Table 2: haemoglobin CVI 2.71% (CI 1.72-2.80), CVG 6.07%; pooled mean haemoglobin 8.77 mmol/L.'
+    confidence: high
+  notes: 'Band is the CI from the meta-analysis. Derived: at 13.5 g/dL a CVI of 2.71% is about 0.37 g/dL SD.'
+  verification:
+    verdict: ok
+    finding: 'Coskun Table 2 (mmol/L row): haemoglobin 8.77+/-0.61 mmol/L, CVI 2.71 (1.72-2.80), CVG 6.07. Matches;
+      2.71% of 13.5 g/dL = 0.37 g/dL.'
+    checked_url: https://www.degruyterbrill.com/document/doi/10.1515/cclm-2019-0658/html
+    date: '2026-12-10'
+    by: independent verifier agent
+- id: labs_measurement.biological_variation.hs_troponin_cvi
+  layer: labs_measurement
+  kind: qualitative
+  description: Within-subject biological variation of high-sensitivity troponins by sampling interval
+  population: healthy and diseased adults (meta-analysis of BIVAC-compliant studies)
+  importance: 2
+  rule: 'Biological noise of hs-troponin in a stable patient should depend on the sampling interval: within-subject
+    CV about 4.3% (hs-cTnI) and 5.3% (hs-cTnT) over short intervals, but about 15.1% and 11.3% over long intervals,
+    similar in health and disease.'
+  source:
+    citation: 'Diaz-Garzon J, et al. Biological variation of cardiac troponins in health and disease: a systematic
+      review and meta-analysis. Clin Chem. 2021;67:256-264'
+    url: https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:33279972%20AND%20SRC:MED&format=json&resultType=core
+    evidence: 'Abstract: long-term CVI 15.1% (hs-cTnI) and 11.3% (hs-cTnT) exceeded short-term 4.3% and 5.3%; disease
+      estimates matched healthy ones.'
+    confidence: high
+  notes: 'Abstract states the confidence intervals of long- and short-term CVI overlapped, so treat the interval
+    dependence as a trend, not a sharp threshold. Fourth Universal Definition of MI (Circulation 2018): conjoint
+    analytical and biological variation of hs-cTn is mostly 50-60%, the change suggested when the baseline is at
+    or below the 99th-percentile URL; above the URL, serial changes >20% are recommended.'
+  verification:
+    verdict: fix
+    finding: 'Diaz-Garzon 2021: long-term CVI 15.1% (hs-cTnI) and 11.3% (hs-cTnT) vs short-term 4.3% and 5.3%; disease
+      estimates similar to healthy. Numbers correct, but the abstract says the confidence intervals overlapped,
+      so a strict ''should depend on interval'' rule needs that caveat.'
+    checked_url: https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:33279972%20AND%20SRC:MED&format=json&resultType=core
+    date: '2026-12-10'
+    by: independent verifier agent
+- id: labs_measurement.analytical.hs_ctni_cv_at_url
+  layer: labs_measurement
+  kind: population
+  description: Analytical imprecision of a high-sensitivity troponin I assay at its 99th-percentile URL
+  population: Abbott ARCHITECT hs-cTnI measured at its 99th percentile (26.2 ng/L)
+  importance: 2
+  variable: assay_cv_pct
+  expected:
+    value: 4.0
+    band:
+    - 0
+    - 10
+    units: '%'
+  source:
+    citation: 'Collinson PO, Saenger AK, Apple FS, IFCC C-CB. High sensitivity, contemporary and point-of-care cardiac
+      troponin assays: educational aids developed by the IFCC Committee on Clinical Application of Cardiac Bio-Markers.
+      Clin Chem Lab Med. 2019. doi:10.1515/cclm-2018-1211'
+    url: https://www.degruyterbrill.com/document/doi/10.1515/cclm-2018-1211/html
+    evidence: 'Table 1 and footnote: ARCHITECT hs-cTnI CV 4.0% at the 99th percentile; IFCC high-sensitivity status
+      needs at most 10% CV there.'
+    confidence: high
+  notes: Band upper limit is the IFCC high-sensitivity criterion (which also needs >=50% of healthy men and women
+    measurable above the LoD); lower limit 0 because CV cannot be negative.
+  verification:
+    verdict: ok
+    finding: 'IFCC Table 1: ARCHITECT hs-cTnI CV at 99th percentile overall 4.0% (F 5.3, M 3.5); table footnote:
+      IFCC high-sensitivity requires <=10% CV at the 99th percentile and >=50% measurable for each sex. Matches.'
+    checked_url: https://www.degruyterbrill.com/document/doi/10.1515/cclm-2018-1211/html
+    date: '2026-12-10'
+    by: independent verifier agent
+- id: labs_measurement.preanalytical.haemolysis_rate_ed
+  layer: labs_measurement
+  kind: population
+  description: Fraction of emergency-department blood samples rejected as haemolysed for potassium
+  population: emergency-department samples, haemolysis = Abbott Alinity H-index >=1.25 (about 1.25 g/L free Hb),
+    the level at which potassium is suppressed
+  importance: 2
+  variable: new:haemolysed_sample_pct
+  expected:
+    value: 7.2
+    band:
+    - 2.3
+    - 16.7
+    units: '%'
+  source:
+    citation: Fenn J, et al. Phlebotomy technique and its impact on haemolysis in the emergency department. Ann
+      Clin Biochem. 2026. doi:10.1177/00045632261497586
+    url: https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:42868200%20AND%20SRC:MED&format=json&resultType=core
+    evidence: 'Abstract: 42 of 586 ED samples (7.2%) were haemolysed; 2.3% with closed needle-to-vacutainer draws,
+      up to 16.7% for syringe draws from cannulas.'
+    confidence: medium
+  notes: 'Band is the range across phlebotomy methods (stated reason: technique dominates the rate). Single-centre
+    audit. MSD Manual (Hyperkalemia): pseudohyperkalaemia is most often due to sample haemolysis; also prolonged
+    tourniquet or fist clenching, thrombocytosis and extreme leukocytosis.'
+  verification:
+    verdict: ok
+    finding: 'Fenn abstract: 586 ED samples, 42 haemolysed (7.2%), Alinity H-index >=1.25 (~1.25 g/L); 16.7% (2/12)
+      syringe from cannula, 14.8% (31/209) vacutainer from cannula with adapter, 2.3% (6/266) closed system. Band
+      2.3-16.7 is the method range as stated; the 16.7% extreme rests on only 12 samples.'
+    checked_url: https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:42868200%20AND%20SRC:MED&format=json&resultType=core
+    date: '2026-12-10'
+    by: independent verifier agent
+- id: labs_measurement.turnaround.troponin_ed
+  layer: labs_measurement
+  kind: population
+  description: Laboratory turnaround time for emergency-department troponin tests
+  population: adult ED patients at five US academic tertiary EDs, 2007 (9,492 troponin tests)
+  importance: 2
+  variable: turnaround_min
+  expected:
+    value: 107
+    band:
+    - 73
+    - 148
+    units: min
+  source:
+    citation: Hwang U, et al. Emergency department patient volume and troponin laboratory turnaround time. Acad
+      Emerg Med. 2010;17:501-507
+    url: https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:20536804%20AND%20SRC:MED&format=json&resultType=core
+    evidence: 'Abstract: median troponin turnaround 107 minutes (IQR 73-148) over 9,492 tests; higher ED occupancy
+      lengthened it.'
+    confidence: high
+  notes: 'Band is the IQR (a 50% interval), the only spread reported. Faster sites exist: one ED''s median troponin
+    I turnaround fell from 52.8 to 30.6 min and sodium from 55.9 to 37.2 min after process changes (Guss 2008, Ann
+    Emerg Med, PMID 17467118).'
+  verification:
+    verdict: ok
+    finding: 'Hwang 2010: five US academic tertiary EDs, 9,492 tests in 2007, median TAT 107 min (IQR 73-148). Guss
+      2008 (PMID 17467118) troponin I 52.8 to 30.6 min and sodium 55.9 to 37.2 min confirmed.'
+    checked_url: https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:20536804%20AND%20SRC:MED&format=json&resultType=core
+    date: '2026-12-10'
+    by: independent verifier agent
+- id: labs_measurement.alarms.false_arrhythmia_alarm_fraction
+  layer: labs_measurement
+  kind: population
+  description: Fraction of bedside-monitor arrhythmia alarms that are false positives in the ICU
+  population: 461 consecutive ICU adults, 31 days, alarms annotated by nurse scientists
+  importance: 2
+  variable: false_alarm_fraction
+  expected:
+    value: 0.888
+    band:
+    - 0.883
+    - 0.893
+    units: fraction
+  source:
+    citation: 'Drew BJ, et al. Insights into the problem of alarm fatigue with physiologic monitor devices: a comprehensive
+      observational study of consecutive intensive care unit patients. PLoS One. 2014;9:e110274'
+    url: https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:25338067%20AND%20SRC:MED&format=json&resultType=core
+    evidence: 'Abstract: 88.8% of 12,671 annotated arrhythmia alarms were false positives; audible alarms reached
+      187 per bed per day.'
+    confidence: high
+  notes: 'Converted 88.8% to a fraction (0.888). Band derived as a Wald 95% CI: SE = sqrt(0.888 x 0.112 / 12671)
+    = 0.0028, +/- 1.96 SE gives 0.883-0.893; single-centre, so other monitors may differ. Causes: low-amplitude
+    QRS, wide QRS (bundle branch block, paced), persistent AF. 93% of 168 true VT alarms were too brief to need
+    treatment.'
+  verification:
+    verdict: ok
+    finding: 'Drew 2014: 461 ICU adults, 31 days, 12,671 annotated arrhythmia alarms, 88.8% false positives, 187
+      audible alarms/bed/day; 93% of 168 true VT alarms not sustained. Wald SE sqrt(0.888x0.112/12671)=0.0028 gives
+      0.883-0.893; correct (ignores patient clustering, so the true uncertainty is wider).'
+    checked_url: https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:25338067%20AND%20SRC:MED&format=json&resultType=core
+    date: '2026-12-10'
+    by: independent verifier agent
+- id: labs_measurement.nibp.validation_mean_error
+  layer: labs_measurement
+  kind: population
+  description: Allowed mean error of a validated automated cuff versus reference (ISO 81060-2 criterion 1)
+  population: device validation under the AAMI/ESH/ISO standard (85 subjects, auscultatory reference per Stergiou
+    2018); 85 analyzed in this study
+  importance: 2
+  variable: nibp_bias_mmhg
+  expected:
+    value: null
+    band:
+    - -5
+    - 5
+    units: mmHg
+  source:
+    citation: 'Hernández Véliz D, et al. Validation of Combiomed Hipermax-BF model A7101 automatic oscillometric
+      upper-arm sphygmomanometer in general population: AAMI/ESH/ISO universal standard (ISO 81060-2:2018/Amd 1:2020).
+      J Hum Hypertens. 2024;38:779-785'
+    url: https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:39182003%20AND%20SRC:MED&format=json&resultType=core
+    evidence: 'Abstract: criterion 1 of the standard requires a mean test-minus-reference difference within +/-5
+      mmHg with SD no more than 8 mmHg.'
+    confidence: medium
+  notes: 'Medium: a secondary statement of the paywalled ISO standard. Lakhal 2016 (Anesth Analg, PMID 27159068)
+    quotes the same 5 +/- 8 mmHg ISO limit; the AAMI/ESH/ISO statement (Stergiou 2018, Hypertension) adopts ISO
+    81060-2 criteria 1 and 2. Applies to systolic and diastolic separately.'
+  verification:
+    verdict: ok
+    finding: 'Abstract: criterion 1 requires mean difference <=5 mmHg and SD <=8 mmHg; 92 recruited, 85 analysed;
+      device 1.2+/-4.9/0.8+/-4.9. Matches; medium confidence appropriate as it is a secondary statement. Lakhal
+      5 +/- 8 mmHg confirmed.'
+    checked_url: https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:39182003%20AND%20SRC:MED&format=json&resultType=core
+    date: '2026-12-10'
+    by: independent verifier agent
+- id: labs_measurement.nibp.validation_sd
+  layer: labs_measurement
+  kind: population
+  description: Allowed SD of test-minus-reference differences for a validated automated cuff (ISO 81060-2 criterion
+    1)
+  population: device validation under the AAMI/ESH/ISO standard (85 subjects, auscultatory reference per Stergiou
+    2018); 85 analyzed in this study
+  importance: 2
+  variable: nibp_sd_mmhg
+  expected:
+    value: null
+    band:
+    - 0
+    - 8
+    units: mmHg
+  source:
+    citation: 'Hernández Véliz D, et al. Validation of Combiomed Hipermax-BF model A7101 automatic oscillometric
+      upper-arm sphygmomanometer in general population: AAMI/ESH/ISO universal standard (ISO 81060-2:2018/Amd 1:2020).
+      J Hum Hypertens. 2024;38:779-785'
+    url: https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:39182003%20AND%20SRC:MED&format=json&resultType=core
+    evidence: 'Abstract: criterion 1 of the standard requires a mean test-minus-reference difference within +/-5
+      mmHg with SD no more than 8 mmHg.'
+    confidence: medium
+  notes: Lower limit 0 because an SD cannot be negative. The device in this study achieved 1.2 +/- 4.9 mmHg systolic.
+  verification:
+    verdict: ok
+    finding: 'Same abstract: SD <=8 mmHg for criterion 1; device achieved 4.9 mmHg systolic and diastolic. Matches.'
+    checked_url: https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:39182003%20AND%20SRC:MED&format=json&resultType=core
+    date: '2026-12-10'
+    by: independent verifier agent
+- id: labs_measurement.nibp.hypotension_overreads_systolic
+  layer: labs_measurement
+  kind: qualitative
+  description: Direction of oscillometric NIBP systolic error versus an arterial line across the pressure range
+  population: adults with simultaneous arterial-line and cuff readings (24,225 noncardiac anaesthetics)
+  importance: 3
+  rule: Compared with the arterial line, cuff systolic pressure should tend to read high when invasive systolic
+    is below about 111 mmHg (hypotension) and low above it (hypertension).
+  source:
+    citation: 'Wax DB, Lin HM, Leibowitz AB. Invasive and concomitant noninvasive intraoperative blood pressure
+      monitoring: observed differences in measurements and associated therapeutic interventions. Anesthesiology.
+      2011;115:973-978'
+    url: https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:21952254%20AND%20SRC:MED&format=json&resultType=core
+    evidence: 'Abstract: systolic NIBP was likely to exceed arterial pressure when arterial systolic was under 111
+      mmHg, and to fall below it otherwise.'
+    confidence: high
+  notes: 'Lehman 2013 (Crit Care Med, PMID 23269127; 27,022 ICU pairs): NIBP overestimated invasive systolic during
+    hypotension, while mean pressures agreed better.'
+  verification:
+    verdict: ok
+    finding: 'Wax 2011: 24,225 noncardiac cases; systolic NIBP likely higher than ABP when ABP <111 mmHg and lower
+      otherwise. Lehman 2013 (27,022 pairs, NIBP overestimated systolic in hypotension) confirmed.'
+    checked_url: https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:21952254%20AND%20SRC:MED&format=json&resultType=core
+    date: '2026-12-10'
+    by: independent verifier agent
+- id: labs_measurement.spo2.occult_hypoxaemia
+  layer: labs_measurement
+  kind: population
+  description: Frequency of occult hypoxaemia (SaO2 <88% despite SpO2 92-96%) in Black patients
+  population: Black adult inpatients on supplemental oxygen with SpO2 92-96% and co-oximetry SaO2 within 10 min
+    (University of Michigan, 2020)
+  importance: 2
+  variable: new:occult_hypoxaemia_pct
+  expected:
+    value: 11.7
+    band:
+    - 8.5
+    - 16.0
+    units: '%'
+  source:
+    citation: Sjoding MW, Dickson RP, Iwashyna TJ, Gay SE, Valley TS. Racial bias in pulse oximetry measurement.
+      N Engl J Med. 2020;383:2477-2478
+    url: https://www.nejm.org/doi/full/10.1056/NEJMc2029240
+    evidence: SaO2 below 88% with SpO2 92-96% occurred in 11.7% (95% CI 8.5-16.0) of measurements in Black vs 3.6%
+      (2.7-4.7) in White patients.
+    confidence: high
+  notes: 'Band is the 95% CI; unit is paired blood-gas measurements. White comparator 3.6% (2.7-4.7). Multicentre
+    ICU cohort: 17.0% vs 6.2%. Race was self-identified, not measured skin pigmentation.'
+  verification:
+    verdict: ok
+    finding: 'Sjoding letter: Michigan cohort inpatients on supplemental oxygen, 88/749 Black (11.7%, CI 8.5-16.0)
+      vs 99/2778 White (3.6%, 2.7-4.7); multicentre ICU 17.0% vs 6.2%; pairs within 10 min, co-oximetry. Matches.
+      The page flags a later correction notice.'
+    checked_url: https://www.nejm.org/doi/full/10.1056/NEJMc2029240
+    date: '2026-12-10'
+    by: independent verifier agent
+- id: labs_measurement.temperature.peripheral_vs_core
+  layer: labs_measurement
+  kind: population
+  description: Agreement of peripheral thermometers with core temperature in febrile adults
+  population: febrile adults; tympanic, temporal-artery, axillary or oral thermometers vs pulmonary-artery, bladder,
+    oesophageal or rectal reference
+  importance: 2
+  variable: new:peripheral_minus_core_temp_c
+  expected:
+    value: null
+    band:
+    - -1.44
+    - 1.46
+    units: degC
+  source:
+    citation: 'Niven DJ, et al. Accuracy of peripheral thermometers for estimating temperature: a systematic review
+      and meta-analysis. Ann Intern Med. 2015;163:768-777'
+    url: https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:26571241%20AND%20SRC:MED&format=json&resultType=core
+    evidence: 'Abstract: pooled 95% limits of agreement in febrile adults were -1.44 to 1.46 C; fever detection
+      sensitivity 64%, specificity 96%.'
+    confidence: high
+  notes: 'Band is the pooled 95% limits of agreement, i.e. single-reading error. Derived: implied mean bias about
+    +0.01 C and SD about 0.74 C ((1.46 - 1.44)/2; 1.45/1.96). Hypothermic adults: -2.07 to 1.90 C.'
+  verification:
+    verdict: ok
+    finding: 'Niven 2015: 75 studies, 8,682 patients; febrile adult pooled 95% limits of agreement -1.44 to 1.46
+      C; fever sensitivity 64%, specificity 96%; hypothermic adults -2.07 to 1.90. Matches; derived SD 1.45/1.96=0.74
+      correct.'
+    checked_url: https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:26571241%20AND%20SRC:MED&format=json&resultType=core
+    date: '2026-12-10'
+    by: independent verifier agent

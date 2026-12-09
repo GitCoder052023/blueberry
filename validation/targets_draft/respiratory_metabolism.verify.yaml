@@ -1,0 +1,162 @@
+- id: respiratory.abg.ph
+  verdict: ok
+  checked_url: https://www.ncbi.nlm.nih.gov/books/NBK536919/
+  finding: 'StatPearls (Castro and Zubair, updated Jul 5 2026) lists pH 7.35-7.45 and uses 7.40 as the dividing cutoff within it. Citation matches.'
+- id: respiratory.abg.paco2
+  verdict: ok
+  checked_url: https://www.ncbi.nlm.nih.gov/books/NBK536919/
+  finding: 'Reference list gives PaCO2 35-45 mm Hg; the interpretation text uses 40 mm Hg as the respiratory acidosis/alkalosis dividing point. Lagina and Valley note (PaCO2 45 or more with pH below 7.35) confirmed in PMC10910131.'
+- id: respiratory.abg.pao2
+  verdict: ok
+  checked_url: https://www.ncbi.nlm.nih.gov/books/NBK536919/
+  finding: 'Page lists PaO2 75-100 mm Hg with the caveat about lab and age variation. Lagina PaO2 below 60 or SaO2 below 88 percent definition confirmed.'
+- id: respiratory.abg.sao2
+  verdict: ok
+  checked_url: https://www.ncbi.nlm.nih.gov/books/NBK536919/
+  finding: 'SaO2 95-100 percent is stated. The Collins note (96-98 percent on room air at sea level) is confirmed in PMC4666443.'
+- id: respiratory.abg.pao2_age_decline
+  verdict: ok
+  checked_url: https://pubmed.ncbi.nlm.nih.gov/21619466/
+  finding: 'Abstract (Klaestrup et al., Clin Chem Lab Med 2011) gives PaO2 falling 0.29 kPa per decade, slope CI 0.11-0.47 kPa, non-smoker men and women similar. Conversion at 7.50 gives 2.2 and 0.8-3.5 mmHg per decade, correct. Cohorts are medical students aged 20-32 and health professionals aged 21-76.'
+- id: respiratory.gas.aa_gradient
+  verdict: ok
+  checked_url: https://www.ncbi.nlm.nih.gov/books/NBK493219/
+  finding: 'Page says normal A-a gradient is about 10-15 mmHg, rising with age, predicted = age/10 + 4 (6 at age 20, 10 at 60). Band 6-15 is derived from that and explained in notes; the conflicting formula in the other chapter is disclosed. Medium confidence is appropriate.'
+- id: respiratory.gas.shunt_limits_o2_response
+  verdict: ok
+  checked_url: https://pmc.ncbi.nlm.nih.gov/articles/PMC10910131/
+  finding: 'Lagina and Valley (Crit Care Clin 2024;40(2):235-253) state that above 50 percent shunt fraction PaO2 is essentially independent of FiO2, and Table 1 repeats it. Normal 1-2 percent physiological shunt confirmed in NBK493219. Petros 1994 abstract (virtual shunt 0.11 to 0.19 as FiO2 fell 0.60 to 0.21, 20 patients) confirmed.'
+- id: respiratory.vent.rr
+  verdict: ok
+  checked_url: https://www.ncbi.nlm.nih.gov/books/NBK537306/
+  finding: 'StatPearls states 12-20 breaths/min for a resting adult and over 28 as tachypnea in the elderly. Goldberg et al. PLoS One 2017 Table 1 gives RR 13.0 +/- 4.5 and MV 8.86 +/- 3.05 (men 10.00 +/- 3.43, women 8.08 +/- 2.36), N = 551.'
+- id: respiratory.vent.tidal_volume
+  verdict: ok
+  checked_url: https://www.ncbi.nlm.nih.gov/books/NBK482502/
+  finding: 'Page gives about 500 mL for an average healthy man, about 400 mL for a woman, about 7 mL/kg ideal body weight, dead space 150 mL. Band is an author tolerance and is labelled as such (7 x 85 kg = 595, arithmetic fine).'
+- id: respiratory.vent.dead_space_fraction
+  verdict: ok
+  checked_url: https://www.ncbi.nlm.nih.gov/books/NBK482501/
+  finding: 'Page says anatomic dead space is about 30 percent of a 500 mL breath (150 mL) and alveolar dead space is negligible in healthy adults, so physiologic approximates anatomic. VD/VT 0.30 is therefore a derived value and the plus or minus 0.05 band is disclosed as an author tolerance.'
+- id: respiratory.odc.p50
+  verdict: ok
+  checked_url: https://pmc.ncbi.nlm.nih.gov/articles/PMC4666443/
+  finding: 'Collins et al. 2015 say P50 of normal adult blood is approximately 26 mmHg. Redid Severinghaus Eq. 1 for S = 0.5, giving P50 about 26.9 mmHg (P^3 + 150P = 23400). Band 25-28 is a disclosed tolerance.'
+- id: respiratory.odc.sao2_at_pao2_60
+  verdict: ok
+  checked_url: https://pubmed.ncbi.nlm.nih.gov/35496/
+  finding: 'Eq. 1 appears in the abstract with the 0.0055 fit. Recomputed S(60) = 1/(23400/225000 + 1) = 0.906, S(40) = 0.749, S(100) = 0.977. Collins 3,524-sample validation confirmed in PMC4666443.'
+- id: respiratory.odc.right_shift
+  verdict: ok
+  checked_url: https://pmc.ncbi.nlm.nih.gov/articles/PMC4666443/
+  finding: 'Collins states higher PCO2, greater acidity and higher temperature shift the curve right, and raised 2,3-DPG also shifts right. Recomputed notes from Severinghaus Eqs. 3-4 (Bohr coefficient -1.2 near P50, P50 about 34 mmHg at pH 7.20, about 31 mmHg at 39 degC); correct.'
+- id: respiratory.o2.nasal_cannula_fio2
+  verdict: ok
+  checked_url: https://pmc.ncbi.nlm.nih.gov/articles/PMC10910131/
+  finding: 'Table 2 of Lagina and Valley lists nasal cannula 1-2 L/min as 24-28 percent; the 3-4 L/min row reads 20-35 (odd, as noted), non-rebreather 80-95, HFNC 30-100. NBK493219 gives about 4 percent per L/min and non-rebreather maximum 0.9. Notes accurate.'
+- id: respiratory.control.hcvr_slope
+  verdict: ok
+  checked_url: https://www.ncbi.nlm.nih.gov/books/n/statpearls/article-18851/
+  finding: 'StatPearls (Benner et al., updated Jul 17 2023) states 2-5 L/min per mmHg PaCO2 over 45-80 mmHg with large inter-individual variation, and a leftward shift with hypoxemia. The value is what the source says; the author already flags the conflict with Goldberg (3.30 and 2.89 L/min per percent CO2) and Kronenberg (41 +/- 7 percent lower drive in elderly), both confirmed. Keep it provisional.'
+- id: respiratory.control.hvr_shape
+  verdict: ok
+  checked_url: https://pmc.ncbi.nlm.nih.gov/articles/PMC322574/
+  finding: 'Weil et al. (J Clin Invest 1970;49(6):1061-1072) abstract confirms hyperbolic curves, slight rise until PAO2 of 50-60 mmHg, then steep; A = 180.2 +/- 14.5 SEM (n = 10), 453.4 at +5 and 30.2 at -5 mmHg, 18-23 s adjustment. Goldberg HVR and Kronenberg 51 +/- 6 percent figures confirmed.'
+- id: respiratory.acidbase.winters_metabolic_acidosis
+  verdict: ok
+  checked_url: https://pmc.ncbi.nlm.nih.gov/articles/PMC9416819/
+  finding: 'Table 3 of Yee et al. (Kidney360 2022;3(8):1458-1466) gives PCO2 = 1.54 x HCO3 + 8.36 +/- 2.2 and delta PCO2 = 1.1 x delta HCO3. 1.54 x 12 + 8.36 = 26.84, band 24.6-29.0 correct.'
+- id: respiratory.acidbase.acute_respiratory_acidosis
+  verdict: ok
+  checked_url: https://pmc.ncbi.nlm.nih.gov/articles/PMC9416819/
+  finding: 'Table 3 gives delta HCO3 = 0.1 x delta PCO2; baseline PCO2 40 and HCO3 24 is the paper''s stated ideal. 24 + 2 = 26, correct.'
+- id: respiratory.acidbase.chronic_respiratory_acidosis
+  verdict: ok
+  checked_url: https://pmc.ncbi.nlm.nih.gov/articles/PMC9416819/
+  finding: 'Table 3 gives delta HCO3 = 0.35 x delta PCO2. 24 + 7 = 31, correct; band is a disclosed tolerance.'
+- id: respiratory.acidbase.acute_respiratory_alkalosis
+  verdict: ok
+  checked_url: https://pmc.ncbi.nlm.nih.gov/articles/PMC9416819/
+  finding: 'Table 3 gives delta HCO3 = -0.2 x delta PCO2 (acute) and HCO3 = 0.41 x PCO2 + 9.1 (chronic). 24 - 3 = 21, correct.'
+- id: respiratory.disease.acpe_rr
+  verdict: ok
+  checked_url: https://boa.unimib.it/bitstream/10281/21096/3/unpaywall-bitstream-1992804949.pdf
+  finding: 'Aliberti et al. Crit Care 2010 Table 1 gives RR 41 +/- 6.1 (n = 175) acidotic vs 39 +/- 6.9 (n = 64); age 80 +/- 10; 290 of 378 (77 percent) acidotic; 120/175 (69 percent) RR at least 40. Band 29-53 = mean +/- 2 SD (28.8-53.2). Note that CPAP entry criteria included RR over 30, so the cohort is selected.'
+- id: respiratory.disease.acpe_pf_ratio
+  verdict: ok
+  checked_url: https://boa.unimib.it/bitstream/10281/21096/3/unpaywall-bitstream-1992804949.pdf
+  finding: 'Table 1 gives PaO2/FiO2 178 +/- 93 (n = 283) vs 222 +/- 82; 184/283 (65 percent) below 200; pH 7.22 +/- 0.09, PaCO2 53 +/- 16, HCO3 22 +/- 5.3. Median time to pH 7.35 of 173 min (CI 153-193) confirmed. Band mean +/- 1 SD (85-271) matches the stated reason.'
+- id: metabolism.o2.vo2_rest
+  verdict: ok
+  checked_url: https://www.ncbi.nlm.nih.gov/books/NBK493219/
+  finding: 'StatPearls lists VO2 250 mL/min and DO2 1000 mL/min. Lieberman 2000 abstract confirms VO2 3.0 +/- 0.5 mL/kg/min in 8 volunteers aged 19-25 (210 mL/min at 70 kg). Byrne 2005 confirmed as 769 subjects with the 3.5 mL/kg/min MET about 35 percent too high.'
+- id: metabolism.o2.rq
+  verdict: fix
+  checked_url: https://www.ncbi.nlm.nih.gov/books/NBK493219/
+  finding: 'Page says RQ is about 0.8, equals 1 for glucose, and is below 0.7 on a ketogenic diet. It does not say the 0.8 applies to a mixed diet, so evidence and population overstate the source. Numbers and band are fine.'
+  fixes:
+    source.evidence: 'RQ (VCO2/VO2) is stated as about 0.8, as 1.0 for glucose oxidation, and as below 0.7 on a ketogenic diet.'
+- id: metabolism.o2.do2_rest
+  verdict: ok
+  checked_url: https://www.ncbi.nlm.nih.gov/books/NBK493219/
+  finding: 'DO2 1000 mL/min is listed with VO2 250; arterial O2 content about 20 mL/dL (range 17-20) confirmed. Lieberman DO2 14.0 +/- 2.9 mL/kg/min (about 980 mL/min at 70 kg) confirmed. Band is a disclosed tolerance.'
+- id: metabolism.o2.o2er_rest
+  verdict: ok
+  checked_url: https://www.ncbi.nlm.nih.gov/books/NBK493219/
+  finding: 'Page says healthy tissues extract only 20-25 percent of delivered oxygen (O2ER). Manthous abstract gives O2 extraction 28.2 +/- 6.8 falling to 23.4 +/- 4.7 percent on cooling (7 patients with right heart catheters). Correct.'
+- id: metabolism.o2.critical_do2
+  verdict: ok
+  checked_url: https://pubmed.ncbi.nlm.nih.gov/8411504/
+  finding: 'Ronco et al. JAMA 1993;270(14):1724-30 abstract gives critical DO2 4.5 +/- 1.3 (nonseptic) and 3.8 +/- 1.5 mL/kg/min (septic), critical O2ER 0.59 and 0.61, maximal 0.80 and 0.74; 8 of the nine nonseptic patients showed a biphasic relation. The abstract does not label +/- as SD; the notes disclose that assumption. Lieberman 7.3 +/- 1.4 no-lactate-rise point confirmed.'
+- id: metabolism.o2.svo2_rest
+  verdict: ok
+  checked_url: https://pmc.ncbi.nlm.nih.gov/articles/PMC4666443/
+  finding: 'Collins says mixed venous saturation is typically about 75 percent in healthy people at rest. Band of +/- 5 points is a disclosed tolerance.'
+- id: metabolism.o2.svo2_cardiogenic_shock
+  verdict: ok
+  checked_url: https://reference-global.com/article/10.62838/jccm-2026-0034?tab=article
+  finding: 'Table 2 gives SvO2 62.6 +/- 12.1 (n = 57) vs 52.2 +/- 13.0 (n = 27); weighted mean (57 x 62.6 + 27 x 52.2)/84 = 59.3, correct. Table 3 PAC SvO2 64.0 +/- 11.5 vs 56.5 +/- 15.4, O2ER 35.9 vs 42.6 percent, lactate 3.51 vs 3.58, SvO2 cutoff 53 percent (AUC 0.699) all confirmed. Authors, journal, pages 606-615 match. Band edges 39.2 and 74.7 match the stated rule.'
+- id: metabolism.lactate.rest
+  verdict: ok
+  checked_url: https://pubmed.ncbi.nlm.nih.gov/16215376/
+  finding: 'Revelly 2005 abstract gives baseline arterial lactate 0.9 +/- 0.20 in healthy volunteers (n = 7) vs 2.8 +/- 0.4 in cardiogenic shock. Lower bound 0.5 = mean minus 2 SD; widened upper bound reasoned in notes. StatPearls NBK470202 confirmed (above 2 hyperlactatemia, above 4 lactic acidosis), Klaestrup 2.5 upper limit and Lieberman 0.50 +/- 0.10 confirmed.'
+- id: metabolism.lactate.clearance
+  verdict: ok
+  checked_url: https://pubmed.ncbi.nlm.nih.gov/16215376/
+  finding: 'Abstract gives clearance 12.0 +/- 2.6 (controls), 9.6 +/- 2.1 (cardiogenic shock), production 11.2 +/- 2.7 vs 26.6 +/- 5.1 umol/kg/min. Cross-check arithmetic is right (11.2/12.0 = 0.93; x 1440 = 16 mmol/kg/day, within the 15-20 in NBK470202). The abstract does not say SD or SEM; the note acknowledges this.'
+- id: metabolism.glucose.fasting
+  verdict: ok
+  checked_url: https://www.ncbi.nlm.nih.gov/books/NBK545201/
+  finding: 'StatPearls Physiology, Glucose (updated Apr 30 2024) says normal fasting glucose typically ranges 70-100 mg/dL (3.9-5.6 mmol/L). Authors match.'
+- id: metabolism.glucose.egp_cardiogenic_shock
+  verdict: ok
+  checked_url: https://pubmed.ncbi.nlm.nih.gov/16215376/
+  finding: 'Abstract gives EGP 15.0 +/- 1.5 (cardiogenic shock, n = 7) vs 7.2 +/- 1.1 umol/kg/min in controls (septic 14.8 +/- 1.8). Conversions 15.0 x 0.18 = 2.7 and 7.2 x 0.18 = 1.3 mg/kg/min are correct.'
+- id: metabolism.insulin.hgp_half_suppression
+  verdict: ok
+  checked_url: https://pubmed.ncbi.nlm.nih.gov/7018254/
+  finding: 'Rizza 1981 abstract: 15 subjects, 0.2-5.0 mU/kg/min in 2 h steps; glucose production half-suppressed at 29 +/- 2 uU/mL and fully suppressed near 60; half-maximal utilisation 55 +/- 7. The abstract does not state SEM or SD; the band (14-44) assumes SEM with n = 15 and this is disclosed, so it is a wide, defensible judgement window.'
+- id: metabolism.insulin.iv_infusion_clamp
+  verdict: ok
+  checked_url: https://www.baxterpi.com/pi-pdf/Myxredlin.pdf
+  finding: 'Label sections 12.2-12.3: 58 healthy men aged 19-50, 1 mU/kg/min for 6 h (0.36 U/kg), onset about 21 min, GIR maximum 13.7 mg/kg/min at 5 h, insulin about 300 pM from 1.5 to 6 h, half-life 23.4 min. 300 pM / 6 = 50 uU/mL correct. Bands are disclosed tolerances.'
+- id: metabolism.glucose.d50_rise
+  verdict: ok
+  checked_url: https://pubmed.ncbi.nlm.nih.gov/3778594/
+  finding: 'Adler 1986 abstract confirms 51 ED subjects (23 diabetic, 28 not), rise 166 +/- 77 mg/dL, range 37-370, diabetic 177 +/- 80, non-diabetic 154 +/- 75. Band equals the observed range, as stated; mean +/- 2 SD = 12-320 is correct.'
+- id: metabolism.temp.normal
+  verdict: ok
+  checked_url: https://pubmed.ncbi.nlm.nih.gov/29237616/
+  finding: 'Obermeyer et al. BMJ 2017 abstract confirms 35,488 patients, 243,506 measurements, mean age 52.9, 64 percent women, mean 36.6 C, 95 percent range 35.7-37.3, 99 percent range 35.3-37.7, -0.021 C per decade.'
+- id: metabolism.temp.vo2_per_degc
+  verdict: ok
+  checked_url: https://pubmed.ncbi.nlm.nih.gov/7812538/
+  finding: 'Manthous 1995 abstract: 12 patients, temperature 39.4 to 37.0 C, VO2 359.0 to 295.1 mL/min, VCO2 303.6 to 243.5, RQ unchanged, CO 8.4 to 6.5 L/min in 7. (359.0 - 295.1)/295.1/2.4 = 9.0 percent per degC, correct. Young and Saxena (PMC4056101) say about 10 percent per degC.'
+- id: metabolism.blood.hb_male
+  verdict: ok
+  checked_url: https://www.ncbi.nlm.nih.gov/books/NBK604207/
+  finding: 'StatPearls (El Brihi and Pathak, updated Jun 8 2024) cites WHO normal hemoglobin 13-18 g/dL for adult men; hematocrit 40-54 percent confirmed.'
+- id: metabolism.blood.hb_female
+  verdict: ok
+  checked_url: https://www.ncbi.nlm.nih.gov/books/NBK604207/
+  finding: 'Same page gives 12-16 g/dL for non-pregnant adult women, lower limit about 10 in pregnancy, hematocrit 36-48 percent. Confirmed.'

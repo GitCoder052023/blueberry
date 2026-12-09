@@ -1,0 +1,29 @@
+# Bibliography for parameter provenance (physio/params.py) and model structure.
+# Literature *targets* carry their own citation + URL inside validation/targets/*.yaml.
+# Every key here was checked against the URL given (opened, title/authors/year match).
+ursino1998:
+  citation: "Ursino M. Interaction between carotid baroregulation and the pulsating heart: a mathematical model. Am J Physiol. 1998;275(5):H1733-H1747"
+  url: https://pubmed.ncbi.nlm.nih.gov/9815081/
+  doi: 10.1152/ajpheart.1998.275.5.H1733
+  used_for: baroreflex structure (afferent lead-lag + sigmoid, sympathetic/vagal efferents, effector gains, time constants, pure delays)
+smith2004:
+  citation: "Smith BW, Chase JG, Nokes RI, Shaw GM, Wake G. Minimal haemodynamic system model including ventricular interaction and valve dynamics. Med Eng Phys. 2004;26(2):131-139"
+  url: https://pubmed.ncbi.nlm.nih.gov/15036180/
+  doi: 10.1016/j.medengphy.2003.10.001
+  used_for: closed-loop structure, elastance chambers with exponential EDPVR, pericardium, valve inertance ("open on pressure, close on flow"), septum constants
+  parameter_source: https://models.cellml.org/workspace/smith_chase_nokes_shaw_wake_2004/rawfile/HEAD/smith_chase_nokes_shaw_wake_2004.cellml (official CellML encoding; checked E_es_spt 48.754, V_d_spt 2, P_0_spt 1.1101, lambda_spt 0.435, V_0_spt 2)
+jose1970:
+  citation: "Jose AD, Collison D. The normal range and determinants of the intrinsic heart rate in man. Cardiovasc Res. 1970;4(2):160-167"
+  url: https://pubmed.ncbi.nlm.nih.gov/4192616/
+  doi: 10.1093/cvr/4.2.160
+  used_for: intrinsic (denervated) heart rate exceeds resting rate and falls with age (summarised in Opthof 2000, https://pubmed.ncbi.nlm.nih.gov/10728332/)
+levick2010:
+  citation: "Levick JR, Michel CC. Microvascular fluid exchange and the revised Starling principle. Cardiovasc Res. 2010;87(2):198-210"
+  url: https://pubmed.ncbi.nlm.nih.gov/20200043/
+  doi: 10.1093/cvr/cvq062
+  used_for: revised Starling principle in physio/fluid_renal.py (filtration set against the sub-glycocalyx, not bulk interstitial, protein; absorption transient)
+waikar2009:
+  citation: "Waikar SS, Bonventre JV. Creatinine kinetics and the definition of acute kidney injury. J Am Soc Nephrol. 2009;20(3):672-679"
+  url: https://pmc.ncbi.nlm.nih.gov/articles/PMC2653692/
+  doi: 10.1681/ASN.2008070669
+  used_for: two-compartment creatinine kinetics (generated in cells, cleared from extracellular fluid; intercompartmental clearance 275 mL/min) in physio/fluid_renal.py

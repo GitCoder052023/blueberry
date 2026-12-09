@@ -1,0 +1,193 @@
+- id: auto.baro.young_men_cardiac_gain
+  verdict: ok
+  checked_url: https://pubmed.ncbi.nlm.nih.gov/22701103/
+  finding: "Abstract gives cardiac BRS 21 +/- 2 ms/mmHg in 36 young men (27 y) and 19 +/- 1 in 51 young women. Full text (PMC3369369) confirms the modified Oxford method (nitroprusside 100 ug then phenylephrine 150 ug), RR vs SBP slope, so 'drug-bolus' is correct; subjects were supine or semi-recumbent. SD arithmetic (SE 2 x 6 = 12) is right."
+- id: auto.baro.older_women_cardiac_gain
+  verdict: ok
+  checked_url: https://pubmed.ncbi.nlm.nih.gov/22701103/
+  finding: "Abstract: older women (n=14, 58 +/- 1 y) cardiac BRS 7 +/- 1 ms/mmHg, p<0.05 vs young. Same modified Oxford method. Band 2-14 is mean +/- 2 SD with a floor above zero; acceptable."
+- id: auto.baro.age_relationship_sequence
+  verdict: ok
+  checked_url: https://pubmed.ncbi.nlm.nih.gov/11244017/
+  finding: "Abstract states lnBRS = 3.24 - 0.03 x age, r2=0.23, n=1134, 18-60 y, sequence method, Finapres, 10 min. Recomputed exp(3.24-0.03a): 20->14.0, 30->10.4, 40->7.7, 50->5.7, 60->4.2; all match the notes and band 4.2-14.0. Unit is not printed in the abstract but is ms/mmHg for the sequence method."
+- id: auto.baro.elderly_spontaneous_range
+  verdict: ok
+  checked_url: https://pubmed.ncbi.nlm.nih.gov/11052917/
+  finding: "Abstract: 191 Hoorn Study subjects aged 50-75, supine, BRS values ranged 5.0 to 8.9 ms/mmHg across breathing modes and analysis variants. Notes correctly say it is a range across variants, not an SD."
+- id: auto.baro.control_spontaneous_gain
+  verdict: ok
+  checked_url: https://pubmed.ncbi.nlm.nih.gov/11790690/
+  finding: "Abstract: controls (n=21) 9.4 +/- 0.7 -> 13.8 +/- 1.0 ms/mmHg with 6/min breathing. Numbers verified. Bernardi's BRS method and control age are not in the abstract and the full text is paywalled (403), so the method could not be checked; the draft already says so. SD 0.7 x sqrt(21)=3.2, band 3-16 is arithmetic-correct."
+- id: auto.baro.heart_failure_gain
+  verdict: ok
+  checked_url: https://pubmed.ncbi.nlm.nih.gov/11790690/
+  finding: "Abstract: 81 stable CHF patients, age 58 +/- 1, NYHA I/II/III/IV = 6/33/27/15; BRS 5.0 +/- 0.3 -> 6.1 +/- 0.5 with slow breathing. All verified. Method not verifiable (paywalled) but not claimed. SD 0.3 x 9 = 2.7, band 1-10 fine."
+- id: auto.tilt.immediate_time_course
+  verdict: ok
+  checked_url: https://pubmed.ncbi.nlm.nih.gov/8089249/
+  finding: "Abstract matches: HR peaks 8-15 s then tapers; arterial pressure and TVR fall sharply at 5-10 s then rebound and overshoot; thoracic volume and SV decline steadily over 30 s; CO initial surge then steady decrease."
+- id: auto.tilt.hut_ramp
+  verdict: ok
+  checked_url: https://pubmed.ncbi.nlm.nih.gov/2022542/
+  finding: "Abstract: 8 healthy men, intra-arterial pressure, head-up tilt gave gradual haemodynamic change reaching plateau in 20-30 s, unlike standing. Wieling 2007 abstract does say the resistance fall is absent during head-up tilting, supporting the 'no dip' inference stated in notes."
+- id: auto.tilt.steady.hr_change_pct
+  verdict: ok
+  checked_url: https://pubmed.ncbi.nlm.nih.gov/8089249/
+  finding: "Abstract: stabilised response (30 s-20 min) HR up about 15-30%. Band equals the quoted range."
+- id: auto.tilt.steady.dbp_change_pct
+  verdict: ok
+  checked_url: https://pubmed.ncbi.nlm.nih.gov/8089249/
+  finding: "Abstract: diastolic pressure up 10-15% in the stabilised response. Matches."
+- id: auto.tilt.steady.svr_change_pct
+  verdict: ok
+  checked_url: https://pubmed.ncbi.nlm.nih.gov/8089249/
+  finding: "Abstract: total vascular resistance up 30-40% in the stabilised response. Matches."
+- id: auto.tilt.steady.co_change_pct
+  verdict: ok
+  checked_url: https://pubmed.ncbi.nlm.nih.gov/8089249/
+  finding: "Abstract: during the 5th-20th minutes cardiac output falls 15-30% (also thoracic blood volume 25-30%, pulse pressure 5-10%). Matches."
+- id: auto.tilt.blood_shift_fraction
+  verdict: ok
+  checked_url: https://pubmed.ncbi.nlm.nih.gov/1915687/
+  finding: "Abstract: rapid displacement of about 10% of blood volume from thorax to lower body. The +/-3 point band is declared judgement in notes; 500 mL for 5 L is flagged as derived."
+- id: auto.tilt.hut60.sv_co
+  verdict: ok
+  checked_url: https://pubmed.ncbi.nlm.nih.gov/19650800/
+  finding: "Abstract: 26 subjects, supine to 60 deg HUT, SV fell 23 mL (CI 16-30; 23%), CO 0.9 L/min (CI 0.4-1.4; 14%). Bands are the stated CIs of the mean, and notes say so."
+- id: auto.tilt.hut60.graded_responses
+  verdict: ok
+  checked_url: https://www.frontiersin.org/articles/10.3389/fphys.2016.00656/full
+  finding: "Full text: 23 adults (13 M, 10 F, 25.0 +/- 0.5 y), 16 min per angle, last 4 min analysed. Discussion states HR +41% (+24 bpm), MAP +10%, TPR +16%, SV -36% men / -22% women (-37.2 and -20.9 mL), CO -1.7 +/- 3.9%, men CO -8.9%. All match. Text gives only SEM (figures), so judgement bands are correctly labelled."
+- id: auto.tilt.hut70.taneja
+  verdict: fix
+  checked_url: https://pmc.ncbi.nlm.nih.gov/articles/PMC4517828/
+  finding: "Abstract/results: 8 subjects, HR 62 +/- 4 -> 96 +/- 6 bpm, PP 53 +/- 4 -> 40 +/- 5 mmHg, SBP and MAP unchanged; supine MAP 85, SBP 120. Values verified. But the Methods state results are mean +/- SE, so the note that SE vs SD is unstated is wrong, and the text does not tie the HR/PP values to the 70 deg stage specifically (Table 1 supine HR is 62 +/- 2, inconsistent with 62 +/- 4)."
+  fixes:
+    notes: "Supine values HR 62, PP 53 mmHg, MAP 85. HR 96 +/- 6 and PP 40 +/- 5 are mean +/- SE (Methods state results are mean +/- SE; SD about 17 and 14). The results text does not name the tilt angle for these values (assumed the peak, 70 deg) and Table 1 gives supine HR 62 +/- 2 vs 62 +/- 4 in text. Bands are judgement (about +/-1 SD)."
+- id: auto.tilt.hut70.regional_volumes
+  verdict: ok
+  checked_url: https://pmc.ncbi.nlm.nih.gov/articles/PMC4517828/
+  finding: "Text: thoracic volume -12%, splanchnic +18% (P<0.001) with HUT; pelvic -5% and leg -8% in the results text conflict with the abstract (pelvic and leg increase), exactly as the draft's notes say. Percentages carry no error terms and no angle is named; bands are judgement and declared so."
+- id: auto.tilt.plasma_volume_fall_standing
+  verdict: ok
+  checked_url: https://pubmed.ncbi.nlm.nih.gov/9480952/
+  finding: "Abstract: 10 healthy subjects after 3 days stable Na/K, PV fell 13% (375 +/- 35 mL) over about 14 min then stable. SE-vs-SD is not stated in the abstract and the draft says it is assumed. Band is declared judgement."
+- id: auto.tilt.age_pattern
+  verdict: ok
+  checked_url: https://pubmed.ncbi.nlm.nih.gov/14766788/
+  finding: "Abstract: 63 healthy subjects 23-77 y, 70 deg HUT for 5 min; HUT-induced HR rise larger in the young, resistance rise predominant in older, BP maintained; HF-power response r=-0.61, local BRS r=-0.62. All verified."
+- id: auto.lbnp.graded_cvp_forearm
+  verdict: ok
+  checked_url: https://pubmed.ncbi.nlm.nih.gov/5080421/
+  finding: "Abstract: 11 healthy men; LBNP -5/-10/-20/-40 lowered CVP 42/59/74/93% and forearm conductance 24/29/34/40%. No SDs given, bands declared judgement. Resistance conversion 1/(1-x)-1 gives 32% and 67%: correct."
+- id: auto.lbnp.low_level_cardiopulmonary_rule
+  verdict: ok
+  checked_url: https://pubmed.ncbi.nlm.nih.gov/5080421/
+  finding: "Abstract states no significant change in arterial pressure, dP/dt or HR at -5/-10, pressure falls and HR rises at -20/-40, and 73% of the -40 conductance fall already present at -10. Fu 2009 caveat is accurate."
+- id: auto.lbnp.fu_low_level
+  verdict: ok
+  checked_url: https://pmc.ncbi.nlm.nih.gov/articles/PMC2643881
+  finding: "Table 1 (mean +/- SD) checked cell by cell: baseline HR 63, SV 90, CO 6.02, RAP 8.1; -15: SV 74, CO 5.23, RAP 4.1, SVR 1343, HR 65; -30: SV 58, CO 4.51, RAP 2.3, SVR 1525, HR 72. All bands equal mean +/- 1 SD as stated (e.g. SV 74 +/- 18 -> 56-92). 14 subjects in abstract (19 recruited). HR P=0.226 at -15 and cuff BP values match."
+- id: auto.lbnp.minus60_halliwill
+  verdict: ok
+  checked_url: https://pubmed.ncbi.nlm.nih.gov/9475852/
+  finding: "Abstract: 16 healthy men and women, no trouser inflation, at -60 mmHg HR +28 +/- 4, MAP -3 +/- 2, forearm vascular resistance +51 +/- 9 units. Bands are +/-1 SD assuming SE x 4 (SE not explicitly labelled in the abstract); arithmetic correct."
+- id: auto.stand.initial_fall
+  verdict: ok
+  checked_url: https://pubmed.ncbi.nlm.nih.gov/2022542/
+  finding: "Abstract: 8 healthy men, standing gave a transient 25% (23 mmHg) MAP fall from a 36% TPR fall; RAP rose 10-15 mmHg in 2 subjects. Bands are declared judgement."
+- id: auto.stand.ioh_definition
+  verdict: fix
+  checked_url: https://pubmed.ncbi.nlm.nih.gov/17199559/
+  finding: "Abstract thresholds (>40 SBP and/or >20 DBP within 15 s; classic OH >20/10 after 3 min; passive tilt of no diagnostic value) are correct, but the abstract defines IOH as that fall WITH symptoms of cerebral hypoperfusion, which the rule omits."
+  fixes:
+    rule: "Initial orthostatic hypotension is a transient pressure fall within 15 s of standing of more than 40 mmHg systolic and/or 20 mmHg diastolic, accompanied by symptoms of cerebral hypoperfusion; classic orthostatic hypotension is more than 20 systolic and/or 10 diastolic after 3 min; passive tilt does not reproduce the initial fall"
+- id: auto.stand.hr_30_15_pattern
+  verdict: ok
+  checked_url: https://pubmed.ncbi.nlm.nih.gov/620228/
+  finding: "Abstract: 22 normal controls; tachycardia maximal around beat 15, relative bradycardia around beat 30; in three controls abolished by IV atropine but not propranolol. Ewing 1980 (PMID 7429902) abstract also checked and matches the notes."
+- id: auto.stand.ratio_30_15_normal
+  verdict: ok
+  checked_url: https://www.wjgnet.com/1948-9358/full/v9/i1/1-T5.htm
+  finding: "Table 5 (cites its ref 27) lists 30:15 ratio normal >=1.04, borderline 1.01-1.03, abnormal <=1.00. Matches. Secondary review table, so medium confidence is right; the original Ewing source was not opened."
+- id: auto.valsalva.phases
+  verdict: fix
+  checked_url: https://pmc.ncbi.nlm.nih.gov/articles/PMC3714035/
+  finding: "Khurana's introduction describes four phases including phase I (abrupt transient SBP/DBP rise at strain onset, 1-2 beats bradycardia), but the rule lists only phase II-IV under a 'four-phase' label. The note that phase I is only in Singh 2022 is also wrong. Phases II-IV text matches the paper. Strain 40 mmHg and Finapres confirmed."
+  fixes:
+    rule: "Phase I: abrupt transient rise in systolic and diastolic pressure at strain onset (with possibly 1-2 beats of bradycardia); early phase II: systolic and diastolic fall with tachycardia; late phase II: compensatory pressure rise; phase III: brief abrupt pressure drop on release with further tachycardia; phase IV: sustained systolic overshoot above baseline with bradycardia"
+    notes: "Phase I is described in the Khurana 2011 methods; Singh 2022 (PMC9350810) measures its amplitude and Looga 2001 (PMID 11173075) cites the classical four-phase course. Phase IV overshoot magnitude in mmHg not sourced."
+- id: auto.valsalva.ratio_young_men
+  verdict: ok
+  checked_url: https://pmc.ncbi.nlm.nih.gov/articles/PMC9350810/
+  finding: "Valsalva table: men 20-30 y mean 2.01 (SD 0.22), 2.5th-97.5th percentile 1.68-2.49; women 20-30 1.79 (1.40-2.24). VR defined as max HR / lowest HR after the manoeuvre; strain 40 mmHg for 15 s. 249 subjects analysed of 254 recruited."
+- id: auto.valsalva.ratio_old_men
+  verdict: ok
+  checked_url: https://pmc.ncbi.nlm.nih.gov/articles/PMC9350810/
+  finding: "Men >=71 y mean 1.39 (SD 0.29), percentiles 1.11-1.78; women >=71 1.42 (1.23-1.70); r with age -0.575 in abstract. All verified."
+- id: auto.valsalva.ratio_cutoff
+  verdict: ok
+  checked_url: https://www.wjgnet.com/1948-9358/full/v9/i1/1-T5.htm
+  finding: "Table 5 lists Valsalva ratio normal >=1.21, borderline 1.11-1.20, abnormal <=1.10 (ref 27). Matches; secondary table, medium confidence appropriate."
+- id: auto.valsalva.strain_duration_response
+  verdict: ok
+  checked_url: https://pmc.ncbi.nlm.nih.gov/articles/PMC3714035/
+  finding: "Table 1 (mean +/- SEM, n=34, 40 mmHg): VR 1.86/1.95/2.0 (SEM 0.04), late phase II DBP 8.58/11.80/17.27 mmHg (SEM 0.44/0.62/0.85) at 10/12/15 s. SD = SEM x sqrt(34): 0.23 for VR; bands about +/-2 SD check out (IIL 15 s: 7.4-27.2). Early phase II DBP was +0.8/-1.0/-1.8, close to the note's '0 to -2'."
+- id: auto.donation.bp_hr
+  verdict: ok
+  checked_url: https://www.frontiersin.org/articles/10.3389/fcvm.2025.1628366/full
+  finding: "Table 2/abstract: 30 donors (12 F, median 34 y), 450 mL; SBP 131 -> 127 (IQR 116-134, p=0.002), DBP 75 -> 74 (IQR 70-85), HR 72 -> 74 (IQR 64-81). Measured within 10 min before and after. Bands are post-donation IQRs (central 50% only, narrower than a 2 SD band) as the notes state."
+- id: auto.donation.fluid_shift
+  verdict: ok
+  checked_url: https://pubmed.ncbi.nlm.nih.gov/23441629/
+  finding: "Abstract: 736 donors, 400 mL; fluid shifted 188 +/- 80 mL (men) and 211 +/- 82 mL (women), calculated from Hb and estimated blood volume. Mean +/- 2 SD arithmetic correct (28-348, 47-375)."
+- id: auto.donation.central_volume_preserved
+  verdict: fix
+  checked_url: https://pubmed.ncbi.nlm.nih.gov/33030269/
+  finding: "Abstract: 21 semi-recumbent men, 2 x 450 mL vs sham; TI and proANP changes similar after 450 and 900 mL vs sham; SV fell 12 +/- 12 mL after 900 mL vs sham. The abstract does not report SV after the first 450 mL, so 'stroke volume falls only at 900 mL' overstates it."
+  fixes:
+    description: "Central blood volume indices (thoracic impedance, proANP) are unchanged by 450 mL and 900 mL donation versus sham; stroke volume is reported lower than sham (about 12 mL) after 900 mL"
+    rule: "Thoracic-impedance indices of central blood volume and plasma proANP after 450 mL (and 900 mL) donation did not differ from sham; stroke volume was lower than sham by about 12 mL after 900 mL (no SV result for 450 mL is given in the abstract)"
+- id: auto.donation.hb_mass_recovery
+  verdict: ok
+  checked_url: https://pubmed.ncbi.nlm.nih.gov/18466177/
+  finding: "Abstract: 29 men, about 550 mL whole blood, lost tHb 75 +/- 15 g (8.8%), recovered after a mean 36 +/- 11 days (range 20-59). Verified; band is the observed range."
+- id: auto.hrv.sdnn_5min
+  verdict: ok
+  checked_url: https://pmc.ncbi.nlm.nih.gov/articles/PMC5624990/
+  finding: "Shaffer 2017 Table 6 (Nunan short-term norms, reproduced with permission): SDNN mean 50 (SD 16), range 32-93, 27 studies. Matches. Nunan abstract (PMID 20663071): 44 studies, 21,438 participants, values below Task Force norms. Note the SD and range are across study means, and Shaffer says three included studies were age >=40; band is a between-study range, not an individual 2 SD window."
+- id: auto.hrv.rmssd_5min
+  verdict: ok
+  checked_url: https://pmc.ncbi.nlm.nih.gov/articles/PMC5624990/
+  finding: "Table 6: RMSSD mean 42 (SD 15), range 19-75, 15 studies. Matches. Same between-study caveat as SDNN."
+- id: auto.hrv.rsa_deep_breathing_hr_difference
+  verdict: ok
+  checked_url: https://pmc.ncbi.nlm.nih.gov/articles/PMC9350810/
+  finding: "Results: average HR difference 21.1 (SD 9.09) bpm, range 3.5-47.0, 249 subjects analysed, age 20-84 (mean 43). Band 3-39 = mean +/- 2 SD (2.9-39.3). Age-specific values (e.g. men 20-30: 29.4) are in Table 1 as stated."
+- id: auto.hrv.rsa_ei_ratio
+  verdict: ok
+  checked_url: https://pmc.ncbi.nlm.nih.gov/articles/PMC9350810/
+  finding: "Mean E:I 1.35 (SD 0.18), range 1.05-1.93; band 1.0-1.71 = mean +/- 2 SD (0.99-1.71, floored at 1.0). Age trend 1.51 (men 20-30) to 1.19/1.17 (>=71) matches note."
+- id: auto.hrv.intrinsic_hr_age_regression
+  verdict: ok
+  checked_url: https://pmc.ncbi.nlm.nih.gov/articles/PMC10620402/
+  finding: "Discussion: IHR = 113 - 0.54 x age after blockade with anaesthesia; 39 patients (16 aged 5-19, 23 aged 41-78, propofol/dexmedetomidine); no age correlation for basal or anaesthesia-only rate. Band 80-102 for ages 20-60 is arithmetic-correct but falls in the age gap of the sample (no subjects 20-40), so it is an interpolation; consider noting."
+- id: auto.hrv.intrinsic_hr_jose
+  verdict: fix
+  checked_url: https://pmc.ncbi.nlm.nih.gov/articles/PMC10620402/
+  finding: "The 2023 paper does quote Jose and Collison as IHR = 118.1 - 0.57 x age, healthy volunteers n=432, no anaesthesia, matching the draft; 107/84 bpm at 20/60 y is correct arithmetic. But the PubMed record for the 1970 paper (PMID 4192616) has no abstract, so the claim that the 1970 abstract confirms ages 16-70 and age as the only determinant could not be verified; only n=432 and the equation come from the 2023 text."
+  fixes:
+    population: "healthy adults, n=432 (as quoted in Weiser-Bitoun 2023; the original 1970 paper's age range of 16-70 y was not verified)"
+    notes: "Gives 107 bpm at 20 y and 84 bpm at 60 y. Equation and n=432 are taken only from the 2023 Discussion (Jose and Collison 1970 not opened; its PubMed record has no abstract). Secondary quotation."
+- id: auto.cpt.map_rise
+  verdict: ok
+  checked_url: https://pubmed.ncbi.nlm.nih.gov/35293259/
+  finding: "Abstract: 3-min CPT, women n=11, men n=10; MAP rise 7 +/- 3 (women) vs 10 +/- 3 mmHg (men); baseline MAP 86 and 92; FVR +26.8% men. SD vs SE not labelled; draft says assumed. Bands = mean +/- 2 x 3 (men 4-16, women 1-13) correct."
+- id: auto.handgrip.50pct_onset
+  verdict: ok
+  checked_url: https://pmc.ncbi.nlm.nih.gov/articles/PMC3921359/
+  finding: "Table 2 (mean +/- SD, young n=12, 24 +/- 3 y): baseline HR 63, MAP 82, CO 5.9, SV 94; 50% MVC HR 77 +/- 11, MAP 86 +/- 7, CO 6.8 +/- 1.8, SV 88 +/- 22; 30% HR 65, MAP 81; older HR 61 -> 67, MAP 90 -> 96. All match and +/-2 SD bands are arithmetic-correct (the CO and SV bands are wide enough to include baseline). Measurements were from the last 10 s of 20 s bouts."
+- id: auto.stand.ne_spillover
+  verdict: ok
+  checked_url: https://pubmed.ncbi.nlm.nih.gov/9480952/
+  finding: "Abstract: NE spillover up 80% and clearance down 30% with 30 min of standing, n=10; plasma NE and epinephrine rose early, epinephrine near baseline by 20 min. Verified; bands are declared judgement."

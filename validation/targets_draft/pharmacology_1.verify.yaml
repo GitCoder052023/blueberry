@@ -1,0 +1,303 @@
+- id: pharm.furosemide_iv.onset
+  verdict: ok
+  checked_url: https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/c71371a7-75c5-45b8-b762-8d782d4c71bc.xml
+  finding: Label (clinical pharmacology) says IV diuresis onset is within 5 minutes; ESC Table 2 gives 5-10 min. Value 5 is
+    the label upper limit and the lower band edge of 1 is a judgement, both disclosed in notes.
+- id: pharm.furosemide.half_life
+  verdict: ok
+  checked_url: https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/c71371a7-75c5-45b8-b762-8d782d4c71bc.xml
+  finding: Label states terminal half-life about 2 h; ESC Table 2 (opened) lists 1.5-3.0 h, matching the band and notes.
+- id: pharm.furosemide.oral_bioavailability
+  verdict: ok
+  checked_url: https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/2c9b4d8f-0770-482d-a9e6-9c616a440b1a.xml
+  finding: Label gives 64% tablet and 60% oral solution versus IV in fasted men, and 87 min tablet peak; band 50-80 is a stated
+    judgement.
+- id: pharm.furosemide_iv.healthy_40mg_8h
+  verdict: ok
+  checked_url: https://pubmed.ncbi.nlm.nih.gov/1563213/
+  finding: PubMed abstract confirms n=8 crossover, isovolumetric rehydration, bolus 5270 mL and 314 mmol per 8 h (infusion
+    6770 mL, 430 mmol); authors/journal/year match. Band is a stated +/-30% judgement.
+- id: pharm.loop_hf.spot_urine_na_threshold
+  verdict: ok
+  checked_url: https://academic.oup.com/eurjhf/article/21/2/137/8408118
+  finding: ESC position statement text (opened) gives spot urine sodium below 50-70 mEq/L after 2 h as insufficient response;
+    midpoint 60 is disclosed.
+- id: pharm.loop_hf.urine_output_threshold
+  verdict: ok
+  checked_url: https://academic.oup.com/eurjhf/article/21/2/137/8408118
+  finding: ESC position statement text (opened) gives hourly urine output below 100-150 mL during first 6 h as insufficient;
+    midpoint 125 disclosed.
+- id: pharm.bumetanide.furosemide_equivalence
+  verdict: fix
+  checked_url: https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/2c71a17e-ed76-4545-b23e-9f4997b13c2f.xml
+  finding: Label says 1 mg bumetanide is approximately equivalent to 40 mg furosemide (also 40 to 60 times in the ototoxicity
+    section), but a zero-width band [40,40] on an approximate ratio is not a defensible realism band; the draft's own note
+    cites ESC 0.5-1 mg bumetanide per 40 mg oral furosemide (40-80 mg per mg).
+  fixes:
+    expected.band:
+    - 30
+    - 80
+    notes: Label gives one approximate ratio (about 40 mg furosemide per 1 mg bumetanide; 40-60 in the ototoxicity section).
+      Band 30-80 is a judgement spanning the label value and the ESC oral equivalence (40 mg oral furosemide = 0.5-1 mg bumetanide,
+      i.e. 40-80 per mg).
+- id: pharm.bumetanide.half_life
+  verdict: ok
+  checked_url: https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/2c71a17e-ed76-4545-b23e-9f4997b13c2f.xml
+  finding: 'Label: half-life between 1 and 1.5 h orally or parenterally; midpoint 1.25 disclosed. ESC also lists 1-1.5 h.'
+- id: pharm.torsemide.half_life
+  verdict: ok
+  checked_url: https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/a3d68763-95e0-4ad6-89c2-c4b1c0b43948.xml
+  finding: 'Label: elimination half-life about 3.5 h in normal subjects; band is a disclosed judgement; ESC 3-6 h noted.'
+- id: pharm.torsemide.bioavailability
+  verdict: ok
+  checked_url: https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/a3d68763-95e0-4ad6-89c2-c4b1c0b43948.xml
+  finding: 'Label: bioavailability about 80%, 90% CI 75-89%, little first-pass; band is the label CI as stated.'
+- id: pharm.torsemide.volume_distribution
+  verdict: ok
+  checked_url: https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/a3d68763-95e0-4ad6-89c2-c4b1c0b43948.xml
+  finding: 'Label: Vd 12 to 15 L in normal adults and mild-moderate renal failure or CHF, about doubled in cirrhosis; exact
+    match.'
+- id: pharm.torsemide.hf_clearance
+  verdict: ok
+  checked_url: https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/a3d68763-95e0-4ad6-89c2-c4b1c0b43948.xml
+  finding: 'Label: decompensated CHF total clearance about 50% of healthy; renal failure markedly lowers renal clearance but
+    total clearance not significantly altered; fewer drug reaches tubular site. Matches rule.'
+- id: pharm.torsemide.furosemide_equivalence_oral
+  verdict: ok
+  checked_url: https://pubmed.ncbi.nlm.nih.gov/39196651/
+  finding: PubMed abstract (Rao, JASN 2025;36:99-107; n=88) says about 40 mg furosemide:10 mg torsemide (4:1) gave similar
+    natriuresis and the 2:1 clinical conversion gave greater natriuresis with torsemide. Band 3-5 is a disclosed judgement.
+- id: pharm.hctz.onset_peak_duration
+  verdict: ok
+  checked_url: https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/9cd5d16e-3db7-4b25-847d-6de91543463b.xml
+  finding: 'Label: diuresis begins within 2 h, peaks in about 4 h, lasts 6-12 h; band is a disclosed judgement.'
+- id: pharm.chlorthalidone.diuretic_onset_duration
+  verdict: ok
+  checked_url: https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/36ef8d83-45f2-4873-b7cb-1be096d14d18.xml
+  finding: 'Label: diuretic effect in about 2.6 h, continues up to 72 h; band is a disclosed judgement.'
+- id: pharm.metolazone.onset_peak_level
+  verdict: ok
+  checked_url: https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/1e566c10-4498-4f79-8874-4cc8c4216213.xml
+  finding: 'Label: maximum blood levels about eight hours after dosing; diuresis begins within one hour; GFR below 20 and
+    furosemide synergy and HF dose 5-20 mg all confirmed in label text. Band is a disclosed judgement.'
+- id: pharm.spironolactone.half_life
+  verdict: ok
+  checked_url: https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/0fed2822-3a03-4b64-9857-c682fcd462bc.xml
+  finding: 'Label: spironolactone 1.4 h; canrenone 16.5 h, TMS 13.8 h, HTMS 15 h; the target value 16.5 is canrenone only,
+    as the variable name says.'
+- id: pharm.spironolactone.hf_potassium_rise
+  verdict: fix
+  checked_url: https://pubmed.ncbi.nlm.nih.gov/24812304/
+  finding: PubMed abstract (Vardeny, Circ Heart Fail 2014;7:573-9) confirms 4.54+/-0.49 vs 4.28+/-0.50 mmol/L at 1 month.
+    The draft band [4.0,5.1] is only about +/-1 SD, contrary to SCHEMA rule 3 (usually mean +/-2 SD); mean +/-2 SD is 3.56-5.52.
+  fixes:
+    expected.band:
+    - 3.6
+    - 5.5
+    notes: Placebo 4.28 +/- 0.50; spironolactone 4.54 +/- 0.49 (mean +/- SD); band is mean +/- 2 SD (3.56-5.52) rounded. Rise
+      of 0.26 mmol/L relative to placebo.
+- id: pharm.eplerenone.half_life
+  verdict: ok
+  checked_url: https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/e2a51c12-bdc2-4b3b-8e9e-bf363c2817ed.xml
+  finding: 'Label: elimination half-life approximately 3 to 6 hours, steady state within 2 days; midpoint disclosed.'
+- id: pharm.eplerenone.ephesus_hyperkalemia
+  verdict: ok
+  checked_url: https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/e2a51c12-bdc2-4b3b-8e9e-bf363c2817ed.xml
+  finding: 'Label table: K above 5.5 in 508/3251 (15.6%) vs 363/3237 (11.2%) placebo; at or above 6.0 5.5% vs 3.9%; matches.
+    Band judgement disclosed.'
+- id: pharm.eplerenone.ephesus_hyperkalemia_low_crcl
+  verdict: ok
+  checked_url: https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/e2a51c12-bdc2-4b3b-8e9e-bf363c2817ed.xml
+  finding: 'Label Table 3: CrCl 30 or less 32% vs 23%, 24%, 17%, 11% for higher strata; matches. The label''s column header
+    N=508 looks like a label typo and the evidence wording ''160 of those'' is slightly loose but the 32% is correct. Contraindication
+    at CrCl 30 or less confirmed.'
+- id: pharm.acetazolamide.advor
+  verdict: ok
+  checked_url: https://pubmed.ncbi.nlm.nih.gov/36027559/
+  finding: 'PubMed abstract: 108/256 (42.2%) vs 79/259 (30.5%) decongestion within 3 days, RR 1.46; NT-proBNP >1000 or BNP
+    >250 entry; higher urine output and natriuresis without numbers. Band approximates binomial CI as stated.'
+- id: pharm.metoprolol_iv.peak_blockade_time
+  verdict: ok
+  checked_url: https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/09566368-f91d-43a3-b683-30c844fb125a.xml
+  finding: 'Label 12.2: infused over 10 minutes in normal volunteers, maximum beta blockade at about 20 minutes; oral:IV ratio
+    2.5:1 also confirmed. Band is a judgement.'
+- id: pharm.metoprolol.half_life
+  verdict: ok
+  checked_url: https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/09566368-f91d-43a3-b683-30c844fb125a.xml
+  finding: 'Label: plasma half-life approximately 3 to 7 hours, mainly CYP2D6 hepatic; midpoint disclosed.'
+- id: pharm.esmolol.half_life
+  verdict: ok
+  checked_url: https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/220a07b8-5c68-41a3-8705-fd91f14c50b4.xml
+  finding: 'Label: elimination half-life about 9 minutes, clearance about 20 L/kg/h (distribution half-life 2 min not separately
+    checked but standard). Band is a disclosed judgement.'
+- id: pharm.esmolol.offset_beta_blockade
+  verdict: ok
+  checked_url: https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/220a07b8-5c68-41a3-8705-fd91f14c50b4.xml
+  finding: 'Label: substantial recovery from beta blockade in 10-20 minutes; hemodynamic parameters returned to pretreatment
+    30 minutes after stopping; both confirmed.'
+- id: pharm.diltiazem_iv.hr_response_rate
+  verdict: ok
+  checked_url: https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/734beeef-3968-4137-af2c-276e8a9317df.xml
+  finding: 'Label: bolus reduced HR by at least 20% in 95% of AF/flutter patients; rarely converts to sinus. Band 85-100 is
+    a judgement.'
+- id: pharm.diltiazem_iv.time_to_max_effect
+  verdict: ok
+  checked_url: https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/734beeef-3968-4137-af2c-276e8a9317df.xml
+  finding: 'Label: response usually within 3 min, maximal HR reduction generally 2 to 7 min, lasts 1-3 h; midpoint disclosed.'
+- id: pharm.diltiazem_iv.hypotension_support
+  verdict: ok
+  checked_url: https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/734beeef-3968-4137-af2c-276e8a9317df.xml
+  finding: 'Label: 3.2% of patients in controlled trials needed intervention (IV fluids or Trendelenburg) for BP support.
+    The Hintze 2025 meta-analysis (PMID 39764905) cited in notes reports 19% vs 10% adverse events (hypotension and/or bradycardia)
+    for diltiazem vs metoprolol, a meta-analysis not ''routine ED data''; minor wording only.'
+- id: pharm.digoxin.therapeutic_low
+  verdict: ok
+  checked_url: https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/9ec84cac-6ecc-43dc-8006-6ccc029e2707.xml
+  finding: Label 2.5 says levels below 0.5 ng/mL are associated with diminished efficacy and above 2 with toxicity without
+    added benefit. Zero-width band is a threshold, not a distribution, and is acknowledged in notes.
+- id: pharm.digoxin.toxic_threshold
+  verdict: ok
+  checked_url: https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/9ec84cac-6ecc-43dc-8006-6ccc029e2707.xml
+  finding: 'Label: toxicity usually associated with levels above 2 ng/mL, though lower levels can cause symptoms with low
+    weight, age, renal impairment, electrolyte disorders; matches notes. Zero-width band reflects a threshold.'
+- id: pharm.digoxin.half_life_normal
+  verdict: ok
+  checked_url: https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/9ec84cac-6ecc-43dc-8006-6ccc029e2707.xml
+  finding: 'Label: healthy volunteers with normal renal function half-life 1.5-2 days; conversion to 36-48 h correct.'
+- id: pharm.digoxin.half_life_anuric
+  verdict: ok
+  checked_url: https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/9ec84cac-6ecc-43dc-8006-6ccc029e2707.xml
+  finding: 'Label: anuric half-life prolonged to 3.5-5 days; 84-120 h conversion correct; not removed by dialysis confirmed.'
+- id: pharm.digoxin.volume_distribution
+  verdict: ok
+  checked_url: https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/9ec84cac-6ecc-43dc-8006-6ccc029e2707.xml
+  finding: 'Label: apparent Vd approximately 475-500 L; midpoint 487.5 rounds to 487 (fine).'
+- id: pharm.digoxin_iv.onset_peak
+  verdict: ok
+  checked_url: https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/9ec84cac-6ecc-43dc-8006-6ccc029e2707.xml
+  finding: 'Label Table 7: IV onset 5-30 min depending on infusion rate, peak 1-4 h; oral 0.5-2 h and 2-6 h. Matches.'
+- id: pharm.digoxin_iv.af_rate_control_onset
+  verdict: ok
+  checked_url: https://pubmed.ncbi.nlm.nih.gov/28286836/
+  finding: 'PubMed abstract (Shojaee, Emerg (Tehran) 2017;5:e29): digoxin onset 135.38 +/- 110.41 min (25-540), failure 59.5%
+    (25/42). Matches; band is observed range as stated.'
+- id: pharm.amiodarone_iv.af_rate_control_onset
+  verdict: ok
+  checked_url: https://pubmed.ncbi.nlm.nih.gov/28286836/
+  finding: 'Same abstract: amiodarone onset 56.66 +/- 39.52 min (10-180), failure 21.4% (9/42). Matches; band is observed
+    range as stated.'
+- id: pharm.amiodarone_iv.loading_regimen
+  verdict: ok
+  checked_url: https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/e9108958-b8d7-4fba-87c3-9a32990de551.xml
+  finding: 'Nexterone label Table 1: 150 mg over 10 min, 360 mg over 6 h (1 mg/min), 540 mg over remaining 18 h (0.5 mg/min),
+    maintenance 720 mg/24 h, supplemental 150 mg over 10 min; mean daily doses above 2100 mg raise hypotension risk. All confirmed.'
+- id: pharm.amiodarone_iv.hypotension_rate
+  verdict: ok
+  checked_url: https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/e9108958-b8d7-4fba-87c3-9a32990de551.xml
+  finding: 'Label: treatment-emergent drug-related hypotension in 288 of 1836 patients (16%), no correlation with baseline
+    EF. Matches.'
+- id: pharm.amiodarone.terminal_half_life
+  verdict: ok
+  checked_url: https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/e9108958-b8d7-4fba-87c3-9a32990de551.xml
+  finding: 'Label pharmacokinetics: after 5 mg/kg over 15 min terminal half-life 9-36 days for amiodarone and 9-30 days for
+    DEA; 10% of peak by 30-45 min confirmed.'
+- id: pharm.amiodarone_iv.af_conversion
+  verdict: ok
+  checked_url: https://pubmed.ncbi.nlm.nih.gov/12695268/
+  finding: 'PubMed abstract (Letelier, Arch Intern Med 2003;163:777-85): RR 1.40 (1.25-1.57) for AF 48 h or less, risk difference
+    26%, NNT 4. Matches; mixed IV/oral not stated in abstract but notes say pooled regimens (abstract says protocols did not
+    change effect).'
+- id: pharm.adenosine.half_life
+  verdict: ok
+  checked_url: https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/546642f2-662f-46cf-9d82-5bb3bdcc7677.xml
+  finding: 'Label: half-life less than 10 seconds in whole blood; value is the upper limit, disclosed. Lower band edge of
+    1 s is arbitrary but acceptable.'
+- id: pharm.adenosine.psvt_conversion_6mg
+  verdict: ok
+  checked_url: https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/546642f2-662f-46cf-9d82-5bb3bdcc7677.xml
+  finding: 'Label: cumulative 60% converted within one minute after 6 mg (some converted on 3 mg, failures received 6 mg),
+    92% after 12 mg, 7-16% with placebo. Matches; the ''cumulative'' nuance is slightly unclear in the evidence line but acceptable.'
+- id: pharm.norepinephrine.half_life
+  verdict: ok
+  checked_url: https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/a780de58-8e50-4e61-ade8-0b6224708231.xml
+  finding: 'Label: mean half-life about 2.4 min, steady state in 5 min, Vd 8.8 L, clearance 3.1 L/min, pressor action stops
+    within 1-2 min. All confirmed.'
+- id: pharm.norepinephrine.dosing
+  verdict: ok
+  checked_url: https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/a780de58-8e50-4e61-ade8-0b6224708231.xml
+  finding: 'Label: 8-12 mcg/min start, titrate to low-normal BP usually 80-100 mmHg, average maintenance 2-4 mcg/min. Confirmed.'
+- id: pharm.norepinephrine.septic_hemodynamics
+  verdict: ok
+  checked_url: https://pubmed.ncbi.nlm.nih.gov/20670424/
+  finding: 'PubMed abstract (Hamzaoui, Crit Care 2010;14:R142; n=105): MAP 54+/-8 to 76+/-9, CI 3.2+/-1.0 to 3.6+/-1.1, SVI
+    34 to 39. Note the stated SDs are 9 and 1.1 so the CI band lower edge should be 1.4 (3.6-2.2) by the author''s own +/-2SD
+    rule; 1.5 is a negligible rounding. MAP lower edge 65 is explained.'
+- id: pharm.epinephrine.dose_range
+  verdict: ok
+  checked_url: https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/8ef128d4-2e5c-feca-cb90-bb6957879e5d.xml
+  finding: 'Label: septic shock infusion 0.05 to 2 mcg/kg/min titrated to MAP; PK dose-proportional 0.03-1.7 mcg/kg/min confirmed.
+    Value is range upper limit, disclosed.'
+- id: pharm.epinephrine_iv.onset_offset
+  verdict: ok
+  checked_url: https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/8ef128d4-2e5c-feca-cb90-bb6957879e5d.xml
+  finding: 'Label 12.2: onset of BP increase after IV dose under 5 minutes, offset within 15 minutes. Value 5 is the limit
+    and the lower band edge is a judgement; disclosed.'
+- id: pharm.dopamine.half_life
+  verdict: ok
+  checked_url: https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/08f23f6e-150d-45ea-098e-f2edf64c21a1.xml
+  finding: 'Label: half-life in adults less than 2 minutes; onset within five minutes, duration under about ten minutes; dose-dependent
+    effects and 2-5 start, up to 50 confirmed.'
+- id: pharm.dobutamine.half_life
+  verdict: ok
+  checked_url: https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/9943a961-3b50-4847-8a84-d8414ce38daa.xml
+  finding: 'Label: plasma half-life 2 minutes, onset 1-2 minutes, up to 10 minutes for peak effect. Band disclosed as judgement.'
+- id: pharm.dobutamine.dosing_effect
+  verdict: ok
+  checked_url: https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/9943a961-3b50-4847-8a84-d8414ce38daa.xml
+  finding: 'Label: start 0.5-1 mcg/kg/min, usual 2-20, occasionally up to 40; stroke volume increased, HR usually not markedly
+    raised, SVR usually decreased. All confirmed.'
+- id: pharm.milrinone.half_life
+  verdict: ok
+  checked_url: https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/4c2f052b-7ba2-4122-a50b-37ef2a834d61.xml
+  finding: 'Label: terminal half-life 2.3 h after injections (Vd 0.38 L/kg, CL 0.13) and 2.4 h after infusions (Vd 0.45, CL
+    0.14), 70% protein bound. Matches; band is a disclosed judgement.'
+- id: pharm.milrinone.renal_half_life_oral
+  verdict: ok
+  checked_url: https://pubmed.ncbi.nlm.nih.gov/3956560/
+  finding: 'PubMed abstract (Larsson, Eur J Clin Pharmacol 1986;29:549-53): single oral 5 mg, t1/2 0.94 h healthy, 1.78 h
+    CrCl 30-63, 3.24 h severe; recovery 82%, renal clearance 288 mL/min; 7 per group. Matches; oral-study caveat is disclosed.'
+- id: pharm.milrinone.renal_dose_table
+  verdict: ok
+  checked_url: https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/4c2f052b-7ba2-4122-a50b-37ef2a834d61.xml
+  finding: 'Label table: 0.20, 0.23, 0.28, 0.33, 0.38, 0.43 mcg/kg/min at CrCl 5, 10, 20, 30, 40, 50. Matches; zero-width
+    band reflects a single table entry.'
+- id: pharm.milrinone.hemodynamics_mid_regimen
+  verdict: ok
+  checked_url: https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/4c2f052b-7ba2-4122-a50b-37ef2a834d61.xml
+  finding: 'Label: 50 mcg/kg + 0.5 mcg/kg/min raised CI 38%, lowered PCWP 23% and SVR 21%; MAP fell up to 5% at two lower
+    regimens; lowest regimen CI +25%, PCWP -20%, SVR -17%. Matches; bands disclosed as judgement.'
+- id: pharm.phenylephrine.half_life
+  verdict: ok
+  checked_url: https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/71b8fb8a-e13a-246f-f7b4-aa912b9ccd54.xml
+  finding: 'Label: effective half-life about 5 min, Vd 340 L, clearance 2095 mL/min, bolus effect up to 20 min. Confirmed;
+    band is a disclosed judgement.'
+- id: pharm.phenylephrine.dosing_response
+  verdict: ok
+  checked_url: https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/71b8fb8a-e13a-246f-f7b4-aa912b9ccd54.xml
+  finding: 'Label: bolus 50-250 mcg, infusion 0.5-1.4 mcg/kg/min not exceeding 200 mcg/min, effect up to 20 min, reflex bradycardia
+    as MAP rises. Confirmed.'
+- id: pharm.vasopressin.pressor_time
+  verdict: ok
+  checked_url: https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/b1147beb-743e-4c62-8927-91192447f8b8.xml
+  finding: 'Vasostrict label: pressor effect peaks within 15 minutes, fades within 20 minutes after stopping; steady state
+    at 30 min. Value is the limit, disclosed.'
+- id: pharm.vasopressin.half_life
+  verdict: ok
+  checked_url: https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/b1147beb-743e-4c62-8927-91192447f8b8.xml
+  finding: 'Label: at 0.01-0.1 units/min apparent half-life 10 min or less, clearance 9-25 mL/min/kg, Vd 140 mL/kg, about
+    6% unchanged in urine. Confirmed.'
+- id: pharm.vasopressin.dosing_hemodynamics
+  verdict: ok
+  checked_url: https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/b1147beb-743e-4c62-8927-91192447f8b8.xml
+  finding: 'Label: start 0.01 (septic) or 0.03 (post-cardiotomy) units/min, titrate by 0.005 every 10-15 min, limited data
+    above 0.07 and 0.1 units/min; raises SVR and MAP, reduces norepinephrine needs, tends to lower HR and CO. Confirmed.'

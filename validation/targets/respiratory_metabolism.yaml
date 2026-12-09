@@ -1,0 +1,1231 @@
+# Verified targets merged from targets_draft/respiratory_metabolism.yaml on 2026-12-10.
+# Do not edit numbers here to make the simulator pass (see CLAUDE.md rule 5).
+- id: respiratory.abg.ph
+  layer: respiratory
+  kind: steady_state
+  description: Arterial pH in a healthy adult at rest
+  population: healthy adult, room air, sea level, rest
+  importance: 3
+  variable: ph
+  expected:
+    value: 7.4
+    band:
+    - 7.35
+    - 7.45
+    units: pH
+  source:
+    citation: 'Castro D, Zubair M. Arterial Blood Gas Analysis: Fundamentals, Interpretation, and Clinical Utility.
+      In: StatPearls [Internet]. Treasure Island (FL): StatPearls Publishing; updated 2026 Jul 5'
+    url: https://www.ncbi.nlm.nih.gov/books/NBK536919/
+    evidence: Results section lists normal arterial pH 7.35-7.45; the interpretation section uses pH 7.40 as the
+      dividing point within that range.
+    confidence: high
+  notes: Yee et al. 2022 (https://pmc.ncbi.nlm.nih.gov/articles/PMC9416819/) likewise take pH 7.4, PCO2 40 mmHg
+    and HCO3 24 mM as the ideal baseline.
+  verification:
+    verdict: ok
+    finding: StatPearls (Castro and Zubair, updated Jul 5 2026) lists pH 7.35-7.45 and uses 7.40 as the dividing
+      cutoff within it. Citation matches.
+    checked_url: https://www.ncbi.nlm.nih.gov/books/NBK536919/
+    date: '2026-12-10'
+    by: independent verifier agent
+- id: respiratory.abg.paco2
+  layer: respiratory
+  kind: steady_state
+  description: Arterial PCO2 in a healthy adult at rest
+  population: healthy adult, room air, sea level, rest
+  importance: 3
+  variable: paco2_mmhg
+  expected:
+    value: 40
+    band:
+    - 35
+    - 45
+    units: mmHg
+  source:
+    citation: 'Castro D, Zubair M. Arterial Blood Gas Analysis: Fundamentals, Interpretation, and Clinical Utility.
+      In: StatPearls [Internet]. Treasure Island (FL): StatPearls Publishing; updated 2026 Jul 5'
+    url: https://www.ncbi.nlm.nih.gov/books/NBK536919/
+    evidence: Normal PaCO2 is listed as 35-45 mm Hg; the text treats 40 mm Hg as the normal blood value and respiratory
+      acid-base dividing line.
+    confidence: high
+  notes: Lagina & Valley 2024 (https://pmc.ncbi.nlm.nih.gov/articles/PMC10910131/) define acute hypercapnic respiratory
+    failure as PaCO2 of 45 mmHg or more with pH below 7.35.
+  verification:
+    verdict: ok
+    finding: Reference list gives PaCO2 35-45 mm Hg; the interpretation text uses 40 mm Hg as the respiratory acidosis/alkalosis
+      dividing point. Lagina and Valley note (PaCO2 45 or more with pH below 7.35) confirmed in PMC10910131.
+    checked_url: https://www.ncbi.nlm.nih.gov/books/NBK536919/
+    date: '2026-12-10'
+    by: independent verifier agent
+- id: respiratory.abg.pao2
+  layer: respiratory
+  kind: steady_state
+  description: Arterial PO2 in a healthy adult breathing room air
+  population: healthy adult, room air, sea level, rest (falls with age; see respiratory.abg.pao2_age_decline)
+  importance: 3
+  variable: pao2_mmhg
+  expected:
+    value: null
+    band:
+    - 75
+    - 100
+    units: mmHg
+  source:
+    citation: 'Castro D, Zubair M. Arterial Blood Gas Analysis: Fundamentals, Interpretation, and Clinical Utility.
+      In: StatPearls [Internet]. Treasure Island (FL): StatPearls Publishing; updated 2026 Jul 5'
+    url: https://www.ncbi.nlm.nih.gov/books/NBK536919/
+    evidence: Normal reference ranges list PaO2 of 75-100 mm Hg, noting values vary slightly between laboratories
+      and age groups.
+    confidence: high
+  notes: Only a range is given, so value is null. Lagina & Valley 2024 (PMC10910131) define acute hypoxemic respiratory
+    failure as PaO2 below 60 mmHg or SaO2 below 88%.
+  verification:
+    verdict: ok
+    finding: Page lists PaO2 75-100 mm Hg with the caveat about lab and age variation. Lagina PaO2 below 60 or SaO2
+      below 88 percent definition confirmed.
+    checked_url: https://www.ncbi.nlm.nih.gov/books/NBK536919/
+    date: '2026-12-10'
+    by: independent verifier agent
+- id: respiratory.abg.sao2
+  layer: respiratory
+  kind: steady_state
+  description: Arterial O2 saturation in a healthy adult breathing room air
+  population: healthy adult, room air, sea level, rest
+  importance: 3
+  variable: sao2_pct
+  expected:
+    value: null
+    band:
+    - 95
+    - 100
+    units: '%'
+  source:
+    citation: 'Castro D, Zubair M. Arterial Blood Gas Analysis: Fundamentals, Interpretation, and Clinical Utility.
+      In: StatPearls [Internet]. Treasure Island (FL): StatPearls Publishing; updated 2026 Jul 5'
+    url: https://www.ncbi.nlm.nih.gov/books/NBK536919/
+    evidence: Normal reference ranges list arterial oxygen saturation (SaO2) as 95%-100%.
+    confidence: high
+  notes: Collins et al. 2015 (https://pmc.ncbi.nlm.nih.gov/articles/PMC4666443/) give 96-98% on room air at sea
+    level; the Severinghaus 1979 equation gives 97.7% at PaO2 100 mmHg (see respiratory.odc.sao2_at_pao2_60).
+  verification:
+    verdict: ok
+    finding: SaO2 95-100 percent is stated. The Collins note (96-98 percent on room air at sea level) is confirmed
+      in PMC4666443.
+    checked_url: https://www.ncbi.nlm.nih.gov/books/NBK536919/
+    date: '2026-12-10'
+    by: independent verifier agent
+- id: respiratory.abg.pao2_age_decline
+  layer: respiratory
+  kind: relationship
+  description: Fall in arterial PO2 per decade of age in healthy adults
+  population: healthy non-smoking adults aged about 20-76 y (medical students and health professionals), sea level
+  importance: 2
+  variable: new:pao2_decline_mmhg_per_decade
+  expected:
+    value: 2.2
+    band:
+    - 0.8
+    - 3.5
+    units: mmHg per decade
+  source:
+    citation: Klaestrup E, Trydal T, Pedersen JF, Larsen JM, Lundbye-Christensen S, Kristensen SR. Reference intervals
+      and age and gender dependency for arterial blood gases and electrolytes in adults. Clin Chem Lab Med. 2011;49(9).
+      doi:10.1515/CCLM.2011.603
+    url: https://pubmed.ncbi.nlm.nih.gov/21619466/
+    evidence: 'Abstract: PaO2 fell by 0.29 kPa per decade of age (slope confidence interval 0.11-0.47 kPa); non-smoking
+      men and women were similar.'
+    confidence: high
+  notes: 'Converted at 7.50 mmHg per kPa: 0.29 kPa = 2.2 mmHg per decade; 0.11-0.47 kPa = 0.8-3.5 mmHg. Band = the
+    reported slope confidence interval. A positive value means PaO2 falls with age.'
+  verification:
+    verdict: ok
+    finding: Abstract (Klaestrup et al., Clin Chem Lab Med 2011) gives PaO2 falling 0.29 kPa per decade, slope CI
+      0.11-0.47 kPa, non-smoker men and women similar. Conversion at 7.50 gives 2.2 and 0.8-3.5 mmHg per decade,
+      correct. Cohorts are medical students aged 20-32 and health professionals aged 21-76.
+    checked_url: https://pubmed.ncbi.nlm.nih.gov/21619466/
+    date: '2026-12-10'
+    by: independent verifier agent
+- id: respiratory.gas.aa_gradient
+  layer: respiratory
+  kind: steady_state
+  description: Alveolar-arterial PO2 gradient in a healthy adult breathing room air
+  population: healthy adults aged 20-60 y, room air, sea level
+  importance: 2
+  variable: new:aa_gradient_mmhg
+  expected:
+    value: null
+    band:
+    - 6
+    - 15
+    units: mmHg
+  source:
+    citation: 'Hoecker RN, Schweiger J, Llauget A, et al. Partial Pressure of Oxygen. In: StatPearls [Internet].
+      Treasure Island (FL): StatPearls Publishing; updated 2026 Apr 11'
+    url: https://www.ncbi.nlm.nih.gov/books/NBK493219/
+    evidence: Text gives a normal A-a gradient of roughly 10-15 mmHg that rises with age, with predicted gradient
+      = age/10 + 4.
+    confidence: medium
+  notes: 'Band: lower bound = the age formula at 20 y (6 mmHg), upper bound = the text''s 15 mmHg. Conflict: another
+    StatPearls chapter (Hantzidiamantis PJ, Amaro E. Physiology, Alveolar to Arterial Oxygen Gradient; https://www.ncbi.nlm.nih.gov/books/NBK545153/)
+    gives (age + 10)/4, i.e. 7.5 mmHg at 20 y and 17.5 mmHg at 60 y. Not reconciled here.'
+  verification:
+    verdict: ok
+    finding: Page says normal A-a gradient is about 10-15 mmHg, rising with age, predicted = age/10 + 4 (6 at age
+      20, 10 at 60). Band 6-15 is derived from that and explained in notes; the conflicting formula in the other
+      chapter is disclosed. Medium confidence is appropriate.
+    checked_url: https://www.ncbi.nlm.nih.gov/books/NBK493219/
+    date: '2026-12-10'
+    by: independent verifier agent
+- id: respiratory.gas.shunt_limits_o2_response
+  layer: respiratory
+  kind: qualitative
+  description: True right-to-left shunt makes hypoxemia refractory to supplemental oxygen
+  population: adults with intrapulmonary or intracardiac right-to-left shunt (e.g. pulmonary edema, pneumonia, ARDS,
+    ASD)
+  importance: 3
+  rule: Hypoxemia from true shunt improves less and less with added oxygen as shunt fraction rises; once shunt fraction
+    exceeds about 0.5, raising FiO2 leaves PaO2 essentially unchanged.
+  source:
+    citation: Lagina M, Valley TS. Diagnosis and Management of Acute Respiratory Failure. Crit Care Clin. 2024;40(2):235-253.
+      doi:10.1016/j.ccc.2024.01.002
+    url: https://pmc.ncbi.nlm.nih.gov/articles/PMC10910131/
+    evidence: 'Shunt section and Table 1: the larger the shunt, the less hypoxemia responds to oxygen; beyond 50%
+      shunt, extra FiO2 barely moves PaO2.'
+    confidence: high
+  notes: 'Normal physiological shunt is about 1-2% of cardiac output (Hoecker et al., StatPearls NBK493219). Petros
+    AJ, Dore CJ, Nunn JF. Br J Anaesth 1994;72(5):515-22 (https://pubmed.ncbi.nlm.nih.gov/8198900/): in 20 recovering
+    ICU patients the iso-shunt-derived virtual shunt rose from 0.11 to 0.19 as FiO2 fell from 0.60 to 0.21, attributed
+    to relative V/Q mismatch. Quantitative iso-shunt PaO2-versus-FiO2 curves were not sourced.'
+  verification:
+    verdict: ok
+    finding: Lagina and Valley (Crit Care Clin 2024;40(2):235-253) state that above 50 percent shunt fraction PaO2
+      is essentially independent of FiO2, and Table 1 repeats it. Normal 1-2 percent physiological shunt confirmed
+      in NBK493219. Petros 1994 abstract (virtual shunt 0.11 to 0.19 as FiO2 fell 0.60 to 0.21, 20 patients) confirmed.
+    checked_url: https://pmc.ncbi.nlm.nih.gov/articles/PMC10910131/
+    date: '2026-12-10'
+    by: independent verifier agent
+- id: respiratory.vent.rr
+  layer: respiratory
+  kind: steady_state
+  description: Respiratory rate of a healthy adult at rest
+  population: healthy adult, awake, rest
+  importance: 3
+  variable: rr_bpm
+  expected:
+    value: null
+    band:
+    - 12
+    - 20
+    units: breaths/min
+  source:
+    citation: 'Chourpiliadis C, Bhardwaj A. Physiology, Respiratory Rate. In: StatPearls [Internet]. Treasure Island
+      (FL): StatPearls Publishing; updated 2022 Sep 12'
+    url: https://www.ncbi.nlm.nih.gov/books/NBK537306/
+    evidence: 'Clinical significance section: a resting adult breathes 12-20 times per minute; over 28 per minute
+      counts as tachypnea in older people.'
+    confidence: high
+  notes: 'Goldberg S, Ollila HM, Lin L, et al. PLoS One 2017;12(1):e0168930 (https://pmc.ncbi.nlm.nih.gov/articles/PMC5207520/),
+    551 healthy young adults, baseline values on a re-breathing facemask circuit: RR 13.0 +/- 4.5 /min and minute
+    ventilation 8.86 +/- 3.05 L/min (men 10.00 +/- 3.43, women 8.08 +/- 2.36).'
+  verification:
+    verdict: ok
+    finding: StatPearls states 12-20 breaths/min for a resting adult and over 28 as tachypnea in the elderly. Goldberg
+      et al. PLoS One 2017 Table 1 gives RR 13.0 +/- 4.5 and MV 8.86 +/- 3.05 (men 10.00 +/- 3.43, women 8.08 +/-
+      2.36), N = 551.
+    checked_url: https://www.ncbi.nlm.nih.gov/books/NBK537306/
+    date: '2026-12-10'
+    by: independent verifier agent
+- id: respiratory.vent.tidal_volume
+  layer: respiratory
+  kind: steady_state
+  description: Resting tidal volume of a healthy adult man
+  population: healthy adult man, quiet breathing at rest
+  importance: 2
+  variable: tidal_volume_ml
+  expected:
+    value: 500
+    band:
+    - 400
+    - 600
+    units: mL
+  source:
+    citation: 'Hallett Reid S, Toro F, Ashurst JV. Physiology, Tidal Volume. In: StatPearls [Internet]. Treasure
+      Island (FL): StatPearls Publishing; updated 2023 May 1'
+    url: https://www.ncbi.nlm.nih.gov/books/NBK482502/
+    evidence: States tidal volume is about 500 mL in an average healthy man, about 400 mL in a woman, and roughly
+      7 mL/kg ideal body weight.
+    confidence: medium
+  notes: 'No SD is given, so the band is an author tolerance: lower bound = the source''s typical female value;
+    upper bound = about 7 mL/kg for an ideal body weight near 85 kg. For a simulated woman expect about 400 mL.'
+  verification:
+    verdict: ok
+    finding: Page gives about 500 mL for an average healthy man, about 400 mL for a woman, about 7 mL/kg ideal body
+      weight, dead space 150 mL. Band is an author tolerance and is labelled as such (7 x 85 kg = 595, arithmetic
+      fine).
+    checked_url: https://www.ncbi.nlm.nih.gov/books/NBK482502/
+    date: '2026-12-10'
+    by: independent verifier agent
+- id: respiratory.vent.dead_space_fraction
+  layer: respiratory
+  kind: steady_state
+  description: Physiologic dead space as a fraction of tidal volume (VD/VT) in a healthy adult
+  population: healthy adult, quiet breathing at rest
+  importance: 2
+  variable: new:vd_vt
+  expected:
+    value: 0.3
+    band:
+    - 0.25
+    - 0.35
+    units: fraction
+  source:
+    citation: 'Omole AE, Launico MV. Physiology, Lung Dead Space. In: StatPearls [Internet]. Treasure Island (FL):
+      StatPearls Publishing; updated 2026 Apr 15'
+    url: https://www.ncbi.nlm.nih.gov/books/NBK482501/
+    evidence: Conducting-airway (anatomic) dead space is roughly 30% of a 500 mL breath, i.e. 150 mL; in health
+      the alveolar component is trivial.
+    confidence: medium
+  notes: The source adds that physiologic dead space therefore approximates anatomic dead space in health, so VD/VT
+    is about 0.30. No range is given; +/-0.05 is an author tolerance. The tidal-volume chapter (NBK482502) likewise
+    gives 150 mL of dead space and 350 mL reaching the respiratory zone per 500 mL breath.
+  verification:
+    verdict: ok
+    finding: Page says anatomic dead space is about 30 percent of a 500 mL breath (150 mL) and alveolar dead space
+      is negligible in healthy adults, so physiologic approximates anatomic. VD/VT 0.30 is therefore a derived value
+      and the plus or minus 0.05 band is disclosed as an author tolerance.
+    checked_url: https://www.ncbi.nlm.nih.gov/books/NBK482501/
+    date: '2026-12-10'
+    by: independent verifier agent
+- id: respiratory.odc.p50
+  layer: respiratory
+  kind: steady_state
+  description: P50 (PO2 at 50% haemoglobin saturation) of normal adult blood
+  population: normal adult haemoglobin under standard conditions (pH 7.40, PCO2 40 mmHg, 37 degC)
+  importance: 2
+  variable: p50_mmhg
+  expected:
+    value: 26
+    band:
+    - 25
+    - 28
+    units: mmHg
+  source:
+    citation: 'Collins JA, Rudenski A, Gibson J, Howard L, O''Driscoll R. Relating oxygen partial pressure, saturation
+      and content: the haemoglobin-oxygen dissociation curve. Breathe (Sheff). 2015;11(3):194-201. doi:10.1183/20734735.001415'
+    url: https://pmc.ncbi.nlm.nih.gov/articles/PMC4666443/
+    evidence: 'Haemoglobinopathies section: normal adult blood is half-saturated (P50) at a PO2 of roughly 26 mmHg.'
+    confidence: high
+  notes: No SD given; the band is an author tolerance (about +/-1 mmHg) spanning this value and the P50 implied
+    by the Severinghaus 1979 standard-curve equation (26.9 mmHg, solving Eq. 1 for S = 0.5; https://pubmed.ncbi.nlm.nih.gov/35496/).
+  verification:
+    verdict: ok
+    finding: Collins et al. 2015 say P50 of normal adult blood is approximately 26 mmHg. Redid Severinghaus Eq.
+      1 for S = 0.5, giving P50 about 26.9 mmHg (P^3 + 150P = 23400). Band 25-28 is a disclosed tolerance.
+    checked_url: https://pmc.ncbi.nlm.nih.gov/articles/PMC4666443/
+    date: '2026-12-10'
+    by: independent verifier agent
+- id: respiratory.odc.sao2_at_pao2_60
+  layer: respiratory
+  kind: relationship
+  description: Haemoglobin O2 saturation at PO2 60 mmHg on the standard human dissociation curve
+  population: normal adult blood, pH 7.40, 37 degC, normal PCO2 and 2,3-DPG; PO2 = 60 mmHg
+  importance: 3
+  variable: sao2_pct
+  expected:
+    value: 90.6
+    band:
+    - 89
+    - 92
+    units: '%'
+  source:
+    citation: Severinghaus JW. Simple, accurate equations for human blood O2 dissociation computations. J Appl Physiol
+      Respir Environ Exerc Physiol. 1979;46(3):599-602. doi:10.1152/jappl.1979.46.3.599
+    url: https://pubmed.ncbi.nlm.nih.gov/35496/
+    evidence: Abstract gives Eq. 1, S = 1/(23400/(PO2^3 + 150*PO2) + 1), fitting the standard human curve within
+      0.0055 fractional saturation.
+    confidence: medium
+  notes: 'Derived: S(60) = 1/(23400/225000 + 1) = 0.906. The same equation gives S(40) = 74.9%, S(100) = 97.7% and
+    P50 = 26.9 mmHg. Band of about +/-1.5 points is an author tolerance (the equation''s own fit error is +/-0.55
+    points). Collins et al. 2015 (PMC4666443) found this equation accurate in 3,524 clinical samples with normal
+    pH and saturation above 70%.'
+  verification:
+    verdict: ok
+    finding: Eq. 1 appears in the abstract with the 0.0055 fit. Recomputed S(60) = 1/(23400/225000 + 1) = 0.906,
+      S(40) = 0.749, S(100) = 0.977. Collins 3,524-sample validation confirmed in PMC4666443.
+    checked_url: https://pubmed.ncbi.nlm.nih.gov/35496/
+    date: '2026-12-10'
+    by: independent verifier agent
+- id: respiratory.odc.right_shift
+  layer: respiratory
+  kind: qualitative
+  description: Direction of dissociation-curve shifts with PCO2, pH and temperature (Bohr and temperature effects)
+  population: adult blood in vivo
+  importance: 2
+  rule: Higher PCO2, lower pH or higher temperature shift the O2-haemoglobin dissociation curve to the right (higher
+    P50, lower saturation at a given PO2); the opposite changes shift it left.
+  source:
+    citation: 'Collins JA, Rudenski A, Gibson J, Howard L, O''Driscoll R. Relating oxygen partial pressure, saturation
+      and content: the haemoglobin-oxygen dissociation curve. Breathe (Sheff). 2015;11(3):194-201. doi:10.1183/20734735.001415'
+    url: https://pmc.ncbi.nlm.nih.gov/articles/PMC4666443/
+    evidence: 'Section on physiological factors: higher PCO2, greater acidity and higher temperature shift the curve
+      right, lowering saturation at a given PO2.'
+    confidence: high
+  notes: 'Magnitudes derived from Severinghaus 1979 (https://pubmed.ncbi.nlm.nih.gov/35496/): Eq. 4 gives a Bohr
+    coefficient d(ln PO2)/d(pH) = (PO2/26.6)^0.184 - 2.2 = -1.2 near P50, so pH 7.20 raises P50 by a factor of about
+    1.27 (26.9 to about 34 mmHg); Eq. 3 gives about 0.071 per degC near P50, so 39 degC raises P50 by a factor of
+    about 1.15 (to about 31 mmHg). Collins adds that raised red-cell 2,3-DPG (e.g. chronic hypoxia) also shifts
+    the curve right.'
+  verification:
+    verdict: ok
+    finding: Collins states higher PCO2, greater acidity and higher temperature shift the curve right, and raised
+      2,3-DPG also shifts right. Recomputed notes from Severinghaus Eqs. 3-4 (Bohr coefficient -1.2 near P50, P50
+      about 34 mmHg at pH 7.20, about 31 mmHg at 39 degC); correct.
+    checked_url: https://pmc.ncbi.nlm.nih.gov/articles/PMC4666443/
+    date: '2026-12-10'
+    by: independent verifier agent
+- id: respiratory.o2.nasal_cannula_fio2
+  layer: respiratory
+  kind: relationship
+  description: Inspired O2 fraction delivered by a standard nasal cannula at 1-2 L/min
+  population: adult breathing quietly, standard nasal cannula at 1-2 L/min
+  importance: 3
+  variable: fio2
+  expected:
+    value: null
+    band:
+    - 0.24
+    - 0.28
+    units: fraction
+  source:
+    citation: Lagina M, Valley TS. Diagnosis and Management of Acute Respiratory Failure. Crit Care Clin. 2024;40(2):235-253.
+      doi:10.1016/j.ccc.2024.01.002
+    url: https://pmc.ncbi.nlm.nih.gov/articles/PMC10910131/
+    evidence: 'Table 2 (oxygen delivery devices): nasal cannula at 1-2 L/min gives an estimated FiO2 of 24-28%.'
+    confidence: high
+  notes: 'Same review and StatPearls NBK493219: FiO2 rises about 4 percentage points per L/min above 21%. Table
+    2 also lists 5-6 L/min 38-44%, simple face mask 5-10 L/min 35-55%, Venturi 24-50%, non-rebreather 10-15 L/min
+    80-95% (NBK493219 gives a non-rebreather maximum of 0.9), high-flow nasal cannula up to 60 L/min 30-100%. The
+    table''s 3-4 L/min row reads 20-35%, which looks like a misprint. Tachypnea with high inspiratory flow dilutes
+    the delivered FiO2 (NBK493219).'
+  verification:
+    verdict: ok
+    finding: Table 2 of Lagina and Valley lists nasal cannula 1-2 L/min as 24-28 percent; the 3-4 L/min row reads
+      20-35 (odd, as noted), non-rebreather 80-95, HFNC 30-100. NBK493219 gives about 4 percent per L/min and non-rebreather
+      maximum 0.9. Notes accurate.
+    checked_url: https://pmc.ncbi.nlm.nih.gov/articles/PMC10910131/
+    date: '2026-12-10'
+    by: independent verifier agent
+- id: respiratory.control.hcvr_slope
+  layer: respiratory
+  kind: relationship
+  description: Slope of the ventilatory response to rising PaCO2 in a healthy adult
+  population: healthy adult, PaCO2 45-80 mmHg, normoxia
+  importance: 2
+  variable: new:hcvr_lpm_per_mmhg
+  expected:
+    value: null
+    band:
+    - 2
+    - 5
+    units: L/min per mmHg
+  source:
+    citation: 'Benner A, Lewallen NF, Sharma S. Physiology, Carbon Dioxide Response Curve. In: StatPearls [Internet].
+      Treasure Island (FL): StatPearls Publishing; updated 2023 Jul 17'
+    url: https://www.ncbi.nlm.nih.gov/books/n/statpearls/article-18851/
+    evidence: For PaCO2 between 45 and 80 mmHg, minute ventilation rises about 2-5 L/min per mmHg, varying widely
+      between people; the curve flattens outside.
+    confidence: medium
+  notes: 'Same source: hypoxemia (PaO2 below 60 mmHg) shifts the CO2 response curve left. Method conflict: Goldberg
+    et al. 2017 (PMC5207520) report HCVR 3.30 +/- 1.76 (men) and 2.89 +/- 1.41 (women) L/min per % CO2, about 0.4-0.5
+    L/min per mmHg if 1% CO2 = 7.13 mmHg, well below this band. Kronenberg RS, Drage CW. J Clin Invest 1973;52(8):1812-9
+    (https://pmc.ncbi.nlm.nih.gov/articles/PMC302461/): hypercapnic drive 41 +/- 7% (SEM) lower in men aged 64-73
+    than in men aged 22-30. Treat this band as provisional.'
+  verification:
+    verdict: ok
+    finding: StatPearls (Benner et al., updated Jul 17 2023) states 2-5 L/min per mmHg PaCO2 over 45-80 mmHg with
+      large inter-individual variation, and a leftward shift with hypoxemia. The value is what the source says;
+      the author already flags the conflict with Goldberg (3.30 and 2.89 L/min per percent CO2) and Kronenberg (41
+      +/- 7 percent lower drive in elderly), both confirmed. Keep it provisional.
+    checked_url: https://www.ncbi.nlm.nih.gov/books/n/statpearls/article-18851/
+    date: '2026-12-10'
+    by: independent verifier agent
+- id: respiratory.control.hvr_shape
+  layer: respiratory
+  kind: qualitative
+  description: Shape of the isocapnic hypoxic ventilatory response
+  population: healthy adults, PaCO2 held constant
+  importance: 2
+  rule: With PaCO2 held constant, ventilation rises only slightly as alveolar PO2 falls until about 50-60 mmHg,
+    then climbs steeply (hyperbolic curve); a higher PaCO2 makes the hypoxic response larger.
+  source:
+    citation: Weil JV, Byrne-Quinn E, Sodal IE, et al. Hypoxic ventilatory drive in normal man. J Clin Invest. 1970;49(6):1061-1072.
+      doi:10.1172/JCI106322
+    url: https://pmc.ncbi.nlm.nih.gov/articles/PMC322574/
+    evidence: 'Abstract: isocapnic ventilation-PAO2 curves are hyperbolic, rising little until PAO2 reaches 50-60
+      mmHg, then steeply; raising PACO2 5 mmHg increases hypoxic drive.'
+    confidence: high
+  notes: 'Weil: curve-shape parameter A = 180.2 +/- 14.5 (SEM, n = 10) at resting PACO2, about 453 at +5 mmHg and
+    30 at -5 mmHg; ventilation adjusts within 18-23 s. Magnitude: Goldberg et al. 2017 (PMC5207520) HVR 0.43 +/-
+    0.27 (men) and 0.28 +/- 0.17 (women) L/min per 1% fall in SpO2. Kronenberg & Drage 1973 (PMC302461): hypoxic
+    drive 51 +/- 6% (SEM) lower in men aged 64-73.'
+  verification:
+    verdict: ok
+    finding: Weil et al. (J Clin Invest 1970;49(6):1061-1072) abstract confirms hyperbolic curves, slight rise until
+      PAO2 of 50-60 mmHg, then steep; A = 180.2 +/- 14.5 SEM (n = 10), 453.4 at +5 and 30.2 at -5 mmHg, 18-23 s
+      adjustment. Goldberg HVR and Kronenberg 51 +/- 6 percent figures confirmed.
+    checked_url: https://pmc.ncbi.nlm.nih.gov/articles/PMC322574/
+    date: '2026-12-10'
+    by: independent verifier agent
+- id: respiratory.acidbase.winters_metabolic_acidosis
+  layer: respiratory
+  kind: relationship
+  description: Expected respiratory compensation (PaCO2) for a primary metabolic acidosis with HCO3 12 mmol/L
+  population: adult with steady-state primary metabolic acidosis, serum HCO3 12 mmol/L, normal respiratory control
+  importance: 3
+  variable: paco2_mmhg
+  expected:
+    value: 26.8
+    band:
+    - 24.6
+    - 29.0
+    units: mmHg
+  source:
+    citation: Yee J, Frinak S, Mohiuddin N, Uduman J. Fundamentals of Arterial Blood Gas Interpretation. Kidney360.
+      2022;3(8):1458-1466. doi:10.34067/KID.0008102021
+    url: https://pmc.ncbi.nlm.nih.gov/articles/PMC9416819/
+    evidence: 'Table 3: in metabolic acidosis, expected PCO2 = 1.54 x [HCO3] + 8.36, plus or minus 2.2 mmHg.'
+    confidence: high
+  notes: '1.54 x 12 + 8.36 = 26.8 mmHg; band = the published +/-2.2. The same table row also gives the slope form:
+    PCO2 falls 1.1 mmHg per mmol/L fall in HCO3. Yee cites Albert, Dell & Winters (1967), the study behind Winters''
+    formula.'
+  verification:
+    verdict: ok
+    finding: Table 3 of Yee et al. (Kidney360 2022;3(8):1458-1466) gives PCO2 = 1.54 x HCO3 + 8.36 +/- 2.2 and delta
+      PCO2 = 1.1 x delta HCO3. 1.54 x 12 + 8.36 = 26.84, band 24.6-29.0 correct.
+    checked_url: https://pmc.ncbi.nlm.nih.gov/articles/PMC9416819/
+    date: '2026-12-10'
+    by: independent verifier agent
+- id: respiratory.acidbase.acute_respiratory_acidosis
+  layer: respiratory
+  kind: relationship
+  description: Expected HCO3 after an acute rise in PaCO2 from 40 to 60 mmHg (buffering only)
+  population: adult with uncomplicated acute respiratory acidosis (minutes to hours), PaCO2 60 mmHg, baseline HCO3
+    24 mmol/L
+  importance: 3
+  variable: serum_hco3_mmol
+  expected:
+    value: 26
+    band:
+    - 25
+    - 27
+    units: mmol/L
+  source:
+    citation: Yee J, Frinak S, Mohiuddin N, Uduman J. Fundamentals of Arterial Blood Gas Interpretation. Kidney360.
+      2022;3(8):1458-1466. doi:10.34067/KID.0008102021
+    url: https://pmc.ncbi.nlm.nih.gov/articles/PMC9416819/
+    evidence: 'Table 3: in acute respiratory acidosis, HCO3 rises 0.1 mmol/L for each mmHg rise in PCO2.'
+    confidence: high
+  notes: 24 + 0.1 x (60 - 40) = 26 mmol/L, using Yee's baseline (PCO2 40 mmHg, HCO3 24 mM). No dispersion is published;
+    +/-1 mmol/L is an author tolerance.
+  verification:
+    verdict: ok
+    finding: Table 3 gives delta HCO3 = 0.1 x delta PCO2; baseline PCO2 40 and HCO3 24 is the paper's stated ideal.
+      24 + 2 = 26, correct.
+    checked_url: https://pmc.ncbi.nlm.nih.gov/articles/PMC9416819/
+    date: '2026-12-10'
+    by: independent verifier agent
+- id: respiratory.acidbase.chronic_respiratory_acidosis
+  layer: respiratory
+  kind: relationship
+  description: Expected HCO3 after days of PaCO2 held at 60 mmHg (renal compensation)
+  population: adult with chronic (days) respiratory acidosis, PaCO2 60 mmHg, baseline HCO3 24 mmol/L
+  importance: 2
+  variable: serum_hco3_mmol
+  expected:
+    value: 31
+    band:
+    - 29
+    - 33
+    units: mmol/L
+  source:
+    citation: Yee J, Frinak S, Mohiuddin N, Uduman J. Fundamentals of Arterial Blood Gas Interpretation. Kidney360.
+      2022;3(8):1458-1466. doi:10.34067/KID.0008102021
+    url: https://pmc.ncbi.nlm.nih.gov/articles/PMC9416819/
+    evidence: 'Table 3: in chronic respiratory acidosis, HCO3 rises 0.35 mmol/L for each mmHg rise in PCO2.'
+    confidence: high
+  notes: 24 + 0.35 x (60 - 40) = 31 mmol/L. No dispersion is published; +/-2 mmol/L is an author tolerance. The
+    source does not give the time needed to move from the acute to the chronic slope.
+  verification:
+    verdict: ok
+    finding: Table 3 gives delta HCO3 = 0.35 x delta PCO2. 24 + 7 = 31, correct; band is a disclosed tolerance.
+    checked_url: https://pmc.ncbi.nlm.nih.gov/articles/PMC9416819/
+    date: '2026-12-10'
+    by: independent verifier agent
+- id: respiratory.acidbase.acute_respiratory_alkalosis
+  layer: respiratory
+  kind: relationship
+  description: Expected HCO3 after an acute fall in PaCO2 from 40 to 25 mmHg
+  population: adult with uncomplicated acute respiratory alkalosis (e.g. hyperventilation), PaCO2 25 mmHg, baseline
+    HCO3 24 mmol/L
+  importance: 2
+  variable: serum_hco3_mmol
+  expected:
+    value: 21
+    band:
+    - 20
+    - 22
+    units: mmol/L
+  source:
+    citation: Yee J, Frinak S, Mohiuddin N, Uduman J. Fundamentals of Arterial Blood Gas Interpretation. Kidney360.
+      2022;3(8):1458-1466. doi:10.34067/KID.0008102021
+    url: https://pmc.ncbi.nlm.nih.gov/articles/PMC9416819/
+    evidence: 'Table 3: in acute respiratory alkalosis, HCO3 falls 0.2 mmol/L for each mmHg fall in PCO2.'
+    confidence: high
+  notes: '24 - 0.2 x (40 - 25) = 21 mmol/L. No dispersion is published; +/-1 mmol/L is an author tolerance. Chronic
+    respiratory alkalosis (same table: HCO3 = 0.41 x PCO2 + 9.1, i.e. 0.41 mmol/L fall per mmHg) has no separate
+    target here.'
+  verification:
+    verdict: ok
+    finding: Table 3 gives delta HCO3 = -0.2 x delta PCO2 (acute) and HCO3 = 0.41 x PCO2 + 9.1 (chronic). 24 - 3
+      = 21, correct.
+    checked_url: https://pmc.ncbi.nlm.nih.gov/articles/PMC9416819/
+    date: '2026-12-10'
+    by: independent verifier agent
+- id: respiratory.disease.acpe_rr
+  layer: respiratory
+  kind: population
+  description: Respiratory rate at presentation in acute cardiogenic pulmonary edema with acidemia
+  population: emergency department adults (mean age 80 y) with acute cardiogenic pulmonary edema and pH below 7.35,
+    before CPAP (n = 175 with RR recorded)
+  importance: 3
+  variable: rr_bpm
+  expected:
+    value: 41
+    band:
+    - 29
+    - 53
+    units: breaths/min
+  source:
+    citation: Aliberti S, Piffer F, Brambilla AM, et al. Acidemia does not affect outcomes of patients with acute
+      cardiogenic pulmonary edema treated with continuous positive airway pressure. Crit Care. 2010;14:R196. doi:10.1186/cc9315
+    url: https://boa.unimib.it/bitstream/10281/21096/3/unpaywall-bitstream-1992804949.pdf
+    evidence: 'Table 1: respiratory rate 41 +/- 6.1 per minute in acidotic ACPE patients versus 39 +/- 6.9 in those
+      with normal pH.'
+    confidence: high
+  notes: Band = mean +/- 2 SD. In this cohort 290 of 378 patients (77%) were acidotic on arrival, and 69% of acidotic
+    patients had RR of 40 or more.
+  verification:
+    verdict: ok
+    finding: Aliberti et al. Crit Care 2010 Table 1 gives RR 41 +/- 6.1 (n = 175) acidotic vs 39 +/- 6.9 (n = 64);
+      age 80 +/- 10; 290 of 378 (77 percent) acidotic; 120/175 (69 percent) RR at least 40. Band 29-53 = mean +/-
+      2 SD (28.8-53.2). Note that CPAP entry criteria included RR over 30, so the cohort is selected.
+    checked_url: https://boa.unimib.it/bitstream/10281/21096/3/unpaywall-bitstream-1992804949.pdf
+    date: '2026-12-10'
+    by: independent verifier agent
+- id: respiratory.disease.acpe_pf_ratio
+  layer: respiratory
+  kind: population
+  description: PaO2/FiO2 ratio at presentation in acute cardiogenic pulmonary edema with acidemia
+  population: emergency department adults (mean age 80 y) with acute cardiogenic pulmonary edema and pH below 7.35,
+    before CPAP (n = 283 with P/F recorded)
+  importance: 3
+  variable: new:pf_ratio_mmhg
+  expected:
+    value: 178
+    band:
+    - 85
+    - 271
+    units: mmHg
+  source:
+    citation: Aliberti S, Piffer F, Brambilla AM, et al. Acidemia does not affect outcomes of patients with acute
+      cardiogenic pulmonary edema treated with continuous positive airway pressure. Crit Care. 2010;14:R196. doi:10.1186/cc9315
+    url: https://boa.unimib.it/bitstream/10281/21096/3/unpaywall-bitstream-1992804949.pdf
+    evidence: 'Table 1: PaO2/FiO2 was 178 +/- 93 in acidotic ACPE patients and 222 +/- 82 in those with normal pH.'
+    confidence: high
+  notes: 'Band = mean +/- 1 SD, because mean - 2 SD is below zero (skewed distribution); 65% (184/283) of acidotic
+    patients had P/F below 200. Same group: pH 7.22 +/- 0.09, PaCO2 53 +/- 16 mmHg, HCO3 22 +/- 5.3 mmol/L. On CPAP,
+    half of acidotic patients reached pH 7.35 or higher by 173 min (95% CI 153-193).'
+  verification:
+    verdict: ok
+    finding: Table 1 gives PaO2/FiO2 178 +/- 93 (n = 283) vs 222 +/- 82; 184/283 (65 percent) below 200; pH 7.22
+      +/- 0.09, PaCO2 53 +/- 16, HCO3 22 +/- 5.3. Median time to pH 7.35 of 173 min (CI 153-193) confirmed. Band
+      mean +/- 1 SD (85-271) matches the stated reason.
+    checked_url: https://boa.unimib.it/bitstream/10281/21096/3/unpaywall-bitstream-1992804949.pdf
+    date: '2026-12-10'
+    by: independent verifier agent
+- id: metabolism.o2.vo2_rest
+  layer: metabolism
+  kind: steady_state
+  description: Whole-body O2 consumption of a healthy adult at rest
+  population: healthy adult about 70 kg, awake, rest
+  importance: 3
+  variable: vo2_mlmin
+  expected:
+    value: 250
+    band:
+    - 200
+    - 300
+    units: mL/min
+  source:
+    citation: 'Hoecker RN, Schweiger J, Llauget A, et al. Partial Pressure of Oxygen. In: StatPearls [Internet].
+      Treasure Island (FL): StatPearls Publishing; updated 2026 Apr 11'
+    url: https://www.ncbi.nlm.nih.gov/books/NBK493219/
+    evidence: Oxygen transport discussion lists typical resting VO2 as 250 mL O2/min against a DO2 of 1000 mL O2/min.
+    confidence: medium
+  notes: 'Point value only; the band is a +/-20% author tolerance. Measured values run lower: Lieberman JA, et al.
+    Anesthesiology 2000;92(2):407-13 (https://pubmed.ncbi.nlm.nih.gov/10691227/) 3.0 +/- 0.5 mL/kg/min (SD) in 8
+    volunteers aged 19-25 (about 210 mL/min at 70 kg); Byrne NM, et al. J Appl Physiol 2005;99(3) (https://pubmed.ncbi.nlm.nih.gov/15831804/)
+    2.6 +/- 0.4 mL/kg/min in 769 adults aged 18-74, many obese, and found the 3.5 mL/kg/min MET convention 35% too
+    high. Scale with body size.'
+  verification:
+    verdict: ok
+    finding: StatPearls lists VO2 250 mL/min and DO2 1000 mL/min. Lieberman 2000 abstract confirms VO2 3.0 +/- 0.5
+      mL/kg/min in 8 volunteers aged 19-25 (210 mL/min at 70 kg). Byrne 2005 confirmed as 769 subjects with the
+      3.5 mL/kg/min MET about 35 percent too high.
+    checked_url: https://www.ncbi.nlm.nih.gov/books/NBK493219/
+    date: '2026-12-10'
+    by: independent verifier agent
+- id: metabolism.o2.rq
+  layer: metabolism
+  kind: steady_state
+  description: Respiratory quotient (VCO2/VO2) at rest on a mixed diet
+  population: healthy adult on a mixed diet, rest
+  importance: 2
+  variable: new:rq
+  expected:
+    value: 0.8
+    band:
+    - 0.7
+    - 1.0
+    units: ratio
+  source:
+    citation: 'Hoecker RN, Schweiger J, Llauget A, et al. Partial Pressure of Oxygen. In: StatPearls [Internet].
+      Treasure Island (FL): StatPearls Publishing; updated 2026 Apr 11'
+    url: https://www.ncbi.nlm.nih.gov/books/NBK493219/
+    evidence: RQ (VCO2/VO2) is stated as about 0.8, as 1.0 for glucose oxidation, and as below 0.7 on a ketogenic
+      diet.
+    confidence: high
+  notes: 'Band spans the substrate limits the source gives (about 0.7 for fat/ketogenic, 1.0 for pure carbohydrate).
+    Derived resting VCO2 = 0.8 x 250 = about 200 mL/min; no direct normal VCO2 source was opened. Manthous et al.
+    1995 (https://pubmed.ncbi.nlm.nih.gov/7812538/): RQ did not change when febrile ICU patients were cooled, and
+    VCO2 was 243.5 +/- 37.3 mL/min at 37.0 degC in that cohort.'
+  verification:
+    verdict: fix
+    finding: Page says RQ is about 0.8, equals 1 for glucose, and is below 0.7 on a ketogenic diet. It does not
+      say the 0.8 applies to a mixed diet, so evidence and population overstate the source. Numbers and band are
+      fine.
+    checked_url: https://www.ncbi.nlm.nih.gov/books/NBK493219/
+    date: '2026-12-10'
+    by: independent verifier agent
+- id: metabolism.o2.do2_rest
+  layer: metabolism
+  kind: steady_state
+  description: Systemic O2 delivery of a healthy adult at rest
+  population: healthy adult about 70 kg, rest
+  importance: 3
+  variable: do2_mlmin
+  expected:
+    value: 1000
+    band:
+    - 800
+    - 1200
+    units: mL/min
+  source:
+    citation: 'Hoecker RN, Schweiger J, Llauget A, et al. Partial Pressure of Oxygen. In: StatPearls [Internet].
+      Treasure Island (FL): StatPearls Publishing; updated 2026 Apr 11'
+    url: https://www.ncbi.nlm.nih.gov/books/NBK493219/
+    evidence: DO2 equals arterial O2 content times cardiac output and is commonly about 1000 mL O2/min.
+    confidence: medium
+  notes: Point value only; the band is a +/-20% author tolerance. Lieberman et al. 2000 (https://pubmed.ncbi.nlm.nih.gov/10691227/)
+    measured 14.0 +/- 2.9 mL/kg/min (SD) in young volunteers (about 980 mL/min at 70 kg). The same StatPearls chapter
+    puts normal arterial O2 content at about 20 mL/dL (range 17-20).
+  verification:
+    verdict: ok
+    finding: DO2 1000 mL/min is listed with VO2 250; arterial O2 content about 20 mL/dL (range 17-20) confirmed.
+      Lieberman DO2 14.0 +/- 2.9 mL/kg/min (about 980 mL/min at 70 kg) confirmed. Band is a disclosed tolerance.
+    checked_url: https://www.ncbi.nlm.nih.gov/books/NBK493219/
+    date: '2026-12-10'
+    by: independent verifier agent
+- id: metabolism.o2.o2er_rest
+  layer: metabolism
+  kind: steady_state
+  description: Whole-body O2 extraction ratio (VO2/DO2) at rest
+  population: healthy adult, rest
+  importance: 3
+  variable: o2er
+  expected:
+    value: null
+    band:
+    - 0.2
+    - 0.25
+    units: fraction
+  source:
+    citation: 'Hoecker RN, Schweiger J, Llauget A, et al. Partial Pressure of Oxygen. In: StatPearls [Internet].
+      Treasure Island (FL): StatPearls Publishing; updated 2026 Apr 11'
+    url: https://www.ncbi.nlm.nih.gov/books/NBK493219/
+    evidence: 'Oxygen transport section: at rest, healthy tissues take up only about one-fifth to one-quarter (20-25%)
+      of the O2 delivered (O2ER).'
+    confidence: high
+  notes: 'Consistent with VO2 250 / DO2 1000 = 0.25 and a mixed venous saturation of about 75% (Collins 2015). Manthous
+    et al. 1995: O2ER 28.2 +/- 6.8% in febrile ICU patients, 23.4 +/- 4.7% after cooling to 37 degC. Low-output
+    state: see metabolism.o2.svo2_cardiogenic_shock notes (O2ER about 0.38).'
+  verification:
+    verdict: ok
+    finding: Page says healthy tissues extract only 20-25 percent of delivered oxygen (O2ER). Manthous abstract
+      gives O2 extraction 28.2 +/- 6.8 falling to 23.4 +/- 4.7 percent on cooling (7 patients with right heart catheters).
+      Correct.
+    checked_url: https://www.ncbi.nlm.nih.gov/books/NBK493219/
+    date: '2026-12-10'
+    by: independent verifier agent
+- id: metabolism.o2.critical_do2
+  layer: metabolism
+  kind: relationship
+  description: Critical O2 delivery below which VO2 becomes delivery-dependent and anaerobic metabolism begins
+  population: critically ill nonseptic adults studied while life support was withdrawn (n = 9; 8 showed a biphasic
+    DO2-VO2 relation)
+  importance: 2
+  variable: new:critical_do2_ml_kg_min
+  expected:
+    value: 4.5
+    band:
+    - 1.9
+    - 7.1
+    units: mL/kg/min
+  source:
+    citation: Ronco JJ, Fenwick JC, Tweeddale MG, et al. Identification of the critical oxygen delivery for anaerobic
+      metabolism in critically ill septic and nonseptic humans. JAMA. 1993;270(14):1724-1730
+    url: https://pubmed.ncbi.nlm.nih.gov/8411504/
+    evidence: 'Abstract: critical DO2 was 4.5 +/- 1.3 mL/kg/min in nonseptic and 3.8 +/- 1.5 in septic patients;
+      critical O2ER about 0.6.'
+    confidence: high
+  notes: Band = mean +/- 2 SD. The abstract does not label +/- as SD; with n = 9 an SEM reading would give a negative
+    lower limit, so SD is assumed. Critical O2ER 0.59 +/- 0.16 (nonseptic) and 0.61 +/- 0.05 (septic); maximal O2ER
+    0.80 +/- 0.11 and 0.74 +/- 0.08. Healthy conscious volunteers showed no lactate rise down to DO2 7.3 +/- 1.4
+    mL/kg/min (Lieberman et al. 2000, https://pubmed.ncbi.nlm.nih.gov/10691227/), so their critical DO2 lies below
+    that.
+  verification:
+    verdict: ok
+    finding: Ronco et al. JAMA 1993;270(14):1724-30 abstract gives critical DO2 4.5 +/- 1.3 (nonseptic) and 3.8
+      +/- 1.5 mL/kg/min (septic), critical O2ER 0.59 and 0.61, maximal 0.80 and 0.74; 8 of the nine nonseptic patients
+      showed a biphasic relation. The abstract does not label +/- as SD; the notes disclose that assumption. Lieberman
+      7.3 +/- 1.4 no-lactate-rise point confirmed.
+    checked_url: https://pubmed.ncbi.nlm.nih.gov/8411504/
+    date: '2026-12-10'
+    by: independent verifier agent
+- id: metabolism.o2.svo2_rest
+  layer: metabolism
+  kind: steady_state
+  description: Mixed venous O2 saturation in a healthy adult at rest
+  population: healthy adult, rest
+  importance: 3
+  variable: new:svo2_pct
+  expected:
+    value: 75
+    band:
+    - 70
+    - 80
+    units: '%'
+  source:
+    citation: 'Collins JA, Rudenski A, Gibson J, Howard L, O''Driscoll R. Relating oxygen partial pressure, saturation
+      and content: the haemoglobin-oxygen dissociation curve. Breathe (Sheff). 2015;11(3):194-201. doi:10.1183/20734735.001415'
+    url: https://pmc.ncbi.nlm.nih.gov/articles/PMC4666443/
+    evidence: 'Oxygen delivery section: mixed venous blood returning to the right heart is typically about 75% saturated
+      in healthy people at rest.'
+    confidence: high
+  notes: No range given; +/-5 points is an author tolerance. The Severinghaus 1979 equation gives 74.9% at a venous
+    PO2 of 40 mmHg. Normal and target central venous saturation (ScvO2) were not sourced.
+  verification:
+    verdict: ok
+    finding: Collins says mixed venous saturation is typically about 75 percent in healthy people at rest. Band
+      of +/- 5 points is a disclosed tolerance.
+    checked_url: https://pmc.ncbi.nlm.nih.gov/articles/PMC4666443/
+    date: '2026-12-10'
+    by: independent verifier agent
+- id: metabolism.o2.svo2_cardiogenic_shock
+  layer: metabolism
+  kind: population
+  description: Mixed venous O2 saturation in advanced cardiogenic shock after acute MI
+  population: AMI cardiogenic shock, SCAI stage D-E, PA catheter placed after angiography and revascularisation,
+    no mechanical circulatory support (n = 84)
+  importance: 3
+  variable: new:svo2_pct
+  expected:
+    value: 59.3
+    band:
+    - 39
+    - 75
+    units: '%'
+  source:
+    citation: Pham TX, Nguyen MD, Van Dang H, et al. Mixed venous oxygen saturation identifies high-risk physiology
+      in advanced cardiogenic shock. J Crit Care Med (Targu Mures). 2026;12(4):606-615. doi:10.62838/jccm-2026-0034
+    url: https://reference-global.com/article/10.62838/jccm-2026-0034?tab=article
+    evidence: 'Table 2: baseline SvO2 62.6 +/- 12.1% in 57 survivors and 52.2 +/- 13.0% in 27 non-survivors.'
+    confidence: medium
+  notes: 'Value = n-weighted mean (57 x 62.6 + 27 x 52.2)/84 = 59.3%. Band runs from the non-survivor mean - 1 SD
+    (39.2) to the survivor mean + 1 SD (74.7); the pooled +/-2 SD (about 33-86%) was not used because its top exceeds
+    normal resting SvO2. Table 3 gives different PA SvO2 values (64.0 +/- 11.5 vs 56.5 +/- 15.4%). Same cohort:
+    O2 extraction ratio 35.9 +/- 12.0% vs 42.6 +/- 13.5% (n-weighted about 0.38, the low-output O2ER); arterial
+    lactate 3.51 +/- 2.49 vs 3.58 +/- 2.56 mmol/L; cardiac index 2.47 +/- 1.06 vs 2.31 +/- 0.63 L/min/m2; an SvO2
+    cutoff of 53% best separated 30-day deaths (AUC 0.70).'
+  verification:
+    verdict: ok
+    finding: Table 2 gives SvO2 62.6 +/- 12.1 (n = 57) vs 52.2 +/- 13.0 (n = 27); weighted mean (57 x 62.6 + 27
+      x 52.2)/84 = 59.3, correct. Table 3 PAC SvO2 64.0 +/- 11.5 vs 56.5 +/- 15.4, O2ER 35.9 vs 42.6 percent, lactate
+      3.51 vs 3.58, SvO2 cutoff 53 percent (AUC 0.699) all confirmed. Authors, journal, pages 606-615 match. Band
+      edges 39.2 and 74.7 match the stated rule.
+    checked_url: https://reference-global.com/article/10.62838/jccm-2026-0034?tab=article
+    date: '2026-12-10'
+    by: independent verifier agent
+- id: metabolism.lactate.rest
+  layer: metabolism
+  kind: steady_state
+  description: Resting arterial lactate in healthy adults
+  population: healthy adult volunteers, rest
+  importance: 3
+  variable: lactate_mmol
+  expected:
+    value: 0.9
+    band:
+    - 0.5
+    - 2.0
+    units: mmol/L
+  source:
+    citation: Revelly JP, Tappy L, Martinez A, et al. Lactate and glucose metabolism in severe sepsis and cardiogenic
+      shock. Crit Care Med. 2005;33(10):2235-2240. doi:10.1097/01.ccm.0000181525.99295.8f
+    url: https://pubmed.ncbi.nlm.nih.gov/16215376/
+    evidence: 'Abstract: baseline arterial lactate 0.9 +/- 0.20 mmol/L in seven healthy volunteers, versus 2.8 +/-
+      0.4 in cardiogenic shock.'
+    confidence: high
+  notes: 'Lower bound = mean - 2 SD. Upper bound widened to the hyperlactatemia threshold because a 7-person SD
+    understates population spread: Baddam S, Tubben RE, StatPearls Lactic Acidosis (https://www.ncbi.nlm.nih.gov/books/NBK470202/)
+    call lactate above 2 mmol/L hyperlactatemia and above 4 mmol/L lactic acidosis (often with pH below 7.35 and
+    HCO3 below 20 mmol/L). Klaestrup et al. 2011 (https://pubmed.ncbi.nlm.nih.gov/21619466/) report a reference
+    upper limit of 2.5 mmol/L; Lieberman et al. 2000 measured 0.50 +/- 0.10 mmol/L in young volunteers.'
+  verification:
+    verdict: ok
+    finding: Revelly 2005 abstract gives baseline arterial lactate 0.9 +/- 0.20 in healthy volunteers (n = 7) vs
+      2.8 +/- 0.4 in cardiogenic shock. Lower bound 0.5 = mean minus 2 SD; widened upper bound reasoned in notes.
+      StatPearls NBK470202 confirmed (above 2 hyperlactatemia, above 4 lactic acidosis), Klaestrup 2.5 upper limit
+      and Lieberman 0.50 +/- 0.10 confirmed.
+    checked_url: https://pubmed.ncbi.nlm.nih.gov/16215376/
+    date: '2026-12-10'
+    by: independent verifier agent
+- id: metabolism.lactate.clearance
+  layer: metabolism
+  kind: steady_state
+  description: Whole-body lactate clearance in healthy adults
+  population: healthy adult volunteers, labelled-lactate infusion
+  importance: 2
+  variable: new:lactate_clearance_ml_kg_min
+  expected:
+    value: 12.0
+    band:
+    - 6.8
+    - 17.2
+    units: mL/kg/min
+  source:
+    citation: Revelly JP, Tappy L, Martinez A, et al. Lactate and glucose metabolism in severe sepsis and cardiogenic
+      shock. Crit Care Med. 2005;33(10):2235-2240. doi:10.1097/01.ccm.0000181525.99295.8f
+    url: https://pubmed.ncbi.nlm.nih.gov/16215376/
+    evidence: 'Abstract: lactate clearance by pharmacokinetic analysis was 12.0 +/- 2.6 mL/kg/min in controls and
+      similar in cardiogenic shock (9.6 +/- 2.1).'
+    confidence: high
+  notes: 'Band = mean +/- 2 SD (+/- taken as SD; the septic lactate of 3.2 +/- 2.6 with n = 7 would be implausible
+    as SEM). Same study: endogenous lactate production 11.2 +/- 2.7 umol/kg/min in controls vs 26.6 +/- 5.1 in cardiogenic
+    shock, so hyperlactatemia in shock came mainly from higher production. Check: production/clearance = 11.2/12.0
+    = 0.93 mmol/L, matching resting lactate; 11.2 umol/kg/min = 16 mmol/kg/day, inside the 15-20 mmol/kg/day in
+    StatPearls NBK470202. Lactate half-life and the hepatic share of clearance were not sourced.'
+  verification:
+    verdict: ok
+    finding: Abstract gives clearance 12.0 +/- 2.6 (controls), 9.6 +/- 2.1 (cardiogenic shock), production 11.2
+      +/- 2.7 vs 26.6 +/- 5.1 umol/kg/min. Cross-check arithmetic is right (11.2/12.0 = 0.93; x 1440 = 16 mmol/kg/day,
+      within the 15-20 in NBK470202). The abstract does not say SD or SEM; the note acknowledges this.
+    checked_url: https://pubmed.ncbi.nlm.nih.gov/16215376/
+    date: '2026-12-10'
+    by: independent verifier agent
+- id: metabolism.glucose.fasting
+  layer: metabolism
+  kind: steady_state
+  description: Fasting plasma glucose in a healthy adult without diabetes
+  population: healthy adult without diabetes, after a fast of at least 8 h
+  importance: 3
+  variable: glucose_mgdl
+  expected:
+    value: null
+    band:
+    - 70
+    - 100
+    units: mg/dL
+  source:
+    citation: 'Hantzidiamantis PJ, Awosika AO, Lappin SL. Physiology, Glucose. In: StatPearls [Internet]. Treasure
+      Island (FL): StatPearls Publishing; updated 2024 Apr 30'
+    url: https://www.ncbi.nlm.nih.gov/books/NBK545201/
+    evidence: Related Testing section gives a usual normal fasting blood glucose of 70-100 mg/dL (3.9-5.6 mmol/L).
+    confidence: high
+  notes: 'Dhatariya K, Umpierrez GE, Endotext (https://www.ncbi.nlm.nih.gov/books/NBK279093/), also state that fasting
+    plasma glucose stays at 70-100 mg/dL without diabetes. ADA Standards of Care 2026, section 2 (https://pmc.ncbi.nlm.nih.gov/articles/PMC12690183/):
+    fasting 100-125 mg/dL = impaired fasting glucose; 126 or more = diabetes.'
+  verification:
+    verdict: ok
+    finding: StatPearls Physiology, Glucose (updated Apr 30 2024) says normal fasting glucose typically ranges 70-100
+      mg/dL (3.9-5.6 mmol/L). Authors match.
+    checked_url: https://www.ncbi.nlm.nih.gov/books/NBK545201/
+    date: '2026-12-10'
+    by: independent verifier agent
+- id: metabolism.glucose.egp_cardiogenic_shock
+  layer: metabolism
+  kind: population
+  description: Endogenous glucose production in cardiogenic shock
+  population: ICU patients in cardiogenic shock (n = 7), isotope-dilution measurement
+  importance: 2
+  variable: new:egp_umol_kg_min
+  expected:
+    value: 15.0
+    band:
+    - 12.0
+    - 18.0
+    units: umol/kg/min
+  source:
+    citation: Revelly JP, Tappy L, Martinez A, et al. Lactate and glucose metabolism in severe sepsis and cardiogenic
+      shock. Crit Care Med. 2005;33(10):2235-2240. doi:10.1097/01.ccm.0000181525.99295.8f
+    url: https://pubmed.ncbi.nlm.nih.gov/16215376/
+    evidence: 'Abstract: endogenous glucose production 15.0 +/- 1.5 umol/kg/min in cardiogenic shock versus 7.2
+      +/- 1.1 in healthy controls.'
+    confidence: high
+  notes: 'Band = mean +/- 2 SD (+/- taken as SD). At 0.180 mg/kg/min per umol/kg/min: 15.0 = 2.7 mg/kg/min in shock
+    vs 7.2 = 1.3 mg/kg/min in healthy controls (healthy band 5.0-9.4 umol/kg/min). EGP did not change with lactate
+    infusion; the authors tie the raised lactate production to hyperglycemia and faster glucose turnover. Single
+    small study; no independent healthy EGP reference was sourced.'
+  verification:
+    verdict: ok
+    finding: Abstract gives EGP 15.0 +/- 1.5 (cardiogenic shock, n = 7) vs 7.2 +/- 1.1 umol/kg/min in controls (septic
+      14.8 +/- 1.8). Conversions 15.0 x 0.18 = 2.7 and 7.2 x 0.18 = 1.3 mg/kg/min are correct.
+    checked_url: https://pubmed.ncbi.nlm.nih.gov/16215376/
+    date: '2026-12-10'
+    by: independent verifier agent
+- id: metabolism.insulin.hgp_half_suppression
+  layer: metabolism
+  kind: relationship
+  description: Plasma insulin giving half-maximal suppression of endogenous glucose production
+  population: healthy adults (n = 15), stepwise IV insulin 0.2-5.0 mU/kg/min, 2 h per step
+  importance: 2
+  variable: insulin_uUml
+  expected:
+    value: 29
+    band:
+    - 14
+    - 44
+    units: uU/mL
+  source:
+    citation: Rizza RA, Mandarino LJ, Gerich JE. Dose-response characteristics for effects of insulin on production
+      and utilization of glucose in man. Am J Physiol. 1981;240(6):E630-E639. doi:10.1152/ajpendo.1981.240.6.E630
+    url: https://pubmed.ncbi.nlm.nih.gov/7018254/
+    evidence: 'Abstract: glucose production was half-suppressed at plasma insulin 29 +/- 2 uU/mL and completely
+      suppressed at about 60 uU/mL.'
+    confidence: high
+  notes: 'The abstract does not say whether +/- is SD or SEM. If SEM (n = 15) the SD is about 7.7 and mean +/- 2
+    SD is about 14-44 (used); if SD the band would be 25-33. Same study: half-maximal glucose utilisation at 55
+    +/- 7 uU/mL; maximal utilisation 10-11 mg/kg/min at 200-700 uU/mL, so hepatic glucose output responds to lower
+    insulin levels than peripheral uptake does.'
+  verification:
+    verdict: ok
+    finding: 'Rizza 1981 abstract: 15 subjects, 0.2-5.0 mU/kg/min in 2 h steps; glucose production half-suppressed
+      at 29 +/- 2 uU/mL and fully suppressed near 60; half-maximal utilisation 55 +/- 7. The abstract does not state
+      SEM or SD; the band (14-44) assumes SEM with n = 15 and this is disclosed, so it is a wide, defensible judgement
+      window.'
+    checked_url: https://pubmed.ncbi.nlm.nih.gov/7018254/
+    date: '2026-12-10'
+    by: independent verifier agent
+- id: metabolism.insulin.iv_infusion_clamp
+  layer: metabolism
+  kind: response
+  description: Time course of insulin action during a constant IV regular-insulin infusion under a euglycemic clamp
+  population: healthy men aged 19-50 y (n = 58)
+  importance: 3
+  protocol:
+    patient: healthy adult man, euglycemic glucose clamp
+    intervention: IV regular human insulin 1 mU/kg/min for 6 h (0.36 U/kg total) from t = 0
+  observations:
+  - variable: new:glucose_infusion_rate_mg_kg_min
+    t_min: 300
+    value: 13.7
+    band:
+    - 10.3
+    - 17.1
+    units: mg/kg/min
+  - variable: insulin_uUml
+    t_min: 180
+    value: 50
+    band:
+    - 40
+    - 60
+    units: uU/mL
+  source:
+    citation: Baxter Healthcare Corporation. MYXREDLIN (insulin human) in sodium chloride injection, prescribing
+      information, sections 12.2-12.3. Revised 06/2020
+    url: https://www.baxterpi.com/pi-pdf/Myxredlin.pdf
+    evidence: 'Sections 12.2-12.3: action began about 21 min in; glucose infusion rate rose gradually to a 13.7
+      mg/kg/min maximum at 5 h; insulin about 300 pM.'
+    confidence: medium
+  notes: Insulin 300 pmol/L / 6.0 = 50 uU/mL (43 uU/mL with the older 6.945 factor), held from about 1.5 h to 6
+    h. The label gives no dispersion, so bands are author tolerances (+/-25% for glucose infusion rate, +/-20% for
+    insulin). Onset of action (first glucose infusion) about 21 min; insulin back to baseline 1.5 h after stopping;
+    terminal half-life 23.4 min. Glucose infusion rate kept climbing to 5 h although insulin had plateaued by 1.5
+    h, so peripheral action lags plasma insulin.
+  verification:
+    verdict: ok
+    finding: 'Label sections 12.2-12.3: 58 healthy men aged 19-50, 1 mU/kg/min for 6 h (0.36 U/kg), onset about
+      21 min, GIR maximum 13.7 mg/kg/min at 5 h, insulin about 300 pM from 1.5 to 6 h, half-life 23.4 min. 300 pM
+      / 6 = 50 uU/mL correct. Bands are disclosed tolerances.'
+    checked_url: https://www.baxterpi.com/pi-pdf/Myxredlin.pdf
+    date: '2026-12-10'
+    by: independent verifier agent
+- id: metabolism.glucose.d50_rise
+  layer: metabolism
+  kind: relationship
+  description: Rise in serum glucose after a 25 g IV dextrose bolus (50 mL of 50% dextrose)
+  population: emergency department adults with altered consciousness (23 with diabetes, 28 without)
+  importance: 3
+  variable: new:glucose_rise_mgdl
+  expected:
+    value: 166
+    band:
+    - 37
+    - 370
+    units: mg/dL
+  source:
+    citation: 'Adler PM. Serum glucose changes after administration of 50% dextrose solution: pre- and in-hospital
+      calculations. Am J Emerg Med. 1986;4(6):504-506. doi:10.1016/S0735-6757(86)80004-3'
+    url: https://pubmed.ncbi.nlm.nih.gov/3778594/
+    evidence: 'Abstract: glucose rose 166 +/- 77 mg/dL (range 37-370) after 50 mL of 50% dextrose IV in 51 ED patients.'
+    confidence: high
+  notes: Band = the observed range (mean +/- 2 SD would be 12-320). Diabetic 177 +/- 80, non-diabetic 154 +/- 75
+    mg/dL. The abstract does not state when glucose was re-measured after the bolus; the author concludes the rise
+    cannot be predicted quantitatively.
+  verification:
+    verdict: ok
+    finding: Adler 1986 abstract confirms 51 ED subjects (23 diabetic, 28 not), rise 166 +/- 77 mg/dL, range 37-370,
+      diabetic 177 +/- 80, non-diabetic 154 +/- 75. Band equals the observed range, as stated; mean +/- 2 SD = 12-320
+      is correct.
+    checked_url: https://pubmed.ncbi.nlm.nih.gov/3778594/
+    date: '2026-12-10'
+    by: independent verifier agent
+- id: metabolism.temp.normal
+  layer: metabolism
+  kind: steady_state
+  description: Normal body temperature of adults without infection
+  population: outpatients with no infection diagnosis and no antibiotics (n = 35,488; mean age 52.9 y; 64% women)
+  importance: 3
+  variable: temperature_c
+  expected:
+    value: 36.6
+    band:
+    - 35.7
+    - 37.3
+    units: degC
+  source:
+    citation: 'Obermeyer Z, Samra JK, Mullainathan S. Individual differences in normal body temperature: longitudinal
+      big data analysis of patient records. BMJ. 2017;359:j5468. doi:10.1136/bmj.j5468'
+    url: https://pubmed.ncbi.nlm.nih.gov/29237616/
+    evidence: 'Abstract: 243,506 readings from 35,488 patients; mean 36.6 C, 95% range 35.7-37.3 C; older people
+      slightly cooler.'
+    confidence: high
+  notes: 'Band = the published 95% range (99% range 35.3-37.7). Age effect -0.021 degC per decade; readings were
+    adjusted for body site and ambient conditions. Mackowiak PA, Wasserman SS, Levine MM. JAMA 1992;268(12):1578-80
+    (https://pubmed.ncbi.nlm.nih.gov/1302471/): mean oral 36.8 degC in 148 adults aged 18-40, daily swing about
+    0.5 degC (low at 6 AM, high at 4-6 PM), upper limit 37.7 degC.'
+  verification:
+    verdict: ok
+    finding: Obermeyer et al. BMJ 2017 abstract confirms 35,488 patients, 243,506 measurements, mean age 52.9, 64
+      percent women, mean 36.6 C, 95 percent range 35.7-37.3, 99 percent range 35.3-37.7, -0.021 C per decade.
+    checked_url: https://pubmed.ncbi.nlm.nih.gov/29237616/
+    date: '2026-12-10'
+    by: independent verifier agent
+- id: metabolism.temp.vo2_per_degc
+  layer: metabolism
+  kind: relationship
+  description: Percent change in whole-body VO2 per degC change in core temperature
+  population: febrile, mechanically ventilated ICU adults cooled from 39.4 to 37.0 degC (n = 12)
+  importance: 2
+  variable: new:vo2_pct_change_per_degc
+  expected:
+    value: 9.0
+    band:
+    - 7
+    - 11
+    units: '% per degC'
+  source:
+    citation: Manthous CA, Hall JB, Olson D, et al. Effect of cooling on oxygen consumption in febrile critically
+      ill patients. Am J Respir Crit Care Med. 1995;151(1):10-14. doi:10.1164/ajrccm.151.1.7812538
+    url: https://pubmed.ncbi.nlm.nih.gov/7812538/
+    evidence: 'Abstract: cooling from 39.4 to 37.0 C lowered VO2 from 359.0 to 295.1 mL/min and VCO2 from 303.6
+      to 243.5; RQ unchanged.'
+    confidence: medium
+  notes: 'Derived: (359.0 - 295.1)/295.1/2.4 degC = 9.0% per degC relative to normothermic VO2 (7.4% relative to
+    febrile VO2). Band of +/-2 points is an author tolerance; Young PJ, Saxena M. Crit Care 2014;18(2):206 (https://pmc.ncbi.nlm.nih.gov/articles/PMC4056101/)
+    summarise this as about 10% per degC. Cardiac output, available for the 7 who had right heart catheters, fell
+    from 8.4 to 6.5 L/min with cooling.'
+  verification:
+    verdict: ok
+    finding: 'Manthous 1995 abstract: 12 patients, temperature 39.4 to 37.0 C, VO2 359.0 to 295.1 mL/min, VCO2 303.6
+      to 243.5, RQ unchanged, CO 8.4 to 6.5 L/min in 7. (359.0 - 295.1)/295.1/2.4 = 9.0 percent per degC, correct.
+      Young and Saxena (PMC4056101) say about 10 percent per degC.'
+    checked_url: https://pubmed.ncbi.nlm.nih.gov/7812538/
+    date: '2026-12-10'
+    by: independent verifier agent
+- id: metabolism.blood.hb_male
+  layer: metabolism
+  kind: steady_state
+  description: Normal haemoglobin concentration in adult men
+  population: healthy adult men
+  importance: 3
+  variable: hb_gdl
+  expected:
+    value: null
+    band:
+    - 13
+    - 18
+    units: g/dL
+  source:
+    citation: 'El Brihi J, Pathak S. Normal and Abnormal Complete Blood Count With Differential. In: StatPearls
+      [Internet]. Treasure Island (FL): StatPearls Publishing; updated 2024 Jun 8'
+    url: https://www.ncbi.nlm.nih.gov/books/NBK604207/
+    evidence: Hemoglobin section cites WHO normal values of 13-18 g/dL for adult men.
+    confidence: high
+  notes: 'Same source: hematocrit usually 40-54% in adult men.'
+  verification:
+    verdict: ok
+    finding: StatPearls (El Brihi and Pathak, updated Jun 8 2024) cites WHO normal hemoglobin 13-18 g/dL for adult
+      men; hematocrit 40-54 percent confirmed.
+    checked_url: https://www.ncbi.nlm.nih.gov/books/NBK604207/
+    date: '2026-12-10'
+    by: independent verifier agent
+- id: metabolism.blood.hb_female
+  layer: metabolism
+  kind: steady_state
+  description: Normal haemoglobin concentration in non-pregnant adult women
+  population: healthy non-pregnant adult women
+  importance: 3
+  variable: hb_gdl
+  expected:
+    value: null
+    band:
+    - 12
+    - 16
+    units: g/dL
+  source:
+    citation: 'El Brihi J, Pathak S. Normal and Abnormal Complete Blood Count With Differential. In: StatPearls
+      [Internet]. Treasure Island (FL): StatPearls Publishing; updated 2024 Jun 8'
+    url: https://www.ncbi.nlm.nih.gov/books/NBK604207/
+    evidence: Hemoglobin section cites WHO normal values of 12-16 g/dL for non-pregnant adult women.
+    confidence: high
+  notes: 'Same source: hematocrit usually 36-48% in adult women; in pregnancy the lower Hb limit is usually lowered
+    to 10 g/dL.'
+  verification:
+    verdict: ok
+    finding: Same page gives 12-16 g/dL for non-pregnant adult women, lower limit about 10 in pregnancy, hematocrit
+      36-48 percent. Confirmed.
+    checked_url: https://www.ncbi.nlm.nih.gov/books/NBK604207/
+    date: '2026-12-10'
+    by: independent verifier agent

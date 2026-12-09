@@ -1,0 +1,1006 @@
+# Cardiovascular haemodynamics realism targets (draft, schema v1). Every number comes from an opened
+# source; judgement bands and unit conversions are declared in notes. Do not edit without re-checking.
+- id: cv.rest.hr
+  layer: cardiovascular
+  kind: steady_state
+  description: Resting heart rate in healthy young adults (national normative sample)
+  population: healthy US adults aged 20-39 y without conditions or drugs affecting pulse; seated after about 4 min of quiet
+    rest
+  importance: 3
+  variable: hr_bpm
+  expected:
+    value: 73
+    band:
+    - 51
+    - 98
+    units: bpm
+  source:
+    citation: 'Ostchega Y, Porter KS, Hughes J, Dillon CF, Nwankwo T. Resting pulse rate reference data for children, adolescents,
+      and adults: United States, 1999-2008. Natl Health Stat Report. 2011;(41)'
+    url: https://www.cdc.gov/nchs/data/nhsr/nhsr041.pdf
+    evidence: 'Table 1, ages 20-39 (n=6,506): mean resting pulse 73 bpm; 2.5th and 97.5th percentiles 51 and 98 bpm.'
+    confidence: high
+  notes: 'Band = published 2.5th-97.5th percentiles. Ages 40-59: mean 72, 2.5th-97.5th 51-96. Ages 20-39 by sex: men mean
+    71 (Table 2), women mean 76 (Table 3). Pulse counted by a physician with the participant seated; the normative subsample
+    excludes rate-affecting conditions and medications.'
+- id: cv.rest.sbp
+  layer: cardiovascular
+  kind: steady_state
+  description: Resting systolic blood pressure in normotensive adults
+  population: US adults >=18 y classed normotensive (no antihypertensive drug, mean SBP <140 and DBP <90 mmHg); age-adjusted;
+    mean of up to 3 readings
+  importance: 3
+  variable: sbp_mmhg
+  expected:
+    value: 116
+    band:
+    - 97
+    - 134
+    units: mmHg
+  source:
+    citation: Wright JD, Hughes JP, Ostchega Y, Yoon SS, Nwankwo T. Mean systolic and diastolic blood pressure in adults
+      aged 18 and over in the United States, 2001-2008. Natl Health Stat Report. 2011;(35)
+    url: https://www.cdc.gov/nchs/data/nhsr/nhsr035.pdf
+    evidence: Normotensive adults averaged 116 mmHg systolic; Table 8 age-adjusted normotensive 5th, 50th and 95th percentiles
+      are 97, 115 and 134 mmHg.
+    confidence: high
+  notes: 'Band = 5th-95th percentile (the report gives no 2.5th/97.5th). The normotensive group is truncated at 140/90 and
+    excludes treated hypertension, so it understates the upper tail of a general ward population. Normotensive 5th-95th
+    by age: 18-39 y 96-130 mmHg; 60+ y 100-137 mmHg (Table 8).'
+- id: cv.rest.dbp
+  layer: cardiovascular
+  kind: steady_state
+  description: Resting diastolic blood pressure in normotensive adults
+  population: US adults >=18 y classed normotensive (no antihypertensive drug, mean SBP <140 and DBP <90 mmHg); age-adjusted;
+    mean of up to 3 readings
+  importance: 3
+  variable: dbp_mmhg
+  expected:
+    value: 69
+    band:
+    - 53
+    - 84
+    units: mmHg
+  source:
+    citation: Wright JD, Hughes JP, Ostchega Y, Yoon SS, Nwankwo T. Mean systolic and diastolic blood pressure in adults
+      aged 18 and over in the United States, 2001-2008. Natl Health Stat Report. 2011;(35)
+    url: https://www.cdc.gov/nchs/data/nhsr/nhsr035.pdf
+    evidence: Normotensive adults averaged 69 mmHg diastolic; Table 11 age-adjusted normotensive 5th, 50th and 95th percentiles
+      are 53, 70 and 84 mmHg.
+    confidence: high
+  notes: 'Band = 5th-95th percentile. Same truncation caveat as cv.rest.sbp. Normotensive 5th-95th by age: 40-59 y 58-85
+    mmHg; 60+ y 48-82 mmHg (Table 11), i.e. diastolic pressure falls in older adults.'
+- id: cv.rest.map
+  layer: cardiovascular
+  kind: steady_state
+  description: Resting mean arterial pressure, normal range
+  population: adults with normal haemodynamics (pulmonary-artery-catheter reference range)
+  importance: 3
+  variable: map_mmhg
+  expected:
+    value: null
+    band:
+    - 65
+    - 105
+    units: mmHg
+  source:
+    citation: 'Isseh IN, Lee R, Khedraki R, Hoffman K, et al. A critical review of hemodynamically guided therapy for cardiogenic
+      shock: old habits die hard. Curr Treat Options Cardiovasc Med. 2021;23(5):29'
+    url: https://pmc.ncbi.nlm.nih.gov/articles/PMC7985592/
+    evidence: Table 3 gives a normal mean arterial pressure range of 65-105 mmHg, calculated as (SBP + 2 x DBP)/3.
+    confidence: high
+  notes: 'Source gives no central value. Arithmetic: NHSR 35 normotensive means 116/69 give (116 + 2*69)/3 = 85 mmHg; Klabunde
+    (cvphysiology.com/blood-pressure/bp006) works 120/80 to about 93 mmHg.'
+- id: cv.rest.ci
+  layer: cardiovascular
+  kind: steady_state
+  description: Resting cardiac index
+  population: adults with normal haemodynamics at rest (right-heart catheterization reference values)
+  importance: 3
+  variable: ci_lpm_m2
+  expected:
+    value: null
+    band:
+    - 2.5
+    - 4.0
+    units: L/min/m2
+  source:
+    citation: 'Lee SH, Bae DH, Hong D, Kim IC, Yang JH. Right heart catheterization: best practices and specific considerations.
+      Int J Heart Fail. 2026;8(2):137'
+    url: https://pmc.ncbi.nlm.nih.gov/articles/PMC13150460/
+    evidence: Table 2 (normal haemodynamic values) lists cardiac index 2.5-4.0 L/min/m2 and cardiac output 4-8 L/min.
+    confidence: high
+  notes: Same CI range in Kubiak 2019 and Isseh 2021; Klabunde (cvphysiology.com/cad/cad013) quotes 2.6-4.2. Cardiac output
+    4-8 L/min is not targeted separately (CO = CI x BSA).
+- id: cv.rest.sv
+  layer: cardiovascular
+  kind: steady_state
+  description: Resting stroke volume
+  population: adults with normal haemodynamics at rest
+  importance: 2
+  variable: sv_ml
+  expected:
+    value: null
+    band:
+    - 60
+    - 100
+    units: mL
+  source:
+    citation: Kubiak GM, Ciarka A, Biniecka M, et al. Right heart catheterization - background, physiological basics, and
+      clinical implications. J Clin Med. 2019;8(9):1331
+    url: https://pmc.ncbi.nlm.nih.gov/articles/PMC6780851/
+    evidence: Table 1 of normal values lists stroke volume 60-100 mL per beat, heart rate 60-100 bpm and cardiac output
+      4.0-8.0 L/min.
+    confidence: high
+  notes: 'CMR LV stroke volume in healthy adults aged 45-74 y: men 96 +/- 20 mL, women 75 +/- 14 mL (Petersen 2017, Table
+    12), consistent with this band.'
+- id: cv.rest.svr
+  layer: cardiovascular
+  kind: steady_state
+  description: Resting systemic vascular resistance
+  population: adults with normal haemodynamics at rest
+  importance: 2
+  variable: svr_dyn_s_cm5
+  expected:
+    value: null
+    band:
+    - 800
+    - 1200
+    units: dyn*s*cm-5
+  source:
+    citation: Kubiak GM, Ciarka A, Biniecka M, et al. Right heart catheterization - background, physiological basics, and
+      clinical implications. J Clin Med. 2019;8(9):1331
+    url: https://pmc.ncbi.nlm.nih.gov/articles/PMC6780851/
+    evidence: Table 1 lists normal systemic vascular resistance of 10-15 Wood units, computed as (mean systemic pressure
+      - RAP)/CO.
+    confidence: high
+  notes: 'Conversion: 1 Wood unit (mmHg*min/L) = 80 dyn*s*cm-5, so 10-15 WU = 800-1200 dyn*s*cm-5. Isseh 2021 Table 3 also
+    lists 800-1200 dyn*s*cm-5 (its paired ''9-20 Wood'' label does not match that conversion, so the dyn range is used).'
+- id: cv.rest.rap
+  layer: cardiovascular
+  kind: steady_state
+  description: Resting mean right atrial pressure
+  population: healthy adults at rest, supine, catheter-measured (classic reference table)
+  importance: 3
+  variable: rap_mean_mmhg
+  expected:
+    value: 3
+    band:
+    - 0
+    - 8
+    units: mmHg
+  source:
+    citation: 'Merck Manual Professional Edition. Table: Normal pressures in the heart and great vessels (adapted from Fowler
+      NO. Cardiac Diagnosis and Treatment. 3rd ed. Lippincott; 1980:11)'
+    url: https://www.merckmanuals.com/professional/multimedia/table/normal-pressures-in-the-heart-and-great-vessels
+    evidence: 'Reference table: right atrial pressure averages 3 mmHg with a normal range of 0-8 mmHg.'
+    confidence: high
+  notes: 'CVP approximates RAP. Narrower catheter-review normals: 2-6 mmHg (Kubiak 2019; Isseh 2021) and 1-6 mmHg (Lee 2026).'
+- id: cv.rest.pasp
+  layer: cardiovascular
+  kind: steady_state
+  description: Resting pulmonary artery systolic pressure
+  population: healthy adults at rest, supine, catheter-measured (classic reference table)
+  importance: 2
+  variable: pasp_mmhg
+  expected:
+    value: 25
+    band:
+    - 15
+    - 30
+    units: mmHg
+  source:
+    citation: 'Merck Manual Professional Edition. Table: Normal pressures in the heart and great vessels (adapted from Fowler
+      NO. Cardiac Diagnosis and Treatment. 3rd ed. Lippincott; 1980:11)'
+    url: https://www.merckmanuals.com/professional/multimedia/table/normal-pressures-in-the-heart-and-great-vessels
+    evidence: Pulmonary artery peak systolic pressure averages 25 mmHg (range 15-30); right ventricular peak systolic is
+      the same, 25 (15-30).
+    confidence: high
+  notes: 'RV systolic pressure equals PA systolic when there is no pulmonic stenosis. Same table: RV end-diastolic 4 (0-8)
+    and PA end-diastolic 9 (4-14) mmHg. Lee 2026 gives PA systolic 15-25 mmHg.'
+- id: cv.rest.mpap
+  layer: cardiovascular
+  kind: steady_state
+  description: Resting mean pulmonary artery pressure
+  population: healthy subjects at rest, right-heart catheterization (pooled normal data)
+  importance: 2
+  variable: mpap_mmhg
+  expected:
+    value: 14
+    band:
+    - 8
+    - 20
+    units: mmHg
+  source:
+    citation: Simonneau G, Montani D, Celermajer DS, Denton CP, et al. Haemodynamic definitions and updated clinical classification
+      of pulmonary hypertension. Eur Respir J. 2019;53(1):1801913
+    url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC6351336/fullTextXML
+    evidence: Normal subjects had mPAP 14.0 +/- 3.3 mmHg; two SDs above the mean puts the upper normal limit at 20 mmHg
+      (97.5th percentile).
+    confidence: high
+  notes: 'Band ~ mean +/- 2 SD (7.4-20.6) rounded to 8-20, identical to the normal mean PA range in Lee 2026 Table 2. Merck/Fowler
+    table: mean 15 (9-16) mmHg.'
+- id: cv.rest.pcwp
+  layer: cardiovascular
+  kind: steady_state
+  description: Resting pulmonary capillary wedge pressure
+  population: healthy adults at rest, supine, catheter-measured (classic reference table)
+  importance: 3
+  variable: pcwp_mmhg
+  expected:
+    value: 9
+    band:
+    - 2
+    - 12
+    units: mmHg
+  source:
+    citation: 'Merck Manual Professional Edition. Table: Normal pressures in the heart and great vessels (adapted from Fowler
+      NO. Cardiac Diagnosis and Treatment. 3rd ed. Lippincott; 1980:11)'
+    url: https://www.merckmanuals.com/professional/multimedia/table/normal-pressures-in-the-heart-and-great-vessels
+    evidence: Pulmonary artery occlusion (wedge) mean pressure averages 9 mmHg, range 2-12; left atrial mean averages 8,
+      range 2-12.
+    confidence: high
+  notes: 'PCWP approximates mean LAP (Klabunde hf008: LA mean normally 8-10 mmHg). Catheter reviews: 6-12 mmHg (Kubiak 2019;
+    Isseh 2021), <=13 mmHg (Lee 2026).'
+- id: cv.rest.lvedp
+  layer: cardiovascular
+  kind: steady_state
+  description: Resting left ventricular end-diastolic pressure
+  population: healthy adults at rest, supine, catheter-measured (classic reference table)
+  importance: 2
+  variable: lvedp_mmhg
+  expected:
+    value: 9
+    band:
+    - 5
+    - 12
+    units: mmHg
+  source:
+    citation: 'Merck Manual Professional Edition. Table: Normal pressures in the heart and great vessels (adapted from Fowler
+      NO. Cardiac Diagnosis and Treatment. 3rd ed. Lippincott; 1980:11)'
+    url: https://www.merckmanuals.com/professional/multimedia/table/normal-pressures-in-the-heart-and-great-vessels
+    evidence: Left ventricular end-diastolic pressure averages 9 mmHg (range 5-12); LV peak systolic averages 130 (90-140).
+    confidence: high
+  notes: Same reference table as cv.rest.rap and cv.rest.pcwp.
+- id: cv.rest.pvr
+  layer: cardiovascular
+  kind: steady_state
+  description: Resting pulmonary vascular resistance
+  population: adults with normal haemodynamics at rest (right-heart catheterization reference values)
+  importance: 2
+  variable: pvr_wood
+  expected:
+    value: null
+    band:
+    - 0.3
+    - 2.0
+    units: Wood units
+  source:
+    citation: 'Lee SH, Bae DH, Hong D, Kim IC, Yang JH. Right heart catheterization: best practices and specific considerations.
+      Int J Heart Fail. 2026;8(2):137'
+    url: https://pmc.ncbi.nlm.nih.gov/articles/PMC13150460/
+    evidence: Table 2 lists normal pulmonary vascular resistance 0.3-2.0 Wood units and a diastolic pulmonary gradient below
+      7 mmHg.
+    confidence: high
+  notes: PVR = (mPAP - PCWP)/CO; 1 WU = 80 dyn*s*cm-5. Isseh 2021 lists 0.25-1.5 WU; Simonneau 2019 notes PVR >2 WU may
+    already be abnormal.
+- id: cv.cmr.lvedv_male
+  layer: cardiovascular
+  kind: steady_state
+  description: Left ventricular end-diastolic volume by CMR, healthy men
+  population: healthy Caucasian men aged 45-74 y, UK Biobank (n=368); SSFP cine CMR at 1.5 T
+  importance: 2
+  variable: lvedv_ml
+  expected:
+    value: 166
+    band:
+    - 102
+    - 230
+    units: mL
+  source:
+    citation: Petersen SE, Aung N, Sanghvi MM, et al. Reference ranges for cardiac structure and function using cardiovascular
+      magnetic resonance (CMR) in Caucasians from the UK Biobank population cohort. J Cardiovasc Magn Reson. 2017;19:18
+    url: https://pmc.ncbi.nlm.nih.gov/articles/PMC5304550/
+    evidence: 'Table 12 (mean +/- SD): LV end-diastolic volume 166 +/- 32 mL in men (n=368) and 124 +/- 21 mL in women (n=432).'
+    confidence: high
+  notes: 'Band = mean +/- 2 SD. Same table: LV end-systolic volume 69 +/- 16 mL; indexed LVEDV 85 +/- 15 mL/m2. LV volumes
+    were smaller in older age groups.'
+- id: cv.cmr.lvedv_female
+  layer: cardiovascular
+  kind: steady_state
+  description: Left ventricular end-diastolic volume by CMR, healthy women
+  population: healthy Caucasian women aged 45-74 y, UK Biobank (n=432); SSFP cine CMR at 1.5 T
+  importance: 2
+  variable: lvedv_ml
+  expected:
+    value: 124
+    band:
+    - 82
+    - 166
+    units: mL
+  source:
+    citation: Petersen SE, Aung N, Sanghvi MM, et al. Reference ranges for cardiac structure and function using cardiovascular
+      magnetic resonance (CMR) in Caucasians from the UK Biobank population cohort. J Cardiovasc Magn Reson. 2017;19:18
+    url: https://pmc.ncbi.nlm.nih.gov/articles/PMC5304550/
+    evidence: 'Table 12 (mean +/- SD): LV end-diastolic volume 124 +/- 21 mL in women (n=432) versus 166 +/- 32 mL in men.'
+    confidence: high
+  notes: 'Band = mean +/- 2 SD. Same table: LV end-systolic volume 49 +/- 11 mL; indexed LVEDV 74 +/- 12 mL/m2.'
+- id: cv.cmr.lvef_male
+  layer: cardiovascular
+  kind: steady_state
+  description: Left ventricular ejection fraction by CMR, healthy men
+  population: healthy Caucasian men aged 45-74 y, UK Biobank (n=368); SSFP cine CMR at 1.5 T
+  importance: 3
+  variable: lvef_pct
+  expected:
+    value: 58
+    band:
+    - 48
+    - 68
+    units: '%'
+  source:
+    citation: Petersen SE, Aung N, Sanghvi MM, et al. Reference ranges for cardiac structure and function using cardiovascular
+      magnetic resonance (CMR) in Caucasians from the UK Biobank population cohort. J Cardiovasc Magn Reson. 2017;19:18
+    url: https://pmc.ncbi.nlm.nih.gov/articles/PMC5304550/
+    evidence: 'Table 12: LVEF 58 +/- 5% in healthy men versus 61 +/- 5% in women; RVEF 54 +/- 6% versus 58 +/- 6%.'
+    confidence: high
+  notes: Band = mean +/- 2 SD. LVEF showed no correlation with age. RVEF (54 +/- 6% men) and maximal LA volume (biplane
+    71 +/- 19 mL men, 62 +/- 17 mL women; Table 13) are available in the same source but not targeted, to stay within the
+    target budget.
+- id: cv.cmr.lvef_female
+  layer: cardiovascular
+  kind: steady_state
+  description: Left ventricular ejection fraction by CMR, healthy women
+  population: healthy Caucasian women aged 45-74 y, UK Biobank (n=432); SSFP cine CMR at 1.5 T
+  importance: 3
+  variable: lvef_pct
+  expected:
+    value: 61
+    band:
+    - 51
+    - 71
+    units: '%'
+  source:
+    citation: Petersen SE, Aung N, Sanghvi MM, et al. Reference ranges for cardiac structure and function using cardiovascular
+      magnetic resonance (CMR) in Caucasians from the UK Biobank population cohort. J Cardiovasc Magn Reson. 2017;19:18
+    url: https://pmc.ncbi.nlm.nih.gov/articles/PMC5304550/
+    evidence: 'Table 12: LV ejection fraction 61 +/- 5% in healthy women, significantly higher than 58 +/- 5% in men.'
+    confidence: high
+  notes: Band = mean +/- 2 SD. RVEF in women 58 +/- 6% (same table).
+- id: cv.volume.bv_per_kg_male
+  layer: cardiovascular
+  kind: population
+  description: Total blood volume per kg body mass, adult men
+  population: adult non-athletic men (n=288); carbon-monoxide rebreathing method
+  importance: 3
+  variable: new:blood_volume_ml_per_kg_male
+  expected:
+    value: 80.3
+    band:
+    - 58.7
+    - 101.9
+    units: mL/kg
+  source:
+    citation: Oberholzer L, Montero D, Robach P, et al. Determinants and reference values for blood volume and total hemoglobin
+      mass in women and men. Am J Hematol. 2024;99(1):88-98
+    url: https://elib.dlr.de/202586/1/2024%20P.317%20Oberholzer%20Blood%20volume%20%26%20Hb%20mass.pdf
+    evidence: 'Table 1 (non-athletic adults): blood volume 80.3 +/- 10.8 mL/kg in men (n=288) and 70.3 +/- 11.3 mL/kg in
+      women (n=233).'
+    confidence: high
+  notes: Band = mean +/- 2 SD. Absolute blood volume in men 6279 +/- 829 mL. Age did not affect blood volume. Duplicates
+    renal.bodywater.blood_volume_male in renal_fluid.yaml (same source, same band); keep one when merging.
+- id: cv.volume.bv_per_kg_female
+  layer: cardiovascular
+  kind: population
+  description: Total blood volume per kg body mass, adult women
+  population: adult non-athletic women (n=233); carbon-monoxide rebreathing method
+  importance: 3
+  variable: new:blood_volume_ml_per_kg_female
+  expected:
+    value: 70.3
+    band:
+    - 47.7
+    - 92.9
+    units: mL/kg
+  source:
+    citation: Oberholzer L, Montero D, Robach P, et al. Determinants and reference values for blood volume and total hemoglobin
+      mass in women and men. Am J Hematol. 2024;99(1):88-98
+    url: https://elib.dlr.de/202586/1/2024%20P.317%20Oberholzer%20Blood%20volume%20%26%20Hb%20mass.pdf
+    evidence: 'Table 1 (non-athletic adults): blood volume 70.3 +/- 11.3 mL/kg in women (n=233) versus 80.3 +/- 10.8 mL/kg
+      in men.'
+    confidence: high
+  notes: Band = mean +/- 2 SD. Absolute blood volume in women 4682 +/- 738 mL (n=235). Duplicates renal.bodywater.blood_volume_female
+    in renal_fluid.yaml (same source, same band); keep one when merging.
+- id: cv.volume.stressed_fraction
+  layer: cardiovascular
+  kind: steady_state
+  description: Stressed volume as a fraction of total blood volume
+  population: healthy adult at rest with low resting sympathetic tone
+  importance: 2
+  variable: new:stressed_volume_fraction
+  expected:
+    value: 0.3
+    band:
+    - 0.25
+    - 0.35
+    units: fraction
+  source:
+    citation: Magder S. Volume and its relationship to cardiac output and venous return. Crit Care. 2016;20:271
+    url: https://pmc.ncbi.nlm.nih.gov/articles/PMC5018186/
+    evidence: Stressed volume is usually about 30% of total (25-30% with minimal sympathetic tone), normally about 20-22
+      mL/kg; the remainder is unstressed.
+    confidence: medium
+  notes: 'Upper bound 0.35 is a judgement allowing for resting tone. Same review: systemic veins and venules hold over 70%
+    of blood volume; reflex venoconstriction can recruit up to about 18 mL/kg of unstressed into stressed volume, and 10
+    mL/kg (about 700 mL at 70 kg) nearly doubles it. Persichini 2022: unstressed volume is about 70% of the total.'
+- id: cv.volume.msfp
+  layer: cardiovascular
+  kind: steady_state
+  description: Mean systemic filling pressure
+  population: normal humans (not ICU patients)
+  importance: 2
+  variable: new:msfp_mmhg
+  expected:
+    value: null
+    band:
+    - 2
+    - 10
+    units: mmHg
+  source:
+    citation: 'Persichini R, Lai C, Teboul JL, Adda I, Guerin L, Monnet X. Venous return and mean systemic filling pressure:
+      physiology and clinical applications. Crit Care. 2022;26:150'
+    url: https://pmc.ncbi.nlm.nih.gov/articles/PMC9128096/
+    evidence: Normal human Pmsf is 2-10 mmHg; 15-33 mmHg has been reported in cardiac-surgery and septic-shock patients,
+      raised by fluids and vasopressors.
+    confidence: medium
+  notes: Klabunde (cvphysiology.com/cardiac-function/cf027) gives about 8 mmHg when the heart is stopped with baroreflexes
+    blocked. Magder 2016 uses 10 mmHg in a worked example where adding 1 L of stressed volume raises it to 17 mmHg in a
+    70 kg man (implies roughly 140 mL/mmHg vascular compliance; arithmetic). Venous compliance is quoted as 10-20x (Klabunde)
+    to 40x (Persichini) arterial.
+- id: cv.flow.cerebral
+  layer: cardiovascular
+  kind: steady_state
+  description: Resting cerebral blood flow
+  population: healthy young adult at rest
+  importance: 2
+  variable: cerebral_flow_mlmin
+  expected:
+    value: 750
+    band:
+    - 560
+    - 940
+    units: mL/min
+  source:
+    citation: Betts JG, Young KA, Wise JA, et al. Anatomy and Physiology 2e, section 20.4 Homeostatic regulation of the
+      vascular system, Table 20.3. OpenStax; 2022
+    url: https://openstax.org/books/anatomy-and-physiology-2e/pages/20-4-homeostatic-regulation-of-the-vascular-system
+    evidence: 'Table 20.3 (healthy young person at rest): brain 750 mL/min of 5,800 mL/min total systemic flow, unchanged
+      in mild and maximal exercise.'
+    confidence: medium
+  notes: Band +/-25% is a judgement (the textbook gives single values without spread). 750/5800 = 13% of CO.
+- id: cv.flow.renal
+  layer: cardiovascular
+  kind: steady_state
+  description: Resting renal blood flow
+  population: healthy young adult at rest
+  importance: 2
+  variable: renal_blood_flow_mlmin
+  expected:
+    value: 1100
+    band:
+    - 830
+    - 1380
+    units: mL/min
+  source:
+    citation: Betts JG, Young KA, Wise JA, et al. Anatomy and Physiology 2e, section 20.4 Homeostatic regulation of the
+      vascular system, Table 20.3. OpenStax; 2022
+    url: https://openstax.org/books/anatomy-and-physiology-2e/pages/20-4-homeostatic-regulation-of-the-vascular-system
+    evidence: 'Table 20.3: kidneys receive 1,100 mL/min at rest of a 5,800 mL/min total, falling to 900 in mild and 600
+      in maximal exercise.'
+    confidence: medium
+  notes: 'Band +/-25% is a judgement. 1100/5800 = 19% of CO, consistent with renal.rbf.fraction_co (20%, 15-25%) in renal_fluid.yaml.
+    Same table at rest: skeletal muscle 1,200, gastrointestinal 1,400, heart 250, skin 500, other (liver, spleen) 600 mL/min;
+    Klabunde (cvphysiology.com/blood-flow/bf015) puts muscle at about 20% of resting CO. Coronary flow is targeted in ecg_coronary_labs.yaml.'
+- id: cv.flow.splanchnic
+  layer: cardiovascular
+  kind: steady_state
+  description: Resting total splanchnic (= total hepatic) blood flow
+  population: healthy adult at rest
+  importance: 1
+  variable: splanchnic_flow_mlmin
+  expected:
+    value: null
+    band:
+    - 800
+    - 1500
+    units: mL/min
+  source:
+    citation: 'Eipel C, Abshagen K, Vollmar B. Regulation of hepatic blood flow: the hepatic arterial buffer response revisited.
+      World J Gastroenterol. 2010;16(48):6046-6057'
+    url: https://pmc.ncbi.nlm.nih.gov/articles/PMC3012579/
+    evidence: Total hepatic blood flow is 800-1200 mL/min, nearly a quarter of cardiac output; the portal vein supplies
+      75-80% of it.
+    confidence: medium
+  notes: Gut, spleen and pancreas drain through the portal vein, so total hepatic flow approximates total splanchnic flow.
+    Upper bound widened from 1200 to 1500 because Eipel and Lautt 2007 (Hepatol Res 37:891; PMC2981600) both put liver flow
+    near 25% of CO (about 1,450 mL/min at OpenStax's 5,800 mL/min total). Hepatic blood volume is 10-15% of total blood
+    volume (Eipel; Lautt gives 12%).
+- id: cv.pv.ees
+  layer: cardiovascular
+  kind: steady_state
+  description: Left ventricular end-systolic elastance at rest
+  population: healthy adult men and women at rest, invasive pressure-volume measurement
+  importance: 2
+  variable: lv_ees_mmhg_ml
+  expected:
+    value: 2.3
+    band:
+    - 0.3
+    - 4.3
+    units: mmHg/mL
+  source:
+    citation: 'Chantler PD, Lakatta EG, Najjar SS. Arterial-ventricular coupling: mechanistic insights into cardiovascular
+      performance at rest and during exercise. J Appl Physiol. 2008;105(4):1342-1351'
+    url: https://pmc.ncbi.nlm.nih.gov/articles/PMC2576043/
+    evidence: 'Invasive resting values in healthy adults (mean +/- SD): Ees 2.3 +/- 1.0 mmHg/mL, Ea 2.2 +/- 0.8 mmHg/mL,
+      Ea/Ees about 1.0 +/- 0.36.'
+    confidence: medium
+  notes: Band = mean +/- 2 SD. The review quotes these values from an earlier invasive study (its ref 18), hence medium
+    confidence. Effective arterial elastance Ea (2.2 +/- 0.8 mmHg/mL; band 0.6-3.8) is not targeted separately.
+- id: cv.pv.ea_ees_ratio
+  layer: cardiovascular
+  kind: steady_state
+  description: Arterial-ventricular coupling ratio (Ea/Ees) at rest
+  population: healthy adults at rest
+  importance: 2
+  variable: new:ea_ees_ratio
+  expected:
+    value: null
+    band:
+    - 0.6
+    - 1.2
+    units: ratio
+  source:
+    citation: 'Chantler PD, Lakatta EG, Najjar SS. Arterial-ventricular coupling: mechanistic insights into cardiovascular
+      performance at rest and during exercise. J Appl Physiol. 2008;105(4):1342-1351'
+    url: https://pmc.ncbi.nlm.nih.gov/articles/PMC2576043/
+    evidence: A resting Ea/Ees of 0.6-1.2 is regarded as optimal ventricular-arterial matching, balancing stroke work against
+      energetic efficiency.
+    confidence: medium
+  notes: 'Central values differ between sources: about 1.0 +/- 0.36 invasive (Chantler 2008) versus about 0.6 (Bastos 2020);
+    Monge Garcia 2020 (Ann Transl Med 8:795; PMC7333110) gives 0.6-1.2 for healthy humans, so value is null. HFrEF raises
+    Ea and lowers Ees, so the ratio rises; exercise lowers it (Bastos 2020).'
+- id: cv.pv.edpvr_shift
+  layer: cardiovascular
+  kind: qualitative
+  description: Shape of the LV end-diastolic pressure-volume relation and its shifts in disease
+  population: 'adult left ventricle: healthy versus HFrEF versus restrictive or hypertrophic cardiomyopathy'
+  importance: 2
+  rule: The LV end-diastolic pressure-volume relation is non-linear, unlike the end-systolic relation. Remodelling in HFrEF
+    shifts it rightward, so the volume at 30 mmHg (V30) is larger than normal; restrictive and hypertrophic cardiomyopathies
+    shift it leftward (smaller V30).
+  source:
+    citation: 'Bastos MB, Burkhoff D, Maly J, et al. Invasive left ventricle pressure-volume analysis: overview and practical
+      clinical implications. Eur Heart J. 2020;41(12):1286-1297'
+    url: https://pmc.ncbi.nlm.nih.gov/articles/PMC7084193/
+    evidence: The EDPVR is non-linear, set by myocyte and matrix properties; V30 rises in HFrEF and falls in restrictive
+      and hypertrophic cardiomyopathies.
+    confidence: high
+  notes: 'No human EDPVR stiffness constant was found in an opened source, so lv_edpvr_stiffness has no numeric target.
+    Same review: normal isovolumic relaxation time constant tau is about 20-30 ms.'
+- id: cv.pv.cardiac_function_curve
+  layer: cardiovascular
+  kind: qualitative
+  description: Steep cardiac function (Frank-Starling) curve near normal right atrial pressure
+  population: healthy adult at rest
+  importance: 3
+  rule: 'With mean right atrial pressure near 0 mmHg a healthy adult''s cardiac output is about 5 L/min, and the cardiac
+    function curve is steep there: raising RAP by only a few mmHg must raise CO substantially. Enhanced performance (more
+    inotropy, higher heart rate, lower afterload) shifts the curve up; depressed performance shifts it down.'
+  source:
+    citation: Klabunde RE. Cardiac and systemic vascular function curves. Cardiovascular Physiology Concepts (cvphysiology.com),
+      revised 11/04/2023
+    url: https://cvphysiology.com/cardiac-function/cf027
+    evidence: Near a mean RAP of 0 mmHg adult CO is about 5 L/min; the steep curve turns small RAP changes into large CO
+      changes.
+    confidence: medium
+  notes: Qualitative because no slope is given. Monnet 2016 adds that the Frank-Starling slope depends on systolic function,
+    so a given preload does not predict the response to fluid (see cv.pv.fluid_responder_fraction).
+- id: cv.pv.fluid_responder_fraction
+  layer: cardiovascular
+  kind: population
+  description: Share of patients whose cardiac output rises after a fluid challenge
+  population: critically ill adults with circulatory failure given a 500 mL fluid challenge without prior preload-responsiveness
+    testing
+  importance: 3
+  variable: new:fluid_responder_fraction
+  expected:
+    value: 0.5
+    band:
+    - 0.4
+    - 0.6
+    units: fraction
+  source:
+    citation: 'Monnet X, Marik PE, Teboul JL. Prediction of fluid responsiveness: an update. Ann Intensive Care. 2016;6:111'
+    url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC5114218/fullTextXML
+    evidence: Without prediction only about half of patients respond to fluid; the conventional 500 mL challenge uses a
+      15% cardiac-output rise as its threshold.
+    confidence: medium
+  notes: 'Band +/-0.1 around ''half'' is a judgement. Responder = CO rise reaching the 15% threshold after 500 mL (passive
+    leg raising threshold: 10%). Same review: CVP and other static preload markers do not reliably separate responders from
+    non-responders, so simulated CVP should overlap between the two groups.'
+- id: cv.hemorrhage.blood_loss_1l
+  layer: cardiovascular
+  kind: response
+  description: Haemodynamic response to graded removal of 1 L of blood in conscious supine men
+  population: healthy men, 32 +/- 2 y, 88 kg, supine; n=8 with complete blood-loss data
+  importance: 3
+  protocol:
+    patient: healthy man of about 88 kg (estimated blood volume about 7 L)
+    intervention: venous blood removal in three 333 mL aliquots (1,000 mL total), each followed by a 5-min stage; values
+      averaged over the last 2 min of each stage
+  observations:
+  - variable: new:cvp_change_mmhg
+    t_min: null
+    value: -4.7
+    band:
+    - -7.0
+    - -2.5
+    units: mmHg
+  - variable: hr_change_bpm
+    t_min: null
+    value: 8
+    band:
+    - 2
+    - 15
+    units: bpm
+  - variable: map_change_mmhg
+    t_min: null
+    value: -2.2
+    band:
+    - -8
+    - 2
+    units: mmHg
+  - variable: new:sv_change_pct
+    t_min: null
+    value: -20.5
+    band:
+    - -30
+    - -12
+    units: '%'
+  - variable: new:co_change_pct
+    t_min: null
+    value: -11
+    band:
+    - -20
+    - -3
+    units: '%'
+  source:
+    citation: Johnson BD, van Helmond N, Curry TB, et al. Reductions in central venous pressure by lower body negative pressure
+      or blood loss elicit similar hemodynamic responses. J Appl Physiol. 2014;117(2):131-141
+    url: https://pmc.ncbi.nlm.nih.gov/articles/PMC4459917/
+    evidence: 'Table 3 (mean +/- SE, n=8), baseline vs 1,000 mL loss: CVP 5.9->1.2, HR 59->67, MAP 91.4->89.2, SV 88.8->70.6,
+      CO 5.3->4.7.'
+    confidence: high
+  notes: Changes are differences of group means (SE of the change not reported); bands are judgements (about +/-50% of the
+    mean change, or a few units around near-zero changes). t_min is null because withdrawal duration was not reported; the
+    1,000 mL values are from the last 2 min of the 5-min stage after the third aliquot, i.e. at least 13-15 min after the
+    first withdrawal. 1 L is about 14% of estimated blood volume (88.4 kg x 80.3 mL/kg, Oberholzer 2024), ATLS class I.
+    Pulse pressure fell 63.8->55.7 mmHg and TPR rose 17.9->19.3 mmHg*min/L. In the same men, 45 mmHg LBNP gave larger falls
+    (SV 82.8->50.8 mL, HR 62->83 bpm).
+- id: cv.hemorrhage.atls_compensation
+  layer: cardiovascular
+  kind: qualitative
+  description: Blood pressure is preserved until about 30% blood loss (ATLS shock classes)
+  population: adults with acute haemorrhage (trauma)
+  importance: 2
+  rule: Systolic pressure stays at or above about 100 mmHg while blood loss is below about 30% of blood volume (ATLS classes
+    I-II, HR up to 120 bpm); SBP below 100 mmHg corresponds to class III (30-40% loss, HR 120-140) and SBP below 90 mmHg
+    to class IV (>40% loss, HR >140).
+  source:
+    citation: 'Heldeweg MLA, Heldeweg TTR, Stohlmann JAH, et al. Simulating the methodological bias in the ATLS classification
+      of hypovolemic shock: a critical reappraisal of the base deficit renaissance. Scand J Trauma Resusc Emerg Med. 2024;32:104'
+    url: https://pmc.ncbi.nlm.nih.gov/articles/PMC11515103/
+    evidence: 'Table 1 (Mutschler interpretation of ATLS): loss <15/15-30/30-40/>40% maps to HR <100/100-120/120-140/>140
+      and SBP >=110/>=100/<100/<90.'
+    confidence: medium
+  notes: 'Teaching classification of limited fidelity: the paper says ATLS oversimplifies clinical reality, and only 9.3%
+    of trauma patients fall into a single class by vital signs. Conscious supine volunteers losing about 14% raised HR by
+    only about 8 bpm (cv.hemorrhage.blood_loss_1l), so use the SBP thresholds as a coarse check of late decompensation rather
+    than the HR bands.'
+- id: cv.posture.standing_rap
+  layer: cardiovascular
+  kind: steady_state
+  description: Right atrial pressure during quiet standing
+  population: healthy adult after moving from supine to upright posture (steady standing)
+  importance: 2
+  variable: rap_mean_mmhg
+  expected:
+    value: 0
+    band:
+    - -2
+    - 3
+    units: mmHg
+  source:
+    citation: Smit AAJ, Halliwill JR, Low PA, Wieling W. Pathophysiological basis of orthostatic hypotension in autonomic
+      failure. J Physiol. 1999;519(Pt 1):1-10
+    url: https://pmc.ncbi.nlm.nih.gov/articles/PMC2269496/
+    evidence: Pooling plus plasma-volume loss on standing lowers right atrial pressure from 5-6 mmHg supine to nearly 0
+      mmHg; cardiac output falls about 20%.
+    confidence: medium
+  notes: 'Band around ''nearly 0'' is a judgement. Same review: plasma volume falls about 10% (500 mL) by 5 min and 15-20%
+    (700 mL) by 10 min of standing; vasoconstriction prevents a fall in MAP; in autonomic failure CO falls about 40%. HR,
+    SV, CO and SVR tilt responses are targeted in autonomic.yaml (auto.tilt.*).'
+- id: cv.rate.atrial_pacing
+  layer: cardiovascular
+  kind: response
+  description: Raising heart rate by atrial pacing at rest leaves cardiac output unchanged
+  population: healthy young men (23 +/- 4 y), semi-supine at 45 degrees, resting trial n=8
+  importance: 2
+  protocol:
+    patient: healthy young man at rest, sinus HR about 67 bpm, Fick cardiac output about 8 L/min
+    intervention: right atrial pacing started at t=0, raising HR in 3-min steps by +31 and then +51 bpm (to about 118 bpm)
+  observations:
+  - variable: new:co_change_pct
+    t_min: 5.5
+    value: 0
+    band:
+    - -10
+    - 10
+    units: '%'
+  - variable: new:sv_change_pct
+    t_min: 5.5
+    value: -43
+    band:
+    - -50
+    - -35
+    units: '%'
+  - variable: map_change_mmhg
+    t_min: 5.5
+    value: 4
+    band:
+    - 0
+    - 8
+    units: mmHg
+  source:
+    citation: 'Bada AA, Svendsen JH, Secher NH, Saltin B, Mortensen SP. Peripheral vasodilatation determines cardiac output
+      in exercising humans: insight from atrial pacing. J Physiol. 2012;590(8):2051-2060'
+    url: https://pmc.ncbi.nlm.nih.gov/articles/PMC3573320/
+    evidence: At rest, pacing HR +31 and +51 bpm left cardiac output (8.2 L/min) unchanged via proportional SV fall; MAP
+      rose 96->100 mmHg; CVP, PCWP fell.
+    confidence: high
+  notes: 'SV change is derived: baseline SV 125 mL at HR 67; unchanged CO at about 118 bpm implies SV about 69 mL (-43%);
+    band is a judgement. CO band +/-10% is a judgement for ''did not change''. t_min 5.5 = blood sampling 2.5 min into the
+    second 3-min pacing level. Pacing also lowered pulse pressure and resting plasma noradrenaline. Consistent with venous-return
+    limitation: CVP fell as HR rose.'
+- id: cv.rhythm.af_atrial_kick
+  layer: cardiovascular
+  kind: response
+  description: Fall in stroke volume when atrial contraction is lost at the onset of atrial fibrillation
+  population: adults with structurally normal hearts (larger falls expected with heart disease)
+  importance: 3
+  protocol:
+    patient: adult with a structurally normal heart in sinus rhythm
+    intervention: onset of atrial fibrillation (loss of atrial contraction)
+  observations:
+  - variable: new:sv_change_pct
+    t_min: null
+    value: -25
+    band:
+    - -30
+    - -10
+    units: '%'
+  source:
+    citation: 'Alpert JS, Petersen P, Godtfredsen J. Atrial fibrillation: natural history, complications, and management.
+      Annu Rev Med. 1988;39:41-52'
+    url: https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:3285783%20AND%20SRC:MED&resultType=core&format=json
+    evidence: 'Abstract: losing the atrial kick in AF cuts stroke output by 20-30% in normal people, and by considerably
+      more when heart disease is present.'
+    confidence: medium
+  notes: 'Band widened from the source''s 20-30% to include -10% because Klabunde (cvphysiology.com/arrhythmias/a011) puts
+    atrial contraction at about 10% of ventricular filling at low resting rates (up to 40% at high rates in exercise) and
+    calls resting AF effects relatively minor. Expect the larger falls at fast rates and in stiff or diseased ventricles.
+    t_min null: the abstract gives no time course.'
+- id: cv.valve.severe_as_grading
+  layer: cardiovascular
+  kind: qualitative
+  description: Echocardiographic thresholds that a simulated aortic stenosis grade must meet
+  population: adults with aortic stenosis, normal flow and LVEF >=50%
+  importance: 3
+  rule: Severe AS shows peak aortic jet velocity >4 m/s, mean gradient >40 mmHg and valve area <1.0 cm2; very severe AS
+    exceeds 5 m/s or 60 mmHg. Moderate AS sits at 3-4 m/s, 20-40 mmHg and 1.0-1.5 cm2; mild AS at 2.5-2.9 m/s, 10-20 mmHg
+    and 1.5-2.0 cm2.
+  source:
+    citation: Armstrong GP. Aortic stenosis. Merck Manual Professional Edition (full review Jun 2025)
+    url: https://www.merckmanuals.com/professional/cardiovascular-disorders/valvular-disorders/aortic-stenosis
+    evidence: 'Grading: mild 2.5-2.9 m/s, 10-20 mmHg, 1.5-2.0 cm2; moderate 3-4, 20-40, 1.0-1.5; severe >4, >40, <1.0; very
+      severe >5 or >60.'
+    confidence: high
+  notes: 'Low-flow exceptions (same page, table of severe AS types): with valve area <=1.0 cm2 the peak velocity can be
+    <4.0 m/s when LVEF <50% (low-flow, low-gradient) or when LVEF >=50% with stroke volume index <35 mL/m2 (paradoxical
+    low flow). Normal aortic valve velocity, gradient and area were not found in an opened source.'
+- id: cv.valve.severe_mr_rf
+  layer: cardiovascular
+  kind: steady_state
+  description: Regurgitant fraction in severe mitral regurgitation
+  population: adults with severe mitral regurgitation
+  importance: 2
+  variable: mr_regurgitant_fraction
+  expected:
+    value: null
+    band:
+    - 0.5
+    - 0.8
+    units: fraction
+  source:
+    citation: Armstrong GP. Mitral regurgitation. Merck Manual Professional Edition (full review Jun 2025)
+    url: https://www.merckmanuals.com/professional/cardiovascular-disorders/valvular-disorders/mitral-regurgitation
+    evidence: 'Grading table (from 2020 ACC/AHA): severe MR has regurgitant fraction >50%, regurgitant volume >60 mL, EROA
+      >0.40 cm2; moderate RF 30-50%.'
+    confidence: high
+  notes: 'Lower bound from the source; upper bound 0.80 is a judgement (the source states only >50%). Moderate MR: RF 0.30-0.50,
+    regurgitant volume 30-60 mL, EROA 0.20-0.40 cm2, vena contracta 3-7 mm. RF = regurgitant volume / total LV stroke volume.'
+- id: cv.valve.acute_mr_v_wave
+  layer: cardiovascular
+  kind: qualitative
+  description: Left atrial pressure pattern in acute versus chronic mitral regurgitation
+  population: adults with acute severe MR (e.g., chordal rupture) versus chronic MR
+  importance: 3
+  rule: Mitral regurgitation raises left atrial (wedge) pressure through the cycle with a very tall v wave at the end of
+    systole. In acute MR (e.g., chordal rupture) LA pressure becomes very high; in chronic MR the dilated, more compliant
+    LA limits the rise in LA and LV pressures.
+  source:
+    citation: Klabunde RE. Valvular insufficiency (regurgitation). Cardiovascular Physiology Concepts (cvphysiology.com),
+      revised 01/23/2024
+    url: https://cvphysiology.com/heart-disease/hd005
+    evidence: MR raises LA pressure with a very tall v-wave; acute MR (chordal rupture) gives very high LA pressure; chronic
+      LA dilation adds compliance, limiting pressures.
+    confidence: medium
+  notes: 'Merck MR page: a prominent systolic c-v wave appears on the wedge tracing. LAP/PCWP above 20 mmHg makes pulmonary
+    oedema likely (cv.hf.pcwp_edema). No numeric v-wave height was found in an opened source (the Merck normal-pressure
+    table''s LA v wave ''13 (6-12)'' is internally inconsistent and was not used).'
+- id: cv.pericardium.pulsus_paradoxus
+  layer: cardiovascular
+  kind: qualitative
+  description: Normal inspiratory fall in systolic pressure versus pulsus paradoxus
+  population: 'spontaneously breathing adults: healthy versus cardiac tamponade'
+  importance: 3
+  rule: During quiet spontaneous breathing systolic pressure falls slightly on inspiration, by no more than 10 mmHg in health;
+    a fall greater than 10 mmHg (pulsus paradoxus) is expected in severe cardiac tamponade and also occurs with exaggerated
+    intrathoracic pressure swings (severe asthma, COPD exacerbation).
+  source:
+    citation: Hamzaoui O, Monnet X, Teboul JL. Pulsus paradoxus. Eur Respir J. 2013;42(6):1696-1705
+    url: https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:23222878%20AND%20SRC:MED&resultType=core&format=json
+    evidence: 'Abstract: systolic pressure normally falls in quiet inspiration; pulsus paradoxus, an inspiratory fall >10
+      mmHg, occurs in tamponade, severe asthma and COPD exacerbations.'
+    confidence: medium
+  notes: 'Normal band for pulsus_paradoxus_mmhg: 0-10 mmHg (inferred from the >10 mmHg definition). Merck (pericarditis
+    page) says severe tamponade is nearly always accompanied by an inspiratory systolic fall >10 mmHg. Under positive-pressure
+    ventilation the sign is blunted or absent (Santangelo 2026, PMC13339243).'
+- id: cv.pericardium.tamponade_equalization
+  layer: cardiovascular
+  kind: qualitative
+  description: Diastolic pressure equalization in cardiac tamponade
+  population: adults with cardiac tamponade, right-heart catheterization
+  importance: 3
+  rule: In tamponade, diastolic pressures rise to roughly 10-30 mmHg and become equal in the right atrium, RV (diastolic),
+    PA diastolic and wedge; the atrial x descent is kept but the y descent disappears, and ventricular pressure shows no
+    early diastolic dip.
+  source:
+    citation: Hoit BD. Pericarditis. Merck Manual Professional Edition (full review Apr 2026)
+    url: https://www.merckmanuals.com/professional/cardiovascular-disorders/myocarditis-and-pericarditis/pericarditis
+    evidence: 'Catheter findings in tamponade: diastolic pressures about 10-30 mmHg, equal in all chambers and the PA; x
+      descent preserved, y lost; no early dip.'
+    confidence: high
+  notes: Constrictive pericarditis also equalizes diastolic pressures at about 10-30 mmHg but keeps prominent x and y descents
+    with an early diastolic dip, and shows Kussmaul's sign, which is absent in tamponade (same page).
+- id: cv.hf.hfref_ef
+  layer: cardiovascular
+  kind: qualitative
+  description: Ejection-fraction thresholds defining HFrEF and HFpEF
+  population: patients with the clinical heart-failure syndrome
+  importance: 3
+  rule: Patients simulated as HFrEF must have LVEF <=40%; patients simulated as HFpEF have LVEF >=50% despite the heart-failure
+    syndrome.
+  source:
+    citation: Fine NM. Acute heart failure (congestive heart failure). Merck Manual Professional Edition (full review Oct
+      2025)
+    url: https://www.merckmanuals.com/professional/cardiovascular-disorders/heart-failure/acute-heart-failure
+    evidence: Measured LVEF separates predominant HFpEF (EF >=50%) from HFrEF (EF <=40%); heart failure can occur with a
+      normal ejection fraction.
+    confidence: high
+  notes: 'Healthy reference LVEF by CMR: 58 +/- 5% in men and 61 +/- 5% in women (cv.cmr.lvef_male, cv.cmr.lvef_female).'
+- id: cv.hf.pcwp_edema
+  layer: cardiovascular
+  kind: qualitative
+  description: Wedge pressure threshold for pulmonary oedema
+  population: adults with left ventricular failure or mitral/aortic valve disease
+  importance: 3
+  rule: Pulmonary oedema becomes likely once left atrial pressure / PCWP exceeds about 20 mmHg (normal mean LA pressure
+    8-10 mmHg); a simulated patient with sustained PCWP above 20 mmHg is likely to develop pulmonary oedema.
+  source:
+    citation: Klabunde RE. Pulmonary capillary wedge pressure. Cardiovascular Physiology Concepts (cvphysiology.com), revised
+      10/27/2023
+    url: https://cvphysiology.com/heart-failure/hf008
+    evidence: Wedge pressure approximates LA pressure (normally 8-10 mmHg); LV failure and mitral or aortic valve disease
+      raise it; above 20 mmHg oedema is likely.
+    confidence: medium
+  notes: Approximate threshold; the page gives no time course and no adjustment for plasma oncotic pressure or lymphatic
+    capacity.
+- id: cv.shock.scai_stage_c
+  layer: cardiovascular
+  kind: qualitative
+  description: Haemodynamic and perfusion profile of classic cardiogenic shock (SCAI stage C)
+  population: adults with cardiogenic shock (acute MI or acute / acute-on-chronic heart failure)
+  importance: 3
+  rule: Classic cardiogenic shock (SCAI C) combines hypoperfusion (lactate >=2 mmol/L, urine output <30 mL/h, cool or mottled
+    extremities) with, on invasive monitoring, cardiac index <2.2 L/min/m2 and PCWP >15 mmHg; relative hypotension is typical
+    but not required.
+  source:
+    citation: 'Naidu SS, Baran DA, Jentzer JC, et al. SCAI SHOCK stage classification expert consensus update: a review
+      and incorporation of validation studies. J Soc Cardiovasc Angiogr Interv. 2022;1(1):100008'
+    url: https://pmc.ncbi.nlm.nih.gov/articles/PMC11308837/
+    evidence: 'Table 3, stage C: hypoperfusion needing intervention beyond fluids; lactate >=2, urine <30 mL/h; invasive
+      CI <2.2 L/min/m2 and PCWP >15 mmHg.'
+    confidence: high
+  notes: 'Same table: stage A (at risk) invasive values CI >=2.5, CVP <=10, PCWP <=15, PA saturation >=65%; stage B hypotension
+    (SBP <90, MAP <60 or a >30 mmHg drop) or HR >=100 without hypoperfusion; stage E lactate >=8 mmol/L, pH <7.2. Classic
+    definition (Vahdatpour 2019, PMC6507212): SBP <90 mmHg for >=30 min or support to keep it >=90, hypoperfusion, CI <=2.2
+    L/min/m2 and PCWP >=15 mmHg.'
+- id: cv.shock.cpo_normal
+  layer: cardiovascular
+  kind: steady_state
+  description: Resting cardiac power output
+  population: adults with normal haemodynamics at rest (right-heart catheterization reference values)
+  importance: 2
+  variable: cpo_w
+  expected:
+    value: null
+    band:
+    - 0.8
+    - 1.1
+    units: W
+  source:
+    citation: 'Lee SH, Bae DH, Hong D, Kim IC, Yang JH. Right heart catheterization: best practices and specific considerations.
+      Int J Heart Fail. 2026;8(2):137'
+    url: https://pmc.ncbi.nlm.nih.gov/articles/PMC13150460/
+    evidence: Table 2 of normal right-heart catheterization values lists cardiac power output 0.8-1.1 W.
+    confidence: high
+  notes: 'CPO (W) = MAP x CO / 451 (Isseh 2021; Vahdatpour 2019). Arithmetic check: MAP 93 mmHg x CO 5 L/min / 451 = 1.03
+    W. Isseh 2021 Table 3 lists normal CPO as >1 W.'
+- id: cv.shock.cpo_prognostic
+  layer: cardiovascular
+  kind: qualitative
+  description: Low cardiac power output marks high mortality in cardiogenic shock
+  population: adults with cardiogenic shock (mostly acute MI)
+  importance: 2
+  rule: In cardiogenic shock, cardiac power output (MAP x CO / 451) below about 0.6 W identifies patients at high risk of
+    in-hospital death (best single cut-off 0.53 W in a SHOCK trial sub-study).
+  source:
+    citation: 'Isseh IN, Lee R, Khedraki R, Hoffman K, et al. A critical review of hemodynamically guided therapy for cardiogenic
+      shock: old habits die hard. Curr Treat Options Cardiovasc Med. 2021;23(5):29'
+    url: https://pmc.ncbi.nlm.nih.gov/articles/PMC7985592/
+    evidence: CPO independently predicted in-hospital death in MI cardiogenic shock (best cut-off 0.53 W); in a later registry,
+      CPO <0.6 W with lactate >4 predicted mortality.
+    confidence: high
+  notes: Vahdatpour 2019 also calls CPO the strongest independent haemodynamic correlate of mortality in cardiogenic shock.
+    Normal CPO is 0.8-1.1 W (cv.shock.cpo_normal).
+- id: cv.htn.emergency_vs_urgency
+  layer: cardiovascular
+  kind: qualitative
+  description: Pressure threshold and organ-damage criterion separating hypertensive emergency from urgency
+  population: adults with severe hypertension
+  importance: 2
+  rule: Severe hypertension (systolic >=180 and/or diastolic >=120 mmHg) is a hypertensive emergency only when acute target-organ
+    damage (brain, heart, kidneys, aorta) is present; comparable pressures without such damage are an urgency, in which
+    acute complications are unlikely.
+  source:
+    citation: Weir MR. Hypertensive emergencies (acute severe hypertension). Merck Manual Professional Edition (full review
+      Feb 2025)
+    url: https://www.merckmanuals.com/professional/cardiovascular-disorders/hypertension/hypertensive-emergencies
+    evidence: 'Emergency: severe hypertension, often SBP >=180 and/or DBP >=120, with target-organ damage; similar pressure
+      (SBP >180) without damage may be an urgency.'
+    confidence: high
+  notes: 'Merck treatment goal for emergencies: lower MAP by about 20-25% over the first 1-2 h with titratable IV drugs,
+    not to normal. Anxiety is the commonest cause of urgency. Merck lists the brain, cardiovascular system and kidneys as
+    the main targets, with acute aortic dissection among the damage types.'
