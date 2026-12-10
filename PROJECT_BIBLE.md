@@ -22,73 +22,131 @@
 
 ## 1. CURRENT STATE / NEXT ACTION  *(keep this section current)*
 
-- **Last updated:** 2026-12-10, night. Fit round 3 committed; the session stopped at the subscription usage limit.
+- **Last updated:** 2026-12-11, early morning. The AV-node model, the heart-rate-variability fit r2 and the breath-shape mechanism are committed and merged into `main`.
 - **Phase:** A, building the world. No Claude agent is connected to the world yet (that is Phase B).
 - **Code:**
-  - `feat/world-core` head is af721df: circulation fit round 3, rhythm plumbing, cool-compute defaults and `validation/provenance.py`.
-  - af721df passed its full test run (32 tests, `uv run pytest`) and is merged into `main` (merge 3ec3682).
-  - **Uncommitted on disk (main checkout): the rhythm/ECG and labs modules.** Files: `physio/ecg.py`, `physio/labs.py`, `validation/experiments/{ecg,labs}.py`, `validation/bindings/{rhythm_ecg,labs_measurement}.py`, `tests/test_{ecg,labs}.py`, `tools/ecg_plot.py`.
-    - They still hold `pending:` provenance values, so they can be committed only after verified values replace them.
-    - `validation/experiments/ecg.py` already expects the new AV-node parameters (`m_avn`, `hp_erp`), so `rhythm_ecg.av_block.mobitz_i/ii` error until the AV-node patch is applied.
-  - **Work-in-progress patches, not applied** (`tools/wip/`, untracked):
-    - `avn_patch.py`: unified AV-node model (§6.3).
-    - `peri_cap_patch.py`: an effusion stops growing once pericardial pressure reaches aortic pressure.
-    - `ecg_protocol.diff`: fixes the Mobitz I record-end artefact; the Mobitz II protocol scans `hp_erp` for the mildest blocking setting.
+  - `feat/world-core` head is 244bdbe, merged into `main` (24b8cca) after the full test run passed (32 tests). `tests/test_ecg.py` and `tests/test_labs.py` belong to the uncommitted modules and were not run.
+  - Commits since the previous merge (af721df), oldest first:
+    - 59a5503, reverted in 357357e: joint baroreflex/HRV fit r1. It moved the Ursino gains (sympathetic heart-period gain down to 40%) and cost two cardiovascular targets (29/46 to 27/46).
+    - 694daa3: `tools/calibrate_reflex.py --only/--goals`, to fit a subset of parameters against a subset of goals.
+    - 7461a41: verified parameter sets merged: pericardium (57 kept), ECG (52), AV node (58).
+    - 7265d34: caval (SVC, IVC), great-vein and tricuspid/pulmonary-valve flows recorded in the waveforms. An effusion stops growing once pericardial pressure reaches aortic pressure.
+    - f347d9f: unified AV-node and His-Purkinje conduction (§6.3), fitted to human electrophysiology data (`tools/fit_avn_recovery.py`).
+    - 1f6551c: HRV-only fit r2. It fits `rsa_k`, `n_sd_sym`, `n_sd_vag` and `n_tau`, with the Ursino gains fixed. Also adds the rate-matched AF protocol for the atrial-kick target and the `cv.respiration` experiment. Its commit message guessed the rate-matched AF result at about -9%; the measured value is -10.6% (below).
+    - 5138dcd: physiological breath shape (`resp_ti`, `resp_tau_e`). It is off by default (`resp_ti = 0` keeps the old symmetric cosine breath) until cited values arrive.
+    - 64c6d1b: the septum test now compares time-averaged septal positions. With heart-rate variability on, end-of-run snapshots land at a different point of the beat in each run.
+    - 244bdbe: `Patient.initialise()` sets the slow layers' resting references from a 5-minute circulation average (`init_window`), not one 20-s sample. With the new variability (6-s MAP means vary with SD about 3 mmHg), the 20-s sample miscalibrated the kidneys: plasma volume drifted +1.1% in 6 h. Now within +0.4%.
+  - **Uncommitted on `feat/world-core` after the merge (main checkout):** extra waveform channels in `physio/cv_core.py` (hepatic-vein outflow, IVC below the hepatic veins, pulmonary-vein flow) and named breath-phase windows in `resp_variation` (`validation/experiments/cv.py`). They will be committed with the breathing-target bindings.
+  - **Labs parameters verified** (48 entries: 27 ok, 21 fixed, 0 rejected; `validation/params_draft/labs.verify.yaml`). Next: merge them and replace the `pending:` values in `physio/labs.py`.
+  - **Uncommitted on disk (main checkout):** the rhythm/ECG and labs modules.
+    - Files: `physio/ecg.py`, `physio/labs.py`, `validation/experiments/{ecg,labs}.py`, `validation/bindings/{rhythm_ecg,labs_measurement}.py`, `tests/test_{ecg,labs}.py`, `tools/ecg_plot.py`.
+    - They still hold `pending:` values. The Mobitz protocol fixes (`tools/wip/ecg_protocol.diff`) are applied to `validation/experiments/ecg.py`.
+    - The committed `validation/provenance.py` already lists `physio.ecg` and `physio.labs`; it skips modules that are absent.
+  - **Work in progress** (`tools/wip/`, untracked):
+    - `tamp/`: breathing and tamponade diagnostics (`resp_sweep.py`, `resp_phase.py`, `rv_sweep.py`, `lam_sweep.py`) and the slow-effusion protocol prototype `subacute.py`.
     - `avn_check.py`.
-    - `tamp/`: tamponade diagnostics and the slow-effusion protocol prototype `subacute.py`.
-- **Built so far:** circulation core, multi-rate `Patient`, kidney and body-fluid layer v3, drug PK/PD engine (parked), 385+ verified targets, scorecard with cache and provenance checker. Details in §6 and §15.
-- **Scores** (no-write runs on af721df, cool defaults):
+    - The AV-node, effusion-cap and ECG-protocol patches kept there are already applied.
+- **Built so far:** circulation core, multi-rate `Patient`, kidney and body-fluid layer v3, AV-node conduction, heart-rate variability, drug PK/PD engine (parked), 385+ verified targets, scorecard with cache and provenance checker. Details in §6 and §15.
+- **Scores** (no-write runs, cool defaults):
 
   | Layer | Pass | Weighted pass | Note |
   |---|---|---|---|
-  | cardiovascular | 29/46 (36 bound) | 60.2% | fit round 3; round 2 was 27/45, 58.6% |
-  | renal_fluid | 31/97 (48 bound) | 33.0% | now includes the 44 fluid_kinetics targets; before them it was 30/53, 54.9% |
-  | autonomic | 3/45 (16 bound) | 5.4% | reflex fit not yet applied; heart-rate-variability mechanisms off by design |
-  | rhythm_ecg | 8/20 (11 bound, 2 same-source) | 41.2% | uncommitted module; Mobitz bindings error (see Code) |
+  | cardiovascular | 29/46 (36 bound) | 60.2% | at 1f6551c. The AV-node commit dropped it to 27/46; the rate-matched AF protocol and fit r2 restored it |
+  | autonomic | 9/45 (16 bound) | 16.2% | at 1f6551c (HRV fit r2); was 3/45, 5.4% |
+  | renal_fluid | 31/97 (48 bound) | 33.0% | unchanged since af721df |
+  | rhythm_ecg | 8/20 (11 bound, 2 same-source) | 41.2% | uncommitted module; not rescored since the AV-node model |
   | labs_measurement | 13/15 (13 bound, 10 same-source) | 87.9% | uncommitted module |
   | metabolism | 2/18 (2 bound) | 12.5% | |
   | coronary, respiratory | none bound | | not built |
   | pharmacology | parked | | |
 
-- **Running when the session stopped:** joint baroreflex and heart-rate-variability fit, round 1.
-  - Location: detached worktree `/private/tmp/claude-501/s/709769732184/scratchpad/wt_reflex` (af721df).
-  - Command: `tools/calibrate_reflex.py --maxiter 40 --popsize 6`, 4 background workers, about 4-5 h.
-  - It writes `tools/out/reflex_calib_r1.json` there after each generation.
-  - Start loss 534. Largest terms: Valsalva late phase II keeps falling (-21.5 mmHg, goal at least +4.5); sequence BRS is undefined because variability is off.
-  - That folder is temporary: if it is gone, re-run the fit from a fresh worktree.
-- **Parameter research and verification** (pipeline in §8.2):
-  - **Pericardium:** verified and merged into `validation/params/pericardium.yaml`: 57 kept, 4 Appleton 1988 entries rejected (tables unreachable).
-  - **Waiting for independent verification:** `validation/params_draft/ecg.yaml` (52 entries), `bedside.yaml` (65), `avnode.yaml` (106), `labs.yaml` (48). The verifiers were stopped at the usage limit and left no partial verdict files, so restart them, two per draft split by groups.
-- **Findings that set the next work:**
-  - **Tamponade.** Our model's pulsus stays about 1.7 mmHg even in slow, kidney-compensated tamponade. Verified data:
-    - Healthy resting pleural (oesophageal) swing is about 3-5.5 mmHg: Lindner 2024, 4 mbar; Lindner 2026, 7 cmH2O; Naughton 1995, 5.5 mmHg. Our `pit_amp` of 2.2 is below that.
-    - Breathless heart-failure patients swing about 10-11 mmHg (Naughton 1995; Lenique 1997).
-    - In dogs, caval inflow rises 50-60% on inspiration. Paradox needs that rise: with venous return held constant it disappears (Shabetai 1965).
-    - With a normal LV, paradox is about 0.74 mmHg per mmHg of pericardial pressure (Hoit 1990).
-    - Chronically stretched sacs are about half as stiff (Freeman and LeWinter).
-  - **AF rate target.** `rhythm_ecg.af.rapid_ventricular_rate` (140-160 bpm) is a textbook range for symptomatic patients selected for fast rates, but the binding tests a resting patient. Once the AV-node draft passes, untreated resting AF is about 95 +/- 15 bpm (Horjen 2016). Rebind to that, and say so in the commit.
-  - **Blood-pressure cuff model.** Pending verification of `bedside.yaml`: Wax 2011 gives a cuff-minus-arterial systolic slope of -0.32 per mmHg (pivot 111) with SD 16. Ours uses -0.15 and SD 6.
+- **HRV fit r2 result** (goal in brackets):
+  - SDNN 47.8 ms (50), RMSSD 37.0 ms (42).
+  - Deep-breathing HR difference 21.8 bpm (21.1), E/I ratio 1.34 (1.35).
+  - Sequence BRS 10.6 ms/mmHg (9.4).
+- **Cardiovascular failures (7 of 36 bound) and what is known about each:**
+  1. **Pulsus paradoxus and pressure equalisation** (`cv.pericardium.pulsus_paradoxus`, `cv.pericardium.tamponade_equalization`). Pulsus is 3.8 mmHg at rest and 5.1 mmHg in tamponade (need >10). In tamponade: RA 6, PAD 9.5, PCWP 7 mmHg (need 10-30). Causes: the breath shape and the missing slow, kidney-compensated effusion; see the breathing finding and Next action.
+  2. **Severe aortic stenosis grading** (`cv.valve.severe_as_grading`).
+     - AVA 0.8 cm² gives mean gradient 35 mmHg and Vmax 3.5 m/s (need at least 40 and 4.0). AVA 1.25 and 1.75 cm² pass.
+     - Stroke volume stays about 72 mL, but ejection is flat-topped: peak/mean aortic flow is 1.26.
+     - 1.5x LV contractility (a stand-in for hypertrophy) reaches 42 mmHg and 4.0 m/s.
+     - Needs a cited mechanism (chronic LV adaptation or ejection flow profile), not a tweak. Minners 2008 (Eur Heart J) reports that the guideline area, gradient and velocity cut-offs disagree at normal flow, so the target's probe at 0.8 cm² may itself be inconsistent. A research agent is drafting `validation/targets_draft/cv_aortic.yaml` to settle this: the real area-gradient-velocity relation, Doppler envelope shape and normal ejection profile.
+  3. **Acute MR v wave** (`cv.valve.acute_mr_v_wave`).
+     - LA mean pressure goes from 8 to 22.5 mmHg with a v wave of 29.5 mmHg, 7 above the mean (need more than 10). One catheter series, not yet verified, gives acute-MR patients a mean of about 24 and a v wave of about 41 mmHg.
+     - Cause: the pulmonary venous compliance (10.6 mL/mmHg, linear) sits next to the LA with almost no resistance and no inertance, so it absorbs the regurgitant volume. LA stiffness hardly matters (1.5x stiffer: no change).
+     - Halving the venous compliance gives v − mean 10 mmHg; tripling the vein-LA resistance gives 11.5.
+     - A research agent is drafting `validation/targets_draft/cv_mitral.yaml` and `validation/params_draft/pulm_venous.yaml` (venous compliance and its pressure dependence, compliance split, vein dimensions) to choose the structure.
+  4. **Cardiac function curve** (`cv.pv.cardiac_function_curve`): slope 0.29 L/min/mmHg.
+  5. **Bleeding** (`cv.hemorrhage.blood_loss_1l`, `cv.hemorrhage.atls_compensation`). 15% loss gives SBP 94, HR 85; 45% gives SBP 50, HR 111. The heart-rate response is too small (L5).
+- **Autonomic failures (7 of 16 bound):**
+  - Baroreflex cardiac gain 3.2 ms/mmHg (target 9-33, L5/L8).
+  - Valsalva: late phase II keeps falling (-22 mmHg). This is a mechanism limit (L16).
+  - Strain-duration responses.
+  - Three blood-donation targets.
+  - Intrinsic heart rate 105 bpm (target 80-102).
+- **Breathing finding (2026-12-11), which sets the next work:**
+  - With the symmetric cosine breath, right-heart filling peaks in expiration. RV stroke volume and tricuspid E fall 1-4% in inspiration instead of rising. Caval inflow rises only 6-9% (SVC) and 6-8% (IVC) at the current 2.2 mmHg swing.
+  - This holds at the verified 4.5 mmHg swing (`quiet_pleural_swing_pool`) too. Great-vein compliance, abdominal pressure transmission and unstressed volume did not change the phase.
+  - Real quiet breathing: active inspiration over about 40% of the breath, then passive exponential expiration and an end-expiratory pause.
+  - The breath-shape mechanism (5138dcd) with provisional values (40% inspiration, 0.5 s expiratory time constant) at 4.5 mmHg already corrects the direction:
+    - RV stroke volume +2.4% in inspiration, or +4 to +6% with stiffer great veins.
+    - Mitral E -1 to -2%.
+    - SVC +15 to +28%, IVC +8 to +18%.
+  - Measured with each drafted target's own definition (`resp_variation` breath-phase windows), with the provisional breath (model vs draft target):
+    - End-inspiration vs end-expiration: RV EDV +4% (Claessen +18%) and RV stroke volume +6% (+21%). Both are too small.
+    - Pulmonary-artery net flow +2% (Weiss +8.4%).
+    - IVC flow at end-inspiration +20% (Weiss -18.7%): the opposite sign, because the abdomen is not yet compressed in inspiration (`k_abd` = 0).
+    - SVC forward flow, inspiration/expiration 1.29 (Appleton 1.34): close. Hepatic vein 1.15 (Hsia 1.7): too small.
+    - Early inspiration vs early expiration: tricuspid E -6% and VTI -3% (Zoghbi +15% and +27%); mitral E +0.3% and VTI +1.7% (Zoghbi -5% and -16%). Wrong sign: right-heart filling lags the fall in pleural pressure by about 0.2 of a breath.
+    - So breathing v2 needs the abdominal pump and a faster right-heart filling response, not only the breath shape.
+  - Tamponade with 375 mL at 4.5 mmHg gives pulsus 3.5-5.4 mmHg and a transpericardial swing of 0.8-1.3 mmHg. Targets: Shabetai, pulsus about 13.6 mmHg with a 6 mmHg swing and +4.5 mmHg transpericardial; ASE, mitral E variation >30% and tricuspid >60%.
+  - A stiffer sac reaches CO -35% at 275-375 mL, but sac pressure stays about 10 mmHg and RA about 6 mmHg. Equalisation at 10-30 mmHg needs the slow, kidney-compensated protocol.
+- **AV-node model results (f347d9f):**
+  - Resting PR 165 ms. 1:1 conduction up to 170/min (PR 240 ms); Wenckebach by 190/min.
+  - Untreated AF 121-127/min (RR coefficient of variation 0.24). Complete heart block: 42/min junctional escape.
+  - Rate-matched AF (`cv.af_rate_matched`: nodal times x1.8, HR 75 vs sinus 73) loses 10.6% of stroke volume. That passes the -30 to -10% band only at its edge, so atrial transport may be weak.
+  - `avn_kv` and `avn_ks` (autonomic scaling of nodal times) are structural 1.0. Their verifier was cut off by the safeguard (Blockers) and is not relaunched.
+  - **AF rate target, still open:** `rhythm_ecg.af.rapid_ventricular_rate` (140-160 bpm) describes symptomatic patients selected for fast rates, but the binding tests a resting patient. Horjen 2016 (resting AF about 95 +/- 15 bpm) needs checking for rate-control drugs before any rebinding.
+- **Blood-pressure cuff model:** pending verification of `bedside.yaml`. Wax 2011 gives a cuff-minus-arterial systolic slope of -0.32 per mmHg (pivot 111) with SD 16; ours uses -0.15 and SD 6.
+- **Breathing targets drafted:** 23 entries in `validation/targets_draft/cv_respiration.yaml`.
+  - RV CMR volumes: Petersen 2017.
+  - Respiratory changes: Claessen 2014 (RV and LV volumes), Weiss 2024 (pulmonary artery and IVC flow), Appleton 1987 (SVC), Hsia 2000 (hepatic vein, low confidence) and Zoghbi 1990 (tricuspid and mitral E and VTI).
+  - Two qualitative IVC entries: Joseph 2020 and Raju 2026.
+- **Agents running at the time of writing.** They live only in this session; if it ended, relaunch from the brief or redo the work.
+  - Verify the breathing targets → `validation/targets_draft/cv_respiration.verify.yaml`; merge with `uv run python tools/merge_verified.py cv_respiration`.
+  - Aortic stenosis and ejection-profile targets → `validation/targets_draft/cv_aortic.yaml`.
+  - Acute MR and pulmonary venous system → `validation/targets_draft/cv_mitral.yaml` and `validation/params_draft/pulm_venous.yaml`.
+  - Draft breathing waveform parameters → `validation/params_draft/breathing.yaml` (inspiratory fraction, expiratory time constant, abdominal/pleural swing ratio, dyspnoeic swing).
+  - Replace ECG placeholder values: edits `physio/ecg.py`, may draft `validation/params_draft/ecg_extra.yaml`.
+  - Every draft gets an independent verifier before merging (§8.2).
+- **Parameter research and verification:**
+  - Merged: pericardium (57 kept, 4 rejected), ECG (52), AV node (58).
+  - Verified, not yet merged: `labs` (48 entries). Waiting: `bedside` (65 entries, verifier not started).
 - **Next action:**
-  1. Done: af721df passed `uv run pytest` and was merged into `main` (3ec3682).
-  2. When the reflex fit ends, apply it with `uv run python tools/apply_cv_calib.py --kind reflex --fit <reflex_calib_r1.json> --tag r1`. Rescore autonomic and cardiovascular, check the held-out haemorrhage, ATLS and blood-donation targets, then commit.
-  3. **Tamponade:**
-     - Measure the model's inspiratory rise in caval flow against Shabetai.
-     - Set `pit_amp` from the verified resting swing, with a new `sources.yaml` key.
-     - Apply `tools/wip/peri_cap_patch.py`.
-     - Add the slow, kidney-compensated effusion protocol (`tools/wip/tamp/subacute.py`), with effusion fluid drawn from plasma.
-     - Add a breathing-effort setting for breathlessness (about 10-11 mmHg swing).
-     - Add pericardial creep.
-     - Rescore pulsus and pressure equalisation.
-  4. **Verification and AV node:**
-     - Restart the verifiers for the `ecg`, `bedside`, `avnode` and `labs` drafts.
-     - Merge each with `tools/merge_verified_params.py <name>` and replace the `pending:` values.
-     - Apply `tools/wip/avn_patch.py`, adding a rate-adaptive His-Purkinje refractory period and escape overdrive suppression, then `tools/wip/ecg_protocol.diff`.
-     - Commit the ECG and labs modules.
-  5. Kidney/fluid failures that do not involve salt loading: water-load ADH, creatinine timing, 12-h water deprivation. The saline and salt-loading analyses stay paused with the drug layer (see Blockers).
-  6. Drug formulary: parked by the user.
+  1. **Breathing model v2.** When the breathing agents finish:
+     - Verify both drafts independently and merge them.
+     - Set `resp_ti`, `resp_tau_e`, `pit_amp` 4.5 mmHg with `rsa_ref` 4.5, and `k_abd` from the cited abdominal/pleural swing ratio.
+     - Bind the respiratory targets and add them as goals to `tools/calibrate_cv.py` (`vc_c`, `vc_v0`, `r_vc_ra`, possibly `k_abd`).
+     - Refit the circulation, then refit HRV (r3).
+  2. **Tamponade:**
+     - Add the slow, kidney-compensated effusion protocol (`tools/wip/tamp/subacute.py`, effusion fluid drawn from plasma).
+     - Add a breathing-effort setting for breathlessness (swing about 10-11 mmHg, Naughton 1995, Lenique 1997).
+     - Rescore pulsus and equalisation.
+  3. **Severe AS grading and acute MR v wave:** find cited mechanisms (chronic LV adaptation to pressure load; ejection flow profile; acute LA compliance).
+  4. **Bleeding/ATLS and baroreflex cardiac gain:** add a cardiopulmonary reflex (L5) and human baroreflex gains (L8) in one reflex refit that keeps the cardiovascular targets.
+  5. **ECG and labs:** when their agents finish:
+     - Verify, merge and replace the `pending:` values.
+     - Commit the modules.
+     - Rescore `rhythm_ecg` (the Mobitz bindings should now run) and `labs_measurement`.
+  6. **Kidney/fluid failures that do not involve salt loading:** water-load ADH, creatinine timing, 12-h water deprivation.
+  7. **Drug formulary:** parked by the user.
 - **Blockers:**
-  - **Drug-response calibration is paused.** On 2026-12-10 the Opus 5.5 safeguard (`[bio]`) cut off two main-session replies: one during a kidney salt-loading analysis, one during diuretic dose-response calibration. A cut-off reply is discarded with its unfinished tool calls; the session itself continues. **User decision (2026-12-10): keep the drug layer parked.** Work continues on the circulation, reflexes, rhythm/ECG and labs. Do not resume drug-response calibration (or the kidney salt-loading analysis) unless the user reopens it. Work that has not triggered the safeguard so far: circulation, reflexes, documentation.
-- **Compute rule:** run heavy jobs at background priority (`taskpolicy -b`) with at most 4-6 workers (`validation/cool.py` DEFAULT_JOBS = 4). Full speed only with the user's agreement.
+  - **Drug-response calibration is paused.** On 2026-12-10 the Opus 5.5 safeguard (`[bio]`) cut off two main-session replies: one during a kidney salt-loading analysis, one during diuretic dose-response calibration. A cut-off reply is discarded with its unfinished tool calls; the session itself continues.
+  - **User decision (2026-12-10): keep the drug layer parked.** Work continues on the circulation, reflexes, rhythm/ECG and labs.
+  - Do not resume drug-response calibration (or the kidney salt-loading analysis) unless the user reopens it.
+  - The same safeguard stopped the AV-node "B" verifier (autonomic and drug modulation of conduction, AF conduction); do not relaunch it.
+  - Work that has not triggered the safeguard so far: circulation, reflexes, AV-node conduction from electrophysiology studies, documentation.
+- **Compute rule:** run heavy jobs at background priority (`taskpolicy -b`) with at most 4-6 workers (`validation/cool.py` DEFAULT_JOBS = 4). Run long jobs from a detached worktree (`git worktree add --detach`, `PYTHONPATH=<worktree>`). Full speed only with the user's agreement.
 - **How to resume:**
   1. Read this section, then §12 and §13.
   2. Run `uv run pytest`.
@@ -387,7 +445,10 @@ PhysioNet credentialing for MIMIC-IV, eICU, HiRID and SICdb:
 - **Coronary branch:** aortic root → RA, with systolic compression.
 - **Valves:** Bernoulli coefficient `3.98e-4/EOA²` mmHg/(mL/s)². A regurgitant orifice leaks backward flow ∝ EOA·√ΔP.
 - **Pericardium:** exponential in (total heart volume + effusion volume); applied to all 4 chambers.
-- **Intrathoracic pressure:** a cosine breathing waveform. It acts on the chambers, thoracic aorta, pulmonary vessels and great veins.
+- **Intrathoracic pressure:** `pit = pit0 - pit_amp * inflation(phase)`. It acts on the chambers, thoracic aorta, pulmonary vessels and great veins.
+  - Default (`resp_ti = 0`): the original symmetric raised-cosine breath.
+  - Breath shape (5138dcd, 2026-12-11): with `resp_ti > 0`, inspiration is a half-cosine rise over that fraction of the breath. Expiration is passive exponential emptying with time constant `resp_tau_e` (s), rescaled to end exactly at the end of the breath, so the pressure rests at its end-expiratory level through the pause.
+  - Awaiting cited values (§1). The symmetric breath puts right-heart filling in expiration, the wrong phase.
 - **Baroreflex:** Ursino 1998 structure (`ursino1998`).
   - Afferent: lead-lag filter plus sigmoid.
   - Efferent: sympathetic and vagal firing.
@@ -408,10 +469,10 @@ PhysioNet credentialing for MIMIC-IV, eICU, HiRID and SICdb:
 - **Abdominal venous waterfall** (`takata1990`): the abdominal inferior vena cava cannot drain below intra-abdominal pressure, `p_ivc = smooth-max(p_vc, p_abd)`, with `p_abd = iap0 + k_abd·(pit0 − pit) + iap_ext`. This makes venous return plateau when right atrial pressure falls (why pacing barely changes cardiac output). Fit round 1 set `iap0` ≈ 3.3 mmHg; the waterfall currently engages already at rest (RAP −0.7), which round 2 aims to fix.
 - **Straining pressure `iap_ext`:** extra abdominal pressure around the splanchnic and renal beds and the abdominal IVC, used with a raised `pit0` for Valsalva (pleural and abdominal pressures both rise by the strain).
 - **Beat trackers persist across integration chunks** (`bt` array in the state and snapshots), so protocols run in short chunks (1-s pressor-ramp steps) keep every beat.
-- **Heart-rate variability sources** (off by default until the joint reflex/HRV fit):
-  - Respiratory gating of cardiac vagal outflow: vagal firing is multiplied by `1 + rsa_k·0.5·cos(2π·phase)·pit_amp/rsa_ref` (zero mean over a breath, lowest at end-inspiration), so the gating deepens with tidal volume. With the vagal time constant of 1.5 s the response falls off above about 0.1 Hz, as in human data.
+- **Heart-rate variability sources** (on since HRV fit r2, 1f6551c: `rsa_k` 0.241, `n_sd_sym` 0.489, `n_sd_vag` 0.171, `n_tau` 0.567 s):
+  - Respiratory gating of cardiac vagal outflow: vagal firing is multiplied by `1 + rsa_k·(mean inflation − inflation(phase))·pit_amp/rsa_ref` (zero mean over a breath, lowest at end-inspiration; for the cosine breath this is `0.5·cos(2π·phase)`), so the gating deepens with tidal volume. With the vagal time constant of 1.5 s the response falls off above about 0.1 Hz, as in human data.
   - Slow random fluctuation of central sympathetic and vagal drive: Ornstein-Uhlenbeck processes (`n_sd_sym`, `n_sd_vag`, `n_tau`) updated every 0.1 s from the seeded random supply, multiplying the efferent firing before the reflex delays.
-  - Both default to 0; with them off every result is bit-for-bit unchanged.
+  - Fit r2 fitted only these four parameters, against SDNN, RMSSD, deep-breathing HR difference, E/I ratio, sequence BRS and a resting SBP-variability ceiling. The Ursino gains stayed fixed (fit r1, which moved them, was reverted).
 - **Deep-breathing protocol** (`cv.deep_breathing`): 6 breaths/min with the pleural swing scaled by tidal volume 1.2 L / 0.5 L (`shields2009`, `respiratory.vent.tidal_volume`).
 - **Ventricular activation curve (`act_shape`):** the original raised cosine (`tc_v` rise, `tr_v` decay) ended ejection at its peak and rose too slowly at first, so LV ejection lasted only about 175 ms at HR 70. Default is now the double-Hill curve, `e(t) = k * [g1/(1+g1)] * [1/(1+g2)]` with `g1 = (t/tau1)^m1`, `g2 = (t/tau2)^m2`, `m1 = 1.32`, `m2 = 21.9` and `k` normalising the peak to 1 (computed per beat). `tau1`, `tau2` are given at RR 1 s and scaled by sqrt(RR) like before; their starting values come from `kondiboyina2022` (0.269 / 0.452 s at HR 75). Atria keep the raised cosine. Measured by `cv.systolic_intervals` (activation onset to aortic opening, ejection time from forward aortic flow, peak flow).
 - **Smoke behaviour (not yet scored):**
@@ -470,12 +531,17 @@ PhysioNet credentialing for MIMIC-IV, eICU, HiRID and SICdb:
     - Intervals: PR from the conduction model; QT = qt_ref x RR_eff^b, with RR smoothed over time (QT hysteresis). Potassium effects: high K gives a taller, narrower T, shorter QT, wider QRS and loss of P; low K gives a flatter T, a growing U wave and ST depression.
     - Noise: baseline wander and muscle noise. `measure()` reports what an electrocardiograph prints (HR, PR, QRS, QT, QTcB, QTcF, and the frontal QRS axis from net QRS areas in I and aVF).
     - `Electro` patient module (outputs `ecg_*`; potassium comes from the fluid layer). `tools/ecg_plot.py` draws a 12-lead page at 25 mm/s and 10 mm/mV; `--set NAME=VALUE` sets core parameters first.
-  - **Planned unified AV-node / His-Purkinje model** (patch written, not applied, because its parameters await `validation/params_draft/avnode.yaml`):
-    - Nodal recovery curve AH = f x (ah_min + alpha x exp(-R / (tau x f))), where R is the time since the node last conducted. An impulse blocks when R < theta x f. A blocked impulse that penetrates part-way (R > theta/2) delays recovery (concealed conduction).
-    - His-Purkinje: HV time plus its own refractory period (optional beat-to-beat jitter).
-    - All nodal times scale with autonomic tone: f = m_avn x (1 + (kv x dX_vagal + ks x dX_symp) / HP_rest), using the same effector states that set the sinus heart period. `m_avn` is the drug/disease multiplier.
-    - An escape pacemaker is armed in sinus and AF and reset by every ventricular activation. A junctional escape also invades the node retrogradely.
-    - From one mechanism: PR shortening with heart rate, Wenckebach (Mobitz I) at fast atrial rates or high m_avn, Mobitz II from His-Purkinje refractoriness, and the AF ventricular rate. In an offline check at an atrial impulse rate of 7/s, the AF ventricular rate was 116 bpm at f = 1 and 155 bpm at f = 0.7 (sympathetic), against about 82 bpm in the current model.
+  - **Unified AV-node / His-Purkinje model** (as built, f347d9f; parameters from the verified `validation/params/avnode.yaml`):
+    - Nodal recovery curve: AH = f x (ah_min + alpha x exp(-R / (tau x f))), where R is the time since the node last conducted. An impulse blocks when R < theta x f. A blocked impulse that penetrates part-way (R > theta/2) delays recovery (concealed conduction).
+    - Values: `pa_t` 23 ms and `hv_t` 45 ms (`leiria2020`); His-Purkinje refractory period `hp_erp` 340 ms (`denker1983`), with optional beat-to-beat jitter `hp_jit` (0).
+    - `ah_min` 92 ms, `avn_alpha` 243 ms, `avn_tau` 194 ms and `avn_theta` 169 ms were fitted by `tools/fit_avn_recovery.py` at a basic cycle of 700 ms. Fit targets: the Kadena 1991 A2H2 range and increments, ERP and Wenckebach rate; normal AH, ERP and Wenckebach values; DuBrow 1975 ERP; Leiria 2020 AH. All residuals are within 0.8 SD; Wenckebach cycle 363 ms, ERP 273 ms.
+    - All nodal times scale with autonomic tone: f = m_avn x (1 + (kv x dX_vagal + ks x dX_symp) / HP_rest), floored at 0.3. It uses the same effector states that set the sinus heart period. `m_avn` is the drug/disease multiplier; `avn_kv` and `avn_ks` are structural 1.0 (L6).
+    - An escape pacemaker is armed in every rhythm except arrest and reset by every ventricular activation. A junctional escape also invades the node retrogradely.
+    - Results:
+      - PR shortens with rate: resting PR 165 ms; 1:1 conduction up to 170/min (PR 240 ms); Wenckebach by 190/min.
+      - AF ventricular rate 121-127/min untreated (RR coefficient of variation 0.24).
+      - Complete heart block: junctional escape 42/min.
+      - Mobitz II comes from His-Purkinje refractoriness (the `rhythm_ecg` Mobitz protocol scans `hp_erp`).
   - Still planned: atrial flutter, VF, AF-onset and VT/VF hazards, digoxin and ischaemic ST morphology, bundle-branch block.
 - **Labs and measurement (as built, on `feat/world-core`; some parameters provisional):**
   - `physio/labs.py`, `LabService` (seeded, snapshot-able). Reported value = true value x exp(within-subject biological deviation) [+ in-vitro haemolysis potassium] x (1 + analytical CV x z), rounded to the reporting step. Values below the detection limit are reported as "<LoD". Results are released after a lognormal turnaround time.
@@ -683,18 +749,21 @@ blueberry/
 | L1 | No real-patient replay validation until PhysioNet credentialing is done | All quantitative claims | Open; user to start the CITI course |
 | L2 | No clinician review; the Claude panel has correlated blind spots | Case realism, management rubrics | Open; doctor audit recommended before publication |
 | L3 | Lumped (0-D) heart; no regional wall motion except through the ischemia index | Echo reports, regional MI | Accepted for the ward context of use |
-| L4 | Septum now present (Smith 2004), but severe tamponade gives only about 2 mmHg of pulsus paradoxus (should be >10), and filling pressures reach only about 6-8 mmHg at a 35% fall in cardiac output (patients: RA 16 +/- 4 mmHg, Reddy 1978). Venous return limits RA pressure to about MSFP minus CO x RVR; patients with subacute tamponade have a raised MSFP from days of salt and water retention. A 15-h effusion build-up on the full patient (kidneys on) gave the same pressures, because retention only replaced the fluid drawn into the effusion. The pericardial sac is fixed (no chronic stretch), so effusions above about 400 mL are impossible. Before 2026-12-10, a huge effusion target produced numerical nonsense; a pressure cap on effusion growth is written, not yet applied. | Tamponade, RV infarct, PE, constriction | In progress: verified pericardium data (`params_draft/pericardium.yaml`), slow-effusion protocol with renal compensation, sac remodelling |
-| L5 | Baroreflex HR response to hypovolaemia looks weak; no cardiopulmonary (low-pressure) reflex | Bleeding, diuresis, orthostasis | Open; calibrate against LBNP/tilt/hemorrhage targets |
-| L6 | AF ventricular rate is not modulated by autonomic tone; default rate (~82 bpm) is low for untreated AF | AF with RVR cases, rate-control drugs | In progress: unified AV-node / His-Purkinje model written (§6.3), awaiting verified `avnode` parameters |
+| L4 | Tamponade is too mild. At 375 mL (CO -35%), pulsus paradoxus is 5.1 mmHg (rest 3.8; target >10) and filling pressures are about 6-10 mmHg (patients: RA 16 +/- 4 mmHg, Reddy 1978). Causes: (a) the symmetric cosine breath puts right-heart filling in expiration and caval inflow rises too little in inspiration; (b) venous return caps RA pressure at about MSFP minus CO x RVR, and patients with subacute tamponade have a raised MSFP from days of salt and water retention. A 15-h effusion build-up on the full patient (kidneys on) gave the same pressures, because retention only replaced the fluid drawn into the effusion. The pericardial sac is fixed (no chronic stretch). Effusion growth stops at aortic pressure (7265d34). | Tamponade, RV infarct, PE, constriction | In progress: breath shape (5138dcd) awaiting cited values; slow, kidney-compensated effusion protocol; breathing-effort setting; sac remodelling |
+| L5 | Baroreflex HR response to hypovolaemia is weak (45% blood loss: HR 111, SBP 50); baroreflex cardiac gain 3.2 ms/mmHg against 9-33 in young men; no cardiopulmonary (low-pressure) reflex | Bleeding, diuresis, orthostasis | Open; calibrate against LBNP/tilt/hemorrhage targets together with L8 |
+| L6 | AF conduction: the unified AV node (f347d9f) gives untreated AF 121-127/min. Autonomic scaling of nodal times (`avn_kv`, `avn_ks` = 1) is structural, not verified (its verifier was stopped by the safeguard). Rate-matched AF loses only 10.6% of stroke volume, at the edge of the -30 to -10% band | AF with RVR cases, rate-control drugs | Partly closed |
 | L7 | No gravity (tilt/standing) and no LBNP inputs | Orthostatic tests, mobilisation | Open |
-| L8 | Baroreflex constants come from a dog-derived model (Ursino 1998) and are rescaled, not refitted to human data | All reflex responses | Open; refit to human targets |
+| L8 | Baroreflex constants come from a dog-derived model (Ursino 1998) and are rescaled, not refitted to human data (fit r1 tried and was reverted: it cost two cardiovascular targets) | All reflex responses | Open; refit to human targets |
 | L9 | Circulation does not scale with sex or body size (heart and vessel volumes, blood volume) | Female and small or large patients; female CMR and blood-volume targets are left unbound | Open |
 | L10 | Left ventricle too stiff in diastole and filling pattern restrictive (E/A 4.8); venous return not flow-limited | Haemorrhage, pacing, fluid responsiveness | In progress (circulation recalibration) |
 | L11 | Kidney sodium handling: the renin and aldosterone response to dietary sodium is about one-seventh of observed, saline natriuresis about half, and balance is not reached at very high intake (`renal.na.heer2000_plasma_volume`, parked) | Diuresis, fluid balance, RAAS drugs | Open |
 | L12 | Drug formulary not encoded. Drug-delivered K and Mg will need additive input channels; diluent volumes are not modelled | Every drug case | Open |
-| L13 | ECG morphology parameters are provisional (`pending:`, not committed); no bundle-branch block, infarct Q waves, ST elevation or digoxin morphology yet | Every ECG read by the agent | Open; awaiting verified `params_draft/ecg.yaml` |
+| L13 | ECG morphology parameters are provisional (`pending:`, not committed); no bundle-branch block, infarct Q waves, ST elevation or digoxin morphology yet | Every ECG read by the agent | In progress: verified `ecg.yaml` merged (7461a41); an agent is replacing the placeholders |
 | L14 | Lab biological variation is applied to reported values only; the simulated physiology does not see it. One turnaround distribution (ED troponin) serves every test | Lab-driven decisions, repeat testing | Open |
 | L15 | No SpO₂, respiratory-rate or monitor-alarm measurement model yet (needs the respiratory layer for true SaO₂) | Monitoring, alarm fatigue | Open |
+| L16 | Valsalva late phase II: blood pressure keeps falling during the strain (about -22 mmHg) instead of recovering (at least +4.5). Fit r1 could not fix it with reflex gains, so a mechanism is missing (candidates: reflex venoconstriction of the splanchnic bed, the time course of the strain itself) | Autonomic testing, any case that uses Valsalva | Open |
+| L17 | The default breath is a symmetric cosine at a 2.2 mmHg swing. RV stroke volume and tricuspid E fall in inspiration instead of rising, and the swing is half the verified healthy value (`quiet_pleural_swing_pool`, about 4.5 mmHg) | Pulsus paradoxus, respiratory variation of flows, RSA | In progress: breath shape built (5138dcd), off until cited values arrive |
+| L18 | Severe aortic stenosis at normal flow: AVA 0.8 cm² gives a mean gradient of 35 mmHg and Vmax 3.5 m/s (guideline classes need at least 40 mmHg and 4.0 m/s). Ejection is flat-topped (peak/mean flow 1.26) and the LV does not adapt to the pressure load | Aortic stenosis cases | Open |
 
 ---
 
@@ -753,3 +822,16 @@ blueberry/
   - Reflex fit round 1 started in a detached worktree.
   - Work-in-progress patches saved to `tools/wip/`.
   - Bible §1 rewritten for resumption.
+- **2026-12-11 (early morning):**
+  - `feat/world-core` (merged into `main` as 24b8cca):
+    - 59a5503, reverted in 357357e: joint baroreflex/HRV fit r1. Loss fell from 534 to 72, but cardiovascular dropped from 29/46 to 27/46 (sympathetic heart-period gain cut to 40% of Ursino).
+    - 694daa3: reflex fitter can fit a subset of parameters against a subset of goals.
+    - 7461a41: verified parameter sets merged: pericardium (57), ECG (52), AV node (58). The AV-node "B" verifier (autonomic and drug modulation, AF conduction) was stopped by the safeguard and dropped.
+    - 7265d34: caval, great-vein, tricuspid and pulmonary-valve flows recorded; effusion growth capped at aortic pressure.
+    - f347d9f: unified AV-node / His-Purkinje model fitted to human electrophysiology data (§6.3). Cardiovascular went from 29/46 to 27/46: SVR crept over its band, and the atrial-kick target now saw the realistic untreated AF rate (127/min) instead of a lost atrial kick.
+    - 1f6551c: HRV-only fit r2 (loss 0.47); rate-matched AF protocol for the atrial-kick target (the target describes loss of atrial contraction, so the comparison now holds the rate equal; a protocol correction, not a loosening); `cv.respiration` experiment. Cardiovascular 29/46 (60.2%), autonomic 3/45 to 9/45 (5.4% to 16.2%).
+    - 5138dcd: physiological breath shape mechanism, off by default.
+    - 64c6d1b: septum test made robust to heart-rate variability.
+    - 244bdbe: slow-layer references from a 5-minute circulation average; fixes a +1.1% plasma-volume drift in 6 h that the variability caused.
+  - Breathing analysis: the symmetric cosine breath puts right-heart filling in the wrong phase (§1, L17). Agents researching breathing targets and breath-shape parameters.
+  - Known-limits register: L4, L5, L6, L8 and L13 updated; L16 (Valsalva late phase II), L17 (breath shape) and L18 (aortic stenosis gradient) added.
