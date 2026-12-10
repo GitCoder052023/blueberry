@@ -1,0 +1,1691 @@
+# Verified parameters merged from params_draft/labs.yaml on 2026-12-11.
+# Do not edit numbers here to make the simulator pass (see CLAUDE.md rule 5).
+groups:
+  analytical_imprecision:
+    params:
+    - name: bv_imprecision_spec_tiers
+      value:
+        optimum: 0.25
+        desirable: 0.5
+        minimum: 0.75
+      units: maximum CVA as a fraction of CVI
+      population: biological-variation-based imprecision specifications (any measurand with a CVI estimate)
+      maps_to: cva_frac_of_cvi
+      source:
+        citation: Ruffing U, Mickeler S, Kraft M, Findeisen P. Analytical performance evaluation of a new integrated
+          clinical chemistry and immunoassay analyzer. Pract Lab Med 2024, e00427 (full text read via Europe PMC
+          XML; Methods and Table 4)
+        url: https://pmc.ncbi.nlm.nih.gov/articles/PMC11415768/
+        pmid: '39310744'
+        evidence: Precision is graded optimum, desirable or minimum when the CV stays under 0.25, 0.50 or 0.75 times
+          the EFLM within-subject CV; the scheme is credited to Fraser and colleagues (1997).
+      confidence: high
+      notes: The same three tiers appear in Fraser CG, Optimal analytical performance for POCT, eJIFCC 2001 (PMC6238380,
+        full text, Figure 4) and in Sandberg et al. CCLM 2024 (full text). The labs.py default 0.5 is the desirable
+        tier.
+      verification:
+        verdict: ok
+        finding: Ruffing 2024 Methods define minimum, desirable and optimum imprecision as CV below 0.75, 0.50 and
+          0.25 times the EFLM CVI and cite Fraser, Hyltoft Petersen, Libeer and Ricos 1997 (Ann Clin Biochem). Fraser
+          2001 eJIFCC (PMC6238380, full text) describes the same three classes. Matches.
+        checked_url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC11415768/fullTextXML
+        date: '2026-12-11'
+        by: independent verifier agent
+    - name: desirable_spec_added_noise
+      value: 0.12
+      units: fractional increase of total result SD over CVI alone when CVA = 0.5 x CVI
+      population: any measurand
+      source:
+        citation: Sandberg S, Coskun A, Carobene A, et al. Analytical performance specifications based on biological
+          variation data - considerations, strengths and limitations. Clin Chem Lab Med 2024;62:1483-9 (full text
+          read, Dundee repository PDF)
+        url: https://discovery.dundee.ac.uk/ws/files/131743241/10.1515_cclm-2024-0108.pdf
+        pmid: '38501489'
+        evidence: Imprecision set at half the within-subject CV is justified because the analytical noise then adds
+          only about 12% to the biological variation seen in serial results.
+      confidence: high
+      notes: Fraser 2001 eJIFCC (PMC6238380, full text) gives the same rule as about 10%, exactly 11.8%. Own check
+        sqrt(1 + 0.5^2) = 1.118.
+      verification:
+        verdict: ok
+        finding: Sandberg et al. CCLM 2024;62(8):1483-9 (version of record, CC BY) sets the imprecision APS at 0.5
+          x CVI because the analytical noise is then small, 12%, relative to CVI. Fraser 2001 eJIFCC says about
+          10%, really 11.8%. sqrt(1 + 0.25) = 1.118 is correct.
+        checked_url: https://discovery.dundee.ac.uk/ws/files/131743241/10.1515_cclm-2024-0108.pdf
+        date: '2026-12-11'
+        by: independent verifier agent
+    - name: eflm_glucose_cvi_and_imprecision_limits
+      value:
+        cvi: 5.0
+        minimum_cva: 3.8
+        desirable_cva: 2.5
+        optimum_cva: 1.3
+      units: '%'
+      population: EFLM Biological Variation Database estimate for glucose, as tabulated by Ruffing 2024
+      maps_to: cvi_glu
+      source:
+        citation: Ruffing U, et al. Pract Lab Med 2024, e00427 (full text read via Europe PMC XML; Table 4)
+        url: https://pmc.ncbi.nlm.nih.gov/articles/PMC11415768/
+        pmid: '39310744'
+        evidence: The table gives glucose a within-subject CV of 5.0% from the EFLM database, with derived imprecision
+          limits of 3.8, 2.5 and 1.3%.
+      confidence: medium
+      notes: Secondary citation of the EFLM BVD (biologicalvariation.eu itself was not opened). Same table, real
+        analysers (within-lab CV from QC material, 5 replicates on each of 5 days per CLSI EP15-A3; an analyte was
+        placed in a tier only if all three QC levels met it) - glucose met the desirable tier on Atellica CI but
+        only the minimum tier on cobas 6000; calcium (CVI 1.8%) and albumin (CVI 2.5%) failed even the minimum tier
+        on both. Supports the labs.py value 5.0.
+      verification:
+        verdict: fix
+        finding: Table 4 gives glucose CVI 5.0% (EFLM BVD) with limits 3.8/2.5/1.3%, and the tier results and Ca/Alb
+          failures are as stated. But the precision study was CLSI EP15-A3, 5 replicates on each of 5 days with
+          QC material, not 20 days, and an analyte was placed in a tier only if all three QC levels met it.
+        checked_url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC11415768/fullTextXML
+        date: '2026-12-11'
+        by: independent verifier agent
+    - name: ricos2014_cvi_and_desirable_imprecision
+      value:
+        sodium:
+          cvi: 0.6
+          desirable_cva: 0.3
+        potassium:
+          cvi: 4.6
+          desirable_cva: 2.3
+        creatinine:
+          cvi: 5.95
+          desirable_cva: 2.98
+        glucose:
+          cvi: 5.6
+          desirable_cva: 2.8
+        haemoglobin:
+          cvi: 2.85
+          desirable_cva: 1.43
+      units: '%'
+      population: healthy-subject biological variation database (Ricos et al., 2014 update); serum, haemoglobin
+        in whole blood
+      source:
+        citation: Westgard QC web table, Desirable Biological Variation Database specifications (Ricos C and colleagues,
+          2014 update), page read
+        url: https://www.westgard.com/biodatabase1.htm
+        pmid: ''
+        evidence: The table lists within-subject CV and a desirable imprecision equal to half of it for serum sodium,
+          potassium, creatinine, glucose and blood haemoglobin.
+      confidence: medium
+      notes: The page itself says the EFLM database took over in May 2019; keep only as a cross-check for the pending
+        EFLM values in labs.py (for glucose EFLM gives 5.0 vs 5.6 here).
+      verification:
+        verdict: ok
+        finding: The page (now redirected under westgard.com/clia-and-quality-regulation-requirements/quality-requirements/)
+          lists S-sodium 0.6/0.3, S-potassium 4.6/2.3, S-creatinine 5.95/2.98, S-glucose 5.6/2.8 and B-haemoglobin
+          2.85/1.43 (CVI / desirable I%). It also says EFLM took the database over in May 2019. Matches.
+        checked_url: https://www.westgard.com/biodatabase1.htm
+        date: '2026-12-11'
+        by: independent verifier agent
+    - name: lab_cva_chemistry_cobas_c702
+      value:
+        sodium:
+        - 1.65
+        - 1.55
+        potassium:
+        - 1.73
+        - 1.86
+        creatinine:
+        - 3.87
+        - 2.86
+        glucose:
+        - 2.41
+        - 2.37
+      units: '% CV, routine internal QC over one quarter (level 1, level 2)'
+      population: one public health laboratory (Bursa, Turkey), Roche cobas c 702, IQC run twice daily Oct-Dec 2019
+      maps_to: realistic CVA for na, k, creatinine, glucose (labs.py currently uses cva_frac_of_cvi x CVI)
+      source:
+        citation: Keles M. Evaluation of the clinical chemistry tests analytical performance with Sigma Metric by
+          using different quality specifications - comparison of analyser actual performance with manufacturer data.
+          Biochem Med (Zagreb) 2022;32(1):010703 (full text read via Europe PMC XML; Tables 1 and 2)
+        url: https://pmc.ncbi.nlm.nih.gov/articles/PMC8672391/
+        pmid: '34955671'
+        evidence: Three months of routine control data gave CVs near 1.6% for sodium, 1.7-1.9% for potassium, 2.9-3.9%
+          for creatinine and 2.4% for glucose, all above the package-insert precision.
+      confidence: medium
+      notes: Package-insert (21-day) CVs for the same reagents were lower - Na 0.8/0.5, K 0.9/0.5, creatinine 2.2/1.7,
+        glucose 1.3/1.1 (Table 2); control means behind those were about Na 135/150 mmol/L, K 3.0/5.8, creatinine
+        96/354 umol/L, glucose 5.4/13.4 mmol/L (own reading of the peer-mean column). Concentrations of the lab
+        IQC levels and the creatinine method are not stated. Long-term routine CVs ran roughly 1.7-3.7x the insert
+        claims (own arithmetic).
+      verification:
+        verdict: ok
+        finding: Table 1 gives quarterly IQC CVs (Oct-Dec 2019, PreciControl Multi 1/2 run twice daily) of Na 1.65/1.55,
+          K 1.73/1.86, creatinine 3.87/2.86 and glucose 2.41/2.37%; Table 2 gives the insert CVs and peer means
+          quoted in notes. The affiliation is Bursa Public Health Laboratory. The ratio range 1.68-3.72 is computed
+          correctly, and the creatinine method is indeed not named.
+        checked_url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC8672391/fullTextXML
+        date: '2026-12-11'
+        by: independent verifier agent
+    - name: lab_cva_chemistry_dimension_vista
+      value:
+        sodium_indirect_ise:
+          control_110_mmol_l:
+          - 0.58
+          - 0.85
+          control_153_mmol_l:
+          - 0.92
+          - 0.96
+          plasma_pools_below_120_and_above_145:
+          - 1.13
+          - 1.23
+        creatinine_jaffe_non_idms:
+          control_65_umol_l:
+          - 3.04
+          - 6.25
+          control_598_umol_l:
+          - 0.45
+          - 3.21
+          plasma_pool_below_97_umol_l:
+          - 4.23
+          - 6.29
+        glucose_hexokinase:
+          control_3.3_mmol_l:
+          - 1.99
+          - 2.28
+          control_19.8_mmol_l:
+          - 1.44
+          - 1.6
+        potassium_indirect_ise:
+          control_7.1_mmol_l:
+          - 0.94
+          - 1.74
+      range_kind: each pair is the lower and higher of the two analysers (not a CI); for the plasma pools, the lowest
+        and highest of 2 pools x 2 analysers
+      units: '% CV, within-laboratory'
+      population: two Siemens Dimension Vista 1500 analysers, one Spanish university hospital laboratory (La Paz,
+        Madrid), validation before clinical use under an existing flexible-scope ISO 15189 accreditation; within-lab
+        CV from a 20-day CLSI EP5-A2 protocol (2 runs x 2 replicates per day)
+      source:
+        citation: Fernandez-Calle P, Pelaz S, Oliver P, et al. The importance of having a flexible scope ISO 15189
+          accreditation and quality specifications based on biological variation - the case of validation of the
+          biochemistry analyzer Dimension Vista. Biochem Med (Zagreb) 2013;23(1):83-95 (full text read via Europe
+          PMC XML; Tables 5 and 6)
+        url: https://pmc.ncbi.nlm.nih.gov/articles/PMC3900090/
+        pmid: '23457769'
+        evidence: Within-lab sodium CVs of 0.6-1.2% missed even the minimum biological goal of 0.5%; Jaffe creatinine
+          CV was 3-6% at low concentrations; glucose stayed near 1.4-2.3%.
+      confidence: medium
+      notes: Some cells were garbled in extraction (potassium low control on analyser 2 printed as -2.83; one potassium
+        pool cell unreadable) and are left out; potassium low control on analyser 1 was 2.9%. Sodium, chloride and
+        magnesium were the only 3 of 30 assays that met none of the lab's imprecision, bias and total-error specifications
+        (seven others, including creatinine, glucose and potassium, missed imprecision or bias but met total error);
+        all three still met the manufacturer claims (sodium claim 4.5% at 120 mmol/L, 2.99% at 164 mmol/L).
+      verification:
+        verdict: fix
+        finding: I re-split the merged cells of Tables 5-6 and every value matches (Na 0.58/0.85 at 110, 0.92/0.96
+          at 153, pools 1.13-1.23; Jaffe non-IDMS creatinine and hexokinase glucose as stated; K 7.1 control 0.94/1.74).
+          Two wording errors. The lab already held ISO 15189 accreditation and this was validation of a new analyser
+          under a flexible scope, not pre-accreditation. The pool pairs span two pools and two analysers. The notes
+          should also say that Na/Cl/Mg were the only assays that missed every requirement; seven others missed
+          imprecision or bias but met total error.
+        checked_url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC3900090/fullTextXML
+        date: '2026-12-11'
+        by: independent verifier agent
+    - name: creatinine_cva_jaffe_vs_enzymatic
+      value:
+        jaffe:
+          0.64_mg_dl: 2.65
+          1.66_mg_dl: 2.53
+          6.46_mg_dl: 1.74
+        enzymatic:
+          0.60_mg_dl: 2.55
+          1.60_mg_dl: 1.65
+          6.27_mg_dl: 1.02
+      units: '% CV, inter-assay (one result per day on 20 consecutive days, single calibration)'
+      population: serum pools on one Abbott Architect c16000, single laboratory
+      source:
+        citation: Kume T, Saglam B, Ergon C, Sisman AR. Evaluation and comparison of Abbott Jaffe and enzymatic
+          creatinine methods - could the old method meet the new requirements? J Clin Lab Anal 2018, e22168 (full
+          text read on PMC; Table 2B)
+        url: https://pmc.ncbi.nlm.nih.gov/articles/PMC6816857/
+        pmid: '28205269'
+        evidence: Between-day CV was about 2.5-2.7% for both methods near 0.6 mg/dL and fell with concentration,
+          faster for the enzymatic method (1.0% at about 6.3 mg/dL).
+      confidence: medium
+      notes: The authors judged both under a desirable limit of 2.98% (half a CVI of 5.95%). Jaffe read higher than
+        enzymatic at low concentrations (a bias, not imprecision). Inter-assay CVs are from 20 consecutive days
+        on a single calibration (n = 20 per pool); concentration keys are the Table 2B pool means. Both methods
+        are stated to be IDMS-traceable.
+      verification:
+        verdict: fix
+        finding: 'The CVs match Table 2B, but the concentration keys were taken from Table 2A (intra-assay pool
+          means). The 2B means are 0.64/1.66/6.46 mg/dL for Jaffe and 0.60/1.60/6.27 for enzymatic. Methods: inter-assay
+          CVs come from 20 consecutive days on one calibration, so they are between-day, not between-run. The 2.98%
+          desirable limit (half of 5.95%) is as stated.'
+        checked_url: https://pmc.ncbi.nlm.nih.gov/articles/PMC6816857/
+        date: '2026-12-11'
+        by: independent verifier agent
+    - name: haemoglobin_cva_haematology_analyser
+      value:
+        between_run_20_days:
+          54_g_l: 1.7
+          111_g_l: 1.3
+          166_g_l: 0.4
+        within_run_patient_samples:
+          84_g_l: 0.8
+          124_g_l: 0.6
+          175_g_l: 0.9
+      units: '% CV'
+      population: one Siemens Advia 2120i, one hospital laboratory (Zagreb, Croatia); between-run from commercial
+        controls on 20 consecutive days
+      source:
+        citation: Cicak H, Radisic Biljak V, Simundic AM. Verification of a 6-part differential haematology analyser
+          Siemens Advia 2120i. Biochem Med (Zagreb) 2022;32(2):020710 (full text read via Europe PMC XML; Table
+          1)
+        url: https://pmc.ncbi.nlm.nih.gov/articles/PMC9195601/
+        pmid: '35799991'
+        evidence: Over 20 days the haemoglobin control CV was 1.7%, 1.3% and 0.4% at low, normal and high levels;
+          ten replicates of patient blood within a single run gave 0.6-0.9%.
+      confidence: medium
+      notes: The same table lists EuBIVAS-based Hb imprecision limits of 1.4% (desirable) and 2.0% (minimum), so
+        the normal level meets the desirable goal. Haemoglobin values are in g/L (labs.py reports g/dL).
+      verification:
+        verdict: fix
+        finding: Table 1 matches. Between-run control CVs over 20 consecutive days are 1.7 (54), 1.3 (111) and 0.4%
+          (166 g/L), and patient-sample CVs are 0.8 (84), 0.6 (124) and 0.9% (175 g/L), with EuBIVAS limits of 2.0
+          (minimum) and 1.4% (desirable). The patient figures are within-run, 10 replicates in one series, not repeat
+          runs, so the evidence wording is corrected.
+        checked_url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC9195601/fullTextXML
+        date: '2026-12-11'
+        by: independent verifier agent
+    - name: sodium_meets_desirable_bv_spec
+      value: false
+      units: boolean
+      population: routine automated chemistry analysers with ion-selective electrodes
+      source:
+        citation: Fernandez-Calle P, et al. Biochem Med (Zagreb) 2013;23(1):83-95 (full text read via Europe PMC
+          XML; Table 6 and Discussion)
+        url: https://pmc.ncbi.nlm.nih.gov/articles/PMC3900090/
+        pmid: '23457769'
+        evidence: On two Dimension Vista analysers every sodium CV, like most chloride CVs, exceeded even the minimum
+          BV-based imprecision goal (magnesium failed imprecision on one analyser and bias on the other); the authors
+          describe the difficulty of meeting BV criteria for sodium and chloride with current technology as well
+          known.
+      confidence: high
+      notes: 'Concordant sources: Keles 2022 (full text) - sodium, chloride and calcium could not reach desirable
+        BV goals even with package-insert precision; Aarsand AK et al., EuBIVAS electrolytes, Clin Chem 2018 (PMID
+        29941472, abstract read) - ADVIA 2400 CVA for sodium and magnesium exceeded the EuBIVAS imprecision limit;
+        Oosterhuis WP et al., Clin Chim Acta 2023;540:117221 (PMID 36640931, abstract read) - sodium fails BV-based
+        specifications by far, so other criteria are argued for. Implication: a Na CVA of 0.5 x CVI (about 0.3%)
+        is unrealistically small; observed routine values are about 0.6-1.7%.'
+      verification:
+        verdict: fix
+        finding: Every sodium CV (0.58-1.23%) exceeds the lab's 0.5% minimum BV goal. The authors call meeting BV
+          criteria for Na and Cl widely known to be hard, but magnesium missed imprecision on only one analyser
+          and bias on the other. Keles 2022 and the EuBIVAS (29941472) and Oosterhuis 2023 (36640931) abstracts
+          I read via E-utilities support the notes. The evidence sentence wrongly groups Mg with the imprecision
+          failure.
+        checked_url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC3900090/fullTextXML
+        date: '2026-12-11'
+        by: independent verifier agent
+    - name: hs_ctni_abbott_architect_us
+      value:
+        lob: 0.9
+        lod: 1.7
+        loq_claimed: 3.5
+        loq_at_20pct_cv_estimate: 2.3
+        within_lab_cv_pct_controls_near_20_ng_l:
+        - 3.7
+        - 4.3
+        within_lab_cv_pct_controls_near_190_ng_l:
+        - 2.1
+        - 3.1
+        within_lab_cv_pct_patient_samples_5_to_180_ng_l:
+        - 2.4
+        - 4.9
+        p99_overall: 28
+        p99_female: 17
+        p99_male: 35
+      range_kind: min-max across lots/instruments (controls) or across samples (patient plasma)
+      units: ng/L (CVs in %)
+      population: ARCHITECT i2000SR, K2-EDTA plasma; 99th percentiles from 1531 apparently healthy US adults (765
+        F, 766 M, 21-75 y)
+      maps_to: lod_tni, cva_tni
+      source:
+        citation: FDA 510(k) decision summary K191595, ARCHITECT STAT High Sensitive Troponin-I (Abbott), full text
+          read (Precision, Detection limit and Expected values sections)
+        url: https://www.accessdata.fda.gov/cdrh_docs/reviews/K191595.pdf
+        pmid: ''
+        evidence: The sponsor claims LoB 0.9, LoD 1.7 and LoQ 3.5 ng/L; 20-day within-lab CV near 20 ng/L was about
+          4%; 99th percentiles were 17 (women), 35 (men), 28 overall.
+      confidence: high
+      notes: The 20-day study used controls (2 instruments, 3 lots, duplicate twice daily). In the patient-sample
+        study each plasma sample was run within its 8-hour stability window (duplicates in two runs on each of 3
+        instruments, 12 replicates; the study as a whole spanned at least 3 days), so its within-laboratory CV is
+        essentially same-day; it gave 4.8% at 5.3 ng/L. 90% CIs of the 99th percentiles - F 14-20, M 27-44, overall
+        22-33 ng/L.
+      verification:
+        verdict: fix
+        finding: The claims (LoB 0.9, LoD 1.7, LoQ 3.5; 20%-CV estimate 2.3 ng/L) and the 99th percentiles 17/35/28
+          ng/L with 90% CIs (n = 765/766/1531) match. Low-control within-lab CVs are 3.7-4.3% and patient-sample
+          CVs 2.4-4.9%. The medium-control CVs run 2.1-3.1% (instrument 2, lot 3 is 3.1%), not 2.1-2.9%. In the
+          patient-sample study each sample was tested within 8 h (12 replicates on one day), so it is not a 3-day
+          per-sample design.
+        checked_url: https://www.accessdata.fda.gov/cdrh_docs/reviews/K191595.pdf
+        date: '2026-12-11'
+        by: independent verifier agent
+    - name: hs_ctni_abbott_manufacturer_claims_ifcc
+      value:
+        alinity_ous:
+          lob: 0.7
+          lod: 1.3
+          cv_pct_at_p99: 4.0
+          conc_at_20pct_cv: 2.1
+          conc_at_10pct_cv: 3.7
+          p99_overall: 26.2
+          p99_female: 15.6
+          p99_male: 34.2
+        alinity_us:
+          lob: 0.0
+          lod: 0.9
+          cv_pct_at_p99: 4.1
+          conc_at_20pct_cv: 2.7
+          conc_at_10pct_cv: 3.71
+          p99_overall: 26.2
+          p99_female: 15.6
+          p99_male: 34.2
+        architect_ous:
+          lob:
+          - 0.7
+          - 1.3
+          lod:
+          - 1.1
+          - 1.9
+          cv_pct_at_p99: 4.0
+          conc_at_20pct_cv: 1.3
+          conc_at_10pct_cv: 4.7
+          p99_overall: 26.2
+          p99_female: 15.6
+          p99_male: 34.2
+        architect_us:
+          lob: 0.9
+          lod: 1.7
+          cv_pct_at_p99: 4.8
+          conc_at_20pct_cv: 2.3
+          p99_overall: 28
+          p99_female: 17
+          p99_male: 35
+      units: ng/L (CVs in %)
+      population: manufacturer package-insert claims; reference population n = 1531 healthy adults (about 765 per
+        sex)
+      maps_to: lod_tni, cva_tni
+      source:
+        citation: IFCC Committee on Clinical Applications of Cardiac Bio-Markers (C-CB). High-sensitivity cardiac
+          troponin I and T assay analytical characteristics designated by manufacturer, v092025 (full table read)
+        url: https://ifccfiles.com/2025/09/High-Sensitivity-Cardiac-Troponin-I-and-T-Assay-Analytical-Characteristics-Designated-By-Manufacturer-v092025.pdf
+        pmid: ''
+        evidence: The IFCC compilation lists, for each Abbott hs-cTnI version, LoB, LoD, CV at the 99th percentile
+          (about 4-5%) and sex-specific 99th percentiles near 16 and 34 ng/L.
+      confidence: high
+      notes: Sex-specific CV at the 99th percentile - Alinity OUS F 5.3%, M 3.5%; Alinity US F 3.9%, M 4.5%; ARCHITECT
+        US F 5.0%, M 4.6%. ARCHITECT US has no 10%-CV concentration listed. More than 50% of healthy references
+        measurable above LoD. labs.py lod_tni 1.9 equals the upper ARCHITECT OUS LoD and cva_tni 4.0 equals the
+        OUS CV at the 99th percentile.
+      verification:
+        verdict: ok
+        finding: 'All four Abbott rows match the v092025 table: LoB, LoD, CV at the 99th percentile (overall and
+          by sex), 20% and 10% CV concentrations, the 99th percentiles 26.2/15.6/34.2 (28/17/35 for ARCHITECT US),
+          n = 1531 and more than 50% measurable. ARCHITECT US has no 10%-CV entry. labs.py does hold lod_tni 1.9
+          and cva_tni 4.0.'
+        checked_url: https://ifccfiles.com/2025/09/High-Sensitivity-Cardiac-Troponin-I-and-T-Assay-Analytical-Characteristics-Designated-By-Manufacturer-v092025.pdf
+        date: '2026-12-11'
+        by: independent verifier agent
+    - name: hs_ctnt_roche_elecsys
+      value:
+        gen5_cobas_e801_us:
+          lob: 2.5
+          lod: 3.0
+          loq_20pct_cv: 6.0
+          within_lab_cv_pct:
+            9.0_ng_l: 6.0
+            15.2_ng_l: 4.3
+            21.9_ng_l: 3.7
+            164_ng_l: 3.4
+          multisite_reproducibility_cv_pct:
+            8.7_ng_l: 8.9
+            21.6_ng_l: 3.8
+          p99_overall: 19
+          p99_female: 14
+          p99_male: 22
+        hs_ctnt_cobas_e601_ous:
+          lob: 2.53
+          lod: 3.16
+          cv_pct_at_p99: 4.7
+          conc_at_20pct_cv: 1.72
+          conc_at_10pct_cv: 3.94
+          p99_overall: 14
+          p99_female: 9
+          p99_male: 17
+      units: ng/L (CVs in %)
+      population: 'US: Li-heparin plasma, cobas e 801, 21 days x 2 runs x 2 replicates, 3 lots (one representative
+        lot shown); 99th percentiles from the earlier k162895 reference study, which the IFCC table gives as 1301
+        healthy adults (21-89 y). OUS (IFCC row for the 18-minute assay on cobas e601/e602): 533 healthy adults
+        (20-71 y)'
+      source:
+        citation: FDA 510(k) decision summary K201441, Elecsys Troponin T Gen 5 (biotin-tolerant modification of
+          the Gen 5 STAT assay cleared in k162895), performance data on cobas e 801 (Roche), full text read; OUS
+          row from the IFCC C-CB table v092025 (full table read)
+        url: https://www.accessdata.fda.gov/cdrh_docs/reviews/K201441.pdf
+        pmid: ''
+        evidence: The FDA summary supports LoB 2.5, LoD 3.0 and LoQ 6.0 ng/L (20% CV rule); within-lab CV is 6.0%
+          at 9 ng/L, falling to 3.4% at 164 ng/L.
+      confidence: high
+      notes: Cross-site reproducibility (3 sites, 5 days) 8.9% at 8.7 ng/L. IFCC lists a CV at the 99th percentile
+        of 3.6% for Gen 5 STAT (US) on cobas e601/e602 and 4.2% for the cobas e801 US row (Elecsys hs-cTnT 9 min);
+        every Roche row prints 90.2% of healthy references measurable above LoD (F 83.3%, M 96.9%). The OUS values
+        are the 18-minute assay on cobas e601/e602 (the 9-minute version lists LoB 2.36, LoD 2.85, CV 5.5%). The
+        OUS row prints a 20%-CV concentration (1.72) below its LoB (2.53); reproduced as printed. The FDA studies
+        found a highest LoB of 1.87 and LoD of 2.99 ng/L; the claims round these up to 2.5 and 3.0.
+      verification:
+        verdict: fix
+        finding: K201441 supports LoB 2.5, LoD 3.0, LoQ 6.0, the within-lab CVs 6.0/4.3/3.7/3.4% (one representative
+          lot), reproducibility 8.9% at 8.7 and 3.8% at 21.6 ng/L, and 99th percentiles 19/14/22. Three problems.
+          The device is the biotin-tolerant 'Elecsys Troponin T Gen 5' (a modification of k162895). The n = 1301
+          (21-89 y) is from the IFCC table, since K201441 defers the reference study to k162895. The IFCC 3.6% CV
+          is the e601/e602 Gen 5 STAT row; the e801 US row lists 4.2%. The OUS row is the 18-minute e601/e602 assay
+          and matches.
+        checked_url: https://www.accessdata.fda.gov/cdrh_docs/reviews/K201441.pdf
+        date: '2026-12-11'
+        by: independent verifier agent
+    - name: hs_ctni_siemens_atellica
+      value:
+        lob: 0.5
+        lod: 1.6
+        cv_pct_at_p99_plasma: <5.0
+        cv_pct_at_p99_serum: 3.9
+        conc_at_20pct_cv: 2.5
+        conc_at_10pct_cv: 6.0
+        p99_plasma_overall: 45.2
+        p99_plasma_female: 34.1
+        p99_plasma_male: 53.5
+        p99_serum_overall: 45.4
+        p99_serum_female: 38.6
+        p99_serum_male: 53.5
+      units: ng/L (CVs in %)
+      population: Atellica IM TnIH (OUS claims); reference population about 2000 healthy adults per specimen type
+        (22-91 y)
+      source:
+        citation: IFCC C-CB table v092025, Atellica IM hs-cTnI (TnIH OUS) row (full table read)
+        url: https://ifccfiles.com/2025/09/High-Sensitivity-Cardiac-Troponin-I-and-T-Assay-Analytical-Characteristics-Designated-By-Manufacturer-v092025.pdf
+        pmid: ''
+        evidence: For Atellica TnIH the table gives LoB 0.50 and LoD 1.6 ng/L, 10% CV reached at 6.0 ng/L, and plasma
+          99th percentiles of 34.1 (women) and 53.5 ng/L (men).
+      confidence: high
+      notes: 71% of healthy references measurable above LoD (F 59%, M 84%). US and Atellica CI rows carry the same
+        LoB/LoD. Thresholds are assay-specific; do not mix Atellica 99th percentiles with Abbott LoD/CV.
+      verification:
+        verdict: ok
+        finding: 'The Atellica IM TnIH OUS row matches: LoB 0.50, LoD 1.6, CV at p99 below 5.0% (plasma) and 3.9%
+          (serum), 2.50/6.0 ng/L at 20%/10% CV, and plasma 45.2/34.1/53.5 and serum 45.4/38.6/53.5 ng/L. n is 2007
+          plasma and 2001 serum (22-91 y), and 71% (F 59, M 84%) are measurable. The US and Atellica CI rows share
+          LoB/LoD.'
+        checked_url: https://ifccfiles.com/2025/09/High-Sensitivity-Cardiac-Troponin-I-and-T-Assay-Analytical-Characteristics-Designated-By-Manufacturer-v092025.pdf
+        date: '2026-12-11'
+        by: independent verifier agent
+    - name: hs_ctn_desirable_imprecision_from_bv
+      value:
+        hs_ctni:
+          healthy_short_term: 2.1
+          healthy_long_term: 7.6
+          nonhealthy_short_term: 2.5
+          nonhealthy_long_term: 7.1
+        hs_ctnt:
+          healthy_short_term: 2.7
+          healthy_long_term: 5.7
+          nonhealthy_short_term: 1.6
+          nonhealthy_long_term: 4.2
+      units: '% (desirable CVA = 0.5 x pooled CVI)'
+      population: meta-analysis of hs-cTn biological variation studies (healthy and non-healthy adults)
+      source:
+        citation: Diaz-Garzon J, Fernandez-Calle P, Sandberg S, et al. Biological variation of cardiac troponins
+          in health and disease - a systematic review and meta-analysis. Clin Chem 2021;67(1):256-264 (full text
+          read, open repository PDF; Table 3)
+        url: https://openaccess.acibadem.edu.tr/bitstreams/cc5acb60-0f8d-4f44-af86-676967dc7729/download
+        pmid: '33279972'
+        evidence: Desirable imprecision derived from the pooled CVIs is about 2% for within-day hs-cTnI monitoring
+          but about 7-8% for monitoring over weeks.
+      confidence: high
+      notes: At the 99th percentile, real assays (CV about 3.6-5%) meet the long-term hs-cTnI goal (7.1-7.6%) and
+        roughly the long-term hs-cTnT goal (4.2-5.7%) but not the short-term goals (1.6-2.7%); near the LoD (Roche
+        6-9% at about 9 ng/L) even the long-term hs-cTnT goal is missed (own comparison). The authors use a mean
+        CVA of 9.8% (cTnI) and 9.2% (cTnT) from the short-term studies for their RCVs. Desirable bias limits (cTnI)
+        9.2/9.4/39.0/16.3% in the same order. The Discussion quotes 2.2% for the healthy short-term hs-cTnI goal,
+        against 2.1% in Table 3 (4.3/2 = 2.15).
+      verification:
+        verdict: fix
+        finding: 'Table 3 gives desirable CV/bias limits of hs-cTnI 2.1/9.2, 7.6/9.4, 2.5/39.0, 7.1/16.3 and hs-cTnT
+          2.7/8.8, 5.7/7.3, 1.6/15.2, 4.2/17.2 (healthy short, healthy long, non-healthy short, non-healthy long).
+          All the CV values match, as do the 9.8%/9.2% mean CVA. One own-inference note is wrong: Roche CVs of 6-9%
+          near 9 ng/L miss even the long-term hs-cTnT goal of 4.2-5.7%. The Discussion also quotes 2.2% (not 2.1%)
+          for the healthy short-term hs-cTnI goal.'
+        checked_url: https://openaccess.acibadem.edu.tr/bitstreams/cc5acb60-0f8d-4f44-af86-676967dc7729/download
+        date: '2026-12-11'
+        by: independent verifier agent
+    pd: []
+    unsourced:
+    - EFLM BVD within-subject CVs for sodium, potassium, creatinine and haemoglobin read directly from biologicalvariation.eu
+      (labs.py placeholders jonker2021 / coskun2019 remain unverified here)
+    - A multi-laboratory survey of routine between-day CVs for Na, K, creatinine and glucose (only single-laboratory
+      data were opened)
+    - A second independent laboratory for enzymatic vs Jaffe creatinine CVs (a Spanish 87-lab EQA, PMC5395480, was
+      found but its full text could not be retrieved)
+  haemolysis:
+    params:
+    - name: p_haemolysis_ed_fenn
+      value: 0.072
+      units: fraction of ED samples
+      population: one emergency department (country not stated in the abstract), samples with documented phlebotomy
+        technique, Nov 2023 - Sep 2024 (n = 586); haemolysed = Abbott Alinity H-index >= 1.25 (about 1.25 g/L free
+        Hb)
+      maps_to: p_haemolysis_ed
+      source:
+        citation: Fenn J, Elgharably A, Mahapatra S, et al. Phlebotomy technique and its impact on haemolysis in
+          the emergency department. Ann Clin Biochem 2026 (abstract read)
+        url: https://doi.org/10.1177/00045632261497586
+        pmid: '42868200'
+        evidence: Of 586 audited ED samples, 42 (7.2%) crossed the haemolysis cut-off at which the laboratory suppresses
+          potassium.
+      confidence: medium
+      notes: The labs.py placeholder is 'fenn2024'; the record found is indexed as 2026. The threshold is high (1.25
+        g/L), so this rate is lower than rates defined at 0.5 g/L. Rates by technique are in collection_method_effect_fenn.
+      verification:
+        verdict: ok
+        finding: The abstract (Ann Clin Biochem 2026, doi 10.1177/00045632261497586) gives 42 of 586 ED samples
+          (7.2%) haemolysed. Samples had documented technique, Nov 2023-Sep 2024, haemolysed meaning Alinity H-index
+          >= 1.25 (about 1.25 g/L), the level at which potassium is suppressed. No country is given. Medium confidence
+          suits an abstract-only read.
+        checked_url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=42868200&retmode=xml
+        date: '2026-12-11'
+        by: independent verifier agent
+    - name: p_haemolysis_ed_and_all_orders_wu_peacock
+      value:
+        ed_orders: 0.075
+        all_potassium_orders: 0.031
+        non_ed_orders_derived: 0.017
+      units: fraction of potassium orders
+      population: laboratory setting not described in the abstract (presumably the authors' hospital), 6 months;
+        94,783 potassium orders, 22,770 from the ED; measured H-index (threshold not stated in abstract)
+      maps_to: p_haemolysis_ed, p_haemolysis_ward
+      source:
+        citation: Wu AHB, Peacock WF. Potential medical impact of unrecognized in vitro hypokalemia due to hemolysis
+          - a case series. Clin Chem Lab Med 2024 (abstract read via Europe PMC)
+        url: https://doi.org/10.1515/cclm-2024-0351
+        pmid: '38618746'
+        evidence: Using a measured haemolysis index, 3.1% of all potassium orders and 7.5% of ED orders were haemolysed.
+      confidence: medium
+      notes: non_ed_orders_derived is own arithmetic, (0.031 x 94783 - 0.075 x 22770) / 72013 = 0.017 (0.016-0.018
+        allowing for rounding of the published percentages); the abstract does not break the non-ED orders down
+        (they presumably mix inpatient, ICU and outpatient samples).
+      verification:
+        verdict: fix
+        finding: The abstract (CCLM 2024;62(10):1975-9) gives 3.1% of 94,783 potassium orders and 7.5% of 22,770
+          ED orders haemolysed by measured HI over 6 months. The derived non-ED 0.017 (0.016-0.018) is computed
+          correctly. The abstract does not describe the setting (one hospital or several) or the mix of non-ED orders,
+          so those details should be marked as unknown, not stated.
+        checked_url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=38618746&retmode=xml
+        date: '2026-12-11'
+        by: independent verifier agent
+    - name: p_haemolysis_ed_phelan2018
+      value: 0.1
+      units: fraction of ED potassium results
+      population: single ED (about 65,000 visits/yr), calendar 2014, 54,531 potassium results; haemolysis by H-index
+      maps_to: p_haemolysis_ed
+      source:
+        citation: Phelan MP, Reineks EZ, Schold JD, et al. Preanalytic factors associated with hemolysis in emergency
+          department blood samples. Arch Pathol Lab Med 2018 (abstract read via Europe PMC)
+        url: https://doi.org/10.5858/arpa.2016-0400-oa
+        pmid: '29106292'
+        evidence: Overall ED haemolysis was 10.0%; straight-stick draws haemolysed in 5.4% versus 10.2% for draws
+          through an IV line.
+      confidence: medium
+      notes: Most samples (47,266 of 54,531) were drawn through IV lines; straight sticks were only 615. H-index
+        cut-off not given in the abstract.
+      verification:
+        verdict: ok
+        finding: The abstract (Arch Pathol Lab Med 2018;142(2):229-35) reports 10.0% (5439/54,531) haemolysed. Straight
+          stick was 5.4% (33/615) and IV line 10.2% (4821/47,266) in one 65,000-visit ED in 2014, measured by haemolysis
+          index with no cut-off given. Matches.
+        checked_url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=29106292&retmode=xml
+        date: '2026-12-11'
+        by: independent verifier agent
+    - name: p_haemolysis_ed_phelan2016
+      value:
+        any: 0.136
+        mild: 0.103
+        gross_rejected: 0.033
+      units: fraction of ED samples
+      population: one ED, samples sent by pneumatic tube, Roche cobas 8000 c702
+      maps_to: p_haemolysis_ed
+      source:
+        citation: Phelan MP, Reineks EZ, Hustey FM, et al. Does pneumatic tube system transport contribute to hemolysis
+          in ED blood samples? West J Emerg Med 2016 (full text read on PMC)
+        url: https://pmc.ncbi.nlm.nih.gov/articles/PMC5017839/
+        pmid: '27625719'
+        evidence: Tube-transported ED samples were haemolysed 13.6% of the time (10.3% mild with a caution comment,
+          3.3% gross and rejected), the same as hand-carried samples (13.1%).
+      confidence: medium
+      notes: The paper gives no H-index cut-offs for mild or gross. Monthly rate ranged 12.6-14.6%. Useful for a
+        two-level (comment vs reject) model.
+      verification:
+        verdict: ok
+        finding: 'Full text: 15,851 tube-transported ED specimens (Jan-Jul 2014, cobas 8000 c702) were 13.6% haemolysed
+          (10.3% mild with a caution comment, 3.3% gross and rejected), against 13.1% for 92 hand-carried samples.
+          Rates over the period ranged 12.6-14.6%, and no index cut-offs are given. Matches. Context worth noting:
+          drawing samples during IV placement was standard practice in this ED.'
+        checked_url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC5017839/fullTextXML
+        date: '2026-12-11'
+        by: independent verifier agent
+    - name: ed_haemolysis_rate_range_and_benchmark
+      value:
+        typical_ed_range:
+        - 0.068
+        - 0.198
+        benchmark_max: 0.02
+      range_kind: min-max of rates reported by individual ED studies
+      units: fraction of samples
+      population: emergency departments (systematic review)
+      source:
+        citation: Heyer NJ, Derzon JH, Winges L, et al. Effectiveness of practices to reduce blood sample hemolysis
+          in EDs - a laboratory medicine best practices systematic review and meta-analysis. Clin Biochem 2012 (full
+          text read on PMC; Introduction)
+        url: https://pmc.ncbi.nlm.nih.gov/articles/PMC4518461/
+        pmid: '22968086'
+        evidence: Many ED studies report haemolysis of 6.8-19.8%, a few above 30%, against an ASCP benchmark of
+          2% or less.
+      confidence: medium
+      notes: Haemolysis definitions differ across the included studies (spectrophotometric index or visual chart).
+      verification:
+        verdict: ok
+        finding: Europe PMC and NCBI XML were refused by the publisher, so I read the PMC HTML page. The Introduction
+          says two ED studies exceeded 30% while others (refs 13-17) ran 6.8-19.8%, against an ASCP benchmark of
+          2% or less. The Methods describe both spectrophotometric and visual haemolysis measurement. Matches.
+        checked_url: https://pmc.ncbi.nlm.nih.gov/articles/PMC4518461/
+        date: '2026-12-11'
+        by: independent verifier agent
+    - name: straight_needle_vs_iv_start_relative_risk
+      value: 0.16
+      range:
+      - 0.11
+      - 0.24
+      range_kind: 95% CI
+      units: relative risk of haemolysis (straight-needle venipuncture vs IV-catheter start)
+      population: ED blood samples, 11 studies
+      source:
+        citation: Heyer NJ, et al. Clin Biochem 2012 (full text read on PMC; Results)
+        url: https://pmc.ncbi.nlm.nih.gov/articles/PMC4518461/
+        pmid: '22968086'
+        evidence: Pooled across 11 studies, drawing by straight needle cut the haemolysis risk to about one sixth
+          of drawing through an IV start.
+      confidence: high
+      notes: Heterogeneity high (I2 79.3%). Example study pairs - 2% vs 14%; 0.66% vs 4.43%; 1.14% (phlebotomist)
+        vs 3.35% (nurse IV draws).
+      verification:
+        verdict: ok
+        finding: 'Results: in 11 studies straight-needle venipuncture cut haemolysis by about 84% (RR 0.16, 95%
+          CI 0.11-0.24; I2 79.3). The appendix pairs match: Agos 2% vs 14%, U Minnesota 0.66% vs 4.43%, Mary Washington
+          1.14% (phlebotomists) vs 3.35% (nurse IV starts). Matches.'
+        checked_url: https://pmc.ncbi.nlm.nih.gov/articles/PMC4518461/
+        date: '2026-12-11'
+        by: independent verifier agent
+    - name: collection_method_effect_fenn
+      value:
+        closed_needle_or_butterfly_to_vacutainer: 0.023
+        discard_tube_used: 0.024
+        syringe_and_needle: 0.063
+        vacutainer_from_iv_cannula_via_adapter: 0.148
+        syringe_from_iv_cannula: 0.167
+      units: fraction haemolysed (H-index >= 1.25)
+      population: same ED audit as p_haemolysis_ed_fenn (n = 266, 83, 16, 209, 12 per method)
+      source:
+        citation: Fenn J, et al. Ann Clin Biochem 2026 (abstract read)
+        url: https://doi.org/10.1177/00045632261497586
+        pmid: '42868200'
+        evidence: Closed needle-to-tube draws haemolysed in 2.3% (6/266) versus 14.8% (31/209) for tubes filled
+          from an IV cannula through an adapter.
+      confidence: medium
+      notes: Small n for the syringe groups. Ratio cannula/needle about 6.4 (own arithmetic), consistent with the
+        Heyer RR 0.16.
+      verification:
+        verdict: ok
+        finding: The abstract gives 6/266 (2.3%) closed needle/butterfly, 2/83 (2.4%) discard tube, 1/16 (6.3%)
+          syringe-needle, 31/209 (14.8%) cannula via adapter and 2/12 (16.7%) syringe from cannula. The groups sum
+          to 586. The ratio 0.148/0.023 = 6.4 is correct.
+        checked_url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=42868200&retmode=xml
+        date: '2026-12-11'
+        by: independent verifier agent
+    - name: p_haemolysis_inpatient_units_natali
+      value:
+        site_a_historical: 0.023
+        site_a_concurrent: 0.024
+        site_b_historical: 0.043
+        site_b_concurrent: 0.052
+      units: fraction of samples with free Hb >= 0.5 g/L
+      population: 'inpatient collections at two US hospitals (site A, DRMC, 130 beds: all inpatient collections
+        hospital-wide; site B, UHCMC, 1100 beds: the evaluation units only - telemetry floor, ICU and general medical
+        floor); no ED samples; concurrent figures also contain some untagged PIVO-device draws; n about 12,700-23,900
+        per cell'
+      maps_to: p_haemolysis_ward
+      source:
+        citation: Natali R, Wand C, Doyle K, Noguez JH. Evaluation of a new venous catheter blood draw device and
+          its impact on specimen hemolysis rates. Pract Lab Med 2018 (full text read on PMC; Table 1)
+        url: https://pmc.ncbi.nlm.nih.gov/articles/PMC5766746/
+        pmid: '29349114'
+        evidence: With haemolysis defined as at least 50 mg/dL free haemoglobin, ordinary inpatient collections
+          haemolysed in 2.3-2.4% at one site and 4.3-5.2% at the other.
+      confidence: high
+      notes: Index equivalents of 0.5 g/L - 4 on Dimension Vista, 1 on Beckman AU and Abbott Architect. Collections
+        include venipuncture and line draws (not separated). ICU and ward samples are pooled. Supports p_haemolysis_ward
+        about 0.03.
+      verification:
+        verdict: fix
+        finding: 'Table 1 matches: DRMC 2.3% (510/22,594) historical and 2.4% (567/23,877) concurrent; UHCMC 4.3%
+          (824/19,215) and 5.2% (658/12,709). Haemolysis is free Hb >= 50 mg/dL (index 4 Vista, 1 AU/Architect).
+          But the population is misdescribed. At site A (DRMC) the extract was all inpatient collections hospital-wide,
+          not just the ICU, cardiovascular and med-onc pilot units. The concurrent column also contains some untagged
+          PIVO draws.'
+        checked_url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC5766746/fullTextXML
+        date: '2026-12-11'
+        by: independent verifier agent
+    - name: h_index_exceedance_by_location_ditoro
+      value:
+        hi_above_20:
+          nicu: 0.76
+          ed: 0.41
+          inpatient: 0.16
+          outpatient: 0.09
+        hi_above_100_inpatient: 0.02
+        hi_above_100_outpatient: <0.01
+        hi_above_300_ed: 0.02
+        hi_above_300_nicu: 0.03
+      units: fraction of specimens (Roche H-index units, about mg/dL free Hb)
+      population: one institution, 80,795 specimens on Roche cobas analysers in one month
+      source:
+        citation: DiToro DF, Conrad MJ, Jarolim P. Hemolysis index and potassium reporting. Am J Clin Pathol 2022
+          (abstract read via Europe PMC)
+        url: https://doi.org/10.1093/ajcp/aqab217
+        pmid: '35038719'
+        evidence: Roche's revised potassium H-index recommendation would reject 76% of NICU, 41% of ED, 16% of inpatient
+          and 9% of outpatient specimens; the local limits (100 for inpatients and outpatients, 300 for ED and NICU)
+          reject about 2% (3% NICU, under 1% outpatients).
+      confidence: medium
+      notes: The abstract does not state the revised limit; 20 is taken from Yin and Herskovits 2022, who cite the
+        2020 Roche bulletin cutting the potassium H-index claim from 90/100 to 20. Rejection fractions are read
+        as exceedance fractions. These exceedances are the inputs to free_hb_distribution_fit_from_ditoro.
+      verification:
+        verdict: fix
+        finding: The abstract (Am J Clin Pathol 2022;157(6):809-13; 80,795 specimens on cobas in one month) gives
+          rejection under Roche's revised recommendation of 76% NICU, 41% ED, 16% inpatient and 9% outpatient. Under
+          the local rule (report to HI 100 for in/outpatients and 300 for NICU/ED) it gives 3% NICU, 2% ED and inpatients,
+          and under 1% outpatients. The abstract never states the revised limit; 20 comes from Yin 2022 (Roche 2020
+          bulletin). The key hi_above_100_inpatient_and_outpatient_rule = 0.02 is wrong for outpatients (under 1%).
+        checked_url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=35038719&retmode=xml
+        date: '2026-12-11'
+        by: independent verifier agent
+    - name: free_hb_distribution_fit_from_ditoro
+      value:
+        inpatient:
+          median_h_index_all_samples: 4.4
+          sigma_ln: 1.52
+          p_free_hb_ge_0_5_g_l: 0.055
+          median_free_hb_g_l_given_ge_0_5: 0.81
+          sd_ln_given_ge_0_5: 0.57
+          p_above_1_g_l_given_ge_0_5: 0.36
+        ed:
+          median_h_index_all_samples: 14.3
+          sigma_ln: 1.48
+          p_free_hb_ge_0_5_g_l: 0.2
+          p_free_hb_gt_1_25_g_l: 0.072
+          median_free_hb_g_l_given_ge_0_5: 0.96
+          sd_ln_given_ge_0_5: 0.69
+          p_above_1_g_l_given_ge_0_5: 0.48
+      units: H-index (about mg/dL) for medians of all samples; g/L for free Hb; fractions
+      population: derived from the DiToro 2022 exceedance fractions (Roche cobas, one centre)
+      maps_to: haem_free_hb_gl, p_haemolysis_ward, p_haemolysis_ed
+      source:
+        citation: 'own arithmetic on DiToro DF et al. Am J Clin Pathol 2022 (abstract read): lognormal fitted through
+          two exceedance points per location'
+        url: https://doi.org/10.1093/ajcp/aqab217
+        pmid: '35038719'
+        evidence: Inputs are the abstract's rejection fractions read as exceedances (inpatient 16% above the revised
+          Roche limit and 2% above 100; ED 41% above the revised limit and 2% above 300), with the revised limit
+          taken as H-index 20 from Yin and Herskovits 2022; all outputs are extractor calculations.
+      confidence: low
+      notes: 'Two-point lognormal fit (H-index 100 = 1 g/L). Cross-checks: the ED fit gives 7.2% above 1.25 g/L,
+        matching Fenn; the inpatient fit gives 36% of haemolysed samples above 1 g/L vs 29-32% observed by Natali.
+        If labs.py defines haemolysed as >= 0.5 g/L, a conditional lognormal with median about 0.8-1.0 g/L and log-SD
+        about 0.6-0.7 fits; the current haem_free_hb_gl 1.0 with sigma 0.6 is compatible.'
+      verification:
+        verdict: fix
+        finding: 'I re-ran both two-point lognormal fits. Inpatient: median 4.41, sigma 1.519, P(>=50) 0.055, conditional
+          median 0.81 g/L, conditional log-SD 0.57, P(>100 | >=50) 0.36. ED: 14.27, 1.483, 0.199, P(>125) 0.072,
+          0.96 g/L, 0.69, 0.48. All match. The evidence should say that the 20 threshold is inferred from Yin 2022,
+          not published by DiToro. Low confidence is fair.'
+        checked_url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=35038719&retmode=xml
+        date: '2026-12-11'
+        by: independent verifier agent
+    - name: share_of_haemolysed_above_1_g_l_natali
+      value:
+      - 0.29
+      - 0.32
+      range_kind: the two hospitals (non-device collections)
+      units: fraction of haemolysed (>= 0.5 g/L) samples with free Hb > 1.0 g/L
+      population: inpatient units, two hospitals
+      maps_to: haem_free_hb_gl
+      source:
+        citation: Natali R, et al. Pract Lab Med 2018 (full text read on PMC; Results)
+        url: https://pmc.ncbi.nlm.nih.gov/articles/PMC5766746/
+        pmid: '29349114'
+        evidence: About a third of haemolysed routine samples exceeded 100 mg/dL free haemoglobin (32% at one site,
+          29% at the other).
+      confidence: medium
+      notes: Implies the median free Hb among samples flagged at >= 0.5 g/L lies below 1.0 g/L (own inference).
+      verification:
+        verdict: ok
+        finding: 'Results: among haemolysed non-PIVO specimens, 32% at DRMC and 29% at UHCMC exceeded 100 mg/dL
+          free Hb. Matches. The inference that the conditional median is below 1 g/L follows.'
+        checked_url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC5766746/fullTextXML
+        date: '2026-12-11'
+        by: independent verifier agent
+    - name: whole_blood_haemolysis_blood_gas_analyser
+      value:
+        overall: 0.1
+        ed: 0.17
+        icu: 0.081
+        other_departments: 0.102
+        arterial: 0.086
+        venous: 0.106
+        capillary: 0.177
+      units: fraction of whole-blood potassium samples flagged (> 0.5 g/L plasma free Hb)
+      population: four academic medical centres, GEM Premier 7000, 6 months each, 37,944 samples
+      source:
+        citation: Farnsworth C, Yang J, Maynard R, Stieglitz HM. Multi-institution comparison of whole blood potassium
+          hemolysis rates. Clin Biochem 2025 (abstract read via Europe PMC)
+        url: https://doi.org/10.1016/j.clinbiochem.2025.110955
+        pmid: '40480412'
+        evidence: Whole-blood potassium on blood gas analysers was haemolysed in 10.0% overall, 17% from the ED,
+          8.1% from ICUs and 10.2% elsewhere.
+      confidence: medium
+      notes: Whole blood on a blood gas analyser, not serum/plasma; site range 9.2-14.6%. The only ICU-specific
+        rate found.
+      verification:
+        verdict: ok
+        finding: The abstract (Clin Biochem 2025;138:110955) gives 37,944 GEM Premier 7000 samples from 4 centres
+          over 6 months each. Haemolysis (flag > 50 mg/dL plasma free Hb) was 10.0% overall, 9.2-14.6% by site,
+          17% ED, 8.1% ICU, 10.2% other, 8.6% arterial, 10.6% venous and 17.7% capillary. Matches.
+        checked_url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=40480412&retmode=xml
+        date: '2026-12-11'
+        by: independent verifier agent
+    - name: k_rise_per_g_l_free_hb_mansour
+      value:
+      - 0.4
+      - 0.51
+      range_kind: estimates from two models (not a CI)
+      units: mmol/L potassium per g/L plasma free haemoglobin
+      population: 'real (non-simulated) in vitro haemolysis: 132 paired haemolysed/non-haemolysed samples (Hitachi
+        747) and 142,784 routine samples by haemolysis-index category (Beckman LX20)'
+      maps_to: haem_k_per_gl
+      source:
+        citation: Mansour MM, Azzazy HM, Kazmierczak SC. Correction factors for estimating potassium concentrations
+          in samples with in vitro hemolysis - a detriment to patient safety. Arch Pathol Lab Med 2009 (abstract
+          read via Europe PMC)
+        url: https://doi.org/10.5858/133.6.960
+        pmid: '19492890'
+        evidence: The two models gave potassium rises of 0.51 and 0.40 mmol/L per 0.1 g/dL of plasma haemoglobin,
+          well above values from artificially lysed blood.
+      confidence: medium
+      notes: 0.1 g/dL = 1 g/L. The abstract warns these slopes are higher than in simulated (freeze-thaw, osmotic)
+        haemolysis studies, so the labs.py default 0.3 sits at the low end. The authors advise against correcting
+        results.
+      verification:
+        verdict: ok
+        finding: The abstract (Arch Pathol Lab Med 2009;133(6):960-6) gives two non-simulated models, 132 paired
+          samples on Hitachi 747 and 142,784 samples by HI category on Beckman LX20. They yield 0.51 and 0.40 mEq/L
+          per 0.1 g/dL plasma Hb, higher than in freeze-thaw or osmotic studies, and the authors advise against
+          correction. The unit conversion is right, and labs.py does use 0.3.
+        checked_url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=19492890&retmode=xml
+        date: '2026-12-11'
+        by: independent verifier agent
+    - name: k_rise_per_h_index_unit_yin
+      value: 0.0051
+      units: mmol/L potassium per Roche H-index unit (about 0.51 mmol/L per g/L, own conversion with H-index 100
+        = 1 g/L)
+      population: slope derived by Martinez-Morillo and Alvarez from emergency-department laboratory data (Roche
+        H-index), as applied by Yin and Herskovits at BIDMC (Roche cobas c501; 113,916 potassium tests over 6 months;
+        72 haemolysed-redraw pairs)
+      maps_to: haem_k_per_gl
+      source:
+        citation: Yin T, Herskovits AZ. The impact of hemolysis-index thresholds on plasma and serum potassium measurements.
+          J Appl Lab Med 2022;7(3):788-793 (full text read on PMC)
+        url: https://pmc.ncbi.nlm.nih.gov/articles/PMC9380904/
+        pmid: '35018422'
+        evidence: Yin and Herskovits categorised potassium results with a literature correction (from Martinez-Morillo
+          and Alvarez 2019) that subtracts 0.0051 mmol/L per H-index unit; they did not derive the slope from their
+          own data.
+      confidence: medium
+      notes: Agrees with the upper Mansour estimate. The original derivation (Martinez-Morillo E, Alvarez FV, Clin
+        Chem Lab Med 2019, PMID 31265428) was not opened. Of 72 haemolysed-redraw pairs at BIDMC, 19 (26%) changed
+        category after correction, 15 of those with H-index above 90.
+      verification:
+        verdict: fix
+        finding: The 0.0051 mmol/L per H-index unit appears in Yin and Herskovits (JALM 2022), but they took it
+          from Martinez-Morillo and Alvarez (CCLM 2019, ED laboratory data, PMID 31265428) and did not fit it to
+          BIDMC data. The population and evidence should therefore credit the original source. The 19 of 72 recategorised
+          (15 of them with H-index > 90) and the 0.51 per g/L conversion are right.
+        checked_url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pmc&id=9380904&retmode=xml
+        date: '2026-12-11'
+        by: independent verifier agent
+    - name: k_rise_per_hi_unit_dimeski
+      value: 0.0036
+      range:
+      - 0.0029
+      - 0.0053
+      range_kind: min-max across 41 volunteers
+      units: mmol/L potassium per haemolytic-index unit (unit ambiguous, see notes)
+      population: haemolysed samples prepared from 41 volunteers by a collection-mimicking procedure (Hb 80-173
+        g/L)
+      maps_to: haem_k_per_gl
+      source:
+        citation: Dimeski G, Clague AE, Hickman PE. Correction and reporting of potassium results in haemolysed
+          samples. Ann Clin Biochem 2005 (abstract read via Europe PMC)
+        url: https://doi.org/10.1258/0004563053492739
+        pmid: '15829120'
+        evidence: Potassium rose on average 0.0036 mmol/L per index unit; the authors proposed subtracting 0.004
+          x HI but favour a qualitative comment instead of a corrected value.
+      confidence: low
+      notes: The abstract says the index corresponds to g Hb/L, which would make the slope about 100-fold smaller
+        than other studies; if the unit is really mg/dL, the slope is about 0.36 mmol/L per g/L (own conversion).
+        Not resolved from the abstract.
+      verification:
+        verdict: ok
+        finding: The abstract (Ann Clin Biochem 2005;42:119-23) gives 41 volunteers (Hb 80-173 g/L) and a mean rise
+          of 0.0036 (0.0029-0.0053) mmol/L per HI unit. It proposes K - 0.004 x HI and favours a qualitative comment,
+          and does say the HI corresponds to g Hb/L. The flagged unit ambiguity is fair. Plausibility favours mg/dL
+          (giving about 0.36 mmol/L per g/L), because HI values of 100 or more read as g/L would approach whole-blood
+          Hb. Low confidence is right.
+        checked_url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=15829120&retmode=xml
+        date: '2026-12-11'
+        by: independent verifier agent
+    - name: haemolysis_reporting_rule_eflm
+      value:
+        below_analytical_significance: release
+        between_analytical_significance_and_rcv: release with directional comment, suggest recollection
+        above_rcv: suppress haemolysis-sensitive tests, request new sample
+        free_hb_ge_10_g_l: suppress all results
+        correction_formulas: discouraged
+      units: rule
+      population: European laboratories (EFLM WG-PRE recommendation)
+      source:
+        citation: Lippi G, Cadamuro J, von Meyer A, Simundic AM (EFLM WG-PRE). Practical recommendations for managing
+          hemolyzed samples in clinical chemistry testing. Clin Chem Lab Med 2018 (full text read, EFLM PDF)
+        url: https://www.eflm.eu/upload/docs/2.%20CCLM%202018%20WG-PRE.pdf
+        pmid: '29373316'
+        evidence: Results are released, released with a comment, or suppressed depending on whether the haemolysis
+          bias exceeds analytical significance or the RCV; above 10 g/L everything is withheld.
+      confidence: high
+      notes: The analyte-specific H-index cut-offs are left to each laboratory; correcting values from free Hb is
+        called inaccurate and misleading.
+      verification:
+        verdict: ok
+        finding: The EFLM WG-PRE opinion paper (CCLM 2018, doi 10.1515/cclm-2017-1104) sets the scheme as stated.
+          Results are released below analytical significance and released with a directional comment and recollection
+          advice up to the RCV. Sensitive tests are suppressed above the RCV, and all results are suppressed at
+          cell-free Hb >= 10 g/L. Corrective formulas are discouraged as inaccurate and misleading, and labs set
+          their own cut-offs. Matches.
+        checked_url: https://www.eflm.eu/upload/docs/2.%20CCLM%202018%20WG-PRE.pdf
+        date: '2026-12-11'
+        by: independent verifier agent
+    - name: potassium_h_index_cutoffs_in_practice
+      value:
+        roche_claim_before_2020: 90-100
+        roche_claim_from_2020: 20
+        ditoro_centre_report_k_up_to_inpatient: 100
+        ditoro_centre_report_k_up_to_ed_and_nicu: 300
+        bidmc_reject_above: 1000
+        bidmc_comment_range: 101-999
+        fenn_lab_suppress_from_g_l: 1.25
+      units: Roche-type H-index (about mg/dL free Hb) unless stated
+      population: hospital laboratories (BIDMC, the DiToro centre, the Fenn ED laboratory)
+      source:
+        citation: Yin T, Herskovits AZ. J Appl Lab Med 2022 (full text read on PMC), with DiToro 2022 (abstract)
+          and Fenn 2026 (abstract)
+        url: https://pmc.ncbi.nlm.nih.gov/articles/PMC9380904/
+        pmid: '35018422'
+        evidence: Roche cut its potassium H-index limit from 90-100 to 20 in 2020; BIDMC still reported with a comment
+          up to 999 and rejected only above 1000.
+      confidence: medium
+      notes: Earlier studies cited by Yin estimated a limit of 20 would affect 3-12% of potassium results and suggested
+        57-75 as feasible. Lab rules vary about 50-fold; pick one rule per simulated hospital.
+      verification:
+        verdict: ok
+        finding: 'Yin full text: the Roche 2020 bulletin cut the potassium H-index claim from 90/100 to 20. BIDMC
+          rejected above 1000 and reported 101-300 and 301-999 with a comment. The cited studies put the share of
+          affected results at 3-12% and suggest 57-75. The DiToro (100/300) and Fenn (1.25 g/L) values match their
+          abstracts. Matches.'
+        checked_url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pmc&id=9380904&retmode=xml
+        date: '2026-12-11'
+        by: independent verifier agent
+    pd: []
+    unsourced:
+    - A ward-only (non-ICU) serum/plasma haemolysis rate from a large H-index dataset split by unit type (Natali
+      pools ICU and wards; Wu-Peacock non-ED figure is derived and includes outpatients)
+    - An ICU serum/plasma haemolysis rate (only the whole-blood blood gas ICU rate of 8.1% was found)
+    - A published histogram of free Hb or H-index among haemolysed samples (only exceedance fractions were found)
+  turnaround:
+    params:
+    - name: tat_troponin_ed_order_to_result
+      value: 107
+      range:
+      - 73
+      - 148
+      range_kind: IQR
+      units: min (order to result posted in the ED record)
+      population: five emergency departments, central-laboratory troponin, 9,492 tests (point-of-care troponin excluded)
+      maps_to: tat_tni_ed_median, tat_tni_ed_q1, tat_tni_ed_q3
+      source:
+        citation: Hwang U, Baumlin K, Berman J, et al. Emergency department patient volume and troponin laboratory
+          turnaround time. Acad Emerg Med 2010 (full text read on PMC; Table 1)
+        url: https://pmc.ncbi.nlm.nih.gov/articles/PMC10570502/
+        pmid: '20536804'
+        evidence: From order to posting in the ED record, troponin took a median of 107 minutes (IQR 73-148); site
+          medians ranged from 58 to 132.
+      confidence: high
+      notes: Site medians (IQR) - 132 (101-168), 58 (44-78), 121 (92-158), 94 (70-129), 66 (51-92); mean 121 (SD
+        82). Lognormal sigma from the pooled IQR is about 0.52 (own arithmetic, ln(148/73)/1.349). Data are from
+        the late 2000s; modern hs-cTn pathways are likely faster.
+      verification:
+        verdict: ok
+        finding: Hwang et al. (five academic US EDs, 2007 data) define TAT as order to result posted in the ED record.
+          Table 1 gives 9,492 routine troponins with median 107 (IQR 73-148), mean 121 (SD 82) and site medians
+          132, 58, 121, 94 and 66 with the listed IQRs. Point-of-care troponin was excluded, and the sigma of 0.52
+          is correct.
+        checked_url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pmc&id=10570502&retmode=xml
+        date: '2026-12-11'
+        by: independent verifier agent
+    - name: tat_ed_stat_collection_to_report
+      value:
+        electrolytes_serum_tube: 62
+        electrolytes_plasma_tube: 54
+        creatinine_serum_tube: 62
+        creatinine_plasma_tube: 53
+        troponin_serum_tube: 80
+        troponin_plasma_tube: 70
+        nt_probnp_serum_tube: 80
+        nt_probnp_plasma_tube: 69
+      range:
+        electrolytes_serum_tube:
+        - 50
+        - 77
+        electrolytes_plasma_tube:
+        - 44
+        - 71
+        creatinine_serum_tube:
+        - 50
+        - 78
+        creatinine_plasma_tube:
+        - 43.5
+        - 70
+        troponin_serum_tube:
+        - 64
+        - 113
+        troponin_plasma_tube:
+        - 54
+        - 107
+        nt_probnp_serum_tube:
+        - 62
+        - 98
+        nt_probnp_plasma_tube:
+        - 58.3
+        - 89.8
+      range_kind: IQR
+      units: min (collection to report, median)
+      population: one Canadian ED (Saint John, New Brunswick), stat biochemistry, 5,523 tests, before-after study
+        of serum (clotting step) vs lithium-heparin plasma tubes
+      source:
+        citation: Compeau S, Howlett M, Matchett S, et al. Does elimination of a laboratory sample clotting stage
+          requirement reduce overall turnaround times for emergency department stat biochemical testing? Cureus
+          2016, e819 (full text read on PMC; Tables 3 and 6)
+        url: https://pmc.ncbi.nlm.nih.gov/articles/PMC5096945/
+        pmid: '27843737'
+        evidence: Median collection-to-report time for ED electrolytes was about an hour (62 min serum, 54 min plasma)
+          and 70-80 min for troponin and NT-proBNP.
+      confidence: medium
+      notes: 90th percentiles (total) - electrolytes 99, troponin 157-162, NT-proBNP 117-122 min. The in-lab (receipt
+        to report) IQRs in the paper are internally inconsistent (IQR above the median) and are not used. NT-proBNP
+        is labelled BNP in some tables.
+      verification:
+        verdict: ok
+        finding: Compeau et al. (Saint John Regional Hospital, Horizon Health Network; 5,523 ED stat tests) report
+          total lab TAT from collection to report. The Table 6 medians and IQRs and the Table 4 TAT90 values (99;
+          157-162; 117-122) match the entry. The in-lab IQR caveat and the BNP labelling note are fair.
+        checked_url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC5096945/fullTextXML
+        date: '2026-12-11'
+        by: independent verifier agent
+    - name: tat_troponin_cap_order_to_report
+      value:
+        institutional_median: 57.8
+        institutional_90th_percentile: 93
+        top_quartile_labs_median_at_most: 50
+      units: min (order to report)
+      population: 159 hospitals (mostly US), 7,020 troponin results, CAP Q-Probes 2004
+      maps_to: tat_tni_ed_median
+      source:
+        citation: Novis DA, Jones BA, Dale JC, Walsh MK. Biochemical markers of myocardial injury test turnaround
+          time - a CAP Q-Probes study. Arch Pathol Lab Med 2004;128:158-64 (abstract read); institutional median
+          and 90th percentile from Hawkins RC, Clin Biochem Rev 2007 (full text read on PMC)
+        url: https://doi.org/10.5858/2004-128-158-bmomit
+        pmid: '14736289'
+        evidence: Participants reported 90% of cardiac marker results a little over 90 minutes after ordering; the
+          fastest quarter of labs had median troponin times of 50 minutes or less.
+      confidence: medium
+      notes: The 57.8 and 93 min values come from the Hawkins review table (secondary). ED physicians mostly wanted
+        results within 45 min.
+      verification:
+        verdict: ok
+        finding: The Novis abstract gives 159 mostly US hospitals and 7,020 troponins; 90% of marker results were
+          reported a little over 90 min after ordering, and the top quartile had a troponin median of 50 min or
+          less. Hawkins Table 4 (PMC2282400, n = 158 for troponin) gives 57.8 min as the 50th-percentile institutional
+          median and 93 min as the 50th-percentile institutional 90th-percentile time. Values, the provenance note
+          and medium confidence are all right.
+        checked_url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=14736289&retmode=xml
+        date: '2026-12-11'
+        by: independent verifier agent
+    - name: tat_ed_stat_k_hb_cap_1998
+      value:
+        potassium_order_to_report_p90_median_lab: 69
+        haemoglobin_order_to_report_p90_median_lab: 55
+        potassium_draw_to_report: null
+        haemoglobin_draw_to_report: null
+        potassium_receipt_to_report: null
+        haemoglobin_receipt_to_report: null
+        potassium_draw_to_report_p90_median_lab: 57
+        haemoglobin_draw_to_report_p90_median_lab: 44
+        potassium_receipt_to_report_p90_median_lab: 45
+        haemoglobin_receipt_to_report_p90_median_lab: 28
+      units: min (time by which 90% of results were reported, at the median laboratory)
+      population: 690 hospital laboratories, CAP Q-Probes 1998, about 18,000 ED stat potassium and 18,000 haemoglobin
+        specimens
+      source:
+        citation: Steindel SJ, Howanitz PJ. Physician satisfaction and emergency department laboratory test turnaround
+          time. Arch Pathol Lab Med 2001 (abstract read via Europe PMC); draw- and receipt-to-report components
+          from Hawkins RC, Clin Biochem Rev 2007 (full text read on PMC)
+        url: https://doi.org/10.5858/2001-125-0863-psaedl
+        pmid: '11419969'
+        evidence: Half the laboratories reported 90% of ED potassium results within 69 minutes of ordering and 90%
+          of haemoglobin results within 55 minutes.
+      confidence: medium
+      notes: All six values are 90th-percentile completion times at the median (50th-percentile) laboratory, not
+        medians; median TATs are shorter. The component values come from Hawkins Table 3, which reproduces this
+        study's percentile distribution (Hawkins counts 693 labs, the abstract 690). Percentile components do not
+        add up to the order-to-report figure.
+      verification:
+        verdict: fix
+        finding: 'The Steindel abstract matches: 690 labs (72.4% response), about 18,230 Hb and 18,259 K specimens,
+          and 69 and 55 min. Hawkins Table 3, citing this study, gives percentiles of 90th-percentile completion
+          times. The draw- and receipt-to-report components are therefore also the median lab''s 90th-percentile
+          times, not 50th-percentile medians as the notes suggest; Hawkins counts 693 labs.'
+        checked_url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=11419969&retmode=xml
+        date: '2026-12-11'
+        by: independent verifier agent
+    - name: tat_ed_stat_phlebotomy_to_report_1990
+      value:
+        potassium: 36
+        haemoglobin: 25
+      units: min (median, phlebotomy to report)
+      population: 722 laboratories, about 40,000 specimens per analyte, CAP Q-Probes (data around 1990)
+      source:
+        citation: Howanitz PJ, Steindel SJ, Cembrowski GS, Long TA. Emergency department stat test turnaround times
+          - a CAP Q-Probes study for potassium and hemoglobin. Arch Pathol Lab Med 1992 (abstract read via Europe
+          PMC)
+        url: https://pubmed.ncbi.nlm.nih.gov/1733401/
+        pmid: '1733401'
+        evidence: Median time from phlebotomy to report was 25 min for haemoglobin and 36 min for potassium, with
+          little difference by shift or weekday.
+      confidence: medium
+      notes: Old data, excludes order-to-draw time; transit was about one third of the total.
+      verification:
+        verdict: ok
+        finding: The abstract gives 722 CAP Q-Probes subscribers and about 40,000 specimens per analyte. Median
+          interinstitutional phlebotomy-to-report times were 25 min (Hb) and 36 min (K), varied little by shift
+          or day, and transit was about a third of the total. Hawkins dates the survey to 1990. Matches.
+        checked_url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=1733401&retmode=xml
+        date: '2026-12-11'
+        by: independent verifier agent
+    - name: tat_routine_morning_collection
+      value:
+        median_collection_clock_time: 06:00
+        median_report_clock_time: 07:23
+        delivery: 25
+        analytic: 42
+        total: 73
+        total_icu: 67
+        total_non_icu: 80
+        total_haemoglobin: 67
+        total_potassium: 82
+      range:
+        delivery:
+        - 17
+        - 35
+        analytic:
+        - 32
+        - 55
+        total:
+        - 58
+        - 92
+      range_kind: IQR across institutions
+      units: min (collection to report) unless clock time
+      population: one ICU and one non-ICU per institution, 657 institutions, routine early-morning Hb and K, CAP
+        Q-Probes 1998
+      source:
+        citation: Dale JC, Steindel SJ, Walsh M. Early morning blood collections - a CAP Q-Probes study of 657 institutions.
+          Arch Pathol Lab Med 1998;122:865-70 (abstract read via Europe PMC); IQRs and ICU/analyte splits from Hawkins
+          RC, Clin Biochem Rev 2007 (full text read on PMC)
+        url: https://pubmed.ncbi.nlm.nih.gov/9786345/
+        pmid: '9786345'
+        evidence: At the median institution routine morning blood was drawn around 6 AM and reported at 7:23 AM;
+          delivery, analysis and total took 25, 42 and 73 minutes.
+      confidence: medium
+      notes: Best available anchor for the routine (non-stat) morning round; old data. Lognormal sigma from the
+        total IQR about 0.34 (own arithmetic).
+      verification:
+        verdict: ok
+        finding: The Dale abstract gives 657 institutions with routine Hb and K collected 1 AM-10:30 AM on one ICU
+          and one non-ICU. At the median institution, collection was at 6 AM, reporting at 7:23 AM, and delivery,
+          analytic and total times were 25/42/73 min. Hawkins (PMC2282400) adds IQRs 17-35, 32-55 and 58-92, ICU
+          67 vs non-ICU 80, and Hb 67 vs K 82; the sigma of 0.34 is correct.
+        checked_url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=9786345&retmode=xml
+        date: '2026-12-11'
+        by: independent verifier agent
+    - name: tat_receipt_to_verify_by_test
+      value:
+        full_blood_count_mean: 10
+        metabolic_panel_mean: 25
+        troponin_mean: 37
+      range:
+        full_blood_count_mean:
+        - 6
+        - 12
+        metabolic_panel_mean:
+        - 13
+        - 29
+        troponin_mean:
+        - 28
+        - 41
+      range_kind: best and worst hospital means
+      units: min (laboratory receipt to verified result)
+      population: 11 community hospitals; laboratory received-to-verified TAT in a study relating lab TAT to ED
+        length of stay (Holland LL et al., Am J Clin Pathol 2005;124:672-4, PMID 16203280; values as summarised
+        by Hawkins)
+      source:
+        citation: Hawkins RC. Laboratory turnaround time. Clin Biochem Rev 2007;28(4):179-94 (full text read on
+          PMC; secondary summary of Holland et al. 2005)
+        url: https://pmc.ncbi.nlm.nih.gov/articles/PMC2282400/
+        pmid: '18392122'
+        evidence: In the cited 11-hospital study, average receipt-to-verification means were about 10 min for a
+          blood count, 25 min for a metabolic panel and 37 min for troponin.
+      confidence: low
+      notes: Secondary source, means not medians, in-lab only (excludes order, draw and transport). The only FBC-specific
+        figure found.
+      verification:
+        verdict: fix
+        finding: 'Hawkins summarises Holland et al. 2005 as best/average/worst mean received-to-verified TATs in
+          11 community hospitals: FBC 6/10/12, metabolic panel 13/25/29, troponin 28/37/41 min, matching the entry.
+          The Holland abstract (PMID 16203280, also opened) confirms 11 hospitals and that the study related lab
+          TAT to ED length of stay. The population should name community hospitals and the ED context.'
+        checked_url: https://pmc.ncbi.nlm.nih.gov/articles/PMC2282400/
+        date: '2026-12-11'
+        by: independent verifier agent
+    - name: tat_aptt_icu_collection_to_result
+      value:
+        lab_aptt: 50.9
+        lab_anti_xa: 66.3
+        poct_aptt_at_most: 5
+      range:
+        lab_aptt:
+        - 38.4
+        - 69.1
+        lab_anti_xa:
+        - 49.0
+        - 91.8
+      range_kind: IQR
+      units: min (sample collection to result delivered by the laboratory)
+      population: 35 ICU patients on unfractionated heparin, about 795 paired measurements, one centre
+      source:
+        citation: Lardinois B, Hardy M, Michaux I, et al. Monitoring of unfractionated heparin therapy in the ICU
+          using a point-of-care aPTT. J Clin Med 2022 (abstract read via Europe PMC)
+        url: https://pmc.ncbi.nlm.nih.gov/articles/PMC8911237/
+        pmid: '35268436'
+        evidence: Laboratory aPTT took a median 50.9 min (IQR 38.4-69.1) and anti-Xa 66.3 min from collection, while
+          the bedside device answered within 5 minutes.
+      confidence: medium
+      notes: Open access but only the abstract was read. Closest available proxy for INR/aPTT stat TAT; no ward
+        INR median (IQR) was found.
+      verification:
+        verdict: ok
+        finding: 'Full text (CHU UCL Namur, Belgium, July 2019-July 2020, 35 ICU patients) confirms collection-to-lab-delivery
+          medians of 50.9 min (IQR 38.4-69.1) for aPTT and 66.3 min (IQR 49.0-91.8) for anti-Xa, with POCT under
+          5 min. The 795 is the number of POCT vs lab-aPTT pairs. Useful context: staff read results a median 32.4
+          min after delivery, and collection to dose adjustment took a median 92.0 min (IQR 69.3-121.2).'
+        checked_url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC8911237/fullTextXML
+        date: '2026-12-11'
+        by: independent verifier agent
+    - name: tat_coagulation_surgery_central_lab
+      value: 88
+      range:
+      - 29
+      - 235
+      range_kind: min-max
+      units: min (median, central laboratory PT/aPTT during surgery)
+      population: 93 patients in major haemorrhagic surgery, three centres
+      source:
+        citation: Toulon P, Ozier Y, Ankri A, et al. Point-of-care versus central laboratory coagulation testing
+          during haemorrhagic surgery - a multicenter study. Thromb Haemost 2009 (abstract read via Europe PMC)
+        url: https://doi.org/10.1160/th08-06-0383
+        pmid: '19190827'
+        evidence: Central laboratory coagulation results took a median 88 minutes (range 29-235) versus under 5
+          minutes at the point of care.
+      confidence: low
+      notes: Intraoperative setting; start point of the clock not specified in the abstract.
+      verification:
+        verdict: ok
+        finding: The abstract gives 93 major-surgery patients in three centres (CoaguChek Pro DM vs central-lab
+          PT and aPTT), with a central-lab median TAT of 88 min (range 29-235) vs under 5 min at the point of care.
+          Samples were drawn before incision and again after 25% or more blood loss. The clock start is not defined
+          beyond tubes being sent to the lab, so low confidence fits; the DOI resolves to this paper (Crossref).
+        checked_url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=19190827&retmode=xml
+        date: '2026-12-11'
+        by: independent verifier agent
+    - name: tat_blood_gas_poc_vs_lab
+      value:
+        point_of_care: 1
+        central_laboratory: 79
+        lab_preparation_and_transport: 52
+        lab_intralaboratory: 17
+      units: min (median, specimen collection to report)
+      population: 112 COPD outpatients in a pulmonology office, one hospital
+      source:
+        citation: Oliver P, Buno A, Alvarez-Sala R, et al. Clinical, operational and economic outcomes of point-of-care
+          blood gas analysis in COPD patients. Clin Biochem 2015 (abstract read via Europe PMC)
+        url: https://doi.org/10.1016/j.clinbiochem.2014.12.020
+        pmid: '25562184'
+        evidence: Blood gas results came back in a median 1 minute at the bedside analyser versus 79 minutes through
+          the laboratory.
+      confidence: low
+      notes: Outpatient clinic, not ICU/ED; component medians need not sum to the total. No ICU/ED POC blood gas
+        median with IQR was found.
+      verification:
+        verdict: ok
+        finding: The abstract gives 112 COPD patients with specimens run both in the pulmonology office and in the
+          laboratory. Median collection-to-report TATs were 1 vs 79 min, with 52 min for preparation and transport
+          and 17 min intralaboratory. The affiliation is La Paz University Hospital, Madrid, and outpatient is a
+          fair reading of the clinic visits. Matches.
+        checked_url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=25562184&retmode=xml
+        date: '2026-12-11'
+        by: independent verifier agent
+    - name: tat_emergency_haemorrhage_panel
+      value:
+        site_1_lab_tat: 14
+        site_2_lab_tat: 27
+      units: min (approximate laboratory TAT; Hb, platelets, PT/INR, fibrinogen)
+      population: 1,137 emergency haemorrhage panels from ED and operating rooms, two hospitals in one system, 2021-2022
+      source:
+        citation: Hogan ME, Liu Z, Stansbury LG, et al. Variations in emergency hemorrhage panel turnaround times
+          in 2 major medical centers using the same laboratory methods. Am J Clin Pathol 2024 (abstract read via
+          Europe PMC)
+        url: https://doi.org/10.1093/ajcp/aqae071
+        pmid: '38884115'
+        evidence: Laboratory turnaround for the panel was about 14 minutes at the trauma centre versus about 27
+          at the second hospital, against a goal under 20.
+      confidence: low
+      notes: Approximate values ('~') from the abstract; the statistic is not named (the abstract calls them averages).
+        Only about half of site-2 specimens met the 20-min goal, so the site-2 median is probably close to 20 min
+        and ~27 is likely a mean raised by processing outliers. Laboratory TAT appears to be the in-lab interval;
+        order-to-draw and draw-to-receipt were measured separately and are not included. Best-case massive-transfusion
+        pathway, not routine stat INR.
+      verification:
+        verdict: fix
+        finding: The abstract gives 1,137 panels (Hb, platelets, PT/INR, fibrinogen) from ED and OR at two hospitals,
+          Feb 2021-Jul 2022, with lab TAT of about 14 vs 27 min against a goal under 20. It does not say whether
+          these are means or medians, and only about half of site-2 specimens met 20 min, so the ~27 is likely a
+          mean. 'Laboratory TAT' appears to exclude the order-to-draw and transport intervals, which were reported
+          separately.
+        checked_url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=38884115&retmode=xml
+        date: '2026-12-11'
+        by: independent verifier agent
+    - name: redraw_delay_after_haemolysed_potassium
+      value:
+        initial_sample_mean_h: 1.63
+        redraw_mean_h: 3.38
+        median_extra_delay_h: null
+        redraw_median_h: 2.73
+      range:
+        initial_sample_mean_h:
+        - 1.23
+        - 2.03
+        redraw_mean_h:
+        - 2.62
+        - 4.13
+      range_kind: 95% CI
+      units: h (published as h:min - 1:38, 3:23, 2:44)
+      population: 72 patients with a haemolysed (H-index > 20) potassium followed by a redraw within 2 h, one US
+        academic centre
+      source:
+        citation: Yin T, Herskovits AZ. J Appl Lab Med 2022;7(3):788-793 (full text read on PMC; Results)
+        url: https://pmc.ncbi.nlm.nih.gov/articles/PMC9380904/
+        pmid: '35018422'
+        evidence: The first potassium result took on average 1 h 38 min from collection; the redraw result arrived
+          on average 3 h 23 min after the first sample was collected, with a median of 2 h 44 min.
+      confidence: medium
+      notes: Decimal hours are own conversion. redraw_median_h is read as the median from first collection to redraw
+        result; the paper words it as the gap between draws, but redraws were selected within 2 h of the first sample.
+        Mean extra delay caused by rejecting the first sample is about 3.38 - 1.63 = 1.75 h (own arithmetic, difference
+        of means over the same 72 patients). Useful for modelling the delay cost of suppression and recollection.
+      verification:
+        verdict: fix
+        finding: 'Yin full text matches the means and CIs: 1 h 38 min (1:14-2:02) to the first result, and 3 h 23
+          min (2:37-4:08) from first collection to the redraw result; the decimal conversions are right. The 2 h
+          44 min is the median of that same first-collection-to-redraw-result interval, not an extra delay. The
+          paper calls it the gap between draws, which cannot be right because redraws were within 2 h, and the abstract
+          pairs it with the 3 h 23 min mean.'
+        checked_url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pmc&id=9380904&retmode=xml
+        date: '2026-12-11'
+        by: independent verifier agent
+    pd: []
+    unsourced:
+    - Modern (post-2015) inpatient routine vs stat order-to-result medians with IQR for electrolytes and full blood
+      count
+    - Stat INR/PT order-to-result median (IQR) on wards or in the ED
+    - BNP/NT-proBNP order-to-result outside the ED
+    - ICU or ED point-of-care blood gas order-to-result median with IQR
+  bv_time_structure:
+    params:
+    - name: cvi_hs_ctni_short_term
+      value: 4.3
+      range:
+      - 3.4
+      - 9.0
+      range_kind: 95% CI
+      units: '% CVI'
+      population: healthy adults, meta-analysis of within-day (hours apart) sampling studies, results below LoD
+        excluded
+      maps_to: cvi_tni_short
+      source:
+        citation: Diaz-Garzon J, et al. Clin Chem 2021;67(1):256-264 (full text read, open repository PDF; Table
+          2B)
+        url: https://openaccess.acibadem.edu.tr/bitstreams/cc5acb60-0f8d-4f44-af86-676967dc7729/download
+        pmid: '33279972'
+        evidence: Pooled within-day CVI for hs-cTnI in healthy people was 4.3% (95% CI 3.4-9.0) when values below
+          the detection limit were excluded.
+      confidence: high
+      notes: All-studies estimate 4.1% (3.4-4.9) (Table 2A). Non-healthy short-term 5.0% (3.3-14.0). Table 1C lists
+        5 healthy short-term hs-cTnI subgroup estimates (BIVAC 1 A, 1 B, 3 C) behind this value; the Discussion's
+        statement that only 2 short-term hs-cTnI studies were found does not match Table 1, so treat the evidence
+        base as small rather than exactly two studies. CVI% falls as concentration rises (log relationship, Figure
+        3), so values near the LoD are noisier.
+      verification:
+        verdict: fix
+        finding: Table 2B gives 4.3% (3.4-9.0) for healthy short-term hs-cTnI, Table 2A gives 4.1% (3.4-4.9), and
+          non-healthy short-term is 5.0% (3.3-14.0), all as stated. The note that only 2 short-term hs-cTnI studies
+          contributed echoes the Discussion. It conflicts with Table 1C, which lists 5 healthy short-term subgroup
+          estimates (BIVAC 1 A, 1 B, 3 C) behind this value.
+        checked_url: https://openaccess.acibadem.edu.tr/bitstreams/cc5acb60-0f8d-4f44-af86-676967dc7729/download
+        date: '2026-12-11'
+        by: independent verifier agent
+    - name: cvi_hs_ctni_long_term
+      value: 15.1
+      range:
+      - 2.6
+      - 16.6
+      range_kind: 95% CI
+      units: '% CVI'
+      population: healthy adults, sampling intervals longer than a day up to quarterly (mostly weekly or bimonthly),
+        below-LoD excluded
+      maps_to: cvi_tni_long
+      source:
+        citation: Diaz-Garzon J, et al. Clin Chem 2021;67(1):256-264 (full text read; Table 2B)
+        url: https://openaccess.acibadem.edu.tr/bitstreams/cc5acb60-0f8d-4f44-af86-676967dc7729/download
+        pmid: '33279972'
+        evidence: Long-term CVI for hs-cTnI in healthy subjects was 15.1% (95% CI 2.6-16.6), about 3.5 times the
+          4.3% within-day estimate, though the confidence intervals overlap; the paper summarises long-term estimates
+          as roughly double the short-term ones.
+      confidence: high
+      notes: Non-healthy long-term 14.1% (9.2-15.0); all-studies healthy 15.0% (2.6-16.6). The EuBIVAS weekly study
+        (grade A) gave 15.8% (14.7-17.0) on Singulex and 13.9% (12.7-15.0) on Atellica (quoted in the same paper).
+        CVG long-term 34.6%. In labs.py terms the slow component SD would be sqrt(15.1^2 - 4.3^2) = 14.5% (own arithmetic).
+      verification:
+        verdict: fix
+        finding: Table 2B gives 15.1% (2.6-16.6) for healthy long-term hs-cTnI. Non-healthy 14.1% (9.2-15.0), all-studies
+          15.0%, CVG 34.6% and the quoted EuBIVAS weekly 15.8% and 13.9% all match, and the 14.5% slow-component
+          arithmetic is right. The evidence calls 15.1% roughly twice the within-day value, but against 4.3% it
+          is about 3.5 times; the paper's 'twice' is a general summary across isoforms and health states.
+        checked_url: https://openaccess.acibadem.edu.tr/bitstreams/cc5acb60-0f8d-4f44-af86-676967dc7729/download
+        date: '2026-12-11'
+        by: independent verifier agent
+    - name: cvi_hs_ctnt_short_and_long_term
+      value:
+        healthy_short_term: 5.3
+        healthy_long_term: 11.3
+        nonhealthy_short_term: 3.1
+        nonhealthy_long_term: 8.4
+      range:
+        healthy_short_term:
+        - 1.2
+        - 14.7
+        healthy_long_term:
+        - 8.3
+        - 30.5
+        nonhealthy_short_term:
+        - 1.9
+        - 12.4
+        nonhealthy_long_term:
+        - 7.6
+        - 10.5
+      range_kind: 95% CI
+      units: '% CVI'
+      population: meta-analysis, below-LoD results excluded (Table 2B)
+      source:
+        citation: Diaz-Garzon J, et al. Clin Chem 2021;67(1):256-264 (full text read; Table 2B)
+        url: https://openaccess.acibadem.edu.tr/bitstreams/cc5acb60-0f8d-4f44-af86-676967dc7729/download
+        pmid: '33279972'
+        evidence: For hs-cTnT the pooled CVI was 5.3% within a day and 11.3% over longer intervals in healthy people;
+          non-healthy estimates were 3.1% and 8.4%.
+      confidence: high
+      notes: Use if the simulated hospital runs a Roche hs-cTnT assay instead of hs-cTnI. Index of individuality
+        (hs-cTnI, Table 3) is low (0.12-0.44 healthy, 0.03-0.22 non-healthy), so population limits are insensitive
+        to individual change.
+      verification:
+        verdict: ok
+        finding: With below-LoD results excluded, Table 2B gives hs-cTnT 5.3% (1.2-14.7) short-term and 11.3% (8.3-30.5)
+          long-term in healthy subjects, and 3.1% (1.9-12.4) and 8.4% (7.6-10.5) in non-healthy subjects. The Table
+          3 hs-cTnI index-of-individuality values in the notes (0.12/0.44 healthy, 0.03/0.22 non-healthy) are right.
+          Matches.
+        checked_url: https://openaccess.acibadem.edu.tr/bitstreams/cc5acb60-0f8d-4f44-af86-676967dc7729/download
+        date: '2026-12-11'
+        by: independent verifier agent
+    - name: short_vs_long_term_definitions
+      value:
+        short_term: samples within one day (hours apart)
+        long_term: any interval longer than within-day, up to quarterly
+        long_term_designs_hs_ctni: 9 weekly or bimonthly, 1 monthly, 1 quarterly to biannual (counts as given for
+          cTnI in the Results)
+        daily_sampling_studies: none
+      units: definition
+      population: hs-cTn biological variation literature to 2020
+      source:
+        citation: Diaz-Garzon J, et al. Clin Chem 2021;67(1):256-264 (full text read; Methods and Results)
+        url: https://openaccess.acibadem.edu.tr/bitstreams/cc5acb60-0f8d-4f44-af86-676967dc7729/download
+        pmid: '33279972'
+        evidence: Short-term meant sampling within one day; long-term pooled every longer interval up to quarterly,
+          mostly weekly or bimonthly designs, and no study sampled daily.
+      confidence: high
+      notes: Consequence for labs.py - there is no published estimate for the 1-2 day lag, so tni_fast_tau_h and
+        the slow component's correlation time are not constrained by this source. The 90-minute and weekly design
+        of Aakre et al. 2014 is cited in the paper but was not opened.
+      verification:
+        verdict: fix
+        finding: The Methods define short-term as within-day and long-term as any longer interval up to quarterly,
+          and no study sampled daily. The Results count cTnI designs as 9 weekly or bimonthly, 1 monthly and 1 quarterly
+          to biannual, so 'rest' should be 1. 'Bimonthly' could mean twice a month or every two months, so the evidence
+          should not pick one.
+        checked_url: https://openaccess.acibadem.edu.tr/bitstreams/cc5acb60-0f8d-4f44-af86-676967dc7729/download
+        date: '2026-12-11'
+        by: independent verifier agent
+    - name: serum_potassium_circadian_pattern
+      value:
+        normal_renal_function_nadir: 3.96
+        normal_renal_function_nadir_clock: '21:00'
+        normal_renal_function_peak: 4.23
+        normal_renal_function_peak_clock: '13:00'
+        impaired_renal_function_nadir: 4.2
+        impaired_renal_function_peak: 4.57
+        impaired_renal_function_peak_clock: '15:00'
+        within_subject_min_max_range_normal_rf: 0.53
+        within_subject_min_max_range_impaired_rf: 0.71
+        derived_amplitude_normal_rf: 0.135
+        impaired_renal_function_nadir_clock: '21:00'
+      range:
+        within_subject_min_max_range_normal_rf:
+        - 0.39
+        - 0.67
+        within_subject_min_max_range_impaired_rf:
+        - 0.26
+        - 1.16
+      range_kind: mean +/- 1 SD
+      units: mmol/L
+      population: 30 adults aged 18-80 (15 with GFR < 60 mL/min/1.73 m2, 4-6 per age band and group), serum K every
+        2 h for 24 h, repeated once after 2, 4 or 6 days; single centre, Department of Nephrology and Hypertension,
+        University Hospital Erlangen, Germany; whether subjects were admitted or ambulatory during sampling is not
+        stated in the abstract
+      source:
+        citation: Schmidt ST, Ditting T, Deutsch B, et al. Circadian rhythm and day to day variability of serum
+          potassium concentration - a pilot study. J Nephrol 2015;28(2):165-72 (abstract read via PubMed E-utilities)
+        url: https://pubmed.ncbi.nlm.nih.gov/24990164/
+        pmid: '24990164'
+        evidence: Group-mean potassium was lowest at 9 pm (3.96) and highest around 1 pm (4.23) with normal kidneys;
+          each subject's daily swing averaged 0.53 mmol/L, larger (0.71) with impaired function.
+      confidence: medium
+      notes: derived_amplitude_normal_rf is own arithmetic, half of the group-mean peak-to-trough (4.23 - 3.96)/2.
+        The 0.53 and 0.71 swings are evidently averages of each subject's own max-min (the group-mean peak-to-trough
+        is only 0.27 and 0.37), and they also contain random within-day variation and analytical error. The pattern
+        repeated at the second visit. Small pilot (n = 15 per group); the setting (study admission vs ambulatory)
+        is not stated in the abstract.
+      verification:
+        verdict: fix
+        finding: 'The abstract (University Hospital Erlangen nephrology, single centre) matches every value: normal-RF
+          nadir 3.96 +/- 0.14 at 9 pm and peak 4.23 +/- 0.23 at 1 pm, impaired-RF nadir 4.20 +/- 0.32 (also 9 pm)
+          and peak 4.57 +/- 0.46 at 3 pm, and swings 0.53 +/- 0.14 and 0.71 +/- 0.45; 0.135 is right. It never says
+          the subjects were ambulatory; that word refers only to future biosensors. So ''ambulatory'' and ''not
+          inpatients'' are unverified, and the publisher page could not be read for the full text.'
+        checked_url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=24990164&retmode=xml
+        date: '2026-12-11'
+        by: independent verifier agent
+    pd: []
+    unsourced:
+    - Correlation time of the slow (day-to-week) BV component for any analyte (bv_tau_days)
+    - Time constant of within-day hs-cTn fluctuation (tni_fast_tau_h)
+    - Day-to-day autocorrelation of serum potassium, creatinine or glucose in healthy people or inpatients
+    - Diurnal potassium amplitude in hospitalised patients (only 30 ambulatory subjects found)

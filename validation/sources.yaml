@@ -82,3 +82,71 @@ denker1983:
   citation: "Denker S, Lehmann MH, Mahmud R, Gilbert C, Akhtar M. Divergence between refractoriness of His-Purkinje system and ventricular muscle with abrupt changes in cycle length. Circulation. 1983;68(6):1212-1221"
   url: https://pubmed.ncbi.nlm.nih.gov/6640874/
   used_for: "His-Purkinje relative refractory period at a constant drive cycle, 335 +/- 30 and 350 +/- 29 ms in two groups (abstract); hp_erp uses about their mean as an all-or-none refractory period (simplification). Checked by an independent verifier"
+# ---- laboratory layer (physio/labs.py). Values were checked by independent verifiers: parameter values in
+#      validation/params/labs.yaml, biological-variation values as scorecard targets in
+#      validation/targets/ecg_coronary_labs.yaml (labs_measurement.*).
+jonker2022:
+  citation: "Jonker N, et al. Critical appraisal and meta-analysis of biological variation estimates for kidney related analytes. Clin Chem Lab Med. 2022;60:469-478"
+  url: https://www.degruyterbrill.com/document/doi/10.1515/cclm-2020-1168/html
+  doi: 10.1515/cclm-2020-1168
+  used_for: "within-subject biological variation (CVI, meta-analysis Table 2) of serum sodium 0.5%, potassium 4.1% and creatinine 4.5% (cvi_na, cvi_k, cvi_cr). The same numbers are scorecard targets, so those targets only check the implementation"
+ricos2020:
+  citation: "Ricos C, et al. Critical appraisal and meta-analysis of biological variation studies on glycosylated albumin, glucose and HbA1c. Adv Lab Med. 2020;1:20200029"
+  url: https://pubmed.ncbi.nlm.nih.gov/37361503/
+  used_for: "glucose CVI 5.0% (cvi_glu); the EFLM database value quoted by Ruffing 2024 (Pract Lab Med, Table 4) is the same"
+coskun2019:
+  citation: "Coskun A, et al. Systematic review and meta-analysis of within-subject and between-subject biological variation estimates of 20 haematological parameters. Clin Chem Lab Med. 2019"
+  url: https://www.degruyterbrill.com/document/doi/10.1515/cclm-2019-0658/html
+  doi: 10.1515/cclm-2019-0658
+  used_for: "haemoglobin CVI 2.71% (cvi_hb)"
+diazgarzon2021:
+  citation: "Diaz-Garzon J, Fernandez-Calle P, Sandberg S, et al. Biological variation of cardiac troponins in health and disease: a systematic review and meta-analysis. Clin Chem. 2021;67(1):256-264"
+  url: https://pubmed.ncbi.nlm.nih.gov/33279972/
+  full_text: https://openaccess.acibadem.edu.tr/bitstreams/cc5acb60-0f8d-4f44-af86-676967dc7729/download
+  used_for: "hs-cTnI CVI in healthy adults, 4.3% within a day (samples hours apart) and 15.1% over weeks to months (Table 2B; cvi_tni_short, cvi_tni_long). No study sampled daily, so the correlation times bv_tau_days and tni_fast_tau_h are calibrated to the two designs"
+keles2022:
+  citation: "Keles M. Evaluation of the clinical chemistry tests analytical performance with Sigma Metric by using different quality specifications - comparison of analyser actual performance with manufacturer data. Biochem Med (Zagreb). 2022;32(1):010703"
+  url: https://pmc.ncbi.nlm.nih.gov/articles/PMC8672391/
+  pmid: "34955671"
+  used_for: "routine analytical CV from one quarter of internal QC on a cobas c702, two control levels: sodium 1.65/1.55%, potassium 1.73/1.86%, creatinine 3.87/2.86%, glucose 2.41/2.37%. labs.py uses the mean of the two levels (cva_na, cva_k, cva_cr, cva_glu); the package-insert claims are 1.7-3.7 times smaller"
+cicak2022:
+  citation: "Cicak H, Radisic Biljak V, Simundic AM. Verification of a 6-part differential haematology analyser Siemens Advia 2120i. Biochem Med (Zagreb). 2022;32(2):020710"
+  url: https://pmc.ncbi.nlm.nih.gov/articles/PMC9195601/
+  pmid: "35799991"
+  used_for: "haemoglobin between-run CV over 20 days, 1.3% at the normal control level of 111 g/L (cva_hb)"
+ifcc_ccb_2025:
+  citation: "IFCC Committee on Clinical Applications of Cardiac Bio-Markers (C-CB). High-sensitivity cardiac troponin I and T assay analytical characteristics designated by manufacturer, version 09/2025"
+  url: https://ifccfiles.com/2025/09/High-Sensitivity-Cardiac-Troponin-I-and-T-Assay-Analytical-Characteristics-Designated-By-Manufacturer-v092025.pdf
+  used_for: "Abbott ARCHITECT hs-cTnI, outside-US claims: limit of detection 1.1-1.9 ng/L (lod_tni uses 1.9), CV 4.0% at the overall 99th percentile of 26.2 ng/L (cva_tni_p99, tni_p99), 10% CV at 4.7 ng/L (tni_c10). labs.py draws the precision profile through the last two points"
+natali2018:
+  citation: "Natali R, Wand C, Doyle K, Noguez JH. Evaluation of a new venous catheter blood draw device and its impact on specimen hemolysis rates. Pract Lab Med. 2018"
+  url: https://pmc.ncbi.nlm.nih.gov/articles/PMC5766746/
+  pmid: "29349114"
+  used_for: "haemolysis (free haemoglobin >= 0.5 g/L) in 2.3-5.2% of inpatient-unit samples at two hospitals (mean 3.55%), with 29-32% of those above 1 g/L. labs.py fits a lognormal free-haemoglobin distribution for ward samples to these two numbers (median 0.039 g/L, log-SD 1.41, own arithmetic) and uses 0.5 g/L as the comment threshold (haem_comment_gl)"
+ditoro2022:
+  citation: "DiToro DF, Conrad MJ, Jarolim P. Hemolysis index and potassium reporting. Am J Clin Pathol. 2022"
+  url: https://doi.org/10.1093/ajcp/aqab217
+  pmid: "35038719"
+  used_for: "share of specimens over haemolysis-index limits by location (ED 41% above 20, about 2% above 300; inpatients 16% above 20, about 2% above 100; H-index about mg/dL free haemoglobin; the limit of 20 is Roche's 2020 claim as reported by Yin and Herskovits 2022). The centre reports potassium up to H-index 100 for inpatients and 300 for the ED (haem_k_limit_ward_gl 1.0, haem_k_limit_ed_gl 3.0). labs.py fits the ED free-haemoglobin lognormal to the ED exceedances (median 0.143 g/L, log-SD 1.48; the verifier rechecked this arithmetic, and it gives Fenn 2026's 7.2% above 1.25 g/L)"
+mansour2009:
+  citation: "Mansour MM, Azzazy HM, Kazmierczak SC. Correction factors for estimating potassium concentrations in samples with in vitro hemolysis: a detriment to patient safety. Arch Pathol Lab Med. 2009;133(6):960"
+  url: https://doi.org/10.5858/133.6.960
+  pmid: "19492890"
+  used_for: "potassium rise of 0.40 and 0.51 mmol/L per g/L free haemoglobin in two models of real (not simulated) haemolysis; labs.py uses the midpoint 0.46 (haem_k_per_gl). Yin and Herskovits 2022 apply 0.51"
+lippi2018:
+  citation: "Lippi G, Cadamuro J, von Meyer A, Simundic AM. Practical recommendations for managing hemolyzed samples in clinical chemistry testing (EFLM WG-PRE). Clin Chem Lab Med. 2018"
+  url: https://www.eflm.eu/upload/docs/2.%20CCLM%202018%20WG-PRE.pdf
+  pmid: "29373316"
+  used_for: "structure of the haemolysis reporting rule: release, release with a comment, withhold the affected tests and ask for a new sample, and withhold every result at free haemoglobin of 10 g/L or more (haem_all_limit_gl); correcting results for haemolysis is discouraged, so labs.py never corrects"
+hwang2010:
+  citation: "Hwang U, Baumlin K, Berman J, et al. Emergency department patient volume and troponin laboratory turnaround time. Acad Emerg Med. 2010;17:501-507"
+  url: https://pubmed.ncbi.nlm.nih.gov/20536804/
+  used_for: "ED troponin order-to-result time, median 107 min (IQR 73-148), five US academic EDs, 9,492 tests in 2007 (tat_tni_ed_*). The same numbers are a scorecard target, so that target only checks the implementation"
+novis2004:
+  citation: "Novis DA, Jones BA, Dale JC, Walsh MK. Biochemical markers of myocardial injury test turnaround time: a College of American Pathologists Q-Probes study. Arch Pathol Lab Med. 2004;128:158-164"
+  url: https://doi.org/10.5858/2004-128-158-bmomit
+  used_for: "troponin order-to-report at the median of 159 institutions: median 57.8 min, 90th percentile 93 min, as tabulated by Hawkins 2007 (Clin Biochem Rev 28:179) (tat_tni_median, tat_tni_p90); the log-SD from these two numbers also serves stat chemistry and haematology"
+steindel2001:
+  citation: "Steindel SJ, Howanitz PJ. Physician satisfaction and emergency department laboratory test turnaround time. Arch Pathol Lab Med. 2001;125:863"
+  url: https://doi.org/10.5858/2001-125-0863-psaedl
+  used_for: "stat potassium and haemoglobin order-to-report, 90th percentile at the median of about 690 laboratories (CAP Q-Probes 1998): 69 and 55 min (tat_chem_p90, tat_haem_p90)"
