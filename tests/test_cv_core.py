@@ -107,14 +107,25 @@ def test_abrupt_large_effusion_stays_finite(settled):
     assert abs(s.get_state("v_eff") - 400.0) < 1e-6
 
 
+def _mean_state(s, name, seconds=10.0, step=0.02):
+    """Time average of one state variable over the next `seconds` of simulation."""
+    vals = []
+    for _ in range(int(round(seconds / step))):
+        s.run(step)
+        vals.append(s.get_state(name))
+    return float(np.mean(vals))
+
+
 def test_septum_shifts_left_with_rv_pressure_overload(settled):
-    """Raising pulmonary vascular resistance loads the RV and moves the septum toward the LV."""
+    """Raising pulmonary vascular resistance loads the RV and moves the septum toward the LV. Compared as
+    the time-averaged septal position: a single end-of-run snapshot lands at an arbitrary point of a beat,
+    and with heart-rate variability on, at a different point in each run."""
     base = fresh(settled)
-    base.run(20.0)
-    v0 = base.get_state("v_spt")
+    base.run(50.0)
+    v0 = _mean_state(base, "v_spt")
     s = fresh(settled, r_pa_pc=0.0436 * 6)
-    s.run(60.0)
-    assert s.get_state("v_spt") < v0
+    s.run(50.0)
+    assert _mean_state(s, "v_spt") < v0 - 0.5
 
 
 def test_double_hill_activation_peaks_at_one_and_scales_with_rr():
