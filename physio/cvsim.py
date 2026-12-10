@@ -115,6 +115,8 @@ class CVSim:
         wave = np.zeros((nw, cv.N_WAVE))
         # stochastic rhythm events consume uniforms; give each chunk a fresh supply
         n_u = int(seconds * 40) + 64
+        if self.get_param("n_sd_sym") > 0.0 or self.get_param("n_sd_vag") > 0.0:
+            n_u += 2 * int(seconds / cv.NOISE_DT) + 8     # central autonomic fluctuations
         u = self.rng.random(n_u)
         self.y[cv.S_RNG_PTR] = 0.0
         t0 = self.time

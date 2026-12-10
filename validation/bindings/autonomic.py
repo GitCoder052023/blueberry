@@ -38,7 +38,11 @@ def sequence_brs(rr, sbp, lag: int = 0, min_len: int = 3, d_sbp: float = 1.0, d_
 
 
 def spontaneous_brs(ctx) -> float:
-    r = ctx.get("cv.beats_rest", seconds=300.0)
+    return spontaneous_brs_from(ctx.get("cv.beats_rest", seconds=300.0))
+
+
+def spontaneous_brs_from(r: dict) -> float:
+    """Sequence-method BRS of a beat record, mean of lag 0 and lag 1 (those that found sequences)."""
     vals = [sequence_brs(r["rr_ms"], r["sbp"], lag) for lag in (0, 1)]
     vals = [v for v in vals if np.isfinite(v)]
     return float(np.mean(vals)) if vals else float("nan")
@@ -194,10 +198,40 @@ _LBNP = "lower-body negative pressure input and the cardiopulmonary (low-pressur
 for _tid in ("auto.lbnp.graded_cvp_forearm", "auto.lbnp.low_level_cardiopulmonary_rule", "auto.lbnp.fu_low_level",
              "auto.lbnp.minus60_halliwill"):
     bind(_tid)(not_modelled(_LBNP))
-_HRV = "beat-to-beat variability sources (central respiratory vagal gating, noise) not modelled"
-for _tid in ("auto.hrv.sdnn_5min", "auto.hrv.rmssd_5min", "auto.hrv.rsa_deep_breathing_hr_difference",
-             "auto.hrv.rsa_ei_ratio"):
-    bind(_tid)(not_modelled(_HRV))
+@bind("auto.hrv.sdnn_5min", note="SD of R-R intervals over 5 min at rest, supine, spontaneous breathing")
+def _(ctx, t):
+    return float(np.std(ctx.get("cv.beats_rest", seconds=300.0)["rr_ms"]))
+
+
+@bind("auto.hrv.rmssd_5min", note="root mean square of successive R-R differences over 5 min at rest")
+def _(ctx, t):
+    return float(np.sqrt(np.mean(np.diff(ctx.get("cv.beats_rest", seconds=300.0)["rr_ms"]) ** 2)))
+
+
+def deep_breathing_metrics(r: dict) -> dict:
+    """Per complete breath (end-expiration to end-expiration): max-min heart rate, and longest / shortest R-R;
+    the HR difference is the mean over breaths, the E/I ratio is mean longest over mean shortest R-R."""
+    cyc, rr = r["cycle"], r["rr_ms"]
+    d_hr, rmax, rmin = [], [], []
+    for c in np.unique(cyc)[1:-1]:                     # drop the partial first and last breaths
+        x = rr[cyc == c]
+        if len(x) >= 3:
+            d_hr.append(60000.0 / x.min() - 60000.0 / x.max())
+            rmax.append(x.max())
+            rmin.append(x.min())
+    if not d_hr:
+        return dict(hr_diff=float("nan"), ei=float("nan"))
+    return dict(hr_diff=float(np.mean(d_hr)), ei=float(np.mean(rmax) / np.mean(rmin)))
+
+
+@bind("auto.hrv.rsa_deep_breathing_hr_difference", note="6 breaths/min, tidal volume about 1.2 L, 1 min")
+def _(ctx, t):
+    return deep_breathing_metrics(ctx.get("cv.deep_breathing"))["hr_diff"]
+
+
+@bind("auto.hrv.rsa_ei_ratio", note="6 breaths/min, tidal volume about 1.2 L, 1 min")
+def _(ctx, t):
+    return deep_breathing_metrics(ctx.get("cv.deep_breathing"))["ei"]
 _CENT = "central command / sympathetic activation inputs (cold, exercise) not modelled"
 bind("auto.cpt.map_rise")(not_modelled(_CENT))
 bind("auto.handgrip.50pct_onset")(not_modelled(_CENT))

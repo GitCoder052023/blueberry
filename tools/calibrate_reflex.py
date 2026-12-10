@@ -1,4 +1,5 @@
-"""Calibrate the arterial baroreflex (Ursino 1998 structure) against cited autonomic tests.
+"""Calibrate the arterial baroreflex (Ursino 1998 structure) and heart-rate variability against cited
+autonomic tests, jointly (the reflex shapes the variability, and the variability changes the reflex tests).
 
 Run after the circulation fit (tools/calibrate_cv.py): the reflex acts on that circulation. The resting
 state is unchanged by construction (calibrate_reflex_reference puts every effector at zero at rest); the
@@ -10,7 +11,10 @@ scorecard (validation/experiments/cv.py, validation/bindings/autonomic.py):
   - auto.valsalva.ratio_young_men           Valsalva ratio, 40 mmHg for 15 s, 2.01 [1.68, 2.49]
   - auto.valsalva.strain_duration_response  ratio and late phase II diastolic rise after 10 s and 15 s
   - auto.valsalva.phases                    every phase present (the binding's thresholds, with margin)
-  - guard (structural, not a target): beat-to-beat SBP SD at rest <= 5 mmHg, against reflex instability
+  - auto.hrv.sdnn_5min, auto.hrv.rmssd_5min  5 min at rest: 50 [32, 93] and 42 [19, 75] ms
+  - auto.hrv.rsa_deep_breathing_hr_difference, auto.hrv.rsa_ei_ratio   21.1 [3, 39] bpm and 1.35 [1.0, 1.71]
+  - auto.baro.control_spontaneous_gain      sequence-method BRS at rest, 9.4 [3, 16] ms/mmHg
+  - guard (structural, not a target): beat-to-beat SBP SD at rest <= 8 mmHg, against reflex instability
 Held out as independent checks: haemorrhage 1 L and ATLS classes (cv.hemorrhage.*), blood donation
 (auto.donation.*), atrial pacing MAP change.
 
@@ -34,8 +38,9 @@ sys.path.insert(0, str(ROOT))
 import physio.cv_core as cv  # noqa: E402
 from physio.cvsim import CVSim, calibrate_reflex_reference  # noqa: E402
 from physio.params import DEFAULTS, default_params  # noqa: E402
-from validation.bindings.autonomic import ramp_brs, valsalva_metrics  # noqa: E402
-from validation.experiments.cv import pressor_ramp_on, valsalva_on  # noqa: E402
+from validation.bindings.autonomic import (deep_breathing_metrics, ramp_brs,  # noqa: E402
+                                           spontaneous_brs_from, valsalva_metrics)
+from validation.experiments.cv import deep_breathing_on, pressor_ramp_on, valsalva_on  # noqa: E402
 
 # (name, low, high, log-scale). Time constants and delays stay at the Ursino 1998 values.
 PARAMS = [
@@ -48,6 +53,10 @@ PARAMS = [
     ("g_vuoth", -400.0, -20.0, False),  # other unstressed volume
     ("g_elv", 0.05, 0.5, True),        # LV contractility
     ("g_erv", 0.05, 0.5, True),        # RV contractility
+    ("rsa_k", 0.05, 1.0, True),        # respiratory gating of cardiac vagal outflow
+    ("n_sd_sym", 0.01, 0.5, True),     # central sympathetic fluctuation (relative SD)
+    ("n_sd_vag", 0.01, 0.5, True),     # central vagal fluctuation (relative SD)
+    ("n_tau", 1.0, 20.0, True),        # their correlation time, s
 ]
 
 # (metric, centre, scale, kind): "c" two-sided; "lo" penalise only below centre; "hi" only above
@@ -65,7 +74,12 @@ GOALS = [
     ("phase3_drop", 4.5, 1.5, "lo"),
     ("phase4_overshoot", 7.5, 2.0, "lo"),
     ("phase4_brady", 4.5, 1.5, "lo"),
-    ("sbp_sd_rest", 5.0, 1.0, "hi"),
+    ("sbp_sd_rest", 8.0, 1.5, "hi"),
+    ("sdnn", 50.0, 12.0, "c"),
+    ("rmssd", 42.0, 10.0, "c"),
+    ("db_hr_diff", 21.1, 6.0, "c"),
+    ("db_ei", 1.35, 0.1, "c"),
+    ("brs_seq", 9.4, 3.0, "c"),
 ]
 
 
@@ -75,8 +89,15 @@ def evaluate(overrides: dict) -> dict:
     s.settle(60.0)
     snap = s.snapshot()
     m: dict[str, float] = {}
-    b = s.run(60.0).beats
+    b = s.run(300.0).beats                     # cv.beats_rest: 5 min at rest
     m["sbp_sd_rest"] = float(np.std(b[:, cv.B_SBP])) if len(b) > 3 else float("nan")
+    rr = 1000.0 * b[:, cv.B_RR]
+    m["sdnn"] = float(np.std(rr))
+    m["rmssd"] = float(np.sqrt(np.mean(np.diff(rr) ** 2)))
+    m["brs_seq"] = spontaneous_brs_from({"rr_ms": rr, "sbp": b[:, cv.B_SBP]})
+    s.restore(snap)
+    db = deep_breathing_metrics(deep_breathing_on(s))
+    m["db_hr_diff"], m["db_ei"] = db["hr_diff"], db["ei"]
     s.restore(snap)
     m["brs_ramp"] = ramp_brs(pressor_ramp_on(s, 1.6, 30.0, 30.0))
     s.restore(snap)

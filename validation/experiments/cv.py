@@ -264,6 +264,26 @@ def valsalva_on(s: CVSim, strain_mmhg: float = 40.0, strain_s: float = 15.0) -> 
             "t_release": float(post[0, cv.B_T_ONSET]) if len(post) else t_on + strain_s}
 
 
+@experiment("cv.deep_breathing")
+def deep_breathing(ctx, rate: float = 6.0, vt_ratio: float = 1200.0 / 500.0, minutes: float = 1.0) -> dict:
+    """Deep-breathing heart-rate test: paced breathing at `rate` breaths/min with a tidal volume of about
+    1.2 L (shields2009) against 0.5 L at rest (respiratory.vent.tidal_volume), so the pleural-pressure swing
+    is scaled by `vt_ratio` (lung compliance taken as linear over this range). 30 s of paced breathing
+    first, then beats over `minutes`, with each beat's respiratory phase (0 = end-expiration)."""
+    return deep_breathing_on(reference_sim(ctx.seed), rate, vt_ratio, minutes)
+
+
+def deep_breathing_on(s: CVSim, rate: float = 6.0, vt_ratio: float = 1200.0 / 500.0, minutes: float = 1.0) -> dict:
+    """The cv.deep_breathing protocol on a given (settled) circulation; also used by the HRV calibrator."""
+    s.set_param("resp_rate", rate)
+    s.set_param("pit_amp", s.get_param("pit_amp") * vt_ratio)
+    s.settle(30.0)
+    t0, ph0 = s.time, float(s.y[cv.S_RESP_PHASE])
+    b = s.run(minutes * 60.0).beats
+    t = b[:, cv.B_T_ONSET]
+    return {"t": t, "rr_ms": 1000.0 * b[:, cv.B_RR], "cycle": np.floor(ph0 + (t - t0) * rate / 60.0)}
+
+
 @experiment("cv.blockade")
 def blockade(ctx) -> dict:
     """Complete autonomic blockade (beta-adrenergic and muscarinic): both cardiac chronotropic effector

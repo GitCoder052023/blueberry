@@ -71,6 +71,8 @@ STATE_NAMES = [
     "v_spt",
     # actual pericardial effusion volume (follows peri_veff at most peri_rate mL/s)
     "v_eff",
+    # central autonomic fluctuations (relative; Ornstein-Uhlenbeck) and their update timer
+    "n_sym", "n_vag", "n_acc",
 ]
 N_DYN = 18
 for _i, _n in enumerate(STATE_NAMES):
@@ -140,6 +142,10 @@ PARAM_NAMES = [
     # extra intra-abdominal pressure from abdominal-wall contraction (straining, Valsalva), mmHg; it
     # surrounds the splanchnic and renal beds and the abdominal inferior vena cava
     "iap_ext",
+    # heart-rate variability: respiratory gating of cardiac vagal outflow (depth per unit lung inflation,
+    # inflation measured as pleural-pressure fall over rsa_ref mmHg) and slow random fluctuation of
+    # sympathetic and vagal drive (relative SD, correlation time s)
+    "rsa_k", "rsa_ref", "n_sd_sym", "n_sd_vag", "n_tau",
 ]
 for _i, _n in enumerate(PARAM_NAMES):
     globals()["P_" + _n.upper()] = _i
@@ -149,6 +155,7 @@ RHYTHM_SINUS, RHYTHM_AF, RHYTHM_CHB, RHYTHM_VT, RHYTHM_ARREST = 0, 1, 2, 3, 4
 
 # History ring buffer for reflex pure delays
 HIST_DT = 0.05          # s between samples
+NOISE_DT = 0.1          # s between updates of the central autonomic fluctuations
 HIST_N = 128            # samples per signal (6.4 s window)
 # signal 0: sympathetic efferent firing; signal 1: vagal efferent firing
 
@@ -797,6 +804,24 @@ def integrate_chunk(y, p, hist, u, dt, nsteps, acc, beats, wave, wave_every, bt)
                 zv = 50.0
             ezv = math.exp(zv)
             fev = (p[P_BR_FEV0] + p[P_BR_FEVINF] * ezv) / (1.0 + ezv)
+            # slow random fluctuation of central sympathetic and vagal drive (seeded, deterministic); it
+            # passes through the same delays and effector dynamics as the reflex itself
+            if p[P_N_SD_SYM] > 0.0 or p[P_N_SD_VAG] > 0.0:
+                y[S_N_ACC] += dt
+                if y[S_N_ACC] >= NOISE_DT:
+                    y[S_N_ACC] -= NOISE_DT
+                    a_n = math.exp(-NOISE_DT / p[P_N_TAU])
+                    b_n = math.sqrt(1.0 - a_n * a_n) * 3.4641016151377544   # x sqrt(12): unit variance
+                    y[S_N_SYM] = a_n * y[S_N_SYM] + p[P_N_SD_SYM] * b_n * (_next_u(y, u) - 0.5)
+                    y[S_N_VAG] = a_n * y[S_N_VAG] + p[P_N_SD_VAG] * b_n * (_next_u(y, u) - 0.5)
+                fes = fes * max(0.0, 1.0 + y[S_N_SYM])
+                fev = fev * max(0.0, 1.0 + y[S_N_VAG])
+            # respiratory gating of cardiac vagal outflow (respiratory sinus arrhythmia): vagal firing falls
+            # in proportion to lung inflation; zero-mean over a breath, so resting heart rate is unchanged
+            if p[P_RSA_K] > 0.0:
+                infl = 0.5 * math.cos(2.0 * math.pi * y[S_RESP_PHASE]) * p[P_PIT_AMP] / p[P_RSA_REF]
+                g_rsa = 1.0 + p[P_RSA_K] * infl
+                fev = fev * max(0.0, g_rsa)
             acc[A_F_ES] += fes * dt
             acc[A_F_EV] += fev * dt
             acc[A_SIG] += _symp_sigma(fes, p[P_BR_FESMIN]) * dt

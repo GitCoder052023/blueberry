@@ -47,3 +47,8 @@ wakelkamp1997:
   url: https://pmc.ncbi.nlm.nih.gov/articles/PMC2042772/
   doi: 10.1046/j.1365-2125.1997.00592.x
   used_for: "loop-diuretic pharmacodynamics: sigmoid Emax of natriuresis on urinary furosemide excretion rate in 7 healthy men (Table 3; slow infusion EC50 68 +/- 12 ug/min, slope 4.1 +/- 1.2, Emax 2.7 +/- 0.6 mmol/min; 30 mg bolus EC50 137 +/- 72 ug/min, slope 2.1 +/- 0.5, Emax 3.9 +/- 1.2 mmol/min, the bolus curve shifted right by acute tolerance); Table 1 totals over 10 h after 30 mg IV bolus (natriuresis 192 +/- 24 mmol, diuresis 5.5 +/- 1.0 L above basal, 21.6 mg excreted unchanged)"
+shields2009:
+  citation: "Shields RW Jr. Heart rate variability with deep breathing as a clinical test of cardiovagal function. Cleve Clin J Med. 2009;76 Suppl 2:S37-S40"
+  url: https://pubmed.ncbi.nlm.nih.gov/19376980/
+  doi: 10.3949/ccjm.76.s2.08
+  used_for: "deep-breathing test protocol: about 6 breaths/min, and a tidal volume of about 1.2 L in an average adult for a maximal heart-rate response (sets the depth of the simulated cv.deep_breathing protocol relative to the 0.5 L resting tidal volume)"

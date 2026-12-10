@@ -21,7 +21,9 @@ ANCHORS_CV = ("cv.rest.*, cv.cmr.lvedv_male, cv.cmr.lvef_male, cv.volume.stresse
            "cv.flow.*, cv.pv.ees, cv.pv.ea_ees_ratio, cv.pv.cardiac_function_curve, cv.shock.cpo_normal, "
            "cv.rate.atrial_pacing, nagueh2009 E/A and DT")
 ANCHORS_REFLEX = ("auto.baro.young_men_cardiac_gain, auto.valsalva.ratio_young_men, "
-                  "auto.valsalva.strain_duration_response, auto.valsalva.phases")
+                  "auto.valsalva.strain_duration_response, auto.valsalva.phases, auto.hrv.sdnn_5min, "
+                  "auto.hrv.rmssd_5min, auto.hrv.rsa_deep_breathing_hr_difference, auto.hrv.rsa_ei_ratio, "
+                  "auto.baro.control_spontaneous_gain")
 
 
 def main() -> None:
