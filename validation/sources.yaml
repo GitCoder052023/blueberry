@@ -61,3 +61,24 @@ msd_avblock:
   citation: "MSD Manual Professional Edition. Atrioventricular block. Merck & Co., Inc. Online edition, accessed 2026-12-10"
   url: https://www.msdmanuals.com/professional/cardiovascular-disorders/specific-cardiac-arrhythmias/atrioventricular-block
   used_for: "escape rates in complete heart block: junctional (AV-nodal block) about 35-50/min, ventricular (block in or below the His bundle) about 20-40/min; esc_j_rate and esc_v_rate are the midpoints. Checked through the target pipeline (independent verifier, 2026-12-10). The rhythm_ecg.av_block escape-rate targets cite the same page, so they only check that the parameter is honoured, not independent realism"
+quiet_pleural_swing_pool:
+  citation: "Pooled from three oesophageal-manometry studies of healthy adults breathing quietly: (1) Lindner S, Hoermann C, Teichert J, et al. Correlation of diaphragm thickening fraction and oesophageal pressure swing in non-invasive ventilation of healthy volunteers (2024), PMC11191247; (2) Lindner S, Doerflinger L, Drotleff LS, et al. Impact of CPAP and ventilator system resistance on respiratory effort in healthy volunteers. BMC Pulm Med (2026), PMC13525642; (3) Naughton MT, Rahman MA, Hara K, Floras JS, Bradley TD. Effect of continuous positive airway pressure on intrathoracic and left ventricular transmural pressures in patients with congestive heart failure. Circulation 1995;91:1725-1731, PubMed 7882480"
+  url: https://pmc.ncbi.nlm.nih.gov/articles/PMC13525642/
+  used_for: "pit_amp, the peak-to-peak pleural pressure swing of quiet breathing: 4 mbar = 3.0 mmHg (n 23), 7 cmH2O = 5.2 mmHg (n 38), 5.5 mmHg (n 9 healthy controls); weighted by n, 4.5 mmHg (own arithmetic). Each value was checked by an independent verifier (validation/params/pericardium.yaml, group respiratory_mechanics). The same studies give 9.9-11.2 mmHg in dyspnoeic heart failure (Naughton; Lenique 1997)"
+leiria2020:
+  citation: "Leiria TLL, dos Santos CBL, Sant'anna RT, Trombetta JS, Osterkamp G, Kruse ML, Pires LM, Lima GG. Analysis of conduction intervals in normal electrophysiological studies: establishment of reference values for the Brazilian population. Int J Cardiovasc Sci. 2020;33(5)"
+  url: https://www.scielo.br/j/ijcs/a/SxJPc98pnGtg8mspNwX4K6q/?lang=en
+  doi: 10.36660/ijcs.20180087
+  used_for: "conduction intervals in 124 normal EP studies (age 52 +/- 21): PA 23 ms (pa_t), AH 97 +/- 34 ms (fit anchor for the nodal recovery curve), HV 45 +/- 8 ms (hv_t). Values checked by an independent verifier (validation/params/avnode.yaml)"
+kadena1991:
+  citation: "Kadena M, Isomoto S, Tanigawa M, Konoe A, Shimizu A, Fukatani M, Hashiba K. Conduction properties of the antegrade fast and slow AV nodal pathways associated with AV nodal reentrant tachycardia. Jpn Heart J. 1991;32(6):759-774"
+  url: https://www.jstage.jst.go.jp/article/ihj1960/32/6/32_6_759/_pdf
+  used_for: "AV-nodal recovery curve in patients without dual pathways, drive cycle 700 ms: minimum and maximum A2H2 114 +/- 21 and 225 +/- 45 ms, A2H2 increment per ms of A1A2 shortening 0.11 (first half) and 0.44 (second half); fit anchors for ah_min, avn_alpha, avn_tau (tools/fit_avn_recovery.py). Checked by an independent verifier"
+dubrow1975:
+  citation: "DuBrow W, Fisher EA, Amaty-Leon G, Denes P, Wu D, Rosen K, Hastreiter AR. Comparison of cardiac refractory periods in children and adults. Circulation. 1975;51(3):485-491"
+  url: https://pubmed.ncbi.nlm.nih.gov/1139759/
+  used_for: "adult AV-nodal effective refractory period 293 ms and functional refractory period 403 ms at a drive cycle of about 700 ms (abstract); fit anchor for avn_theta (tools/fit_avn_recovery.py). Checked by an independent verifier"
+denker1983:
+  citation: "Denker S, Lehmann MH, Mahmud R, Gilbert C, Akhtar M. Divergence between refractoriness of His-Purkinje system and ventricular muscle with abrupt changes in cycle length. Circulation. 1983;68(6):1212-1221"
+  url: https://pubmed.ncbi.nlm.nih.gov/6640874/
+  used_for: "His-Purkinje relative refractory period at a constant drive cycle, 335 +/- 30 and 350 +/- 29 ms in two groups (abstract); hp_erp uses about their mean as an all-or-none refractory period (simplification). Checked by an independent verifier"

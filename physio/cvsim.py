@@ -32,6 +32,8 @@ def _initial_state(p: np.ndarray) -> np.ndarray:
     y[cv.S_T_V] = 10.0
     y[cv.S_T_AVN] = 1.0
     y[cv.S_AV_TIMER] = -1.0
+    y[cv.S_HV_TIMER] = -1.0
+    y[cv.S_T_HIS] = 1.0
     y[cv.S_NEXT_IMP] = 0.1
     s = np.sqrt(0.9)
     y[cv.S_TC_V_CUR] = g("tc_v") * s

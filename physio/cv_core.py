@@ -77,6 +77,9 @@ STATE_NAMES = [
     "dh_t1", "dh_t2", "dh_k",
     # absolute time of the atrial depolarisation now crossing the AV junction (for the PR record)
     "t_a_cond",
+    # His-Purkinje: countdown from His to ventricular activation (s, -1 idle) and time since its last
+    # excitation (s). t_avn above is the time since the AV node last conducted (its recovery time).
+    "hv_timer", "t_his",
 ]
 N_DYN = 18
 for _i, _n in enumerate(STATE_NAMES):
@@ -95,7 +98,7 @@ PARAM_NAMES = [
     # interventricular septum (Smith 2004): ESPVR and symmetric (sinh) passive curve
     "spt_ees", "spt_vd", "spt_p0", "spt_lam", "spt_v0",
     # activation timing (s); ventricular times scale with sqrt(previous RR)
-    "tc_v", "tr_v", "tc_a", "tr_a", "pr",
+    "tc_v", "tr_v", "tc_a", "tr_a",
     # pericardium
     "peri_p0", "peri_lam", "peri_v0", "peri_veff", "peri_rate",
     # valves: effective orifice area (cm2), inertance, viscous R, regurgitant orifice (cm2)
@@ -134,7 +137,7 @@ PARAM_NAMES = [
     "m_rspl", "m_roth", "m_rren", "m_rcer",
     "m_vu", "m_hp",
     # rhythm
-    "rhythm", "af_rate", "avn_erp", "avn_pcond", "avn_delay", "avn_conceal",
+    "rhythm", "af_rate", "avn_conceal",
     "esc_j_rate", "esc_v_rate", "esc_site", "vt_rate", "vt_eff",
     # hydrostatics: tilt angle factor (0 supine, 1 upright) and column heights (cm)
     "tilt",
@@ -154,6 +157,14 @@ PARAM_NAMES = [
     # contraction Hill with time constant v_tau1 and exponent v_m1, times relaxation Hill with v_tau2, v_m2;
     # time constants in s at RR 1 s, scaled by sqrt(RR) like tc_v)
     "act_shape", "v_tau1", "v_tau2", "v_m1", "v_m2",
+    # AV conduction of sinus/paced and AF impulses: intra-atrial time to the node (pa_t); nodal recovery
+    # curve AH = ah_min + avn_alpha * exp(-R / avn_tau), R = time since the node last conducted, block
+    # when R < avn_theta; His-Purkinje time hv_t and refractory period hp_erp with beat-to-beat jitter
+    # hp_jit (relative SD). All nodal times scale with autonomic tone (avn_kv, avn_ks: fractional change
+    # per fractional change of the resting sinus heart period from the vagal and sympathetic limbs) and
+    # with the drug/disease multiplier m_avn.
+    "pa_t", "ah_min", "avn_alpha", "avn_tau", "avn_theta", "hv_t", "hp_erp", "hp_jit", "avn_kv", "avn_ks",
+    "m_avn",
 ]
 for _i, _n in enumerate(PARAM_NAMES):
     globals()["P_" + _n.upper()] = _i
@@ -576,7 +587,17 @@ def integrate_chunk(y, p, hist, u, dt, nsteps, acc, beats, wave, wave_every, bt,
         hp = (p[P_T0_HEART] + y[S_X_TS] + y[S_X_TV]) * p[P_M_HP]
         if hp < 0.25:
             hp = 0.25
+        # AV-nodal times scale with autonomic tone (reflex heart-period effects relative to rest) and m_avn
+        hp_rest = p[P_T0_HEART] + p[P_G_TS] * p[P_BR_SIGREF] + p[P_G_TV] * p[P_BR_FEVREF]
+        f_avn = p[P_M_AVN] * (1.0 + (p[P_AVN_KV] * (y[S_X_TV] - p[P_G_TV] * p[P_BR_FEVREF])
+                                     + p[P_AVN_KS] * (y[S_X_TS] - p[P_G_TS] * p[P_BR_SIGREF])) / hp_rest)
+        if f_avn < 0.3:
+            f_avn = 0.3
+        y[S_T_AVN] += dt
+        y[S_T_HIS] += dt
         v_onset = False
+        v_src = 0                 # source of a ventricular activation: 0 conducted, 1 escape, 2 VT
+        arrive = -1.0             # >= 0: an atrial impulse reaches the AV node after this extra delay (s)
         if rhythm == RHYTHM_SINUS or rhythm == RHYTHM_CHB or rhythm == RHYTHM_VT:
             # sinus node keeps firing the atria (dissociated in CHB / VT); an atrial pacemaker
             # replaces the sinus rate when pace_rate > 0
@@ -591,50 +612,77 @@ def integrate_chunk(y, p, hist, u, dt, nsteps, acc, beats, wave, wave_every, bt,
                     aev[na] = y[S_TIME]
                     na += 1
                 if rhythm == RHYTHM_SINUS:
-                    y[S_AV_TIMER] = p[P_PR]
-                    y[S_T_A_COND] = y[S_TIME]
-        if rhythm == RHYTHM_SINUS:
-            if y[S_AV_TIMER] >= 0.0:
-                y[S_AV_TIMER] -= dt
-                if y[S_AV_TIMER] < 0.0:
-                    v_onset = True
-                    y[S_AV_TIMER] = -1.0
+                    arrive = p[P_PA_T]
         elif rhythm == RHYTHM_AF:
-            # atria fibrillate: no organised atrial contraction (t_a held large)
+            # atria fibrillate: no organised atrial contraction (t_a held large); impulses reach the
+            # node as a Poisson stream
             y[S_T_A] = 10.0
-            y[S_T_AVN] += dt
             y[S_NEXT_IMP] -= dt
             if y[S_NEXT_IMP] <= 0.0:
                 uu = _next_u(y, u)
                 if uu < 1e-12:
                     uu = 1e-12
                 y[S_NEXT_IMP] = -math.log(uu) / p[P_AF_RATE]
-                erp = p[P_AVN_ERP] * p[P_M_HP] ** 0.5
-                if y[S_T_AVN] >= erp:
-                    if _next_u(y, u) < p[P_AVN_PCOND] and y[S_AV_TIMER] < 0.0:
-                        y[S_AV_TIMER] = p[P_AVN_DELAY]
-                        y[S_T_AVN] = 0.0
-                elif y[S_T_AVN] > 0.5 * erp:
-                    # concealed conduction partially resets nodal recovery
-                    y[S_T_AVN] *= (1.0 - p[P_AVN_CONCEAL])
-            if y[S_AV_TIMER] >= 0.0:
-                y[S_AV_TIMER] -= dt
-                if y[S_AV_TIMER] < 0.0:
-                    v_onset = True
-                    y[S_AV_TIMER] = -1.0
-        elif rhythm == RHYTHM_CHB or rhythm == RHYTHM_VT:
-            if rhythm == RHYTHM_CHB:
-                # escape pacemaker below the block: junctional (block in the AV node) or ventricular
-                rate = p[P_ESC_J_RATE] if p[P_ESC_SITE] < 0.5 else p[P_ESC_V_RATE]
-            else:
-                rate = p[P_VT_RATE]
-            y[S_ESC_PHASE] += dt * rate / 60.0
-            if y[S_ESC_PHASE] >= 1.0:
-                y[S_ESC_PHASE] -= 1.0
-                v_onset = True
+                arrive = 0.0
         elif rhythm == RHYTHM_ARREST:
             y[S_T_A] = 10.0
             y[S_T_V] = 10.0
+            y[S_AV_TIMER] = -1.0
+            y[S_HV_TIMER] = -1.0
+        if arrive >= 0.0 and y[S_AV_TIMER] < 0.0:
+            r_n = y[S_T_AVN] + arrive            # nodal recovery time when the impulse gets there
+            theta = p[P_AVN_THETA] * f_avn
+            if r_n >= theta:
+                ah = f_avn * (p[P_AH_MIN] + p[P_AVN_ALPHA] * math.exp(-r_n / (p[P_AVN_TAU] * f_avn)))
+                y[S_AV_TIMER] = arrive + ah
+                y[S_T_A_COND] = y[S_TIME]
+            elif r_n > 0.5 * theta:
+                # blocked, but the impulse penetrates the node partly (concealed conduction), which
+                # delays its recovery
+                y[S_T_AVN] *= 1.0 - p[P_AVN_CONCEAL]
+        if y[S_AV_TIMER] >= 0.0:
+            y[S_AV_TIMER] -= dt
+            if y[S_AV_TIMER] < 0.0:
+                # His activation: the node restarts its recovery; the His-Purkinje system conducts all or
+                # none, depending on its own refractoriness
+                y[S_AV_TIMER] = -1.0
+                y[S_T_AVN] = 0.0
+                erp = p[P_HP_ERP]
+                if p[P_HP_JIT] > 0.0:
+                    erp *= 1.0 + p[P_HP_JIT] * 1.7320508 * (2.0 * _next_u(y, u) - 1.0)
+                if y[S_T_HIS] >= erp and y[S_HV_TIMER] < 0.0:
+                    y[S_T_HIS] = 0.0
+                    y[S_HV_TIMER] = p[P_HV_T]
+        if y[S_HV_TIMER] >= 0.0:
+            y[S_HV_TIMER] -= dt
+            if y[S_HV_TIMER] < 0.0:
+                y[S_HV_TIMER] = -1.0
+                v_onset = True
+        if rhythm == RHYTHM_VT:
+            y[S_ESC_PHASE] += dt * p[P_VT_RATE] / 60.0
+            if y[S_ESC_PHASE] >= 1.0:
+                y[S_ESC_PHASE] -= 1.0
+                v_onset = True
+                v_src = 2
+                y[S_T_HIS] = 0.0
+                y[S_HV_TIMER] = -1.0
+        elif rhythm != RHYTHM_ARREST:
+            # subsidiary pacemaker, junctional or ventricular (esc_site): fires when no ventricular
+            # activation has come for one escape cycle; in complete heart block it drives the ventricles
+            rate = p[P_ESC_J_RATE] if p[P_ESC_SITE] < 0.5 else p[P_ESC_V_RATE]
+            y[S_ESC_PHASE] += dt * rate / 60.0
+            if v_onset:
+                y[S_ESC_PHASE] = 0.0
+            elif y[S_ESC_PHASE] >= 1.0:
+                y[S_ESC_PHASE] = 0.0
+                v_onset = True
+                v_src = 1
+                y[S_T_HIS] = 0.0
+                y[S_HV_TIMER] = -1.0
+                if p[P_ESC_SITE] < 0.5:
+                    # a junctional beat also invades the node retrogradely and meets any impulse in it
+                    y[S_T_AVN] = 0.0
+                    y[S_AV_TIMER] = -1.0
 
         if v_onset:
             # close the previous beat record
@@ -665,15 +713,15 @@ def integrate_chunk(y, p, hist, u, dt, nsteps, acc, beats, wave, wave_every, bt,
                 nb += 1
             # electrical origin of the beat now starting
             b_pr = -1.0
-            if rhythm == RHYTHM_SINUS:
-                b_origin = ORIGIN_SINUS
-                b_pr = y[S_TIME] - y[S_T_A_COND]
+            if v_src == 1:
+                b_origin = ORIGIN_ESCAPE if p[P_ESC_SITE] < 0.5 else ORIGIN_VESC
+            elif v_src == 2:
+                b_origin = ORIGIN_VT
             elif rhythm == RHYTHM_AF:
                 b_origin = ORIGIN_AF
-            elif rhythm == RHYTHM_CHB:
-                b_origin = ORIGIN_ESCAPE if p[P_ESC_SITE] < 0.5 else ORIGIN_VESC
             else:
-                b_origin = ORIGIN_VT
+                b_origin = ORIGIN_SINUS
+                b_pr = y[S_TIME] - y[S_T_A_COND]
             rr = y[S_TIME] - b_t0
             if rr > 0.15:
                 y[S_RR_PREV] = rr
