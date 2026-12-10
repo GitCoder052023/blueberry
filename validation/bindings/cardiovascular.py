@@ -124,9 +124,11 @@ def _(ctx, t):
     return [100 * (o["co_lpm"] / b["co_lpm"] - 1), 100 * (o["sv_ml"] / b["sv_ml"] - 1), o["map_mmhg"] - b["map_mmhg"]]
 
 
-@bind("cv.rhythm.af_atrial_kick", note="AF (no atrial contraction, AV-node-driven rate) vs sinus at rest")
+@bind("cv.rhythm.af_atrial_kick",
+      note="AF with the ventricular rate matched to sinus (AV-nodal times scaled) vs sinus at rest: the loss of "
+           "atrial contraction alone, as the target describes; untreated AF rate is scored by rhythm_ecg")
 def _(ctx, t):
-    af = ctx.get("cv.rhythm", code=1)
+    af = ctx.get("cv.af_rate_matched")
     sr = ctx.get("cv.rest")
     return [100 * (af["sv_ml"] / sr["sv_ml"] - 1)]
 
