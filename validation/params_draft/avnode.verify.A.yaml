@@ -1,0 +1,386 @@
+# Independent verification (verifier A) of validation/params_draft/avnode.yaml, groups baseline_intervals (11),
+# avn_recovery (17), avn_refractoriness (16) and his_purkinje (14): 58 entries.
+# Every source was opened by the verifier. PubMed abstracts were read through NCBI E-utilities (one PMID per URL).
+# Full texts: Leiria 2020 on SciELO (HTML text, tables and Figures 1-3 as images); Tseng 2011 J-STAGE PDF (born-digital
+# text layer); Kadena 1991 J-STAGE PDF (scanned; Table II read from page images rendered at about 320 dpi, every
+# column mean recomputed from the rows); Christini 2001 on PMC; Karlsson 2021 through the Europe PMC full-text API.
+# For the two Karlsson secondary entries the cited primaries were also checked: Denes 1974 (PubMed record), Plappert
+# 2022 (Europe PMC full text) and Deshmukh 2000 (Wayback copy of the Circulation full text).
+# Alboni 1985 (OUP) sits behind bot protection, so those entries were checked against the abstract only, as the draft says.
+# Fixes use dotted paths relative to the entry; a fixed field replaces the draft field entirely.
+
+# ---------------------------------------------------------------- baseline_intervals
+- group: baseline_intervals
+  name: pa_interval
+  verdict: ok
+  checked_url: https://www.scielo.br/j/ijcs/a/SxJPc98pnGtg8mspNwX4K6q/?lang=en
+  finding: "Abstract, Results text and Table 2 all give PA 23 +/- 9 ms (Methods state mean and SD), Table 2 quartiles 18 and 26 ms, and the P-onset to His-catheter atrial deflection definition. The abstract's 13-25 ms percentile range does conflict with Table 2, as the notes say."
+
+- group: baseline_intervals
+  name: ah_interval
+  verdict: fix
+  checked_url: https://www.scielo.br/j/ijcs/a/SxJPc98pnGtg8mspNwX4K6q/?lang=en
+  finding: "Both the Results text and Table 2 give whole-cohort AH 97 +/- 34 ms (median 91, IQR 76-114), and the Figure 2 histogram centres near 96 ms. The abstract's 88 +/- 25 is the 19-64 y subgroup of Table 4 (88 +/- 25.5) and cannot be the overall mean because both other age groups are higher, so the entry should carry the body value (or be relabelled as the n = 75 adult subgroup, already held in conduction_intervals_by_age)."
+  fixes:
+    value: 97
+    range.spread: 34
+    confidence: low
+    source.evidence: "Results text and Table 2 give whole-cohort AH 97 ms (SD 34), median 91, quartiles 76-114 ms; the abstract's 88 (SD 25) repeats the 19-64 y subgroup value."
+    notes: "Full text read (abstract, Methods, Results, Tables 1-4, Figures 1-3). The body of the paper (Results text and Table 2) gives 97 +/- 34 ms, and the Figure 2 histogram (about 122 patients in 20-ms bins) puts the mean near 96 ms (verifier estimate). The abstract's 88 +/- 25 is the 19-64 y subgroup of Table 4 (88 +/- 25.5, n = 75); it cannot be the whole-cohort mean because the other two age groups are higher (94 and 106 ms). Weighting the Table 4 means by n (10, 75, about 39) gives about 94 ms (own arithmetic), so the published figures are not fully consistent. For adults aged 19-64 use 88 +/- 25.5 (conduction_intervals_by_age). Alboni 1985 strict normals gave 83 ms."
+
+- group: baseline_intervals
+  name: hv_interval
+  verdict: fix
+  checked_url: https://www.scielo.br/j/ijcs/a/SxJPc98pnGtg8mspNwX4K6q/?lang=en
+  finding: "The Results text and Table 2 give whole-cohort HV 45 +/- 8 ms (median 46, IQR 40-52); the abstract's 44 +/- 7 is again the 19-64 y subgroup value of Table 4. The difference is small, but the entry should use the whole-cohort figure for the stated 124-patient population."
+  fixes:
+    value: 45
+    range.spread: 8
+    source.evidence: "Results text and Table 2 give whole-cohort HV 45 ms (SD 8), median 46, quartiles 40-52 ms; the abstract's 44 (SD 7) repeats the 19-64 y subgroup value."
+    notes: "HV timed from the His deflection to the earliest ventricular activation on surface or local ECG. An HV of 70 ms or more made a study abnormal and such patients were excluded, so the upper tail is truncated. Consistent with Taneja 2001 (45-48 ms) and Alboni 1985 (39.5 ms)."
+
+- group: baseline_intervals
+  name: conduction_intervals_by_age
+  verdict: ok
+  checked_url: https://www.scielo.br/j/ijcs/a/SxJPc98pnGtg8mspNwX4K6q/?lang=en
+  finding: "Every Table 4 cell and printed p-value matches, the third column header is misprinted as stated, and the AH p-value inconsistency is real. The analysed total is itself unclear (124 in Table 1, but the text describes 3 + 4 further exclusions and Figure 1 shows 131 minus 11), so the 65+ n is roughly 32-39 rather than exactly 39."
+
+- group: baseline_intervals
+  name: lab_normal_ranges_compiled
+  verdict: fix
+  checked_url: https://www.scielo.br/j/ijcs/a/SxJPc98pnGtg8mspNwX4K6q/?lang=en
+  finding: "All eight rows match Table 3, including the shifted Schulenburg row and the printed spellings. But the IC-FUC row is simply the study's own 25th-75th percentiles from Table 2, an interquartile range covering half of normals, and must not sit under the label of a normal range."
+  fixes:
+    notes: "Secondary compilation (Josephson data, updated by the authors). The Schulenburg row is shifted by one column (85-150, 35-55, blank) and is omitted. Laboratory names kept as printed. The IC-FUC row reproduces this study's own 25th-75th percentiles from Table 2 (HV printed as 40-50 although P75 is 52), so it spans only the middle half of normal patients and must not be used as a normal limit; the other rows are laboratory normal ranges."
+
+- group: baseline_intervals
+  name: ah_interval_strict_normals
+  verdict: ok
+  checked_url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=4043107&rettype=abstract&retmode=text
+  finding: "Abstract gives AH 55-110 ms, mean 83 +/- 15.9 in 20 normals aged 43.9 +/- 15.7. The +/- is unlabelled, but an SEM reading would imply an SD near 71 ms, impossible inside a 55-ms range, so SD is the right label."
+
+- group: baseline_intervals
+  name: hv_interval_strict_normals
+  verdict: ok
+  checked_url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=4043107&rettype=abstract&retmode=text
+  finding: "Abstract gives HV 35-45 ms, mean 39.5 +/- 3.9; the 10-ms min-max span rules out an SEM reading, so SD is right."
+
+- group: baseline_intervals
+  name: his_deflection_duration
+  verdict: ok
+  checked_url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=4043107&rettype=abstract&retmode=text
+  finding: "Abstract gives H-wave duration 10-20 ms, mean 17 +/- 4.1, unchanged in every subject after autonomic blockade. Matches."
+
+- group: baseline_intervals
+  name: hv_interval_by_sex
+  verdict: ok
+  checked_url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=11227963&rettype=abstract&retmode=text
+  finding: "Abstract gives HV 48 +/- 9 ms in 124 men and 45 +/- 8 ms in 230 women (ages 45 and 47), drug-free consecutive patients, ERPs at CL 500 ms with an 8-beat drive and 3-s pause, and age prolonging AH, HV, AV nodal ERP and Wenckebach CL. Matches; +/- unlabelled, as stated."
+
+- group: baseline_intervals
+  name: pr_interval_by_age_secondary
+  verdict: fix
+  checked_url: https://www.scielo.br/j/ijcs/a/SxJPc98pnGtg8mspNwX4K6q/?lang=en
+  finding: "The Discussion does give 159 ms at 20-35 y and 172 ms at 60 y with reference 12, but reference 12 is the WHO World report on ageing and health (2015), a general ageing report rather than an ECG study, so the numbers have no traceable primary source."
+  fixes:
+    notes: "Secondary statement in the Discussion. Their reference 12 is the WHO World report on ageing and health (Geneva, 2015), a general ageing report rather than an ECG study; it was not opened, and the PR figures could not be traced to primary ECG data. Treat as unsourced."
+
+- group: baseline_intervals
+  name: ah_interval_by_age_avnrt
+  verdict: ok
+  checked_url: https://www.jstage.jst.go.jp/article/circj/75/7/75_CJ-10-1205/_pdf
+  finding: "Table 1 (PDF text layer) gives n 103/558/786/664 and AH 80.0 +/- 38.8, 78.0 +/- 22.0, 78.3 +/- 25.2 and 86.9 +/- 28.8 ms (p<0.01), mean +/- SD per Methods, with a 5-half-life drug washout. The 786 is confirmed by the 2,111 total and by 549 women = 69.8%."
+
+# ---------------------------------------------------------------- avn_recovery
+- group: avn_recovery
+  name: recovery_curve_form_teague
+  verdict: ok
+  checked_url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=1248986&rettype=abstract&retmode=text
+  finding: "Abstract gives the delta = A exp(-B x) form for 50 patients with normal conduction (AH under 130, nodal ERP under 380, FRP under 500 ms, no dual pathways), at sinus rhythm or the longest paced CL, with constants from least squares on the log scale. Matches; no population A or B in the abstract, as noted."
+
+- group: avn_recovery
+  name: recovery_curve_form_lin1997
+  verdict: ok
+  checked_url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=9359546&rettype=abstract&retmode=text
+  finding: "Abstract gives A2H2 = A0H0 + exp(alpha - H1A2/tau) for H1A2 >= theta in 43 subjects aged 3.3-21.9 y (25 male), no age trend for A0H0 or alpha, tau r = 0.324 and theta r = 0.401 with age, and a 32-ms largest step change. Matches."
+
+- group: avn_recovery
+  name: recovery_curve_max_slope
+  verdict: fix
+  checked_url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=9359546&rettype=abstract&retmode=text
+  finding: "The 32 ms per 10-ms H1A2 step is in the abstract and 3.2 is right; at a fixed drive H1A2 and A1A2 differ by a constant, so comparing with Kadena's ratios is fair. The evidence sentence repeats an 11-word run of the abstract, so it is reworded."
+  fixes:
+    source.evidence: "The largest A2H2 jump for one 10-ms shortening of H1A2 was 32 ms, showing no significant age trend."
+
+- group: avn_recovery
+  name: recovery_curve_form_dorveaux1988
+  verdict: ok
+  checked_url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=2847559&rettype=abstract&retmode=text
+  finding: "Abstract: 15 patients, 8-beat drive at 100/min, each scan run three times; for single pathways the exponential A2H2 = K1 + K2 exp(-A1A2/K3) had a smaller standard error than the hyperbola; the two-curve model called 57% of trials dual. Matches."
+
+- group: avn_recovery
+  name: single_exponential_adequacy
+  verdict: ok
+  checked_url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=2414745&rettype=abstract&retmode=text
+  finding: "Abstract: 61 unselected patients at BCL 600 and 462 ms; single exponentials passed the runs test in 44/71 A2H2 and 34/63 H1H2 plots; slope changes about 6% and discontinuities about 20% of trials. 44/71 = 0.62 is right."
+
+- group: avn_recovery
+  name: a2h2_min_max_single_pathway
+  verdict: ok
+  checked_url: https://www.jstage.jst.go.jp/article/ihj1960/32/6/32_6_759/_pdf
+  finding: "Results text gives control min A2H2 114 +/- 21 and 138 +/- 35 ms and max 225 +/- 45 and 234 +/- 35 ms at BCL 700 and 500 (mean +/- SD per Methods), and recomputing from the Table II rows reproduces all four. The means come from 14 patients at BCL 700 and 17 at BCL 500, not all 20; selection criteria and the 72-h drug washout match."
+
+- group: avn_recovery
+  name: a2h2_increment_ratio
+  verdict: ok
+  checked_url: https://www.jstage.jst.go.jp/article/ihj1960/32/6/32_6_759/_pdf
+  finding: "Results text gives 0.11 +/- 0.06 vs 0.44 +/- 0.15 at BCL 700 and 0.17 +/- 0.11 vs 0.74 +/- 0.26 at BCL 500, with halves split at the midpoint of the conducting coupling zone (Fig. 2). Table II rows reproduce the means (n = 14 at BCL 700 and 16 at BCL 500; patient 5's zone was too short)."
+
+- group: avn_recovery
+  name: a2h2_vs_drive_cl
+  verdict: ok
+  checked_url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=2460832&rettype=abstract&retmode=text
+  finding: "Abstract (10 of 18 patients) gives shortest/longest A2H2 of 144/185 ms at constant CL 600, 162/236 ms at CL 400 and 142/199 ms after a 400-to-600 switch, +/- unlabelled. Matches, including the reading that the carried-over delay is confined to the earliest premature beats."
+
+- group: avn_recovery
+  name: recovery_time_constant_canine
+  verdict: ok
+  checked_url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=1877657&rettype=abstract&retmode=text
+  finding: "Abstract gives the recovery time constant as 66 +/- 2 ms, explicitly SE, and says one facilitation cycle shifted the curve left without changing it; MeSH lists dogs. Matches."
+
+- group: avn_recovery
+  name: fatigue_time_constant_canine
+  verdict: ok
+  checked_url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=1877657&rettype=abstract&retmode=text
+  finding: "Abstract puts the first-order fatigue time constant at about 70 beats, with fixed HA during tachycardia and a magnitude that decays exponentially with HA. Matches."
+
+- group: avn_recovery
+  name: fatigue_magnitude_rabbit
+  verdict: ok
+  checked_url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=2450696&rettype=abstract&retmode=text
+  finding: "Abstract (isolated rabbit hearts, n = 6) gives 12.3 +/- 1.3 ms A2H2 prolongation, 24.8 +/- 4.0 ms rise in the block H1A2, 5.4/9.0/12.5 ms at 50/75/100% pacing depth, and 17.1 and 92.6 s to 50% and 90%, with symmetric offset. All match."
+
+- group: avn_recovery
+  name: blocked_beat_effect_dual_pathway
+  verdict: ok
+  checked_url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=14622309&rettype=abstract&retmode=text
+  finding: "Abstract (11 patients aged 9-17 y) gives fast-pathway ERP 235 +/- 62 vs 357 +/- 76 ms, slow-pathway ERP 215 +/- 38 vs 268 +/- 16 ms (n = 6), window 26 +/- 42 vs 80 +/- 65 ms, and loss of slow conduction in 5. Matches; the time-reference caveat is fair."
+
+- group: avn_recovery
+  name: blocked_beat_format_dependence
+  verdict: ok
+  checked_url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=9607456&rettype=abstract&retmode=text
+  finding: "Abstract (21 patients, 6 with 2-3 consecutive blocked beats) reports rightward shifts against H1A3 or A1A3 and leftward shifts against the blocked beat-to-A3 interval. Matches; the partial-reset reading is marked as the extractor's interpretation."
+
+- group: avn_recovery
+  name: concealed_conduction_magnitude
+  verdict: ok
+  checked_url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=184975&rettype=abstract&retmode=text
+  finding: "Abstract (8 subjects, A1A2A3 testing) shows concealment of a blocked A2 in all, with a roughly fixed effect whatever its timing, and much larger effects when A2 conducted slowly. Matches."
+
+- group: avn_recovery
+  name: recovery_curve_predicts_wenckebach
+  verdict: ok
+  checked_url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=3677347&rettype=abstract&retmode=text
+  finding: "Abstract (7 patients, recovery curves at two basic cycle lengths, 30-s periods of pacing) reports close agreement between iterated predictions and observed 1:1, Wenckebach, reverse Wenckebach and 2:1 patterns. Matches."
+
+- group: avn_recovery
+  name: recovery_facilitation_fatigue_interplay
+  verdict: ok
+  checked_url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=8186879&rettype=abstract&retmode=text
+  finding: "Review abstract treats nodal delay as the net of recovery, facilitation (builds within one short cycle, gone within one long cycle) and fatigue (minutes, symmetric on and off). Matches."
+
+- group: avn_recovery
+  name: av_nodal_alternans_example
+  verdict: ok
+  checked_url: https://pmc.ncbi.nlm.nih.gov/articles/PMC33298/
+  finding: "Full text: 5 patients (52 +/- 17 y), blockade with propranolol 0.2 and atropine 0.04 mg/kg; Table 1 patient 1 is a 38-y woman with WPW and dual pathways; a fixed 60-ms VA interval gave AH alternating between 127 and 167 ms. Two patients alternated only after blockade and three took digoxin, as stated."
+
+# ---------------------------------------------------------------- avn_refractoriness
+- group: avn_refractoriness
+  name: avn_erp_adult_dubrow
+  verdict: ok
+  checked_url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=1139759&rettype=abstract&retmode=text
+  finding: "Abstract states all values as mean +/- SEM; adults paced at the longest CL with atrial capture (699 +/- 29 ms) had AV nodal ERP 293 +/- 7 ms. Matches; the adult n is not in the abstract, as noted."
+
+- group: avn_refractoriness
+  name: avn_frp_adult_dubrow
+  verdict: ok
+  checked_url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=1139759&rettype=abstract&retmode=text
+  finding: "Abstract gives adult AV nodal FRP 403 +/- 7 ms (SEM) against 360 +/- 13 ms in children. Matches."
+
+- group: avn_refractoriness
+  name: avn_refractoriness_children_dubrow
+  verdict: ok
+  checked_url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=1139759&rettype=abstract&retmode=text
+  finding: "Abstract: 40 children aged 7 months to 16 y with normal PR and QRS; CL 566 +/- 15, nodal ERP 239 +/- 11, nodal FRP 360 +/- 13, atrial ERP 196 +/- 9 and FRP 225 +/- 8 ms (SEM), and shorter than adults also in the 599-460 and 459-280 ms CL bands. Matches."
+
+- group: avn_refractoriness
+  name: avn_erp_strict_normals
+  verdict: ok
+  checked_url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=4043107&rettype=abstract&retmode=text
+  finding: "Abstract gives nodal ERP 230-310 ms, mean 269.3 +/- 27.2, with no drive CL, and attributes the low values to strict selection. The min-max span makes SD the only consistent reading of the unlabelled +/-."
+
+- group: avn_refractoriness
+  name: avn_frp_strict_normals
+  verdict: ok
+  checked_url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=4043107&rettype=abstract&retmode=text
+  finding: "Abstract gives nodal FRP 330-450 ms, mean 395 +/- 41.2; SD is consistent with the range and no drive CL is given. Matches."
+
+- group: avn_refractoriness
+  name: avn_refractoriness_normal_ah_paparella
+  verdict: ok
+  checked_url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=4007355&rettype=abstract&retmode=text
+  finding: "English abstract: 21 subjects with AH <= 120 ms and normal sinus rate, age 54.3 +/- 16.3 y; baseline nodal ERP 342.2 +/- 41 and FRP 435.9 +/- 58.9, atrial ERP 249.5 +/- 29.6 and FRP 276.4 +/- 27.1 ms. Matches; drive CL not given and the abstract is truncated, as stated."
+
+- group: avn_refractoriness
+  name: avn_erp_by_drive_cl_kadena
+  verdict: ok
+  checked_url: https://www.jstage.jst.go.jp/article/ihj1960/32/6/32_6_759/_pdf
+  finding: "Results text and the Table II footer give normal-node ERP 297 +/- 40 ms at BCL 700 and 301 +/- 55 ms at BCL 500 (mean +/- SD); recomputing from the rows, taking '<' entries at face value, reproduces both. n is 14 at BCL 700 and 17 at BCL 500, and the '<' caveat is accurate."
+
+- group: avn_refractoriness
+  name: avn_erp_vs_drive_cl_shenasa
+  verdict: ok
+  checked_url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=2460832&rettype=abstract&retmode=text
+  finding: "Abstract (n = 10) gives nodal ERP 279 +/- 13, 300 +/- 15 and 294 +/- 13 ms at constant CL 600, constant CL 400 and after a 400-to-600 switch, and describes the inverse relation to drive CL. Matches; the contrast with atrial and ventricular muscle in the notes is background knowledge, not from this abstract."
+
+- group: avn_refractoriness
+  name: avn_pathway_erp_by_age_avnrt
+  verdict: ok
+  checked_url: https://www.jstage.jst.go.jp/article/circj/75/7/75_CJ-10-1205/_pdf
+  finding: "Table 1 antegrade fast, antegrade slow and atrial ERP values and p-values (0.02, <0.01, <0.01) match exactly, mean +/- SD per Methods. Methods describe extrastimuli in 10-ms steps but give no drive CL, as noted."
+
+- group: avn_refractoriness
+  name: wenckebach_rate_strict_normals
+  verdict: ok
+  checked_url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=4043107&rettype=abstract&retmode=text
+  finding: "Abstract gives the lowest atrial rate with Wenckebach periods as 150-200/min, mean 176.5 +/- 13.8, and 150-220/min, 179.5 +/- 13.5 after blockade. 60000/176.5 = 340 ms is right."
+
+- group: avn_refractoriness
+  name: wenckebach_cl_normals_sethi
+  verdict: ok
+  checked_url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=3744602&rettype=abstract&retmode=text
+  finding: "Abstract: 10 normals reached AH Wenckebach at 319 +/- 46 ms, 311.5 +/- 39 ms after blockade, with 390 ms as mean + 2 SD (311.5 + 78 = 389.5, which confirms the +/- is SD); it rose in 4 and stayed level in 3. Matches."
+
+- group: avn_refractoriness
+  name: wenckebach_cl_distribution_jackman
+  verdict: ok
+  checked_url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=6848235&rettype=abstract&retmode=text
+  finding: "Abstract: 160 consecutive patients; 66 (41%) with sinus AH <= 60 ms, 36 (23%) with shortest 1:1 PCL <= 300 ms, 76 (48%) with delta AH <= 100 ms, 17 (11%) with all three; all distributions unimodal. Matches."
+
+- group: avn_refractoriness
+  name: wenckebach_rate_controls_kadena
+  verdict: ok
+  checked_url: https://www.jstage.jst.go.jp/article/ihj1960/32/6/32_6_759/_pdf
+  finding: "The Table II WBR column, re-read from a high-resolution render, gives exactly the 20 listed rates; mean 174 and median 180 are right. The definition (slowest rate giving Wenckebach AH block), 10/min steps and the exclusion rules (block below 130/min, 1:1 at 200/min or more) match the Methods."
+
+- group: avn_refractoriness
+  name: wenckebach_cl_children_adolescents
+  verdict: ok
+  checked_url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=9014996&rettype=abstract&retmode=text
+  finding: "Abstract: 49 patients aged 0.39-12.8 y vs 30 aged 13.4-20 y; anterograde AV block CL 305 +/- 63 vs 350 +/- 91 ms; dual pathways 15% vs 44%; retrograde block CL about 360 ms in both. Matches."
+
+- group: avn_refractoriness
+  name: wenckebach_cl_age_with_disease_grecu
+  verdict: fix
+  checked_url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=19250123&rettype=abstract&retmode=text
+  finding: "Every value matches the abstract. Two caveats are missing: a +/- 7 ms spread for slow-pathway ERP in 90 patients is implausibly narrow for an SD (other cohorts show 35-55 ms), and heart disease was 79% vs 3%, so the older group was not uniformly diseased."
+  fixes:
+    notes: "Abstract only. Age is confounded with structural disease (79% vs 3% had underlying heart disease) and with pre-selected conduction abnormality; use only as a diseased-elderly bound. The +/- 7 ms for slow-pathway ERP in the 90 younger patients is implausibly narrow for an SD (Tseng 2011 and Kadena 1991 report SDs of 35-55 ms), so it is probably an SEM or a misprint; do not use it as a spread."
+
+- group: avn_refractoriness
+  name: age_effect_on_avn_erp_kavanagh
+  verdict: fix
+  checked_url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=2760556&rettype=abstract&retmode=text
+  finding: "Abstract reports significant linear correlations of nodal ERP, atrial ERP/FRP and ventricular ERP/FRP with age in 30 screened subjects aged 18-73, but gives no direction, r or slope, so the word 'positive' is an inference."
+  fixes:
+    value: "significant linear correlation with age; direction, r and slope not stated in the abstract (lengthening with age is likely but inferred)"
+
+# ---------------------------------------------------------------- his_purkinje
+- group: his_purkinje
+  name: hv_autonomic_independence
+  verdict: ok
+  checked_url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=4043107&rettype=abstract&retmode=text
+  finding: "Abstract reports that drug-induced autonomic blockade left HV and His deflection width unaltered in every one of the 20 normals. Matches."
+
+- group: his_purkinje
+  name: hps_relative_rp_cycle_dependence
+  verdict: ok
+  checked_url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=6640874&rettype=abstract&retmode=text
+  finding: "Abstract (30 patients, ventricular extrastimuli): long-preceding-cycle method (n = 11) RRP 350 +/- 29 to 344 +/- 29 and VERP 225 +/- 21 to 233 +/- 20 ms; short-preceding-cycle method (n = 30) RRP 335 +/- 30 to 351 +/- 35 and VERP 223 +/- 23 to 213 +/- 22 ms. All match; +/- unlabelled and the reference CL is not given, as noted."
+
+- group: his_purkinje
+  name: hps_relative_rp_after_blockade
+  verdict: ok
+  checked_url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=4007355&rettype=abstract&retmode=text
+  finding: "English abstract: His-Purkinje relative refractory period in 3 patients rose in all after propranolol 0.2 mg/kg plus atropine 0.04 mg/kg, 420 +/- 20 to 463.3 +/- 15.2 ms. Matches."
+
+- group: his_purkinje
+  name: hps_and_bundle_branch_rp_ranges_secondary
+  verdict: ok
+  checked_url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC8584495/fullTextXML
+  finding: "Karlsson's Discussion quotes Denes 1974 ranges of 305-520 ms (bundle branch) and 330-460 ms (His-Purkinje relative RP) and gives a 292-655 ms HP-node RP from the ten shortest RR intervals. The Denes PubMed record (PMID 4271710) and the Plappert 2022 full text (about 300 ms, rates over 200 bpm discarded) confirm the notes."
+
+- group: his_purkinje
+  name: his_purkinje_delay_in_af_secondary
+  verdict: fix
+  checked_url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC8584495/fullTextXML
+  finding: "Karlsson does fix the HP delay at 60 ms, citing mean 60 and SD 10 ms in AF patients. But the cited Deshmukh 2000 study (archived Circulation full text opened) was in chronic AF with dilated cardiomyopathy, and its nearest figures are paced His-to-ventricle 61.8 +/- 10.3 ms and native HV 65.8 +/- 14.3 ms, well above normal HV, so the population label is misleading."
+  fixes:
+    population: "AF patients as quoted by Karlsson 2021; the cited Deshmukh 2000 cohort was 12 implanted patients (of 18 screened, age 69 +/- 10 y) with chronic AF, dilated cardiomyopathy (LVEF about 20%) and QRS <= 120 ms"
+    notes: "Secondary. The verifier opened Deshmukh et al., Circulation 2000;101:869-77 (PMID 10694526; Wayback copy of circ.ahajournals.org/content/101/8/869.full): the matching figures are the paced His-to-ventricle interval 61.8 +/- 10.3 ms and the native His-ventricular interval 65.8 +/- 14.3 ms in 12 patients with cardiomyopathy. Both exceed normal HV (about 44-45 ms in Leiria 2020 and Taneja 2001), so 60 ms is a diseased-heart value, not a normal His-Purkinje delay."
+
+- group: his_purkinje
+  name: prolonged_hv_bifascicular_block
+  verdict: ok
+  checked_url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=7296798&rettype=abstract&retmode=text
+  finding: "Abstract: 517 patients, 198 with HV over 55 ms (printed 39%; 198/517 is 0.383, a trivial rounding), 7-y trifascicular block 3% vs 12%, spontaneous 0.6% vs 4.5%, 7-y cardiovascular mortality 32% vs 57%, ages 61-62, about 80% men. Matches."
+
+- group: his_purkinje
+  name: hq_interval_block_risk
+  verdict: ok
+  checked_url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=7148708&rettype=abstract&retmode=text
+  finding: "Abstract: 313 patients followed almost 3 y; progression to high-degree block in 4/97, 2/99, 14/117 and 4/17 for H-Q under 55, 55-69, 70 or more and 100 or more ms. Matches."
+
+- group: his_purkinje
+  name: pacing_induced_infrahisian_block
+  verdict: ok
+  checked_url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=8734745&rettype=abstract&retmode=text
+  finding: "Abstract: pacing induced infrahisian block in 18 of 192; later spontaneous block in 14/18 vs 15/174; follow-up 68 +/- 35 and 65 +/- 34 months; block infrahisian in all induced patients and 10 of 15 others. Matches."
+
+- group: his_purkinje
+  name: infranodal_vs_nodal_wenckebach
+  verdict: ok
+  checked_url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=38750913&rettype=abstract&retmode=text
+  finding: "Abstract: 163 pacing candidates (median age 68), 22 with Wenckebach (12 infranodal, all infrahisian; 10 nodal); median HV 90 vs 49 ms, PR increment 20.5 vs 80 ms, 2:1 at longer CL 91.7% vs 20%, RBBB plus LAFB 75% vs 10%, LVEF <= 40% 41.7% vs 0%, isolated first-degree block 8.3% vs 60%, and 11/40. All match."
+
+- group: his_purkinje
+  name: second_degree_block_site_rules
+  verdict: ok
+  checked_url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=11155413&rettype=abstract&retmode=text
+  finding: "Review abstract: correctly defined type II block is always infranodal, narrow-QRS type I almost always nodal, type I with bundle branch block infranodal in 60-70% outside acute MI, and 2:1 block cannot be typed. Matches."
+
+- group: his_purkinje
+  name: mobitz_ii_pr_behaviour
+  verdict: ok
+  checked_url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=11155413&rettype=abstract&retmode=text
+  finding: "Abstract makes a stable PR on both sides of the dropped P wave, no shortened first post-block PR, and no concurrent sinus slowing (which points to a vagal surge) the type II criteria. Matches."
+
+- group: his_purkinje
+  name: hps_block_small_increments
+  verdict: ok
+  checked_url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=378457&rettype=abstract&retmode=text
+  finding: "Abstract says His-Purkinje block is preceded by small or unmeasurable increments, which is why it reads as type II, that exceptions occur, and that an EP study settles an uncertain site. Matches."
+
+- group: his_purkinje
+  name: second_degree_block_type_mix
+  verdict: ok
+  checked_url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=4005079&rettype=abstract&retmode=text
+  finding: "Abstract: 214 patients (Devon survey 1968-82); 77 Mobitz I (mean 69 y), 86 Mobitz II (74 y), 51 with 2:1 or 3:1 block (75 y); 5-y survival 57/61/53%; paced 78% vs unpaced 41%. Matches, and the 0.36/0.40/0.24 shares are right."
+
+- group: his_purkinje
+  name: chronic_nodal_second_degree_block
+  verdict: ok
+  checked_url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=7471363&rettype=abstract&retmode=text
+  finding: "Abstract: 56 patients with block above the His bundle, 46 men (82%), aged 18-87, 19 (34%) without organic heart disease including 7 trained athletes, all with type I block and 5 with 2:1 periods; benign course without heart disease. Matches."

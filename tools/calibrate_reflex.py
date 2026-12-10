@@ -57,8 +57,10 @@ PARAMS = [
     ("rsa_k", 0.05, 1.0, True),        # respiratory gating of cardiac vagal outflow
     ("n_sd_sym", 0.01, 0.5, True),     # central sympathetic fluctuation (relative SD)
     ("n_sd_vag", 0.01, 0.5, True),     # central vagal fluctuation (relative SD)
-    ("n_tau", 1.0, 20.0, True),        # their correlation time, s
+    ("n_tau", 0.25, 20.0, True),       # their correlation time, s (r1 ended at the old lower bound, 1 s)
 ]
+FIT = list(PARAMS)       # the entries being fitted (--only); the others stay at FIXED
+FIXED: dict = {}
 
 # (metric, centre, scale, kind): "c" two-sided; "lo" penalise only below centre; "hi" only above
 GOALS = [
@@ -82,38 +84,68 @@ GOALS = [
     ("db_ei", 1.35, 0.1, "c"),
     ("brs_seq", 9.4, 3.0, "c"),
 ]
+ACTIVE = [g[0] for g in GOALS]   # goals in the loss (--goals)
+GROUPS = {"rest": ("sbp_sd_rest", "sdnn", "rmssd", "brs_seq"), "deep": ("db_hr_diff", "db_ei"),
+          "ramp": ("brs_ramp",)}   # every other goal comes from the two Valsalva protocols
 
 
-def evaluate(overrides: dict) -> dict:
+def _setup(fit_names, fixed, active) -> None:
+    """Restrict the fit to some parameters and goals (also run in each worker process)."""
+    global FIT, FIXED, ACTIVE
+    FIT = [e for e in PARAMS if e[0] in fit_names]
+    FIXED = dict(fixed)
+    ACTIVE = list(active)
+
+
+def _worker_init(fit_names, fixed, active) -> None:
+    background_self()
+    _setup(fit_names, fixed, active)
+
+
+def evaluate(overrides: dict, need=None) -> dict:
+    """Metrics of a parameter set; `need` (goal names) skips the protocols no listed goal uses."""
+    need = set(need) if need is not None else {g[0] for g in GOALS}
+    want = {k: bool(need & set(v)) for k, v in GROUPS.items()}
+    want["valsalva"] = bool(need - set().union(*GROUPS.values()))
     s = CVSim(params=default_params(**overrides), seed=0)
     calibrate_reflex_reference(s)
     s.settle(60.0)
     snap = s.snapshot()
     m: dict[str, float] = {}
+    if want["rest"]:
+        _rest(s, m)
+        s.restore(snap)
+    if want["deep"]:
+        db = deep_breathing_metrics(deep_breathing_on(s))
+        m["db_hr_diff"], m["db_ei"] = db["hr_diff"], db["ei"]
+        s.restore(snap)
+    if want["ramp"]:
+        m["brs_ramp"] = ramp_brs(pressor_ramp_on(s, 1.6, 30.0, 30.0))
+        s.restore(snap)
+    if want["valsalva"]:
+        v15 = valsalva_metrics(valsalva_on(s, 40.0, 15.0))
+        s.restore(snap)
+        v10 = valsalva_metrics(valsalva_on(s, 40.0, 10.0))
+        m.update({k: v for k, v in v15.items() if k not in ("ratio", "late2_dbp_rise")})
+        m["ratio15"], m["dbp_rise15"] = v15["ratio"], v15["late2_dbp_rise"]
+        m["ratio10"], m["dbp_rise10"] = v10["ratio"], v10["late2_dbp_rise"]
+    return {k: float(v) for k, v in m.items()}
+
+
+def _rest(s: CVSim, m: dict) -> None:
     b = s.run(300.0).beats                     # cv.beats_rest: 5 min at rest
     m["sbp_sd_rest"] = float(np.std(b[:, cv.B_SBP])) if len(b) > 3 else float("nan")
     rr = 1000.0 * b[:, cv.B_RR]
     m["sdnn"] = float(np.std(rr))
     m["rmssd"] = float(np.sqrt(np.mean(np.diff(rr) ** 2)))
     m["brs_seq"] = spontaneous_brs_from({"rr_ms": rr, "sbp": b[:, cv.B_SBP]})
-    s.restore(snap)
-    db = deep_breathing_metrics(deep_breathing_on(s))
-    m["db_hr_diff"], m["db_ei"] = db["hr_diff"], db["ei"]
-    s.restore(snap)
-    m["brs_ramp"] = ramp_brs(pressor_ramp_on(s, 1.6, 30.0, 30.0))
-    s.restore(snap)
-    v15 = valsalva_metrics(valsalva_on(s, 40.0, 15.0))
-    s.restore(snap)
-    v10 = valsalva_metrics(valsalva_on(s, 40.0, 10.0))
-    m.update({k: v for k, v in v15.items() if k not in ("ratio", "late2_dbp_rise")})
-    m["ratio15"], m["dbp_rise15"] = v15["ratio"], v15["late2_dbp_rise"]
-    m["ratio10"], m["dbp_rise10"] = v10["ratio"], v10["late2_dbp_rise"]
-    return {k: float(v) for k, v in m.items()}
 
 
 def loss_terms(m: dict) -> dict:
     out = {}
     for k, c, sc, kind in GOALS:
+        if k not in ACTIVE:
+            continue
         x = m.get(k, float("nan"))
         if not np.isfinite(x):
             out[k] = 100.0
@@ -127,15 +159,15 @@ def loss_terms(m: dict) -> dict:
 
 
 def to_params(z: np.ndarray) -> dict:
-    d = {}
-    for (n, lo, hi, lg), u in zip(PARAMS, z):
+    d = dict(FIXED)
+    for (n, lo, hi, lg), u in zip(FIT, z):
         d[n] = math.exp(math.log(lo) + u * (math.log(hi) - math.log(lo))) if lg else lo + u * (hi - lo)
     return d
 
 
 def to_unit(d: dict) -> np.ndarray:
     z = []
-    for n, lo, hi, lg in PARAMS:
+    for n, lo, hi, lg in FIT:
         x = min(max(d[n], lo), hi)
         z.append((math.log(x) - math.log(lo)) / (math.log(hi) - math.log(lo)) if lg else (x - lo) / (hi - lo))
     return np.array(z)
@@ -143,7 +175,7 @@ def to_unit(d: dict) -> np.ndarray:
 
 def objective(z: np.ndarray) -> float:
     try:
-        m = evaluate(to_params(z))
+        m = evaluate(to_params(z), ACTIVE)
     except Exception:  # noqa: BLE001 - numerical failure of a candidate
         return 1e6
     return float(sum(loss_terms(m).values()))
@@ -154,7 +186,8 @@ def report(d: dict, title: str) -> None:
     terms = loss_terms(m)
     print(f"== {title}: loss {sum(terms.values()):.2f}")
     for k, c, sc, kind in GOALS:
-        print(f"  {k:18s} {m.get(k, float('nan')):9.3f}   goal {c:g} ({kind}, scale {sc:g})   term {terms[k]:.2f}")
+        t = f"term {terms[k]:.2f}" if k in terms else "(not in loss)"
+        print(f"  {k:18s} {m.get(k, float('nan')):9.3f}   goal {c:g} ({kind}, scale {sc:g})   {t}")
 
 
 def main() -> None:
@@ -166,14 +199,30 @@ def main() -> None:
     ap.add_argument("-j", "--jobs", type=int, default=DEFAULT_JOBS)
     ap.add_argument("--start", default=None, help="JSON file of parameter values to start from")
     ap.add_argument("--out", default=str(ROOT / "tools" / "out" / "reflex_calib.json"))
+    ap.add_argument("--only", default=None, help="comma-separated parameters to fit; the rest stay fixed")
+    ap.add_argument("--goals", default=None, help="comma-separated goals in the loss (default: all)")
     a = ap.parse_args()
     base = {n: DEFAULTS[n][0] for n, *_ in PARAMS}
+    x0 = dict(base)
     if a.start:
-        base.update(json.loads(Path(a.start).read_text())["params"])
+        x0.update(json.loads(Path(a.start).read_text())["params"])
+    fit_names = a.only.split(",") if a.only else [n for n, *_ in PARAMS]
+    unknown = set(fit_names) - {n for n, *_ in PARAMS}
+    if unknown:
+        raise SystemExit(f"unknown parameters: {sorted(unknown)}")
+    if not a.only:
+        base = x0                                 # whole fit: --start sets every value
+    fixed = {n: base[n] for n, *_ in PARAMS if n not in fit_names}
+    active = a.goals.split(",") if a.goals else [g[0] for g in GOALS]
+    _setup(fit_names, fixed, active)
+    base = {**fixed, **{n: x0[n] for n in fit_names}}
     if a.report:
         report(base, "start")
         return
     from scipy.optimize import differential_evolution
+
+    def fitted(z) -> dict:   # only the fitted parameters go to the output (apply_cv_calib relabels each one)
+        return {n: v for n, v in to_params(z).items() if n in fit_names}
     t0 = time.time()
     hist = []
 
@@ -182,12 +231,13 @@ def main() -> None:
         hist.append(f)
         print(f"  gen {len(hist):3d}  best {f:9.3f}  ({time.time() - t0:5.0f} s)", flush=True)
         Path(a.out).parent.mkdir(parents=True, exist_ok=True)
-        Path(a.out).write_text(json.dumps({"loss": f, "params": to_params(xk)}, indent=1))
+        Path(a.out).write_text(json.dumps({"loss": f, "params": fitted(xk)}, indent=1))
 
     from multiprocessing import Pool
-    pool = Pool(a.jobs, initializer=background_self) if a.jobs > 1 else None   # workers on the efficiency cores
+    pool = (Pool(a.jobs, initializer=_worker_init, initargs=(fit_names, fixed, active))   # efficiency cores
+            if a.jobs > 1 else None)
     try:
-        r = differential_evolution(objective, [(0.0, 1.0)] * len(PARAMS), x0=to_unit(base), maxiter=a.maxiter,
+        r = differential_evolution(objective, [(0.0, 1.0)] * len(FIT), x0=to_unit(base), maxiter=a.maxiter,
                                    popsize=a.popsize, seed=1, workers=pool.map if pool else 1, updating="deferred",
                                    polish=False, tol=1e-6, callback=cb, init="latinhypercube")
     finally:
@@ -195,7 +245,7 @@ def main() -> None:
             pool.close()
             pool.join()
     best = to_params(r.x)
-    Path(a.out).write_text(json.dumps({"loss": float(r.fun), "params": best}, indent=1))
+    Path(a.out).write_text(json.dumps({"loss": float(r.fun), "params": fitted(r.x)}, indent=1))
     report(best, "best")
 
 
