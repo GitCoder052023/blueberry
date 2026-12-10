@@ -22,7 +22,7 @@
 
 ## 1. CURRENT STATE / NEXT ACTION  *(keep this section current)*
 
-- **Last updated:** 2026-12-11, early morning. The AV-node model, the heart-rate-variability fit r2 and the breath-shape mechanism are committed and merged into `main`.
+- **Last updated:** 2026-12-11, late morning, when the usage limit was reached. Four commits on `feat/world-core` (33a1d15, 40f1cf2, 6b93a65, 52b96c5) are not yet merged into `main`. The breathing and RV targets are verified, merged and bound. Breathing v2 is half done (see Breathing v2 status). All research and verifier agents were stopped at the limit; relaunch list below. A safeguard stop blocks the cardiopulmonary-reflex and blood-loss work (see Blockers).
 - **Phase:** A, building the world. No Claude agent is connected to the world yet (that is Phase B).
 - **Code:**
   - `feat/world-core` head is 244bdbe, merged into `main` (24b8cca) after the full test run passed (32 tests). `tests/test_ecg.py` and `tests/test_labs.py` belong to the uncommitted modules and were not run.
@@ -36,9 +36,27 @@
     - 5138dcd: physiological breath shape (`resp_ti`, `resp_tau_e`). It is off by default (`resp_ti = 0` keeps the old symmetric cosine breath) until cited values arrive.
     - 64c6d1b: the septum test now compares time-averaged septal positions. With heart-rate variability on, end-of-run snapshots land at a different point of the beat in each run.
     - 244bdbe: `Patient.initialise()` sets the slow layers' resting references from a 5-minute circulation average (`init_window`), not one 20-s sample. With the new variability (6-s MAP means vary with SD about 3 mmHg), the 20-s sample miscalibrated the kidneys: plasma volume drifted +1.1% in 6 h. Now within +0.4%.
-  - **Uncommitted on `feat/world-core` after the merge (main checkout):** extra waveform channels in `physio/cv_core.py` (hepatic-vein outflow, IVC below the hepatic veins, pulmonary-vein flow) and named breath-phase windows in `resp_variation` (`validation/experiments/cv.py`). They will be committed with the breathing-target bindings.
-  - **Labs parameters verified** (48 entries: 27 ok, 21 fixed, 0 rejected; `validation/params_draft/labs.verify.yaml`). Next: merge them and replace the `pending:` values in `physio/labs.py`.
-  - **Uncommitted on disk (main checkout):** the rhythm/ECG and labs modules.
+  - **On `feat/world-core` after the merge, not yet in `main`:**
+    - 33a1d15: lab layer on verified values (48 checked; 14 new source keys).
+      - EFLM biological variation, with the two correlation times calibrated to the hs-cTnI within-day 4.3% and long-term 15.1% (now 4.36% and 15.04%).
+      - Routine between-day analyser CVs (sodium 1.6%, not the 0.25% "desirable" rule).
+      - hs-cTnI precision profile through the IFCC points.
+      - Lognormal free haemoglobin per sample, fitted to Natali (ward) and DiToro (ED). The ED fit independently gives Fenn's 7.25% above 1.25 g/L.
+      - Potassium is commented on or withheld by free haemoglobin.
+      - Order-to-result turnaround per test group and setting.
+      - labs_measurement 13/15 (13 bound).
+    - 40f1cf2: hepatic-vein, infrahepatic-IVC and pulmonary-vein flows in the waveforms; named breath-phase windows in `resp_variation`, and `resp_change`.
+    - 6b93a65:
+      - 22 breathing and RV targets merged (`validation/targets/cv_respiration.yaml`: 13 ok, 9 fixed, 1 rejected) and bound (`validation/bindings/cv_respiration.py`).
+      - Braked-expiration breath shape: `resp_te_peak` replaces `resp_tau_e`; still off by default.
+      - Fix (reporting only): SVC/IVC flow channels now split the 'other' venous outflow by its two parallel paths.
+    - 52b96c5:
+      - The kidney compartment feels the abdominal breathing swing (`k_abd`), as the splanchnic bed does.
+      - `resp_target_metrics` holds each paper's comparison in one place.
+      - `tools/calibrate_cv.py` round-4 goals and parameters; not run yet.
+  - **Uncommitted (main checkout):**
+    - `physio/bedside.py` with its experiments and bindings (cuff blood pressure, thermometer). It keeps `pending:` values until the bedside verifier finishes.
+    - The rhythm/ECG module.
     - Files: `physio/ecg.py`, `physio/labs.py`, `validation/experiments/{ecg,labs}.py`, `validation/bindings/{rhythm_ecg,labs_measurement}.py`, `tests/test_{ecg,labs}.py`, `tools/ecg_plot.py`.
     - They still hold `pending:` values. The Mobitz protocol fixes (`tools/wip/ecg_protocol.diff`) are applied to `validation/experiments/ecg.py`.
     - The committed `validation/provenance.py` already lists `physio.ecg` and `physio.labs`; it skips modules that are absent.
@@ -55,7 +73,7 @@
   | autonomic | 9/45 (16 bound) | 16.2% | at 1f6551c (HRV fit r2); was 3/45, 5.4% |
   | renal_fluid | 31/97 (48 bound) | 33.0% | unchanged since af721df |
   | rhythm_ecg | 8/20 (11 bound, 2 same-source) | 41.2% | uncommitted module; not rescored since the AV-node model |
-  | labs_measurement | 13/15 (13 bound, 10 same-source) | 87.9% | uncommitted module |
+  | labs_measurement | 13/15 (13 bound, 9 same-source) | 87.9% | 33a1d15; SpO2 and alarms not modelled |
   | metabolism | 2/18 (2 bound) | 12.5% | |
   | coronary, respiratory | none bound | | not built |
   | pharmacology | parked | | |
@@ -112,18 +130,40 @@
   - RV CMR volumes: Petersen 2017.
   - Respiratory changes: Claessen 2014 (RV and LV volumes), Weiss 2024 (pulmonary artery and IVC flow), Appleton 1987 (SVC), Hsia 2000 (hepatic vein, low confidence) and Zoghbi 1990 (tricuspid and mitral E and VTI).
   - Two qualitative IVC entries: Joseph 2020 and Raju 2026.
-- **Agents running at the time of writing.** They live only in this session; if it ended, relaunch from the brief or redo the work.
-  - Verify the breathing targets → `validation/targets_draft/cv_respiration.verify.yaml`; merge with `uv run python tools/merge_verified.py cv_respiration`.
+- **Agents:** none running. All were stopped when the usage limit was reached (2026-12-11), and their partial work was not written. Relaunch each one from its brief; every draft gets an independent verifier before merging (§8.2):
+  - Verify `validation/params_draft/breathing.yaml` (37 entries) → `breathing.verify.yaml`, then `uv run python tools/merge_verified_params.py breathing`. **This blocks breathing v2.**
+  - Verify `validation/params_draft/bedside.yaml` → `bedside.verify.yaml`. It blocks committing `physio/bedside.py`, which still holds `pending:` values.
   - Aortic stenosis and ejection-profile targets → `validation/targets_draft/cv_aortic.yaml`.
   - Acute MR and pulmonary venous system → `validation/targets_draft/cv_mitral.yaml` and `validation/params_draft/pulm_venous.yaml`.
-  - Draft breathing waveform parameters → `validation/params_draft/breathing.yaml` (inspiratory fraction, expiratory time constant, abdominal/pleural swing ratio, dyspnoeic swing).
-  - Replace ECG placeholder values: edits `physio/ecg.py`, may draft `validation/params_draft/ecg_extra.yaml`.
-  - Every draft gets an independent verifier before merging (§8.2).
+  - Replace the ECG placeholder values (edits `physio/ecg.py`). It had reached the rhythm_ecg baseline scorecard; check `git diff physio/ecg.py` before relaunching.
+  - Posture and gravity parameters → `validation/params_draft/posture.yaml` (16 unbound `auto.tilt.*` / `auto.stand.*` targets). Never written.
+  - Do not relaunch the cardiopulmonary-reflex / lower-body-suction / blood-loss research (Blockers).
+- **Breathing v2 status (2026-12-11):**
+  - Scored at defaults (legacy breath, `k_abd` 0):
+    - RV CMR targets: 4/5 bound pass (RVEDV 122 mL, RVEF 64%). The RV/LV EDV ratio 0.84 fails (0.91-1.27).
+    - Breathing targets: 3/12 bound pass.
+  - Sweeps (`tools/wip/breath/sweep.py`, untracked) with the candidate breath: `resp_ti` 0.42, `resp_te_peak` 0.3, `pit_amp` 4.5, `rsa_ref` 4.5. Best so far, after the kidney fix:
+    - `k_abd` 1.1, `rv_lam` 0.007 (more compliant RV) and `vc_c` 4 pass 6/11: RV EDV +3.4%, RV SV +5.2%, MPA +3.6%, IVC -18.6% (target -17.2).
+    - `k_abd` 0.5 with `rv_lam` 0.007 passes 7/11 (IVC -9.7%).
+  - Still failing in every case:
+    - Early-inspiration tricuspid E and VTI (model -7 to +3%; targets +15 and +27%) and mitral E and VTI (model +0.2 to +1.6%; targets -5 and -16%).
+    - SVC ratio 1.10-1.18 (target 1.17-1.51). Weiss's own SVC rise is smaller (+14%).
+    - Likely missing mechanisms:
+      - Lung inflation does not raise pulmonary blood volume, so there is no inspiratory LV-filling fall.
+      - Thoracic great veins (`vc_c` 15 mL/mmHg, about 150 mL) probably lump extrathoracic veins, which buffers and delays right-heart filling.
+      - No abdominal IVC compartment (waterfall node only).
+  - A more compliant RV is also what the RV CMR targets ask for (model RVEDV 122 vs 182 mL).
+  - Next:
+    1. Merge the verified breathing values (`resp_ti`, `resp_te_peak`, `pit_amp`, `k_abd`; the draft says `k_abd` about 1.1 supine, Ti/Ttot about 0.40).
+    2. Try the lung-volume effect on pulmonary blood volume.
+    3. Run calibrator round 4: `taskpolicy -b uv run python tools/calibrate_cv.py --radius 0.3 --maxiter 40 --popsize 4 -j 4`, from a detached worktree (`--no-breathing` for a cheaper pass). It frees RV diastolic and great-vein parameters against RV and breathing goals.
+    4. Refit HRV.
 - **Parameter research and verification:**
   - Merged: pericardium (57 kept, 4 rejected), ECG (52), AV node (58).
-  - Verified, not yet merged: `labs` (48 entries). Waiting: `bedside` (65 entries, verifier not started).
+  - Merged since: `labs` (48 entries, 33a1d15), breathing/RV targets (22, 6b93a65).
+  - Verifiers stopped unfinished: `bedside` (65 entries) and `breathing` (37 entries).
 - **Next action:**
-  1. **Breathing model v2.** When the breathing agents finish:
+  1. **Breathing model v2** (see Breathing v2 status). First relaunch the breathing-parameter verifier, then:
      - Verify both drafts independently and merge them.
      - Set `resp_ti`, `resp_tau_e`, `pit_amp` 4.5 mmHg with `rsa_ref` 4.5, and `k_abd` from the cited abdominal/pleural swing ratio.
      - Bind the respiratory targets and add them as goals to `tools/calibrate_cv.py` (`vc_c`, `vc_v0`, `r_vc_ra`, possibly `k_abd`).
@@ -133,7 +173,7 @@
      - Add a breathing-effort setting for breathlessness (swing about 10-11 mmHg, Naughton 1995, Lenique 1997).
      - Rescore pulsus and equalisation.
   3. **Severe AS grading and acute MR v wave:** find cited mechanisms (chronic LV adaptation to pressure load; ejection flow profile; acute LA compliance).
-  4. **Bleeding/ATLS and baroreflex cardiac gain:** add a cardiopulmonary reflex (L5) and human baroreflex gains (L8) in one reflex refit that keeps the cardiovascular targets.
+  4. **Bleeding/ATLS and baroreflex cardiac gain: BLOCKED (see Blockers).** The cardiopulmonary-reflex part (L5) and the lower-body-suction targets wait for the user's decision. Posture (tilt and standing, 16 unbound targets) is being researched separately: `validation/params_draft/posture.yaml`.
   5. **ECG and labs:** when their agents finish:
      - Verify, merge and replace the `pending:` values.
      - Commit the modules.
@@ -145,6 +185,7 @@
   - **User decision (2026-12-10): keep the drug layer parked.** Work continues on the circulation, reflexes, rhythm/ECG and labs.
   - Do not resume drug-response calibration (or the kidney salt-loading analysis) unless the user reopens it.
   - The same safeguard stopped the AV-node "B" verifier (autonomic and drug modulation of conduction, AF conduction); do not relaunch it.
+  - **2026-12-11:** the safeguard (`[bio]`, request req_011Chtc9CNAi71b77LYvsZYe) stopped the research agent drafting cardiopulmonary-reflex, lower-body-negative-pressure and blood-loss-response parameters (`cardiopulmonary.yaml`, never written). Do not relaunch it or do that research in this setup. The bleeding/ATLS targets (L5) and `auto.lbnp.*` stay blocked until the user decides. The user was told.
   - Work that has not triggered the safeguard so far: circulation, reflexes, AV-node conduction from electrophysiology studies, documentation.
 - **Compute rule:** run heavy jobs at background priority (`taskpolicy -b`) with at most 4-6 workers (`validation/cool.py` DEFAULT_JOBS = 4). Run long jobs from a detached worktree (`git worktree add --detach`, `PYTHONPATH=<worktree>`). Full speed only with the user's agreement.
 - **How to resume:**
@@ -835,3 +876,12 @@ blueberry/
     - 244bdbe: slow-layer references from a 5-minute circulation average; fixes a +1.1% plasma-volume drift in 6 h that the variability caused.
   - Breathing analysis: the symmetric cosine breath puts right-heart filling in the wrong phase (§1, L17). Agents researching breathing targets and breath-shape parameters.
   - Known-limits register: L4, L5, L6, L8 and L13 updated; L16 (Valsalva late phase II), L17 (breath shape) and L18 (aortic stenosis gradient) added.
+- **2026-12-11 (late morning):**
+  - `feat/world-core`, not yet merged:
+    - 33a1d15: lab layer on verified values.
+    - 40f1cf2: extra flow channels and breath-phase windows.
+    - 6b93a65: 22 breathing and RV targets merged and bound; braked-expiration breath shape; caval flow-split fix.
+    - 52b96c5: kidneys feel the abdominal breathing swing; shared breathing metrics; calibrator round-4 goals.
+  - Breathing sweeps (§1, Breathing v2 status).
+  - The safeguard (`[bio]`) stopped the cardiopulmonary-reflex / LBNP / blood-loss research agent. Blocked until the user decides.
+  - Usage limit reached. All agents stopped (§1 relaunch list).
