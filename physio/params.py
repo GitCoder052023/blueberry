@@ -191,6 +191,9 @@ DEFAULTS: dict[str, tuple[float, str, str]] = {
     "vt_eff": (0.6, "calibrated:BP during sustained VT", "contractile efficiency in VT"),
     "tilt": (0.0, "structural", "reserved"),
     "pace_rate": (0.0, "structural", "atrial pacing rate, bpm (0 = sinus node)"),
+    "iap0": (-50.0, "structural", "intra-abdominal pressure, mmHg; placeholder that disables the waterfall until calibrated"),
+    "ivc_oth_frac": (0.6, "calibrated:IVC carries about two-thirds of venous return together with splanchnic and renal flow", ""),
+    "iap_ext": (0.0, "structural", "added intra-abdominal pressure (straining), mmHg; 0 at rest"),
 }
 
 # Reference compartment volumes (mL) used to build the initial state; organ venous

@@ -1,0 +1,406 @@
+- drug: furosemide
+  name: terminal_half_life
+  verdict: ok
+  checked_url: https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/2c9b4d8f-0770-482d-a9e6-9c616a440b1a.xml
+  finding: Tablet label gives terminal half-life of about 2 h; injection label says the same.
+- drug: furosemide
+  name: terminal_half_life_by_state
+  verdict: ok
+  checked_url: https://pmc.ncbi.nlm.nih.gov/articles/PMC6682831/
+  finding: PMC review Table 2 gives t1/2 1.5-2 h normal, 2.8 CKD, 2.5 cirrhotic ascites, 2.7 HF; matches. Secondary source, as noted.
+- drug: furosemide
+  name: total_plasma_clearance
+  verdict: ok
+  checked_url: https://pubmed.ncbi.nlm.nih.gov/6107232/
+  finding: 'Abstract: total plasma clearance 164 +/- 26 SD mL/min after 40 mg IV in 9 men; range 138-190 and per-kg arithmetic (164/70 = 2.3) correct.'
+- drug: furosemide
+  name: renal_fraction_of_clearance
+  verdict: ok
+  checked_url: https://pubmed.ncbi.nlm.nih.gov/6107232/
+  finding: 'Abstract: 66.2 +/- 6.8% of total clearance was renal; range 0.594-0.730 correct.'
+- drug: furosemide
+  name: volume_of_distribution_ss
+  verdict: ok
+  checked_url: https://pubmed.ncbi.nlm.nih.gov/6107232/
+  finding: 'Abstract: Vss 109 +/- 19 mL/kg; range 90-128 correct; 7.6 L for 70 kg correct.'
+- drug: furosemide
+  name: oral_bioavailability_label
+  verdict: ok
+  checked_url: https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/2c9b4d8f-0770-482d-a9e6-9c616a440b1a.xml
+  finding: 'Tablet label: 64% tablet and 60% solution bioavailability vs IV in fasted normal men.'
+- drug: furosemide
+  name: oral_bioavailability_fasted_vs_fed
+  verdict: ok
+  checked_url: https://pubmed.ncbi.nlm.nih.gov/8971430/
+  finding: 'Abstract: 75.6 +/- 10.6% fasting vs 43.2 +/- 16.8% fed, 40 mg oral, 8 healthy men; matches. Smith 1980 value in notes (42.8/44.0% for 80 mg po) also correct.'
+- drug: furosemide
+  name: oral_bioavailability_review
+  verdict: ok
+  checked_url: https://pmc.ncbi.nlm.nih.gov/articles/PMC6682831/
+  finding: 'PMC review Table 2: about 50% (range 10-100) bioavailability; text says to double the dose when going IV to oral. Matches.'
+- drug: furosemide
+  name: tmax_oral_fasted
+  verdict: ok
+  checked_url: https://pubmed.ncbi.nlm.nih.gov/8971430/
+  finding: 'Abstract: tmax 0.69 +/- 0.21 h fasting, 1.91 +/- 0.93 h fed, Cmax 2.35 vs 0.51 mg/L; range 0.48-0.90 correct.'
+- drug: furosemide
+  name: tmax_oral_heart_failure
+  verdict: ok
+  checked_url: https://pubmed.ncbi.nlm.nih.gov/7781259/
+  finding: 'Abstract (n=16 compensated CHF): furosemide tmax 2.4 +/- 2.5 h, torsemide 1.1 +/- 0.9 h; matches.'
+- drug: furosemide
+  name: protein_binding
+  verdict: fix
+  checked_url: https://pubmed.ncbi.nlm.nih.gov/6107232/
+  finding: Abstract confirms in vivo binding 98.5-99.1% after IV dosing, but the scalar value 0.985 is the lower end of that range, not a central estimate; use the midpoint.
+  fixes:
+    value: 0.988
+- drug: furosemide
+  name: fraction_excreted_unchanged_urine
+  verdict: fix
+  checked_url: https://pmc.ncbi.nlm.nih.gov/articles/PMC6682831/
+  finding: Review text says roughly half of a furosemide dose is excreted unchanged in urine, with the remainder mostly glucuronidated; it does not tie this to IV dosing. Route should be any (value is a
+    route-agnostic approximate figure); note text about Smith 1980 is muddled.
+  fixes:
+    route: any
+    notes: Review gives an approximate route-agnostic figure of about half of the dose. Not specific to IV; Smith 1980 gives a 66% renal share of total clearance, which is a different quantity.
+- drug: furosemide
+  name: onset_peak_duration_iv
+  verdict: ok
+  checked_url: https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/c71371a7-75c5-45b8-b762-8d782d4c71bc.xml
+  finding: 'Injection label: onset within 5 min after IV, peak in first half hour, duration about 2 h.'
+- drug: furosemide
+  name: onset_peak_duration_oral
+  verdict: ok
+  checked_url: https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/2c9b4d8f-0770-482d-a9e6-9c616a440b1a.xml
+  finding: 'Tablet label: onset within 1 h, peak in first or second hour, duration 6-8 h.'
+- drug: furosemide
+  name: pk_in_decompensated_vs_compensated_hf_oral_250mg
+  verdict: reject
+  checked_url: https://pubmed.ncbi.nlm.nih.gov/1606790/
+  finding: PubMed abstract (n=9, 250 mg oral, decompensated vs compensated HF) supports the paraphrase, but the entry is purely qualitative (no numbers) so it cannot parameterise a simulator.
+- drug: furosemide
+  name: nonrenal_clearance_ckd
+  verdict: ok
+  checked_url: https://pubmed.ncbi.nlm.nih.gov/3430953/
+  finding: 'Abstract: nonrenal clearance 53 +/- 5 mL/min furosemide vs 113 +/- 12 bumetanide in 10 CKD patients (CrCl 14.1), IV. Matches.'
+- drug: furosemide
+  name: elimination_half_life_geriatric_note
+  verdict: reject
+  checked_url: https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/2c9b4d8f-0770-482d-a9e6-9c616a440b1a.xml
+  finding: Tablet label confirms lower renal clearance after IV in healthy men 60-70 y vs 20-35 y and reduced initial effect, but gives no numbers; qualitative only, not usable as a parameter.
+- drug: bumetanide
+  name: terminal_half_life
+  verdict: ok
+  checked_url: https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/8914d8bf-61b7-4cd2-a8ef-7e1c5df37828.xml
+  finding: 'Label: half-life between 1 and 1.5 h.'
+- drug: bumetanide
+  name: terminal_half_life_by_state
+  verdict: ok
+  checked_url: https://pmc.ncbi.nlm.nih.gov/articles/PMC6682831/
+  finding: 'PMC review Table 2: 1 h normal, 1.6 CKD, 2.3 cirrhotic ascites, 1.3 HF. Matches.'
+- drug: bumetanide
+  name: oral_bioavailability
+  verdict: ok
+  checked_url: https://pmc.ncbi.nlm.nih.gov/articles/PMC6682831/
+  finding: PMC review Table 2 gives 80-100% oral bioavailability. Matches.
+- drug: bumetanide
+  name: food_effect
+  verdict: ok
+  checked_url: https://pubmed.ncbi.nlm.nih.gov/8971430/
+  finding: 'Abstract: 9 volunteers, 2 mg; Cmax 0.097 to 0.036 mg/L, tmax 0.53 to 1.36 h, bioavailability not significantly changed; SDs in notes correct.'
+- drug: bumetanide
+  name: protein_binding
+  verdict: ok
+  checked_url: https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/8914d8bf-61b7-4cd2-a8ef-7e1c5df37828.xml
+  finding: 'Label: plasma protein binding 94-96%.'
+- drug: bumetanide
+  name: fraction_excreted_unchanged_urine
+  verdict: ok
+  checked_url: https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/8914d8bf-61b7-4cd2-a8ef-7e1c5df37828.xml
+  finding: 'Label: 14C study, 81% of radioactivity in urine, 45% as unchanged drug, biliary 2%.'
+- drug: bumetanide
+  name: total_clearance
+  verdict: ok
+  checked_url: https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/8914d8bf-61b7-4cd2-a8ef-7e1c5df37828.xml
+  finding: 'Label geriatric paragraph: total clearance 2.9 +/- 0.2 mL/min/kg in younger vs 1.8 +/- 0.3 in elderly after a 0.5 mg oral dose; Cmax values in notes correct.'
+- drug: bumetanide
+  name: nonrenal_clearance_ckd
+  verdict: ok
+  checked_url: https://pubmed.ncbi.nlm.nih.gov/3430953/
+  finding: 'Abstract: nonrenal clearance 113 +/- 12 mL/min (bumetanide) vs 53 +/- 5 (furosemide), IV, CKD patients; matches.'
+- drug: bumetanide
+  name: potency_vs_furosemide
+  verdict: ok
+  checked_url: https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/8914d8bf-61b7-4cd2-a8ef-7e1c5df37828.xml
+  finding: 'Label: 1 mg bumetanide is about 40 mg furosemide; Voelker abstract gives 172 vs 4.3 mg (40:1). Matches.'
+- drug: bumetanide
+  name: onset_peak_duration_oral
+  verdict: ok
+  checked_url: https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/8914d8bf-61b7-4cd2-a8ef-7e1c5df37828.xml
+  finding: 'Label: onset 30-60 min, peak 1-2 h, mostly over by 4 h at 1-2 mg, 4-6 h at higher doses.'
+- drug: bumetanide
+  name: onset_peak_iv
+  verdict: ok
+  checked_url: https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/8914d8bf-61b7-4cd2-a8ef-7e1c5df37828.xml
+  finding: 'Label: IV diuresis starts within minutes and peaks at 15-30 min.'
+- drug: torsemide
+  name: oral_bioavailability
+  verdict: ok
+  checked_url: https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/aff713e8-2cb6-4e49-94a2-c55c5491c822.xml
+  finding: 'Label: tablet bioavailability about 80%, 90% CI 75-89%. Note the range is a confidence interval of the mean, not between-subject spread.'
+- drug: torsemide
+  name: tmax_oral
+  verdict: fix
+  checked_url: https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/aff713e8-2cb6-4e49-94a2-c55c5491c822.xml
+  finding: Label says peak concentration occurs within 1 h and food delays it about 30 min with unchanged AUC; 1.0 h is therefore an upper bound, not a measured mean tmax.
+  fixes:
+    notes: Label gives only an upper bound (within 1 h), so 1.0 h is a ceiling; Vargo 1995 CHF tmax 1.1 +/- 0.9 h (abstract).
+- drug: torsemide
+  name: elimination_half_life
+  verdict: ok
+  checked_url: https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/aff713e8-2cb6-4e49-94a2-c55c5491c822.xml
+  finding: 'Label: elimination half-life about 3.5 h in normal subjects; 3-4 h range from PMC review table.'
+- drug: torsemide
+  name: elimination_half_life_by_state
+  verdict: ok
+  checked_url: https://pmc.ncbi.nlm.nih.gov/articles/PMC6682831/
+  finding: 'PMC review Table 2: 3-4 h normal, 4-5 CKD, 8 cirrhotic ascites, 6 HF. Matches.'
+- drug: torsemide
+  name: volume_of_distribution
+  verdict: ok
+  checked_url: https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/aff713e8-2cb6-4e49-94a2-c55c5491c822.xml
+  finding: 'Label: Vd 12-15 L in normal adults and in mild-moderate renal failure or CHF, about doubled in cirrhosis.'
+- drug: torsemide
+  name: clearance_split
+  verdict: ok
+  checked_url: https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/aff713e8-2cb6-4e49-94a2-c55c5491c822.xml
+  finding: 'Label: about 80% of clearance hepatic metabolism, about 20% renal excretion with normal renal function.'
+- drug: torsemide
+  name: total_clearance_hf_relative
+  verdict: ok
+  checked_url: https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/aff713e8-2cb6-4e49-94a2-c55c5491c822.xml
+  finding: 'Label: in decompensated CHF total clearance is about 50% of healthy, with longer half-life and larger AUC.'
+- drug: torsemide
+  name: fraction_excreted_unchanged_urine
+  verdict: ok
+  checked_url: https://pubmed.ncbi.nlm.nih.gov/8033494/
+  finding: 'Abstract: about 20% of each of 50, 100, 200 mg oral doses excreted unchanged in 16 compensated CHF patients; linear kinetics to 200 mg.'
+- drug: torsemide
+  name: protein_binding
+  verdict: ok
+  checked_url: https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/aff713e8-2cb6-4e49-94a2-c55c5491c822.xml
+  finding: 'Label: more than 99% bound to plasma protein.'
+- drug: torsemide
+  name: renal_failure_pk
+  verdict: reject
+  checked_url: https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/aff713e8-2cb6-4e49-94a2-c55c5491c822.xml
+  finding: Label supports the statements (renal clearance markedly decreased, total clearance and half-life unchanged in renal failure) but the entry is qualitative only.
+- drug: hydrochlorothiazide
+  name: terminal_half_life
+  verdict: ok
+  checked_url: https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/7e03988e-4bc3-4a68-a69c-dab2d568006a.xml
+  finding: 'Label: plasma half-life varies between 5.6 and 14.8 h when followed for at least 24 h.'
+- drug: hydrochlorothiazide
+  name: half_life_by_renal_function
+  verdict: ok
+  checked_url: https://pubmed.ncbi.nlm.nih.gov/6873147/
+  finding: 'Abstract: 23 subjects; t1/2 6.4 h normal, 11.5 h CrCl 30-90, 20.7 h CrCl below 30; matches. Dose-reduction advice is the authors'' (noted).'
+- drug: hydrochlorothiazide
+  name: fraction_excreted_unchanged_urine_24h
+  verdict: ok
+  checked_url: https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/7e03988e-4bc3-4a68-a69c-dab2d568006a.xml
+  finding: 'Label: at least 61% of an oral dose is eliminated unchanged within 24 h; not metabolised.'
+- drug: hydrochlorothiazide
+  name: oral_bioavailability_review
+  verdict: ok
+  checked_url: https://pmc.ncbi.nlm.nih.gov/articles/PMC6682831/
+  finding: 'PMC review Table 2: 55-77% bioavailability, t1/2 6-15 h. Matches.'
+- drug: hydrochlorothiazide
+  name: onset_peak_duration
+  verdict: ok
+  checked_url: https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/7e03988e-4bc3-4a68-a69c-dab2d568006a.xml
+  finding: 'Label: diuresis begins within 2 h, peaks around 4 h, lasts about 6-12 h.'
+- drug: chlorthalidone
+  name: terminal_half_life
+  verdict: ok
+  checked_url: https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/08b7ee65-53a5-ffbb-e063-6294a90ad4ee.xml
+  finding: 'Label: mean half-life 40 h after 50-200 mg; 53 h at 50 mg and 60 h at 100 mg by first-order absorption fit.'
+- drug: chlorthalidone
+  name: terminal_half_life_iv_vs_oral
+  verdict: ok
+  checked_url: https://pubmed.ncbi.nlm.nih.gov/421727/
+  finding: 'Abstract: plasma t1/2 36.5 +/- 10.5 h IV and 44.1 +/- 9.6 h oral; RBC 46.4 and 52.7 h; 7 volunteers. Matches (three-compartment fit was needed in 5 of 7 IV subjects, minor).'
+- drug: chlorthalidone
+  name: oral_bioavailability
+  verdict: ok
+  checked_url: https://pubmed.ncbi.nlm.nih.gov/421727/
+  finding: 'Abstract: F 0.61 plasma, 0.67 urine, 0.72 erythrocyte; authors'' best estimate 0.64 (average of plasma and urine). Matches.'
+- drug: chlorthalidone
+  name: fraction_excreted_urine
+  verdict: ok
+  checked_url: https://pubmed.ncbi.nlm.nih.gov/421727/
+  finding: 'Abstract: 65.4 +/- 8.6% of IV dose and 43.8 +/- 8.5% of oral dose in urine; faecal 1.3-8.5% vs 17.5-31.2%. Matches.'
+- drug: chlorthalidone
+  name: protein_binding
+  verdict: ok
+  checked_url: https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/08b7ee65-53a5-ffbb-e063-6294a90ad4ee.xml
+  finding: 'Label: about 75% protein bound, 58% to albumin, high affinity for red-cell carbonic anhydrase.'
+- drug: chlorthalidone
+  name: onset_duration
+  verdict: ok
+  checked_url: https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/08b7ee65-53a5-ffbb-e063-6294a90ad4ee.xml
+  finding: 'Label: effect in about 2.6 h, continuing up to 72 h; action 48-72 h.'
+- drug: metolazone
+  name: tmax_oral
+  verdict: ok
+  checked_url: https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/efa5244a-9cdf-a806-e053-2a95a90a912e.xml
+  finding: 'Label: maximum blood levels about 8 h after dosing. Label approximation; faithful to the source.'
+- drug: metolazone
+  name: half_life_review
+  verdict: ok
+  checked_url: https://pmc.ncbi.nlm.nih.gov/articles/PMC6682831/
+  finding: 'PMC review Table 2: metolazone bioavailability 70-90%, t1/2 14-20 h (column mapping slightly ambiguous in extraction, but the 14-20 h figure is for t1/2).'
+- drug: metolazone
+  name: fraction_excreted_unchanged_urine
+  verdict: reject
+  checked_url: https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/efa5244a-9cdf-a806-e053-2a95a90a912e.xml
+  finding: Label says a small fraction is metabolised and most is excreted unchanged but gives no percentage; qualitative only.
+- drug: metolazone
+  name: onset_duration
+  verdict: ok
+  checked_url: https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/efa5244a-9cdf-a806-e053-2a95a90a912e.xml
+  finding: 'Label: diuresis and saluresis usually begin within one hour and may last 24 h or more.'
+- drug: metolazone
+  name: dose_linearity
+  verdict: reject
+  checked_url: https://pubmed.ncbi.nlm.nih.gov/29145890/
+  finding: PubMed abstract (30 healthy Chinese volunteers, 0.5/1/2 mg) supports dose proportionality, no sex effect and roughly doubled tmax with food, but no numeric parameters appear in the abstract;
+    qualitative only.
+- drug: furosemide
+  name: diuresis_natriuresis_time_course
+  verdict: ok
+  checked_url: https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/c71371a7-75c5-45b8-b762-8d782d4c71bc.xml
+  finding: Injection label gives IV onset within 5 min, peak in first half hour, duration about 2 h; tablet label gives oral onset within 1 h, peak in hour 1-2, duration 6-8 h. Matches; the threshold-time
+    remark is supported by the Ellison NEJM review.
+- drug: furosemide
+  name: response_model_structure
+  verdict: fix
+  checked_url: https://pubmed.ncbi.nlm.nih.gov/9159563/
+  finding: Abstract (7 healthy volunteers) confirms a sigmoid Emax fit of natriuresis vs furosemide excretion rate, with bolus giving a right-shifted curve, higher EC50 and lower slope (read as tolerance)
+    versus infusion or bolus plus probenecid. The population 'healthy and patients' is wrong (healthy volunteers only), and the abstract names EC50 and slope factor, not a threshold or ceiling parameter.
+    Abstract-only; no numeric values.
+  fixes:
+    population: 7 healthy volunteers (30 mg IV bolus, slow infusion, bolus plus 2 g probenecid)
+    values.parameters: '[ER50 (EC50), slope factor, Emax per sigmoid Emax; ER_effmax derived]'
+- drug: furosemide
+  name: natriuretic_efficiency_bolus_vs_infusion
+  verdict: ok
+  checked_url: https://pubmed.ncbi.nlm.nih.gov/9159563/
+  finding: 'Abstract: 7 healthy volunteers, 30 mg, 10 h collection; efficiency 0.009 (bolus), 0.013 (infusion), 0.015 mmol/ug (with probenecid); natriuresis +40% infusion and +20% probenecid. All match.'
+- drug: furosemide
+  name: acute_tolerance_braking_repeat_iv
+  verdict: ok
+  checked_url: https://pubmed.ncbi.nlm.nih.gov/8689815/
+  finding: 'Abstract: 8 healthy volunteers, three 30 mg IV doses at 0, 4, 8 h; diuresis 35% and natriuresis 52% lower after dose 3 vs dose 1; renin up, ANP down; indirect-response model with modifier compartment,
+    with lag and rate constant estimated but not given. Matches.'
+- drug: furosemide
+  name: ckd_ceiling_and_dose_response
+  verdict: ok
+  checked_url: https://pubmed.ncbi.nlm.nih.gov/3731676/
+  finding: 'Abstract: 8 patients with CrCl below 20; half-maximal response amount same as normals, maximal FENa about 60% higher, plateau at single IV doses of 120-160 mg. Matches.'
+- drug: furosemide
+  name: ckd_furosemide_vs_bumetanide_max_response
+  verdict: ok
+  checked_url: https://pubmed.ncbi.nlm.nih.gov/3430953/
+  finding: 'Abstract: 10 CKD patients (CrCl 14.1 +/- 2.0), mean doses for maximal response 172 mg furosemide and 4.3 mg bumetanide, max FENa 18.2 +/- 2.6 vs 19.4 +/- 4.5%, 8 h natriuresis 108 vs 71 mEq.
+    Matches.'
+- drug: furosemide
+  name: heart_failure_shift
+  verdict: ok
+  checked_url: https://pmc.ncbi.nlm.nih.gov/articles/PMC5811193/
+  finding: Ellison and Felker NEJM 2017 (PMC full text) states that decompensated HF shifts the dose-response curve right with lower maximal natriuresis, effect only above a threshold concentration, post-dose
+    sodium retention, braking with repeated dosing, and slow variable oral absorption. Supports the qualitative structure.
+- drug: furosemide
+  name: heart_failure_oral_vs_iv_24h_electrolyte_excretion
+  verdict: ok
+  checked_url: https://pubmed.ncbi.nlm.nih.gov/7781259/
+  finding: 'Abstract: 16 compensated CHF patients; furosemide 40 mg oral and 20 mg IV, torsemide 10 mg oral and IV; comparable 24 h electrolyte excretion changes; nephron-level response lower than in earlier
+    healthy studies. Matches; qualitative but structural.'
+- drug: bumetanide
+  name: max_response_ckd
+  verdict: ok
+  checked_url: https://pubmed.ncbi.nlm.nih.gov/3430953/
+  finding: 'Abstract: bumetanide mean dose 4.3 mg for max response, FENa 19.4 +/- 4.5%, 8 h natriuresis 71 mEq in 10 CKD patients; lower cumulative natriuresis explained by preserved nonrenal clearance.
+    Matches.'
+- drug: bumetanide
+  name: neonate_infant_excretion_rate_ceiling
+  verdict: ok
+  checked_url: https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/8914d8bf-61b7-4cd2-a8ef-7e1c5df37828.xml
+  finding: 'Label pediatric text: 56 infants aged 4 days to 6 months, doses 0.005-0.1 mg/kg; maximal diuretic effect at an excretion rate of about 7 mcg/kg/h, corresponding to 0.035-0.040 mg/kg; higher
+    doses no extra effect. Matches; infant-only caveat is appropriate.'
+- drug: bumetanide
+  name: na_excretion_first_dose_healthy
+  verdict: ok
+  checked_url: https://pubmed.ncbi.nlm.nih.gov/29440005/
+  finding: 'Abstract: healthy subjects (n=42) on about 110 mmol/d Na, first 1 mg bumetanide dose raised Na excretion by 74 +/- 7 mmol/d; bumetanide added after 1 week of dapagliflozin gave 101 +/- 8 (36%
+    greater). Matches.'
+- drug: torsemide
+  name: urinary_na_excretion_vs_urinary_drug_excretion_hf
+  verdict: ok
+  checked_url: https://pubmed.ncbi.nlm.nih.gov/8033494/
+  finding: 'Abstract (16 compensated CHF patients, 50/100/200 mg oral): hyperbolic natriuresis vs excretion rate, max Na excretion about 0.6 mEq/min (about 20% of healthy), plateau at 50 mg, linear PK to
+    200 mg. NYHA II-III matches. The 3 mEq/min healthy figure is the entry''s own arithmetic.'
+- drug: torsemide
+  name: model_structure_healthy
+  verdict: fix
+  checked_url: https://pmc.ncbi.nlm.nih.gov/articles/PMC9784843/
+  finding: 'PBPK-PD paper confirms a baseline sigmoid Emax linking urinary torsemide excretion rate to urinary Na excretion rate, and slower clearance in CYP2C9 poor metabolisers. However, numeric PD values
+    are not supplement-only: main-text Table 5 reportedly lists E0, Emax, EC50 and a slope constant for healthy adults (E0 4.39 mEq/h, Emax 105.1 mEq/h, EC50 345.5 ug/h, P -2.13; read via WebFetch summary,
+    verify against the table before using). Only the abstract and an automated full-text extraction were seen.'
+  fixes:
+    values.numeric_values: 'main text Table 5 (healthy: E0 4.39 mEq/h, Emax 105.1 mEq/h, EC50 345.5 ug/h, slope P -2.13; also CP-B cirrhosis and CHF rows)'
+    notes: Structure confirmed; parameter values are in main-text Table 5 (not supplement); verify before use.
+- drug: torsemide
+  name: er_vs_ir_na_loss_healthy
+  verdict: ok
+  checked_url: https://pubmed.ncbi.nlm.nih.gov/28982672/
+  finding: 'Abstract: 10 healthy adults, 20 mg IR vs ER, fixed 300 mmol/d Na diet; IR 42 +/- 17 mmol Na and 728 +/- 445 mL, ER 98 +/- 15 mmol and 1634 +/- 385 mL; K excretion not increased; hysteresis and
+    about twice as long at effective concentrations with ER. Matches.'
+- drug: torsemide
+  name: time_course_oral
+  verdict: ok
+  checked_url: https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/aff713e8-2cb6-4e49-94a2-c55c5491c822.xml
+  finding: 'Label: diuretic activity correlates better with urinary drug excretion rate than with blood concentration; peak concentration within 1 h and onset within 1 h after oral dosing. Matches.'
+- drug: hydrochlorothiazide
+  name: potency_vs_chlorthalidone
+  verdict: ok
+  checked_url: https://pubmed.ncbi.nlm.nih.gov/14638621/
+  finding: 'Abstract (literature review on BP effects): chlorthalidone is about 1.5-2.0 times as potent as HCTZ and has a much longer duration. Matches; BP-based caveat is fair.'
+- drug: hydrochlorothiazide
+  name: efficacy_ceiling
+  verdict: ok
+  checked_url: https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/7e03988e-4bc3-4a68-a69c-dab2d568006a.xml
+  finding: 'HCTZ label: at maximal therapeutic dose thiazides are about equal in efficacy; sodium and chloride excreted in about equivalent amounts; some potassium and bicarbonate loss. Qualitative, supported,
+    structural.'
+- drug: chlorthalidone
+  name: potency_vs_hctz
+  verdict: ok
+  checked_url: https://pubmed.ncbi.nlm.nih.gov/14638621/
+  finding: 'Abstract (same review as HCTZ potency entry): about 1.5-2.0 times as potent as HCTZ, longer action. Matches; BP-based.'
+- drug: chlorthalidone
+  name: efficacy_ceiling
+  verdict: ok
+  checked_url: https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/08b7ee65-53a5-ffbb-e063-6294a90ad4ee.xml
+  finding: 'Chlorthalidone label: at maximal dose similar to benzothiadiazine diuretics, copious diuresis with greatly increased Na and Cl excretion, action at cortical diluting segment. Supported; qualitative.'
+- drug: metolazone
+  name: efficacy_at_low_gfr
+  verdict: ok
+  checked_url: https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/efa5244a-9cdf-a806-e053-2a95a90a912e.xml
+  finding: 'Label: unlike thiazides, may produce diuresis at GFR below 20 mL/min; proximal action shown by increased phosphate and magnesium excretion and markedly increased FENa in severely reduced GFR.
+    Supported; qualitative with a numeric threshold.'
+- drug: metolazone
+  name: synergy_with_furosemide
+  verdict: ok
+  checked_url: https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/efa5244a-9cdf-a806-e053-2a95a90a912e.xml
+  finding: 'Label: concurrent metolazone and furosemide produced marked diuresis in some patients refractory to maximum doses of either alone; mechanism unknown. Supported; no magnitude.'

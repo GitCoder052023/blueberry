@@ -134,6 +134,12 @@ PARAM_NAMES = [
     "tilt",
     # atrial pacing: fixed atrial rate (bpm) overriding the sinus node; 0 = off
     "pace_rate",
+    # abdominal venous waterfall: intra-abdominal pressure (end-expiration, mmHg) and the share of
+    # 'other' (muscle/skin) venous return that drains through the abdominal inferior vena cava
+    "iap0", "ivc_oth_frac",
+    # extra intra-abdominal pressure from abdominal-wall contraction (straining, Valsalva), mmHg; it
+    # surrounds the splanchnic and renal beds and the abdominal inferior vena cava
+    "iap_ext",
 ]
 for _i, _n in enumerate(PARAM_NAMES):
     globals()["P_" + _n.upper()] = _i
@@ -156,6 +162,16 @@ for _i, _n in enumerate(BEAT_FIELDS):
     globals()["B_" + _n.upper()] = _i
 N_BEAT = len(BEAT_FIELDS)
 MAX_BEATS = 512
+
+# Running per-beat trackers carried across chunks (so a beat that spans a chunk boundary, e.g. at a
+# parameter change, is recorded whole). Slot 0 marks the array as holding a beat in progress.
+BT_FIELDS = [
+    "valid", "t0", "sbp", "dbp", "lvsp", "esv", "esv_rv", "pas", "pad", "lamax", "ramax", "aos", "aod",
+    "sv", "mreg", "areg", "psum", "pit", "tsum", "edv", "edv_rv", "lvedp",
+]
+for _i, _n in enumerate(BT_FIELDS):
+    globals()["BT_" + _n.upper()] = _i
+N_BT = len(BT_FIELDS)
 
 # Chunk accumulator fields (time integrals unless noted)
 ACC_FIELDS = [
@@ -213,6 +229,13 @@ def _reg_flow(dp, eoa):
         return 0.0
     k = eoa / math.sqrt(MMHG_V2)  # mL/s per sqrt(mmHg)
     return k * dp / math.sqrt(-dp + 0.5)
+
+
+@njit(cache=True)
+def _smax(a, b, eps):
+    """Smooth maximum of a and b (width eps, mmHg)."""
+    d = a - b
+    return 0.5 * (a + b + math.sqrt(d * d + eps * eps))
 
 
 @njit(cache=True)
@@ -295,10 +318,16 @@ def _derivs(y, p, eff, e_lv, e_rv, e_la, e_ra, pit, dy, pr, fl, vs_ws, v_eff):
     q_ren_a = (p_sa - p_ren) / eff[4]
     q_spl_a = (p_sa - p_spl) / eff[2]
     q_oth_a = (p_sa - p_oth) / eff[3]
+    # The abdominal inferior vena cava is collapsible: when thoracic great-vein pressure falls below
+    # intra-abdominal pressure it behaves as a Starling resistor (vascular waterfall), so abdominal
+    # venous return stops rising as right atrial pressure falls further.
+    p_abd = p[P_IAP0] + p[P_K_ABD] * (p[P_PIT0] - pit) + p[P_IAP_EXT]
+    p_ivc = _smax(p_vc, p_abd, 0.3)
+    f_ivc = p[P_IVC_OTH_FRAC]
     q_cer_v = (p_cer - p_vc) / p[P_CER_RV]
-    q_ren_v = (p_ren - p_vc) / p[P_REN_RV]
-    q_spl_v = (p_spl - p_vc) / p[P_SPL_RV]
-    q_oth_v = (p_oth - p_vc) / p[P_OTH_RV]
+    q_ren_v = (p_ren - p_ivc) / p[P_REN_RV]
+    q_spl_v = (p_spl - p_ivc) / p[P_SPL_RV]
+    q_oth_v = (p_oth - (f_ivc * p_ivc + (1.0 - f_ivc) * p_vc)) / p[P_OTH_RV]
     q_cor = (p_ao - p_ra) / (p[P_COR_R] * (1.0 + p[P_COR_K] * e_lv))
     q_vc_ra = (p_vc - p_ra) / p[P_R_VC_RA]
     q_pa_pc = (p_pa - p_pc) / p[P_R_PA_PC]
@@ -351,8 +380,8 @@ def _pressures_eff(y, p, eff, e_lv, e_rv, e_la, e_ra, pit, out, vs_ws, v_eff):
     out[4] = (y[4] - p[P_AO_V0]) / p[P_AO_C] + pit
     out[5] = (y[5] - p[P_SA_V0]) / p[P_SA_C]
     out[6] = (y[6] - p[P_CER_V0]) / p[P_CER_C]
-    out[7] = (y[7] - p[P_REN_V0]) / p[P_REN_C]
-    out[8] = (y[8] - eff[6]) / p[P_SPL_C] + p[P_K_ABD] * (p[P_PIT0] - pit)
+    out[7] = (y[7] - p[P_REN_V0]) / p[P_REN_C] + p[P_IAP_EXT]
+    out[8] = (y[8] - eff[6]) / p[P_SPL_C] + p[P_K_ABD] * (p[P_PIT0] - pit) + p[P_IAP_EXT]
     out[9] = (y[9] - eff[7]) / p[P_OTH_C]
     out[10] = (y[10] - p[P_VC_V0]) / p[P_VC_C] + pit
     out[11] = (y[11] - p[P_PA_V0]) / p[P_PA_C] + pit
@@ -389,7 +418,7 @@ def _next_u(y, u):
 
 
 @njit(cache=True)
-def integrate_chunk(y, p, hist, u, dt, nsteps, acc, beats, wave, wave_every):
+def integrate_chunk(y, p, hist, u, dt, nsteps, acc, beats, wave, wave_every, bt):
     """Advance the cardiovascular core by nsteps * dt seconds.
 
     y      : state vector (N_STATE), modified in place
@@ -437,6 +466,28 @@ def integrate_chunk(y, p, hist, u, dt, nsteps, acc, beats, wave, wave_every):
     b_edv_rv = y[S_V_RV]
     b_lvedp = 0.0
     b_t0 = y[S_TIME]
+    if bt[BT_VALID] > 0.5:
+        b_t0 = bt[BT_T0]
+        b_sbp = bt[BT_SBP]
+        b_dbp = bt[BT_DBP]
+        b_lvsp = bt[BT_LVSP]
+        b_esv = bt[BT_ESV]
+        b_esv_rv = bt[BT_ESV_RV]
+        b_pas = bt[BT_PAS]
+        b_pad = bt[BT_PAD]
+        b_lamax = bt[BT_LAMAX]
+        b_ramax = bt[BT_RAMAX]
+        b_aos = bt[BT_AOS]
+        b_aod = bt[BT_AOD]
+        b_sv = bt[BT_SV]
+        b_mreg = bt[BT_MREG]
+        b_areg = bt[BT_AREG]
+        b_psum = bt[BT_PSUM]
+        b_pit = bt[BT_PIT]
+        b_tsum = bt[BT_TSUM]
+        b_edv = bt[BT_EDV]
+        b_edv_rv = bt[BT_EDV_RV]
+        b_lvedp = bt[BT_LVEDP]
     b_rr = y[S_RR_PREV]
 
     rhythm = int(p[P_RHYTHM] + 0.5)
@@ -776,4 +827,26 @@ def integrate_chunk(y, p, hist, u, dt, nsteps, acc, beats, wave, wave_every):
             fv = _hist_get(hist, ptr, 1, p[P_D_TV])
             y[S_X_TV] += dt / p[P_TAU_TV] * (p[P_G_TV] * fv - y[S_X_TV])
 
+    bt[BT_VALID] = 1.0
+    bt[BT_T0] = b_t0
+    bt[BT_SBP] = b_sbp
+    bt[BT_DBP] = b_dbp
+    bt[BT_LVSP] = b_lvsp
+    bt[BT_ESV] = b_esv
+    bt[BT_ESV_RV] = b_esv_rv
+    bt[BT_PAS] = b_pas
+    bt[BT_PAD] = b_pad
+    bt[BT_LAMAX] = b_lamax
+    bt[BT_RAMAX] = b_ramax
+    bt[BT_AOS] = b_aos
+    bt[BT_AOD] = b_aod
+    bt[BT_SV] = b_sv
+    bt[BT_MREG] = b_mreg
+    bt[BT_AREG] = b_areg
+    bt[BT_PSUM] = b_psum
+    bt[BT_PIT] = b_pit
+    bt[BT_TSUM] = b_tsum
+    bt[BT_EDV] = b_edv
+    bt[BT_EDV_RV] = b_edv_rv
+    bt[BT_LVEDP] = b_lvedp
     return nb, nw

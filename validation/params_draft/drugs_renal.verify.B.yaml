@@ -1,0 +1,240 @@
+- drug: spironolactone
+  name: tmax_parent
+  verdict: ok
+  checked_url: "https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/0fed2822-3a03-4b64-9857-c682fcd462bc.xml"
+  finding: "Label PK section gives mean peak times of 2.6 h (spironolactone) and 4.3 h (canrenone) in healthy volunteers; matches."
+- drug: spironolactone
+  name: tmax_canrenone
+  verdict: ok
+  checked_url: "https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/0fed2822-3a03-4b64-9857-c682fcd462bc.xml"
+  finding: "Canrenone mean peak time 4.3 h in the same label sentence; matches."
+- drug: spironolactone
+  name: half_life_parent
+  verdict: ok
+  checked_url: "https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/0fed2822-3a03-4b64-9857-c682fcd462bc.xml"
+  finding: "Label gives mean parent half-life of 1.4 h; matches."
+- drug: spironolactone
+  name: half_life_canrenone
+  verdict: ok
+  checked_url: "https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/0fed2822-3a03-4b64-9857-c682fcd462bc.xml"
+  finding: "Label gives mean half-lives of 16.5 h (canrenone), 13.8 h (TMS), 15 h (HTMS); matches value and notes."
+- drug: spironolactone
+  name: protein_binding
+  verdict: ok
+  checked_url: "https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/0fed2822-3a03-4b64-9857-c682fcd462bc.xml"
+  finding: "Label says spironolactone and metabolites are more than 90% protein bound; 0.9 as a lower bound is fair."
+- drug: spironolactone
+  name: food_effect_auc
+  verdict: ok
+  checked_url: "https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/0fed2822-3a03-4b64-9857-c682fcd462bc.xml"
+  finding: "Label says food raised spironolactone AUC by approximately 95.4%; 0.954 fractional increase correct."
+- drug: spironolactone
+  name: relative_potency_metabolites
+  verdict: ok
+  checked_url: "https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/0fed2822-3a03-4b64-9857-c682fcd462bc.xml"
+  finding: "Label says TMS and 7-alpha-thiospirolactone were about one third as potent as parent in reversing fludrocortisone urinary electrolyte effects, with the incomplete-absorption caveat; matches."
+- drug: spironolactone
+  name: hepatic_impairment_pk
+  verdict: reject
+  checked_url: "https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/0fed2822-3a03-4b64-9857-c682fcd462bc.xml"
+  finding: "Label only states qualitatively that terminal half-life has been reported longer in cirrhotic ascites; no number, so not usable by a simulator."
+- drug: eplerenone
+  name: oral_bioavailability
+  verdict: ok
+  checked_url: "https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/3a3047f2-0155-4a07-955f-839a312cf879.xml"
+  finding: "Label: absolute bioavailability 69% for 100 mg tablet, not affected by food; matches."
+- drug: eplerenone
+  name: tmax
+  verdict: ok
+  checked_url: "https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/3a3047f2-0155-4a07-955f-839a312cf879.xml"
+  finding: "Label: peak concentrations about 1.5 to 2 h after oral dosing; matches."
+- drug: eplerenone
+  name: apparent_clearance
+  verdict: ok
+  checked_url: "https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/3a3047f2-0155-4a07-955f-839a312cf879.xml"
+  finding: "Label: apparent plasma clearance approximately 10 L/hr; ketoconazole AUC 5.4-fold in notes also confirmed in label."
+- drug: eplerenone
+  name: volume_of_distribution_ss_apparent
+  verdict: ok
+  checked_url: "https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/3a3047f2-0155-4a07-955f-839a312cf879.xml"
+  finding: "Label: apparent steady-state Vd ranged from 42 to 90 L; matches."
+- drug: eplerenone
+  name: elimination_half_life
+  verdict: ok
+  checked_url: "https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/3a3047f2-0155-4a07-955f-839a312cf879.xml"
+  finding: "Label: elimination half-life 3 to 6 h, steady state within 2 days; matches."
+- drug: eplerenone
+  name: protein_binding
+  verdict: ok
+  checked_url: "https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/3a3047f2-0155-4a07-955f-839a312cf879.xml"
+  finding: "Label: about 50% bound, primarily to alpha-1 acid glycoprotein; matches."
+- drug: eplerenone
+  name: fraction_excreted_unchanged
+  verdict: ok
+  checked_url: "https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/3a3047f2-0155-4a07-955f-839a312cf879.xml"
+  finding: "Label: under 5% recovered unchanged in urine and feces; about 67% urine and 32% feces of radiolabel; no active plasma metabolites; matches."
+- drug: eplerenone
+  name: exposure_change_severe_renal_impairment
+  verdict: ok
+  checked_url: "https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/3a3047f2-0155-4a07-955f-839a312cf879.xml"
+  finding: "Label: steady-state AUC and Cmax up 38% and 24% in severe renal impairment, down 26% and 3% in hemodialysis; ratios 1.38 and 1.24 correct; no CrCl correlation confirmed."
+- drug: eplerenone
+  name: exposure_change_heart_failure
+  verdict: ok
+  checked_url: "https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/3a3047f2-0155-4a07-955f-839a312cf879.xml"
+  finding: "Label: 50 mg in 8 HF patients (NYHA II-IV) vs 8 matched controls; AUC +38%, Cmax +30%; matches."
+- drug: eplerenone
+  name: exposure_change_elderly
+  verdict: ok
+  checked_url: "https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/3a3047f2-0155-4a07-955f-839a312cf879.xml"
+  finding: "Label: elderly (65 y or older, 100 mg daily) Cmax +22%, AUC +45% vs 18-45 y; matches."
+- drug: acetazolamide
+  name: half_life
+  verdict: ok
+  checked_url: "https://www.inchem.org/documents/pims/pharm/acetazol.htm"
+  finding: "INCHEM monograph quotes 3-6 h (Reynolds) and 6-9 h with mean 8 h (Dollery); the 3-9 h span covers both. Secondary compilation of older texts, but supports the entry."
+- drug: acetazolamide
+  name: protein_binding
+  verdict: ok
+  checked_url: "https://www.inchem.org/documents/pims/pharm/acetazol.htm"
+  finding: "Monograph says 70 to 90% bound to plasma protein, plus red-cell and renal cortex binding via carbonic anhydrase; matches."
+- drug: acetazolamide
+  name: volume_of_distribution
+  verdict: ok
+  checked_url: "https://www.inchem.org/documents/pims/pharm/acetazol.htm"
+  finding: "Monograph states Vd 0.2 L/kg (Dollery 1991); matches."
+- drug: acetazolamide
+  name: fraction_excreted_unchanged_urine_24h
+  verdict: ok
+  checked_url: "https://www.inchem.org/documents/pims/pharm/acetazol.htm"
+  finding: "Monograph: not metabolised; 70-100% (average 90%) of tablet dose in urine in 24 h, 47% for controlled-release; tubular secretion plus passive reabsorption; matches."
+- drug: dapagliflozin
+  name: oral_bioavailability
+  verdict: ok
+  checked_url: "https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/72ad22ae-efe6-4cd6-a302-98aaee423d69.xml"
+  finding: "Label: absolute oral bioavailability after 10 mg is 78%; matches."
+- drug: dapagliflozin
+  name: tmax
+  verdict: ok
+  checked_url: "https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/72ad22ae-efe6-4cd6-a302-98aaee423d69.xml"
+  finding: "Label: Cmax usually attained within 2 h fasted; high-fat meal lowers Cmax up to 50% and delays Tmax about 1 h, AUC unchanged; 2 h upper bound is fair."
+- drug: dapagliflozin
+  name: terminal_half_life
+  verdict: ok
+  checked_url: "https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/72ad22ae-efe6-4cd6-a302-98aaee423d69.xml"
+  finding: "Label: mean terminal half-life approximately 12.9 h after single 10 mg dose; matches. Yang 2013 abstract confirms 10-12 h in healthy Chinese subjects."
+- drug: dapagliflozin
+  name: volume_of_distribution
+  verdict: ok
+  checked_url: "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=24105299&rettype=abstract&retmode=text"
+  finding: "PubMed abstract of Kasichayanula 2014 review states mean Vd of 118 L and extensive extravascular distribution; matches."
+- drug: dapagliflozin
+  name: protein_binding
+  verdict: ok
+  checked_url: "https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/72ad22ae-efe6-4cd6-a302-98aaee423d69.xml"
+  finding: "Label: approximately 91% protein bound, unaltered in renal or hepatic impairment; matches."
+- drug: dapagliflozin
+  name: fraction_excreted_unchanged_urine
+  verdict: ok
+  checked_url: "https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/72ad22ae-efe6-4cd6-a302-98aaee423d69.xml"
+  finding: "Label: under 2% of dose as parent in urine; 3-O-glucuronide 61% of 50 mg dose; 75% urine and 21% feces radioactivity; matches."
+- drug: dapagliflozin
+  name: exposure_by_renal_function
+  verdict: ok
+  checked_url: "https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/72ad22ae-efe6-4cd6-a302-98aaee423d69.xml"
+  finding: "Label: with 20 mg daily for 7 days in T2DM, exposure 45%, 100%, 200% higher in mild, moderate, severe impairment vs normal; ratios 1.45, 2.0, 3.0 are correct arithmetic."
+- drug: dapagliflozin
+  name: accumulation_ratio
+  verdict: ok
+  checked_url: "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=23910664&rettype=abstract&retmode=text"
+  finding: "Abstract of Yang 2013 (healthy Chinese, 5 or 10 mg): accumulation under 1.13-fold, Tmax up to 1.5 h, half-life 10-12 h; matches."
+- drug: empagliflozin
+  name: tmax
+  verdict: ok
+  checked_url: "https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/faf3dd6a-9cd0-39c2-0d2e-232cb3f67565.xml"
+  finding: "Label: peak concentrations at 1.5 h post-dose; high-fat meal lowers AUC about 16% and Cmax about 37%; matches."
+- drug: empagliflozin
+  name: terminal_half_life
+  verdict: ok
+  checked_url: "https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/faf3dd6a-9cd0-39c2-0d2e-232cb3f67565.xml"
+  finding: "Label: apparent terminal half-life 12.4 h from population PK; up to 22% AUC accumulation at steady state; matches."
+- drug: empagliflozin
+  name: apparent_oral_clearance
+  verdict: ok
+  checked_url: "https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/faf3dd6a-9cd0-39c2-0d2e-232cb3f67565.xml"
+  finding: "Label: apparent oral clearance 10.6 L/h from population PK; matches."
+- drug: empagliflozin
+  name: volume_of_distribution_ss_apparent
+  verdict: ok
+  checked_url: "https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/faf3dd6a-9cd0-39c2-0d2e-232cb3f67565.xml"
+  finding: "Label: apparent steady-state Vd 73.8 L from population PK; matches."
+- drug: empagliflozin
+  name: protein_binding
+  verdict: ok
+  checked_url: "https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/faf3dd6a-9cd0-39c2-0d2e-232cb3f67565.xml"
+  finding: "Label: plasma protein binding 86.2% and red-cell partitioning about 36.8% in healthy subjects; matches."
+- drug: empagliflozin
+  name: fraction_excreted_urine
+  verdict: ok
+  checked_url: "https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/faf3dd6a-9cd0-39c2-0d2e-232cb3f67565.xml"
+  finding: "Label: 54.4% urine and 41.2% feces of radioactivity, about half of urinary radioactivity parent; 0.544 value and the approximate 27% derivation are honestly labelled."
+- drug: empagliflozin
+  name: steady_state_exposure_10_25mg
+  verdict: ok
+  checked_url: "https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/faf3dd6a-9cd0-39c2-0d2e-232cb3f67565.xml"
+  finding: "Label: steady-state AUC and Cmax 1,870 nmol.h/L and 259 nmol/L (10 mg), 4,740 and 687 (25 mg); matches."
+- drug: empagliflozin
+  name: exposure_by_renal_function_auc_increase
+  verdict: ok
+  checked_url: "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=23859488&rettype=abstract&retmode=text"
+  finding: "Macha abstract (50 mg single dose, 40 subjects) gives AUC increases about 18, 20, 66, 48% for mild, moderate, severe, ESRD; label has the same figures. Abstract does not say all were T2DM (label does for impairment groups), minor population wording."
+- drug: spironolactone
+  name: onset_of_antialdosterone_effect
+  verdict: ok
+  checked_url: "https://repository.ubn.ru.nl/bitstream/handle/2066/113073/mmubn000001_155202774.pdf (via firecrawl; direct fetch returned 403)"
+  finding: "Thesis introduction (page within first 40 pages) says spironolactone needs two to four days for maximal effect, unlike triamterene/amiloride which act within hours, and that its effect depends on aldosterone being present; matches. Low-confidence secondary statement as the draft says."
+- drug: spironolactone
+  name: mechanism_and_clinical_role
+  verdict: ok
+  checked_url: "https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/0fed2822-3a03-4b64-9857-c682fcd462bc.xml"
+  finding: "Label mechanism and pharmacodynamics sections describe competitive aldosterone antagonism at the distal tubule and efficacy in edematous states with secondary aldosteronism; qualitative statement supported and fixes model structure."
+- drug: eplerenone
+  name: renin_aldosterone_response
+  verdict: ok
+  checked_url: "https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/3a3047f2-0155-4a07-955f-839a312cf879.xml"
+  finding: "Label says eplerenone produces sustained rises in plasma renin and serum aldosterone from loss of negative feedback, which do not overcome the blockade; no consistent ECG effects in 147 normal subjects. Supported."
+- drug: acetazolamide
+  name: mechanism_effect
+  verdict: ok
+  checked_url: "https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/268db224-d5db-457c-86bc-972c9fe07917.xml"
+  finding: "Label says carbonic anhydrase inhibition in the kidney causes renal HCO3 loss carrying sodium, water and potassium, with urinary alkalinization and diuresis; supported."
+- drug: dapagliflozin
+  name: uge_vs_dose
+  verdict: ok
+  checked_url: "https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/72ad22ae-efe6-4cd6-a302-98aaee423d69.xml"
+  finding: "Label: 5 or 10 mg daily for 12 weeks in T2DM gave about 70 g/day urinary glucose, near-maximal at 20 mg, and excretion approaches baseline about 3 days after stopping 10 mg; matches."
+- drug: dapagliflozin
+  name: uge_vs_egfr
+  verdict: ok
+  checked_url: "https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/72ad22ae-efe6-4cd6-a302-98aaee423d69.xml ; https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=23210765&rettype=abstract&retmode=text"
+  finding: "Label gives 24 h UGE 42%, 80%, 90% lower in mild, moderate, severe impairment; the BJCP 2013 abstract (Kasichayanula, PMID 23210765) gives renal glucose clearance 42%, 83%, 84% lower. Both match, though the entry's source block cites only the label; consider adding the BJCP citation."
+- drug: dapagliflozin
+  name: early_natriuresis_first_dose_healthy
+  verdict: ok
+  checked_url: "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=29440005&rettype=abstract&retmode=text"
+  finding: "Abstract of Wilcox 2018: 42 healthy subjects on about 110 mmol/d Na; first-dose Na excretion rise 22 (dapagliflozin), 74 (bumetanide), 80 (both); after one week of the other drug 64 (dapagliflozin) and 101 (bumetanide). All values match; spreads are plus/minus values, SEM/SD not stated in abstract."
+- drug: empagliflozin
+  name: uge_at_steady_state
+  verdict: ok
+  checked_url: "https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/faf3dd6a-9cd0-39c2-0d2e-232cb3f67565.xml"
+  finding: "Label: UGE about 64 g/day (10 mg) and 78 g/day (25 mg) after 4 weeks in T2DM; after single doses in healthy subjects UGE approaches baseline in about 3 days; matches (the 3-day figure is from healthy single-dose data, a minor population nuance)."
+- drug: empagliflozin
+  name: urine_volume_early
+  verdict: ok
+  checked_url: "https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/faf3dd6a-9cd0-39c2-0d2e-232cb3f67565.xml"
+  finding: "Label: in a 5-day study, 24 h urine volume increase from baseline was 341 mL on day 1 and 135 mL on day 5 on 25 mg daily; population not stated, as the draft notes."
+- drug: empagliflozin
+  name: uge_vs_egfr
+  verdict: ok
+  checked_url: "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=25199997&rettype=abstract&retmode=text"
+  finding: "Abstract of Sarashina 2014: 32 Japanese T2DM patients (8 per group), single 25 mg dose; UGE change from baseline 75.0, 62.6, 57.9, 23.7 g for normal, mild, moderate, severe; SE 4.84-5.75 (draft says 4.8-5.8, fine). Collection window not stated in abstract."

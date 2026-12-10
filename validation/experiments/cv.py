@@ -27,7 +27,7 @@ def reference_sim(seed: int = 0) -> CVSim:
 def resp_pulsus(res, resp_rate: float) -> float:
     """Mean over complete breaths of (max - min) beat systolic pressure: the clinical
     paradoxical-pulse measurement (Korotkoff onset in expiration vs inspiration)."""
-    b = res.beats[1:]
+    b = res.beats
     if len(b) < 4:
         return float("nan")
     period = 60.0 / resp_rate
@@ -168,16 +168,19 @@ def valve(ctx, param: str, value: float, settle_s: float = 90.0, **extra) -> dic
     grad = w[ej, F["p_lv"]] - w[ej, F["p_ao"]]
     o["av_mean_gradient_mmhg"] = float(grad.mean()) if ej.any() else float("nan")
     o["av_vmax_ms"] = float(q.max() / s.get_param("av_eoa") / 100.0)
-    b = res.beats[1:]
+    b = res.beats
     o["la_vwave_mmhg"] = float(np.mean(b[:, cv.B_LA_MAX])) if len(b) else float("nan")
     return o
 
 
 @experiment("cv.volume_step")
-def volume_step(ctx, frac: float, settle_s: float = 120.0, **params) -> dict:
+def volume_step(ctx, frac: float, settle_s: float = 120.0, open_loop: bool = False, **params) -> dict:
     """Add (frac > 0) or remove blood volume in proportion to every compartment, optionally change
-    parameters, settle, measure (cardiac function curve)."""
+    parameters, settle, measure (cardiac function curve). open_loop=True freezes the baroreflex
+    effectors at their resting values first (the heart's own function curve at fixed autonomic state)."""
     s = reference_sim(ctx.seed)
+    if open_loop:
+        s.set_param("br_on", 0.0)
     for k, v in params.items():
         s.set_param(k, v)
     s.y[:14] *= (1.0 + frac)
@@ -199,3 +202,67 @@ def tamponade(ctx, co_fall: float = 0.35) -> dict:
             o["base"] = base
             return o
     raise RuntimeError("no effusion volume reached the cardiac-output fall")
+
+
+# ---------------------------------------------------------------------------- autonomic protocols
+def _beats(s: CVSim, seconds: float):
+    return s.run(seconds).beats
+
+
+@experiment("cv.beats_rest")
+def beats_rest(ctx, seconds: float = 300.0) -> dict:
+    """Beat-by-beat record at rest (onset time, R-R interval, systolic and diastolic pressure)."""
+    b = _beats(reference_sim(ctx.seed), seconds)
+    return {"t": b[:, cv.B_T_ONSET], "rr_ms": 1000.0 * b[:, cv.B_RR], "sbp": b[:, cv.B_SBP], "dbp": b[:, cv.B_DBP]}
+
+
+@experiment("cv.pressor_ramp")
+def pressor_ramp(ctx, mult: float = 1.6, ramp_s: float = 30.0, hold_s: float = 30.0) -> dict:
+    """Modified-Oxford-style pressor test: splanchnic and 'other' arteriolar resistance ramped from 1x to
+    `mult` over `ramp_s` (a vasoconstrictor bolus), beats recorded from 20 s before the ramp."""
+    s = reference_sim(ctx.seed)
+    rec = [_beats(s, 20.0)]
+    n = int(ramp_s)
+    for i in range(1, n + 1):
+        f = 1.0 + (mult - 1.0) * i / n
+        s.set_param("m_rspl", f)
+        s.set_param("m_roth", f)
+        rec.append(_beats(s, 1.0))
+    rec.append(_beats(s, hold_s))
+    b = np.vstack([r for r in rec if len(r)])
+    return {"t": b[:, cv.B_T_ONSET], "rr_ms": 1000.0 * b[:, cv.B_RR], "sbp": b[:, cv.B_SBP], "dbp": b[:, cv.B_DBP],
+            "ramp_t0": float(b[0, cv.B_T_ONSET] + 20.0)}
+
+
+@experiment("cv.valsalva")
+def valsalva(ctx, strain_mmhg: float = 40.0, strain_s: float = 15.0) -> dict:
+    """Valsalva manoeuvre: expiratory strain of `strain_mmhg` against a closed manometer for `strain_s`,
+    then release. At constant lung volume the change in pleural pressure equals the change in airway
+    pressure, and the abdominal wall contracts with the relaxed diaphragm transmitting it, so pleural and
+    intra-abdominal pressures both rise by the strain. Beats from 20 s before strain to 45 s after release."""
+    s = reference_sim(ctx.seed)
+    pit0 = s.get_param("pit0")
+    pre = _beats(s, 20.0)
+    s.set_param("pit0", pit0 + strain_mmhg)
+    s.set_param("iap_ext", strain_mmhg)
+    during = _beats(s, strain_s)
+    s.set_param("pit0", pit0)
+    s.set_param("iap_ext", 0.0)
+    post = _beats(s, 45.0)
+    b = np.vstack([pre, during, post])
+    t_on = float(pre[-1, cv.B_T_ONSET] + pre[-1, cv.B_RR]) if len(pre) else 20.0
+    return {"t": b[:, cv.B_T_ONSET], "rr_ms": 1000.0 * b[:, cv.B_RR], "sbp": b[:, cv.B_SBP], "dbp": b[:, cv.B_DBP],
+            "t_strain": float(during[0, cv.B_T_ONSET]) if len(during) else t_on,
+            "t_release": float(post[0, cv.B_T_ONSET]) if len(post) else t_on + strain_s}
+
+
+@experiment("cv.blockade")
+def blockade(ctx) -> dict:
+    """Complete autonomic blockade (beta-adrenergic and muscarinic): both cardiac chronotropic effector
+    states held at zero, reflex off; heart rate settles at the intrinsic rate."""
+    s = reference_sim(ctx.seed)
+    s.set_param("br_on", 0.0)
+    s.y[cv.STATE_NAMES.index("x_ts")] = 0.0
+    s.y[cv.STATE_NAMES.index("x_tv")] = 0.0
+    s.settle(30.0)
+    return measure(s, 30.0)

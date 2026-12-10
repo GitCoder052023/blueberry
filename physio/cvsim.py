@@ -59,6 +59,7 @@ class CVSim:
     def __post_init__(self) -> None:
         self.y = _initial_state(self.params)
         self.hist = np.zeros(2 * cv.HIST_N)
+        self.bt = np.zeros(cv.N_BT)  # beat in progress, carried across chunks
         self._fill_hist()
         self.rng = np.random.default_rng(self.seed)
 
@@ -91,6 +92,7 @@ class CVSim:
             "params": self.params.copy(),
             "y": self.y.copy(),
             "hist": self.hist.copy(),
+            "bt": self.bt.copy(),
             "rng": copy.deepcopy(self.rng.bit_generator.state),
             "seed": self.seed,
         }
@@ -99,6 +101,7 @@ class CVSim:
         self.params = snap["params"].copy()
         self.y = snap["y"].copy()
         self.hist = snap["hist"].copy()
+        self.bt = snap["bt"].copy() if "bt" in snap else np.zeros(cv.N_BT)
         self.rng = np.random.default_rng(snap["seed"])
         self.rng.bit_generator.state = copy.deepcopy(snap["rng"])
 
@@ -115,12 +118,16 @@ class CVSim:
         u = self.rng.random(n_u)
         self.y[cv.S_RNG_PTR] = 0.0
         t0 = self.time
+        whole = self.bt[cv.BT_VALID] > 0.5
         nb, nwr = cv.integrate_chunk(self.y, self.params, self.hist, u, self.dt, nsteps,
-                                     acc, beats, wave, wave_every)
+                                     acc, beats, wave, wave_every, self.bt)
+        # Every record is a whole beat once a beat is in progress across chunks; only the first chunk
+        # after construction starts mid-beat, and its first record is dropped.
+        first = 0 if whole else min(1, nb)
         if not np.all(np.isfinite(self.y)):
             bad = [cv.STATE_NAMES[i] for i in np.where(~np.isfinite(self.y))[0]]
             raise FloatingPointError(f"CV core diverged at t={self.time:.3f}s; non-finite: {bad[:6]}")
-        return ChunkResult(t0, self.time, acc, beats[:nb].copy(),
+        return ChunkResult(t0, self.time, acc, beats[first:nb].copy(),
                            wave[:nwr].copy() if wave_every > 0 else None)
 
     def settle(self, seconds: float = 60.0) -> None:
@@ -181,8 +188,8 @@ def observables(res: ChunkResult) -> dict[str, float]:
     o["p_vc_mmhg"] = mean("p_vc")
     o["f_es"] = mean("f_es")
     o["f_ev"] = mean("f_ev")
-    if len(b) >= 2:
-        bb = b[1:]  # first record may be partial
+    if len(b) >= 1:
+        bb = b
         o["hr_bpm"] = 60.0 / bb[:, cv.B_RR].mean()
         o["sbp_mmhg"] = bb[:, cv.B_SBP].mean()
         o["dbp_mmhg"] = bb[:, cv.B_DBP].mean()

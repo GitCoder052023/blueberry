@@ -1,0 +1,230 @@
+- drug: potassium_chloride
+  name: serum_k_rise_per_20mEq_iv
+  verdict: fix
+  checked_url: https://pmc.ncbi.nlm.nih.gov/articles/PMC8125284/ (full text via Europe PMC XML)
+  finding: Table 3 and text confirm a mean rise of 0.2 (SD 0.4) mEq/L for 20 mEq, 0.3 for 40 and 0.4 for 60 in mild hypokalaemia (trend p=0.012). The evidence sentence is wrong that the rise returned to
+    0.4 at 80 mEq; the paper reports 0.3 at 80 mEq (p=0.42 for the trend). Kruse 0.25 per 20 mEq in 495 patients is correctly cited second-hand.
+  fixes:
+    source.evidence: In mild hypokalaemia the mean rise was 0.2 mEq/L for 20 mEq, 0.3 for 40 and 0.4 for 60 (SD about 0.4, trend p=0.012); at 80 mEq the rise was only 0.3, so no further gain.
+- drug: potassium_chloride
+  name: serum_k_rise_per_20mEq_iv_model
+  verdict: ok
+  checked_url: https://pmc.ncbi.nlm.nih.gov/articles/PMC8125284/ (full text via Europe PMC XML)
+  finding: 'Table 4 linear mixed model: intercept 0.22 (95% CI 0.11-0.32); increments +0.15 (40 mEq), +0.16 (60), +0.16 (80); moderate hypokalaemia about +0.2 higher. Matches the entry.'
+- drug: potassium_chloride
+  name: oral_er_absorption_and_renal_excretion_time_course
+  verdict: ok
+  checked_url: https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/4340c3f2-ecf8-44cd-9b69-217f543e24e2.xml
+  finding: Label section 12.3 states urinary K excretion increases from about 1 h, peaks near 4 h, extends to 8 h, and that KCl is completely absorbed before leaving the small intestine. The population
+    tag "healthy adults" is not stated in the label text but the numbers match.
+- drug: potassium_chloride
+  name: physiology_reference
+  verdict: ok
+  checked_url: https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/4340c3f2-ecf8-44cd-9b69-217f543e24e2.xml
+  finding: Label gives plasma K 3.5-5 mEq/L, intracellular about 150-160 mEq/L and usual dietary intake 50-100 mEq/day; matches.
+- drug: potassium_chloride
+  name: dose_response_serum_k_iv
+  verdict: fix
+  checked_url: https://pmc.ncbi.nlm.nih.gov/articles/PMC8125284/ (full text via Europe PMC XML)
+  finding: 'Values for 20, 40 and 60 mEq (0.2, 0.3, 0.4) match Table 3 mild hypokalaemia. The 80 mEq value is wrong: paper gives 0.3 mEq/L, not 0.4, and describes no trend at 80 mEq rather than a plateau
+    at the 60 mEq level.'
+  fixes:
+    values.80_mEq: 0.3
+    source.evidence: Mean rise proportional to dose up to 60 mEq (trend p=0.012); at 80 mEq the rise was 0.3, similar to 40 mEq (p=0.42), so no continued trend.
+- drug: magnesium_sulfate_iv
+  name: population_clearance
+  verdict: ok
+  checked_url: https://pmc.ncbi.nlm.nih.gov/articles/PMC7419390/ (full text via Europe PMC XML)
+  finding: 'Paper: 109 pre-eclamptic women, one-compartment model, CL 1.38 L/h, V 13.3 L, baseline Mg 0.77 mmol/L; creatinine covariate -0.0814 per mg/dL on CL. Zuspan regimen 4 g over 30 min then 1 g/h
+    as stated. Caveat of pregnancy population is appropriate.'
+- drug: magnesium_sulfate_iv
+  name: population_volume
+  verdict: ok
+  checked_url: https://pmc.ncbi.nlm.nih.gov/articles/PMC7419390/ (full text via Europe PMC XML)
+  finding: V 13.3 L confirmed (Table 3). Implied half-life 0.693*13.3/1.38 = 6.7 h is correct arithmetic.
+- drug: magnesium_sulfate_iv
+  name: steady_state_serum_mg_zuspan
+  verdict: ok
+  checked_url: https://pmc.ncbi.nlm.nih.gov/articles/PMC7419390/ (full text via Europe PMC XML)
+  finding: Discussion states steady state after about 2 h at 1-2 mmol/L (2.43-4.9 mg/dL); mean steady-state 1.31 mmol/L is also given. Entry supported as a range.
+- drug: magnesium_sulfate_iv
+  name: protein_binding
+  verdict: ok
+  checked_url: https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/ea05b8f9-6e11-45c3-824a-4a78818019df.xml
+  finding: 'Label: 30% bound to albumin; 1-2% of body magnesium is extracellular.'
+- drug: magnesium_sulfate_iv
+  name: renal_elimination
+  verdict: ok
+  checked_url: https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/ea05b8f9-6e11-45c3-824a-4a78818019df.xml
+  finding: Label says magnesium is excreted solely by the kidney at a rate proportional to serum concentration and GFR, with lower dosing in severe renal insufficiency. Qualitative but it fixes model structure
+    (renal-only clearance scaling with GFR), so kept; reviewer may treat as a structural note.
+- drug: magnesium_sulfate_iv
+  name: normal_range_and_effect_levels
+  verdict: fix
+  checked_url: https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/ea05b8f9-6e11-45c3-824a-4a78818019df.xml
+  finding: Normal 1.3-2.1 mEq/L and anticonvulsant range 2.5-7.5 mEq/L are on the label. The reflex-loss (about 10) and reflex-decrease (above 4) fields and the note calling them toxicity thresholds are
+    toxicity material, out of scope; keep only the therapeutic and normal values.
+  fixes:
+    value:
+      normal_mEq_L:
+      - 1.3
+      - 2.1
+      anticonvulsant_range_mEq_L:
+      - 2.5
+      - 7.5
+    notes: Normal and therapeutic (anticonvulsant) serum levels only.
+- drug: magnesium_sulfate_iv
+  name: iv_onset_duration
+  verdict: ok
+  checked_url: https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/ea05b8f9-6e11-45c3-824a-4a78818019df.xml
+  finding: 'Label: IV onset of anticonvulsant action immediate, lasting about 30 minutes.'
+- drug: calcium_gluconate_iv
+  name: population_pk_central_volume
+  verdict: ok
+  checked_url: https://pubmed.ncbi.nlm.nih.gov/39361822/ (abstract via NCBI efetch)
+  finding: 'Abstract: 70 parturients, 311 ionized Ca measurements, two-compartment model, central volume 10.9 L (95% CI 9.3-12.6). Matches; note is correct that CI for CL is 0.07-0.27.'
+- drug: calcium_gluconate_iv
+  name: systemic_clearance
+  verdict: ok
+  checked_url: https://pubmed.ncbi.nlm.nih.gov/39361822/ (abstract via NCBI efetch)
+  finding: 'Abstract: systemic clearance 0.18 L/min (95% CI 0.07-0.27). Matches.'
+- drug: calcium_gluconate_iv
+  name: distributional_clearance
+  verdict: ok
+  checked_url: https://pubmed.ncbi.nlm.nih.gov/39361822/ (abstract via NCBI efetch)
+  finding: 'Abstract: distributional clearance 1.25 L/min (95% CI 1.03-1.56). Matches.'
+- drug: calcium_gluconate_iv
+  name: peripheral_volume
+  verdict: ok
+  checked_url: https://pubmed.ncbi.nlm.nih.gov/39361822/ (abstract via NCBI efetch)
+  finding: 'Abstract: peripheral volume 16.5 L (95% CI 12.5-24.7). Matches.'
+- drug: calcium_gluconate_iv
+  name: gluconate_to_chloride_dose_ratio
+  verdict: ok
+  checked_url: https://pubmed.ncbi.nlm.nih.gov/39361822/ (abstract via NCBI efetch)
+  finding: 'Abstract: dose ratio gluconate to chloride 3.11 (95% CI 2.77-3.48); time courses identical after adjustment. Matches.'
+- drug: calcium_gluconate_iv
+  name: bioavailability_iv
+  verdict: ok
+  checked_url: https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/3cbf6bf7-2415-4435-b3df-41855514a05d.xml
+  finding: 'Label 12.3: 100% bioavailable after IV injection; ionized calcium release is direct.'
+- drug: calcium_gluconate_iv
+  name: distribution_fractions
+  verdict: ok
+  checked_url: https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/3cbf6bf7-2415-4435-b3df-41855514a05d.xml
+  finding: 'Label: about 50% of serum Ca ionized, 8-10% complexed, about 40% protein bound; 99% of body Ca in skeleton. Matches.'
+- drug: calcium_gluconate_iv
+  name: ionized_ca_peak_and_decay_after_1g_cacl2_equivalent
+  verdict: ok
+  checked_url: https://pubmed.ncbi.nlm.nih.gov/39361822/ (abstract via NCBI efetch)
+  finding: 'Abstract: 1 g CaCl2 over 10 min gave peak iCa rise 0.39 mM (0.38-0.42), halving at 29 min (23-40) after infusion start. Gluconate equivalent about 3.1 g follows from the 3.11 ratio. Matches.'
+- drug: insulin_regular_iv
+  name: half_life_iv
+  verdict: ok
+  checked_url: https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/b519bd83-038c-4ec5-a231-a51ec5cc291f.xml
+  finding: 'Label: mean IV half-life about 20 min at 0.1 U/kg and about 1 h at 0.2 U/kg. The population label "healthy adults" is not stated in that passage; minor.'
+- drug: insulin_regular_iv
+  name: volume_of_distribution_iv
+  verdict: ok
+  checked_url: https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/b519bd83-038c-4ec5-a231-a51ec5cc291f.xml
+  finding: 'Label: mean Vd 0.32-0.67 L/kg after 0.1 or 0.2 U/kg IV. Matches.'
+- drug: insulin_regular_iv
+  name: iv_onset_and_duration_of_glucose_lowering
+  verdict: ok
+  checked_url: https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/b519bd83-038c-4ec5-a231-a51ec5cc291f.xml
+  finding: 'Label: IV effect begins at about 10-15 min and ends at a median of about 4 h (range 2-6 h) for 0.1-0.2 U/kg. Matches; glucose effect only, as noted.'
+- drug: insulin_regular_iv
+  name: sc_bioavailability
+  verdict: ok
+  checked_url: https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/b519bd83-038c-4ec5-a231-a51ec5cc291f.xml
+  finding: 'Label: absolute SC bioavailability 48-89% (0.1-0.3 U/kg); SC half-life median 1.5 h; SC onset about 30 min, maximal effect about 3 h. Matches.'
+- drug: insulin_regular_iv
+  name: serum_k_fall_vs_regimen
+  verdict: ok
+  checked_url: https://pubmed.ncbi.nlm.nih.gov/27148740/ (abstract via NCBI efetch)
+  finding: 'Abstract: 60-min K fall 0.78+/-0.25 (10 U bolus), 0.79+/-0.25 (20 U over 60 min), 0.39+/-0.09 (10 U infusion); almost one fifth had hypoglycaemia; 11 studies. Matches. "includes dialysis patients"
+    in notes is not in the abstract.'
+- drug: insulin_regular_iv
+  name: reduced_vs_conventional_dose
+  verdict: ok
+  checked_url: https://pubmed.ncbi.nlm.nih.gov/30189765/ (abstract via NCBI efetch)
+  finding: 'Abstract: 92 reduced-dose plus 309 conventional administrations (401), difference -0.096 mmol/L (p=0.22), and -0.238 mmol/L (p=0.018) in K above 6. Matches.'
+- drug: insulin_regular_iv
+  name: insulin_glucose_vs_albuterol_vs_combo_hd
+  verdict: ok
+  checked_url: https://pubmed.ncbi.nlm.nih.gov/2266671/ (abstract via NCBI efetch)
+  finding: 'Abstract: fall 0.65+/-0.09 (insulin+glucose), 0.66+/-0.12 (albuterol), 1.21+/-0.19 (combined); glucose 2.8+/-0.3 at 1 h, below 3 in 9 of 12. Matches.'
+- drug: salbutamol_nebulised
+  name: systemic_absorption_fraction
+  verdict: ok
+  checked_url: https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/d4c532be-1f41-60d3-e053-2995a90a98be.xml
+  finding: 'Label: less than 20% of a nebulised or IPPB dose is absorbed; remainder in apparatus or exhaled air. Value 0.2 is an upper bound, as the units say.'
+- drug: salbutamol_nebulised
+  name: cmax_after_3mg_neb
+  verdict: ok
+  checked_url: https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/d4c532be-1f41-60d3-e053-2995a90a98be.xml
+  finding: 'Label: after 3 mg nebulised in adults, mean peak plasma level at 0.5 h was 2.1 ng/mL (range 1.4-3.2). Matches.'
+- drug: salbutamol_nebulised
+  name: oral_elimination_half_life
+  verdict: ok
+  checked_url: https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/d4c532be-1f41-60d3-e053-2995a90a98be.xml
+  finding: 'Label: elimination half-life five to six hours after 4 mg oral. Matches (low relevance to nebulised route but correctly labelled oral).'
+- drug: salbutamol_nebulised
+  name: serum_k_fall_vs_dose
+  verdict: ok
+  checked_url: https://pubmed.ncbi.nlm.nih.gov/2919849/ (abstract via NCBI efetch)
+  finding: 'Abstract: 10 patients on haemodialysis, double-blind placebo-controlled; maximal K fall 0.62+/-0.09 (10 mg) and 0.98+/-0.14 (20 mg) mmol/L (SE), evident by 30 min and sustained 2 h; saline no
+    effect. Matches.'
+- drug: salbutamol_nebulised
+  name: combination_with_insulin
+  verdict: ok
+  checked_url: https://pubmed.ncbi.nlm.nih.gov/2266671/ (abstract via NCBI efetch)
+  finding: 'Abstract: combined fall 1.21 mmol/L versus albuterol alone 0.66; effects additive; albuterol attenuated insulin hypoglycaemia. Matches.'
+- drug: sodium_zirconium_cyclosilicate
+  name: systemic_absorption
+  verdict: ok
+  checked_url: https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/90bf8e28-748d-4e4b-a19f-9cf483370eff.xml
+  finding: 'Label 12.3: blood and urine zirconium similar in treated and untreated patients (undetectable or near the assay limit); rat mass balance shows faecal recovery only. Supports no absorption.'
+- drug: sodium_zirconium_cyclosilicate
+  name: bicarbonate_rise
+  verdict: ok
+  checked_url: https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/90bf8e28-748d-4e4b-a19f-9cf483370eff.xml
+  finding: 'Label: bicarbonate increase 1.1, 2.3, 2.6 mmol/L at 5, 10, 15 g daily versus 0.6 on placebo. Matches.'
+- drug: sodium_zirconium_cyclosilicate
+  name: k_change_at_48h_by_dose
+  verdict: ok
+  checked_url: https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/90bf8e28-748d-4e4b-a19f-9cf483370eff.xml
+  finding: 'Label Table 1: all-patient changes -0.2, -0.3, -0.5, -0.5, -0.7 (placebo, 1.25, 2.5, 5, 10 g TID) and for baseline K above 5.5: -0.4, -0.3, -0.6, -0.9, -1.1. Study of 753 patients, K 5-6.5 mean
+    5.3. Matches.'
+- drug: sodium_zirconium_cyclosilicate
+  name: harmonize_acute_phase
+  verdict: ok
+  checked_url: https://pubmed.ncbi.nlm.nih.gov/25402495/ (abstract via NCBI efetch)
+  finding: 'Abstract: 258 patients, K 5.6 to 4.5 mEq/L at 48 h on 10 g TID, median time to normalisation 2.2 h, 84% by 24 h and 98% by 48 h. Matches. An erratum for a dosage error in the text exists; the
+    figures used are unaffected.'
+- drug: sodium_zirconium_cyclosilicate
+  name: harmonize_maintenance
+  verdict: ok
+  checked_url: https://pubmed.ncbi.nlm.nih.gov/25402495/ (abstract via NCBI efetch)
+  finding: 'Abstract: days 8-29 K 4.8, 4.5, 4.4 (5, 10, 15 g) versus 5.1 placebo; 237 randomised; edema 14% at 15 g. Matches.'
+- drug: patiromer
+  name: systemic_absorption
+  verdict: ok
+  checked_url: https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/bf002984-d6c9-46df-aecb-a07733f763c1.xml
+  finding: 'Label: radiolabel studies in rats and dogs show no systemic absorption and faecal excretion. The population field mentions patients but the label evidence is animal only; value still supports
+    F near 0.'
+- drug: patiromer
+  name: fecal_k_increase_25_2g_per_day
+  verdict: ok
+  checked_url: https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/bf002984-d6c9-46df-aecb-a07733f763c1.xml
+  finding: 'Label: 12 healthy subjects on 25.2 g/day in three regimens; faecal K up 1283-1550 mg/day, urinary K down 1438-1534 mg/day, no regimen differences. Matches.'
+- drug: patiromer
+  name: k_fall_time_course_ckd
+  verdict: ok
+  checked_url: https://dailymed.nlm.nih.gov/dailymed/services/v2/spls/bf002984-d6c9-46df-aecb-a07733f763c1.xml
+  finding: 'Label: 25 CKD patients, baseline K 5.9, 16.8 g/day for 2 days; -0.2 mEq/L at 7 h, -0.8 at 48 h; stable 24 h after last dose then rose over a 4-day observation. Matches.'
+- drug: patiromer
+  name: opal_hk_initial_phase
+  verdict: ok
+  checked_url: https://pubmed.ncbi.nlm.nih.gov/25415805/ (abstract via NCBI efetch)
+  finding: 'Abstract: 237 patients, K 5.1 to <6.5 mmol/L, mean change -1.01+/-0.03 at 4 weeks, 76% reached 3.8 to <5.1, doses 4.2 or 8.4 g twice daily; recurrence 15% vs 60% in withdrawal phase. Matches.'

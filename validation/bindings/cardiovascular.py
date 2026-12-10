@@ -60,10 +60,12 @@ bind_values({"cv.volume.stressed_fraction": ("cv.volumes", "stressed_fraction"),
 
 # ------------------------------------------------------------------ cardiac function curve
 @bind("cv.pv.cardiac_function_curve",
-      note="blood volume -10..+10%; slope near RAP 0-5; Ees x1.3 / x0.7 shift CO at matched RAP")
+      note="heart's own curve (baroreflex effectors frozen at rest): blood volume -10..+10%; slope over the "
+           "three lowest-RAP points >= 0.3 L/min/mmHg (a 3 mmHg rise lifts CO ~15%); ventricular elastance "
+           "x1.3 / x0.7 must shift CO up / down at matched RAP")
 def _(ctx, t):
     def curve(**p):
-        pts = [ctx.get("cv.volume_step", frac=f, **p) for f in (-0.10, -0.05, 0.0, 0.05, 0.10)]
+        pts = [ctx.get("cv.volume_step", frac=f, open_loop=True, **p) for f in (-0.10, -0.05, 0.0, 0.05, 0.10)]
         return np.array([o["rap_mean_mmhg"] for o in pts]), np.array([o["co_lpm"] for o in pts])
     rap, co = curve()
     rap_up, co_up = curve(m_elv=1.3, m_erv=1.3)
@@ -73,7 +75,7 @@ def _(ctx, t):
     co_at = lambda r, c, x: float(np.interp(x, np.sort(r), c[np.argsort(r)]))
     x = float(np.median(rap))
     up, mid, dn = co_at(rap_up, co_up, x), co_at(rap, co, x), co_at(rap_dn, co_dn, x)
-    base = ctx.get("cv.volume_step", frac=0.0)
+    base = ctx.get("cv.volume_step", frac=0.0, open_loop=True)
     ok = (4.0 <= base["co_lpm"] <= 7.0 and slope >= 0.3 and up > mid > dn)
     return ok, (f"CO {base['co_lpm']:.2f} at RAP {base['rap_mean_mmhg']:.1f}; slope {slope:.2f} L/min/mmHg; "
                 f"at RAP {x:.1f}: up {up:.2f} / base {mid:.2f} / down {dn:.2f}")

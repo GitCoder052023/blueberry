@@ -1,0 +1,263 @@
+"""Calibrate the circulation (heart + vessels) against resting and dynamic targets.
+
+The loss uses resting haemodynamics and volumes (validation/targets/cardiovascular.yaml), the normal
+mitral inflow pattern, the open-loop Frank-Starling slope and the response to atrial pacing.
+Held out of the loss and used as independent checks afterwards: haemorrhage (cv.hemorrhage.*),
+AF atrial kick, valve disease, tamponade and pulsus paradoxus.
+
+    uv run python tools/calibrate_cv.py --report               # metrics of the current defaults
+    uv run python tools/calibrate_cv.py --maxiter 60 -j 8      # optimise; writes tools/out/cv_calib.json
+
+Deterministic: fixed seed for the simulator and the optimiser.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import math
+import sys
+import time
+from pathlib import Path
+
+import numpy as np
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+
+import physio.cv_core as cv  # noqa: E402
+from physio.cvsim import CVSim, calibrate_reflex_reference, observables  # noqa: E402
+from physio.params import DEFAULTS, default_params  # noqa: E402
+
+# (name, low, high, log-scale)
+PARAMS = [
+    ("lv_ees", 1.2, 3.5, False), ("lv_vd", -10.0, 25.0, False), ("lv_p0", 0.1, 3.0, True),
+    ("lv_lam", 0.010, 0.035, False), ("lv_v0", 20.0, 70.0, False),
+    ("rv_ees", 0.35, 1.2, False), ("rv_p0", 0.1, 3.0, True), ("rv_lam", 0.010, 0.035, False),
+    ("la_ees", 0.15, 0.7, False), ("la_p0", 0.1, 2.0, True), ("la_lam", 0.03, 0.10, False),
+    ("ra_lam", 0.03, 0.10, False),
+    ("mv_l", 5e-5, 6e-4, True), ("tv_l", 4e-5, 5e-4, True), ("tr_v", 0.08, 0.20, False),
+    ("t0_heart", 0.55, 0.80, False),
+    ("sa_c", 0.6, 2.0, False), ("ao_c", 0.2, 1.0, False),
+    ("cer_ra", 4.0, 10.0, False), ("ren_ra", 3.0, 7.0, False), ("spl_ra", 2.5, 6.0, False),
+    ("oth_ra", 1.8, 5.0, False),
+    ("spl_c", 30.0, 90.0, False), ("oth_c", 25.0, 80.0, False),
+    ("spl_v0", 500.0, 1100.0, False), ("oth_v0", 900.0, 1500.0, False),
+    ("spl_rv", 0.08, 0.5, True), ("oth_rv", 0.06, 0.4, True),
+    ("iap0", 0.0, 5.0, False),
+    ("r_pa_pc", 0.02, 0.08, False), ("r_pc_pv", 0.01, 0.05, False),
+    ("pa_c", 2.0, 6.0, False), ("pv_c", 6.0, 16.0, False),
+]
+
+# goal: (metric, centre, scale, kind) ; kind "c" = (m - centre)/scale, "lo" = penalise only below centre,
+# "band" = penalise only outside [centre, scale] (here centre=lo, scale=hi)
+GOALS = [
+    ("hr_bpm", 70.0, 8.0, "c"),              # cv.rest.hr (73; 51-98)
+    ("sbp_mmhg", 116.0, 8.0, "c"),           # cv.rest.sbp
+    ("dbp_mmhg", 69.0, 6.0, "c"),            # cv.rest.dbp
+    ("ci", 3.0, 0.4, "c"),                   # cv.rest.ci (2.5-4.0)
+    ("svr_dyn_s_cm5", 1050.0, 120.0, "c"),   # cv.rest.svr (800-1200)
+    ("rap_mean_mmhg", 3.0, 1.5, "c"),        # cv.rest.rap
+    ("pasp_mmhg", 25.0, 3.0, "c"),           # cv.rest.pasp
+    ("mpap_mmhg", 14.0, 2.5, "c"),           # cv.rest.mpap
+    ("pcwp_mmhg", 9.0, 2.0, "c"),            # cv.rest.pcwp
+    ("lvedp_mmhg", 9.0, 2.0, "c"),           # cv.rest.lvedp
+    ("pvr_wood", 1.0, 0.5, "c"),             # cv.rest.pvr (0.3-2.0)
+    ("lvedv_ml", 166.0, 35.0, "c"),          # cv.cmr.lvedv_male (wide; conflicts with EF x CO at HR 70)
+    ("lvef_pct", 58.0, 4.0, "c"),            # cv.cmr.lvef_male
+    ("stressed_fraction", 0.30, 0.03, "c"),  # cv.volume.stressed_fraction
+    ("msfp_mmhg", 8.0, 1.5, "c"),            # cv.volume.msfp (2-10; ~8 with reflexes blocked)
+    ("cerebral_flow_mlmin", 750.0, 60.0, "c"),   # cv.flow.cerebral
+    ("renal_blood_flow_mlmin", 1100.0, 100.0, "c"),  # cv.flow.renal
+    ("splanchnic_flow_mlmin", 1250.0, 150.0, "c"),   # cv.flow.splanchnic (800-1500)
+    ("ees", 2.3, 0.8, "c"),                  # cv.pv.ees
+    ("ea_ees", 0.85, 0.15, "c"),             # cv.pv.ea_ees_ratio (0.6-1.2)
+    ("cpo_w", 0.95, 0.10, "c"),              # cv.shock.cpo_normal (0.8-1.1)
+    ("e_a", 1.4, 0.35, "c"),                 # mitral E/A at ~40 y (nagueh2009 Table 1: 1.53 / 1.28)
+    ("dt_ms", 175.0, 20.0, "c"),             # E deceleration time at ~40 y (nagueh2009: 166 / 181 ms)
+    ("starling_slope", 0.30, 0.10, "lo"),    # cv.pv.cardiac_function_curve (open loop, >= 0.3 L/min/mmHg)
+    ("pace_co_pct", 0.0, 6.0, "c"),          # cv.rate.atrial_pacing
+    ("pace_sv_pct", -43.0, 5.0, "c"),        # cv.rate.atrial_pacing
+    ("pace_map", 4.0, 3.0, "c"),             # cv.rate.atrial_pacing
+]
+
+BSA = 1.849   # reference man, 70 kg / 175 cm (Mosteller)
+SYSTEMIC = ("ao", "sa", "cer", "ren", "spl", "oth", "vc")
+W = {n: i for i, n in enumerate(cv.WAVE_FIELDS)}
+SI = {n: i for i, n in enumerate(cv.STATE_NAMES)}
+
+
+def _measure(s: CVSim, seconds: float, waves: bool = False):
+    res = s.run(seconds, wave_every=2 if waves else 0)
+    o = observables(res)
+    return o, res
+
+
+def _filling(s: CVSim, res) -> dict:
+    w = res.wave
+    t = w[:, W["t"]]
+    q = w[:, W["q_mv"]]
+    area = s.get_param("mv_eoa")
+    ej = (w[:, W["q_av"]] > 5.0).astype(int)
+    starts = np.where(np.diff(ej) == 1)[0]
+    E, A, DT = [], [], []
+    for a, b in zip(starts[:-1], starts[1:]):
+        qq, tt = q[a:b], t[a:b]
+        pos = np.where(qq > 1.0)[0]
+        if len(pos) < 10:
+            continue
+        i0, i1 = pos[0], pos[-1]
+        n = i1 - i0
+        e_seg = qq[i0:i0 + int(0.45 * n) + 1]
+        a_seg = qq[i0 + int(0.65 * n):i1 + 1]
+        iE = i0 + int(np.argmax(e_seg))
+        Ep, Ap = qq[iE], float(a_seg.max())
+        E.append(Ep / area / 100.0)
+        A.append(Ap / area / 100.0)
+        after = qq[iE:i0 + int(0.65 * n)]
+        i80 = np.where(after < 0.8 * Ep)[0]
+        i40 = np.where(after < 0.4 * Ep)[0]
+        if len(i80) and len(i40) and i40[0] > i80[0]:
+            t80, t40 = tt[iE + i80[0]], tt[iE + i40[0]]
+            DT.append(1000.0 * ((t80 - tt[iE]) + 2.0 * (t40 - t80)))
+    if not E:
+        return dict(e_ms=float("nan"), a_ms=float("nan"), e_a=float("nan"), dt_ms=float("nan"))
+    return dict(e_ms=float(np.mean(E)), a_ms=float(np.mean(A)), e_a=float(np.mean(E) / np.mean(A)),
+                dt_ms=float(np.mean(DT)) if DT else float("nan"))
+
+
+def _v0_eff(s: CVSim, comp: str) -> float:
+    if comp == "spl":
+        return (s.get_param("spl_v0") + s.y[SI["x_vuspl"]]) * s.get_param("m_vu")
+    if comp == "oth":
+        return (s.get_param("oth_v0") + s.y[SI["x_vuoth"]]) * s.get_param("m_vu")
+    return s.get_param(f"{comp}_v0")
+
+
+def evaluate(overrides: dict, pacing: bool = True, starling: bool = True) -> dict:
+    """All calibration metrics for one parameter set (nan on failure)."""
+    s = CVSim(params=default_params(**overrides), seed=0)
+    calibrate_reflex_reference(s, rounds=3, seconds=30.0)
+    s.settle(20.0)
+    o, res = _measure(s, 20.0)
+    m = dict(o)
+    _, wres = _measure(s, 8.0, waves=True)
+    m.update(_filling(s, wres))
+    m["ci"] = o["co_lpm"] / BSA
+    v = {c: s.y[SI["V_" + c]] for c in SYSTEMIC + ("pa", "pc", "pv")}
+    st_sys = sum(v[c] - _v0_eff(s, c) for c in SYSTEMIC)
+    st_all = st_sys + sum(v[c] - s.get_param(f"{c}_v0") for c in ("pa", "pc", "pv"))
+    m["stressed_fraction"] = st_all / s.blood_volume()
+    m["msfp_mmhg"] = st_sys / sum(s.get_param(f"{c}_c") for c in SYSTEMIC)
+    m["ees"] = s.get_param("lv_ees") * s.get_param("m_elv") * (1.0 + s.y[SI["x_elv"]])
+    m["ea_ees"] = 0.9 * o["sbp_mmhg"] / o["sv_ml"] / m["ees"]
+    snap = s.snapshot()
+    if starling:
+        pts = []
+        for frac in (-0.05, 0.05):
+            s.restore(snap)
+            s.set_param("br_on", 0.0)
+            s.y[:14] *= (1.0 + frac)
+            s.settle(30.0)
+            oo, _ = _measure(s, 10.0)
+            pts.append((oo["rap_mean_mmhg"], oo["co_lpm"]))
+        s.set_param("br_on", 1.0)
+        (r1, c1), (r2, c2) = pts
+        m["starling_slope"] = (c2 - c1) / (r2 - r1) if abs(r2 - r1) > 1e-6 else float("nan")
+    if pacing:
+        s.restore(snap)
+        hr0 = o["hr_bpm"]
+        s.set_param("pace_rate", hr0 + 31.0)
+        s.settle(180.0)
+        s.set_param("pace_rate", hr0 + 51.0)
+        s.settle(140.0)
+        op, _ = _measure(s, 20.0)
+        s.set_param("pace_rate", 0.0)
+        m["pace_co_pct"] = 100.0 * (op["co_lpm"] / o["co_lpm"] - 1.0)
+        m["pace_sv_pct"] = 100.0 * (op["sv_ml"] / o["sv_ml"] - 1.0)
+        m["pace_map"] = op["map_mmhg"] - o["map_mmhg"]
+    return {k: float(v) for k, v in m.items() if isinstance(v, (int, float, np.floating))}
+
+
+def loss_terms(m: dict) -> dict:
+    out = {}
+    for k, c, sc, kind in GOALS:
+        x = m.get(k, float("nan"))
+        if not np.isfinite(x):
+            out[k] = 100.0
+        elif kind == "lo":
+            out[k] = ((c - x) / sc) ** 2 if x < c else 0.0
+        else:
+            out[k] = ((x - c) / sc) ** 2
+    return out
+
+
+def to_params(z: np.ndarray) -> dict:
+    d = {}
+    for (n, lo, hi, lg), u in zip(PARAMS, z):
+        d[n] = math.exp(math.log(lo) + u * (math.log(hi) - math.log(lo))) if lg else lo + u * (hi - lo)
+    return d
+
+
+def to_unit(d: dict) -> np.ndarray:
+    z = []
+    for n, lo, hi, lg in PARAMS:
+        x = min(max(d[n], lo), hi)
+        z.append((math.log(x) - math.log(lo)) / (math.log(hi) - math.log(lo)) if lg else (x - lo) / (hi - lo))
+    return np.array(z)
+
+
+def objective(z: np.ndarray) -> float:
+    try:
+        m = evaluate(to_params(z))
+    except Exception:  # noqa: BLE001 - numerical failure of a candidate
+        return 1e6
+    return float(sum(loss_terms(m).values()))
+
+
+def report(d: dict, title: str) -> None:
+    m = evaluate(d)
+    terms = loss_terms(m)
+    print(f"== {title}: loss {sum(terms.values()):.2f}")
+    for k, c, sc, kind in GOALS:
+        print(f"  {k:24s} {m.get(k, float('nan')):9.3f}   goal {c:g} ({kind}, scale {sc:g})   term {terms[k]:.2f}")
+    for k in ("co_lpm", "sv_ml", "map_mmhg", "lvesv_ml", "e_ms", "a_ms"):
+        print(f"  {k:24s} {m.get(k, float('nan')):9.3f}")
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--report", action="store_true")
+    ap.add_argument("--maxiter", type=int, default=60)
+    ap.add_argument("--popsize", type=int, default=6)
+    ap.add_argument("-j", "--jobs", type=int, default=8)
+    ap.add_argument("--start", default=None, help="JSON file of parameter values to start from")
+    ap.add_argument("--out", default=str(ROOT / "tools" / "out" / "cv_calib.json"))
+    a = ap.parse_args()
+    base = {n: DEFAULTS[n][0] for n, *_ in PARAMS}
+    if a.start:
+        base.update(json.loads(Path(a.start).read_text())["params"])
+    if a.report:
+        report(base, "start")
+        return
+    from scipy.optimize import differential_evolution
+    t0 = time.time()
+    x0 = to_unit(base)
+    hist = []
+
+    def cb(xk, convergence=None):
+        f = objective(xk)
+        hist.append(f)
+        print(f"  gen {len(hist):3d}  best {f:9.3f}  ({time.time() - t0:5.0f} s)", flush=True)
+        Path(a.out).parent.mkdir(parents=True, exist_ok=True)
+        Path(a.out).write_text(json.dumps({"loss": f, "params": to_params(xk)}, indent=1))
+
+    r = differential_evolution(objective, [(0.0, 1.0)] * len(PARAMS), x0=x0, maxiter=a.maxiter,
+                               popsize=a.popsize, seed=1, workers=a.jobs, updating="deferred",
+                               polish=False, tol=1e-6, callback=cb, init="latinhypercube")
+    best = to_params(r.x)
+    Path(a.out).write_text(json.dumps({"loss": float(r.fun), "params": best}, indent=1))
+    report(best, "best")
+
+
+if __name__ == "__main__":
+    main()

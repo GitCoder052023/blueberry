@@ -27,3 +27,23 @@ waikar2009:
   url: https://pmc.ncbi.nlm.nih.gov/articles/PMC2653692/
   doi: 10.1681/ASN.2008070669
   used_for: two-compartment creatinine kinetics (generated in cells, cleared from extracellular fluid; intercompartmental clearance 275 mL/min) in physio/fluid_renal.py
+nagueh2009:
+  citation: "Nagueh SF, Appleton CP, Gillebert TC, et al. Recommendations for the evaluation of left ventricular diastolic function by echocardiography. J Am Soc Echocardiogr. 2009;22(2):107-133"
+  url: https://pubmed.ncbi.nlm.nih.gov/19187853/
+  doi: 10.1016/j.echo.2008.11.023
+  used_for: normal mitral inflow by age (Table 1; E/A 1.53 +/- 0.40 at 21-40 y and 1.28 +/- 0.25 at 41-60 y; deceleration time 166 +/- 14 and 181 +/- 19 ms) used as calibration goals in tools/calibrate_cv.py
+takata1990:
+  citation: "Takata M, Wise RA, Robotham JL. Effects of abdominal pressure on venous return: abdominal vascular zone conditions. J Appl Physiol. 1990;69(6):1961-1972"
+  url: https://pubmed.ncbi.nlm.nih.gov/2076989/
+  doi: 10.1152/jappl.1990.69.6.1961
+  used_for: structure of the abdominal venous waterfall in physio/cv_core.py (the abdominal vena cava behaves as a Starling resistor when great-vein pressure falls below intra-abdominal pressure; parameters iap0, ivc_oth_frac, iap_ext)
+heldt2002:
+  citation: "Heldt T, Shim EB, Kamm RD, Mark RG. Computational modeling of cardiovascular response to orthostatic stress. J Appl Physiol. 2002;92(3):1239-1254"
+  url: https://pubmed.ncbi.nlm.nih.gov/11842064/
+  doi: 10.1152/japplphysiol.00241.2001
+  used_for: planned structure for posture (hydrostatic columns per vascular bed, dependent venous pooling, cardiopulmonary reflex) and lower-body negative pressure
+wakelkamp1997:
+  citation: "Wakelkamp M, Alvan G, Paintaud G. Natriuretic efficiency of frusemide as a consequence of drug input rate. Br J Clin Pharmacol. 1997;43(5):481-491"
+  url: https://pmc.ncbi.nlm.nih.gov/articles/PMC2042772/
+  doi: 10.1046/j.1365-2125.1997.00592.x
+  used_for: "loop-diuretic pharmacodynamics: sigmoid Emax of natriuresis on urinary furosemide excretion rate in 7 healthy men (Table 3; slow infusion EC50 68 +/- 12 ug/min, slope 4.1 +/- 1.2, Emax 2.7 +/- 0.6 mmol/min; 30 mg bolus EC50 137 +/- 72 ug/min, slope 2.1 +/- 0.5, Emax 3.9 +/- 1.2 mmol/min, the bolus curve shifted right by acute tolerance); Table 1 totals over 10 h after 30 mg IV bolus (natriuresis 192 +/- 24 mmol, diuresis 5.5 +/- 1.0 L above basal, 21.6 mg excreted unchanged)"
