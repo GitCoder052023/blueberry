@@ -170,3 +170,68 @@ boyle2026:
   url: https://pmc.ncbi.nlm.nih.gov/articles/PMC13268612/
   pmid: "41838814"
   used_for: "quiet supine breathing: oesophageal peak swing 3.8 cmH2O and gastric peak swing 4.1 cmH2O, n = 17 (pit_amp sized so the total pleural swing with lung_tau is 3.8 cmH2O; k_abd = gastric swing / elastic pleural swing); verified entry in validation/params/breathing.yaml"
+# ---- ECG layer (physio/ecg.py). Values checked by independent verifiers: validation/params/ecg.yaml, and the
+#      rhythm_ecg targets in validation/targets/ecg_coronary_labs.yaml.
+rijnbeek2014:
+  citation: "Rijnbeek PR, van Herpen G, Bots ML, Man S, Verweij N, Hofman A, Hillege H, Numans ME, Swenne CA, Witteman JC, Kors JA. Normal values of the electrocardiogram for ages 16-90 years. J Electrocardiol. 2014;47(6):914-921 (result tables published on normalecg.org)"
+  url: http://www.normalecg.org/
+  doi: 10.1016/j.jelectrocard.2014.07.022
+  pmid: "25194872"
+  used_for: "13,354 healthy Dutch adults measured by the MEANS program, median (P2-P98) by sex and decade: QRS duration 100 ms in men and 90 ms in women aged 40-49 (qrs_ms, qrs_female_ms); P duration 110 ms in men aged 40-49 (p_dur_ms). The men-40-49 medians of the inverse-Dower spatial P, QRS, J and T vectors, the frontal P, QRS and T axes (VCG and leads I/aVF), the spatial QRS-T angle, the R and S amplitudes in V1-V6 and the positive T amplitudes in the 12 leads anchor the heart-vector fit (tools/fit_ecg_vcg.py). Verified entries in validation/params/ecg.yaml (groups qrs, pr_av_node, vcg_normal)"
+andrsova2022:
+  citation: "Andrsova I, Hnatkova K, Sisakova M, Toman O, Smetana P, Huster KM, Barthel P, Novotny T, Schmidt G, Malik M. Sex and rate change differences in QT/RR hysteresis in healthy subjects. Front Physiol. 2022;12:814542"
+  url: https://pmc.ncbi.nlm.nih.gov/articles/PMC8859307/
+  doi: 10.3389/fphys.2021.814542
+  pmid: "35197861"
+  used_for: "751 healthy volunteers: individually rate-corrected QTc 401 ms in men and 421 ms in women (qt_ref_ms, qt_female_ms); 95% of the QT adaptation to an R-R change took 125 s in men and 118 s in women, which for an exponentially weighted R-R history means time constants of 41.7 and 39.4 s (qt_tau_s, qt_tau_female_s; t95 / ln 20, own arithmetic rechecked by the verifier). Verified entries in validation/params/ecg.yaml (group qt_rate)"
+malik2019:
+  citation: "Malik M, Garnett C, Hnatkova K, Vicente J, Johannesen L, Stockbridge N. Implications of individual QT/RR profiles - Part 1: inaccuracies and problems of population-specific QT/heart rate corrections. Drug Saf. 2019;42(3):401-414"
+  url: https://pmc.ncbi.nlm.nih.gov/articles/PMC6426828/
+  doi: 10.1007/s40264-018-0736-1
+  pmid: "30255349"
+  used_for: "523 healthy volunteers: the individual log-linear QT/RR slope averaged 0.344 (SD 0.048) over full drug-free profiles (qt_rr_exp in QT = qt_ref * RR^b). Verified entry in validation/params/ecg.yaml (group qt_rate)"
+dower_us5711304:
+  citation: "Dower GE. Signal processing apparatus and method for adding additional chest leads to the 12-lead electrocardiogram without additional electrodes. US Patent 5,711,304, granted 1998"
+  url: https://patents.google.com/patent/US5711304A/en
+  used_for: "the Dower transform from the Frank X, Y, Z heart vector to leads I, II and V1-V6 (DOWER: all 24 coefficients, I and II referred to the right arm, V1-V6 to Wilson's central terminal), as restated in the patent description. Its pseudo-inverse matches the Edenbrandt-Pahlm inverse Dower matrix printed by Jaros 2019 (Sensors 19:3072) within 0.0005, so the VCG measured from the synthesised leads is the model's heart vector. Verified entries dower_matrix and inverse_dower_matrix in validation/params/ecg.yaml"
+krogager2019:
+  citation: "Krogager ML, Kragholm K, Skals RK, Mortensen RN, Polcwiartek C, Graff C, Nielsen JB, Kanters JK, Holst AG, Sogaard P, Pietersen A, Torp-Pedersen C, Hansen SM. The relationship between serum potassium concentrations and electrocardiographic characteristics in 163,547 individuals from primary care. J Electrocardiol. 2019;57:104-111"
+  url: https://pubmed.ncbi.nlm.nih.gov/31629993/
+  doi: 10.1016/j.jelectrocard.2019.09.005
+  pmid: "31629993"
+  used_for: "163,547 primary-care ECGs with a concurrent serum potassium (abstract): between 2.0 and 4.1 mmol/L each 1 mmol/L fall went with QTcF 12.8 ms longer, T wave 43.1 uV lower and P duration 2.7 ms longer; between 4.2 and 6.0 the relations were much weaker (k_low_thr, k_ref, k_qt_lo_ms, k_p_dur_lo_ms). k_t_flat expresses the T fall relative to the 372 uV V5 T amplitude at K 4.1 read from the same cohort's ESC curve (krogager2019_esc). Cross-sectional associations are applied as within-patient effects (model assumption). Verified entry k_low_range_ecg_slopes in validation/params/ecg.yaml"
+krogager2019_esc:
+  citation: "Krogager ML, Kragholm K, Skals RK, et al. The relationship between serum potassium concentrations and electrocardiographic characteristics in 163,547 individuals from primary care. ESC Congress 2019, abstract P6562"
+  url: https://vbn.aau.dk/ws/files/321879501/P6562.pdf
+  used_for: "spline curves of QTcF and V5 T amplitude against potassium, digitised and used for shape only: from 4.2 to 6.0 mmol/L QTcF falls and T rises at about 23% and 29% of their 2.0-4.1 chord slopes; applied to the journal's low-range slopes (krogager2019) this gives 2.91 ms of QT shortening and a 3.35% T rise per mmol/L above 4.2 (k_qt_hi_ms, k_t_rise; own arithmetic). Verified entry k_qtcf_t_amplitude_curve_digitised in validation/params/ecg.yaml"
+rautaharju2009:
+  citation: "Rautaharju PM, Surawicz B, Gettes LS, et al. AHA/ACCF/HRS recommendations for the standardization and interpretation of the electrocardiogram: part IV: the ST segment, T and U waves, and the QT interval. Circulation. 2009;119(10):e241-e250"
+  url: https://www.ahajournals.org/doi/10.1161/CIRCULATIONAHA.108.191096
+  doi: 10.1161/CIRCULATIONAHA.108.191096
+  pmid: "19228821"
+  used_for: "the normal U wave is largest in V2-V3 at about 11% of the T wave (u_ratio); hypokalaemia enlarges U and lowers T, U possibly exceeding T below about 2.7 mmol/L (target rhythm_ecg.electrolyte.hypokalaemia_u_wave, to which k_u_grow is calibrated). Checked by an independent verifier through that target (validation/targets/ecg_coronary_labs.yaml)"
+pottel2017:
+  citation: "Pottel H, Hoste L, Yayo E, Delanaye P. Glomerular filtration rate in healthy living potential kidney donors: a meta-analysis supporting the full age spectrum equation. Nephron. 2017;135:105-119"
+  url: https://pubmed.ncbi.nlm.nih.gov/27764827/
+  pmid: "27764827"
+  used_for: "measured GFR about 107 mL/min/1.73 m2 up to age 40 in 5,482 healthy potential donors, with no difference between men and women (gfr0_ml_min_173 in physio/fluid_renal.py; the patient's GFR scales with body surface area)"
+wax2011:
+  citation: "Wax DB, Lin HM, Leibowitz AB. Invasive and concomitant noninvasive intraoperative blood pressure monitoring: observed differences in measurements and associated therapeutic interventions. Anesthesiology. 2011;115(5):973-978"
+  url: https://pubmed.ncbi.nlm.nih.gov/21952254/
+  pmid: "21952254"
+  used_for: "cuff systolic reads above the arterial line below 111 mmHg and below it above (nibp_pivot_mmhg in physio/bedside.py); verified on the abstract, validation/params/bedside.yaml"
+lehman2013:
+  citation: "Lehman LW, Saeed M, Talmor D, Mark R, Malhotra A. Methods of blood pressure measurement in the ICU. Crit Care Med. 2013;41(1):34-40"
+  url: https://pmc.ncbi.nlm.nih.gov/articles/PMC3724452/
+  pmid: "23269127"
+  used_for: "ICU cuff vs arterial-line systolic: regression-based bias slope about -0.30 per mmHg of the two-method average and single-pair residual SD 12.9-14.5 mmHg (nibp_slope, nibp_patient_sd_mmhg in physio/bedside.py); verified full text, validation/params/bedside.yaml"
+mamun2026:
+  citation: "Mamun MA, Rashid MU, Abdelall MMR, Al-Mamun F. Within-visit blood pressure variability and protocol-dependent hypertension screening classification in the Bangladesh WHO STEPS 2009-2010 survey sample. Int J Hypertens. 2026;2026:7983924"
+  url: https://pmc.ncbi.nlm.nih.gov/articles/PMC13782134/
+  pmid: "43061177"
+  used_for: "within-subject SD of repeated cuff systolic readings within a visit, 3.47 mmHg (nibp_reading_sd_mmhg in physio/bedside.py); verified full text, validation/params/bedside.yaml"
+niven2015:
+  citation: "Niven DJ, Gaudet JE, Laupland KB, et al. Accuracy of peripheral thermometers for estimating temperature: a systematic review and meta-analysis. Ann Intern Med. 2015;163(10):768-777"
+  url: https://pubmed.ncbi.nlm.nih.gov/26571241/
+  pmid: "26571241"
+  used_for: "peripheral minus central temperature, pooled 95% limits -1.44 to 1.46 C in febrile adults (temp_sd_c in physio/bedside.py); verified on the abstract, validation/params/bedside.yaml"

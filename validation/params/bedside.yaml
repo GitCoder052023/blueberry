@@ -1,0 +1,2985 @@
+# Verified parameters merged from params_draft/bedside.yaml on 2026-12-11.
+# Do not edit numbers here to make the simulator pass (see CLAUDE.md rule 5).
+groups:
+  nibp_vs_arterial:
+    params:
+    - name: wax2011_overall_bias
+      values:
+        systolic:
+          mean: -1
+          sd: 16
+        diastolic:
+          mean: 5
+          sd: 11
+        mean_arterial:
+          mean: 3
+          sd: 10
+      range:
+        kind: SD of cuff minus radial line
+        where: per entry in values
+      units: mmHg
+      population: adult noncardiac surgical cases under anaesthesia at one large urban academic hospital (Mount
+        Sinai, New York, 2003-2009) with a radial arterial line in use for over 30 min (bypass cases excluded);
+        24,225 cases, 15,310 (63%) with concurrent intermittent oscillometric cuff readings (typically brachial;
+        GE/Datex-Ohmeda modules), about 2.7 per hour
+      source:
+        citation: Wax DB, Lin HM, Leibowitz AB. Invasive and concomitant noninvasive intraoperative blood pressure
+          monitoring - observed differences in measurements and associated therapeutic interventions. Anesthesiology
+          2011;115(5):973-978
+        url: https://journals.lww.com/anesthesiology/fulltext/10.1097/aln.0b013e3182330286
+        pmid: '21952254'
+        evidence: 'Table 1: cuff minus radial line averaged about -1 mmHg systolic (SD 16), +5 diastolic (SD 11)
+          and +3 mean (SD 10).'
+      confidence: medium
+      notes: The agent read Table 1 from the publisher's table image; the verifier could read only the PubMed abstract
+        (publisher pages bot-checked or paywalled), which confirms the cohort and the 111 mmHg systolic crossover
+        but not these means and SDs. Re-check Table 1 before raising confidence. The SD spans the whole pressure
+        range, so it includes the level-dependent bias below.
+      verification:
+        verdict: fix
+        finding: Abstract only; the LWW and ASA copies were bot-checked or paywalled. The abstract confirms 24,225
+          noncardiac cases, 63% with concurrent cuff readings (15,310/24,225 = 63.2%), and a systolic crossover
+          at 111 mmHg, but gives no Table 1 means or SDs, so -1/16, 5/11 and 3/10 could not be checked independently.
+          Confidence high rests on the agent's read alone.
+        checked_url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=21952254&rettype=abstract&retmode=text
+        date: '2026-12-11'
+        by: independent verifier agent
+    - name: wax2011_level_regression
+      values:
+        systolic:
+          slope: -0.32
+          slope_se: 0.002
+          crossover_mmHg: 111
+          r2: 0.257
+        diastolic:
+          slope: -0.29
+          slope_se: 0.002
+          crossover_mmHg: 80
+          r2: 0.133
+        mean_arterial:
+          slope: -0.24
+          slope_se: 0.002
+          crossover_mmHg: 95
+          r2: 0.158
+      range:
+        kind: SE of slope
+        where: per entry in values
+      units: mmHg of (cuff minus line) per mmHg of line pressure; crossover in mmHg of line pressure
+      population: same cohort as wax2011_overall_bias; mixed linear model on 5-min epoch medians (time also in the
+        model)
+      source:
+        citation: Wax DB, Lin HM, Leibowitz AB. Anesthesiology 2011;115(5):973-978
+        url: https://journals.lww.com/anesthesiology/fulltext/10.1097/aln.0b013e3182330286
+        pmid: '21952254'
+        evidence: 'Model coefficient of the cuff-minus-line difference on line pressure: -0.32 systolic, -0.29 diastolic,
+          -0.24 mean; cuff reads high below roughly 111/80/95 mmHg.'
+      confidence: medium
+      notes: 'The agent read Table 1 from the publisher image; the verifier could read only the abstract, which
+        confirms the 111 mmHg systolic crossover but not the slopes, SEs, R2 or the diastolic and mean crossovers.
+        Directly parameterises labs.py cuff_systolic: pivot 111 matches; the code slope -0.15 is about half the
+        reported -0.32. Low R2 means most of the error is not explained by pressure level. Derived residual SD about
+        16 x sqrt(1 - 0.257) = 13.8 mmHg systolic (approximate, because R2 comes from the epoch-median model, not
+        single pairs). Re-check Table 1 before relying on the slope.'
+      verification:
+        verdict: fix
+        finding: Abstract only. It confirms that systolic cuff readings tended to exceed the line below 111 mmHg
+          and fall below it above, but gives no slopes, SEs, R2, or the 80 and 95 mmHg diastolic and mean crossovers.
+          The derived 16 x sqrt(1 - 0.257) = 13.8 recomputes, and the draft's digitised bands (slope -0.318 from
+          the 70s to the 160s, zero near 108) agree with -0.32 and 111.
+        checked_url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=21952254&rettype=abstract&retmode=text
+        date: '2026-12-11'
+        by: independent verifier agent
+    - name: wax2011_systolic_by_line_pressure_band
+      values:
+      - line_sbp: 50-59
+        mean: 33.6
+        sd: 25.3
+      - line_sbp: 60-69
+        mean: 22.3
+        sd: 20.0
+      - line_sbp: 70-79
+        mean: 15.2
+        sd: 16.9
+      - line_sbp: 80-89
+        mean: 9.0
+        sd: 14.6
+      - line_sbp: 90-99
+        mean: 4.3
+        sd: 14.0
+      - line_sbp: 100-109
+        mean: 1.1
+        sd: 14.0
+      - line_sbp: 110-119
+        mean: -1.8
+        sd: 14.2
+      - line_sbp: 120-129
+        mean: -4.3
+        sd: 14.7
+      - line_sbp: 130-139
+        mean: -6.7
+        sd: 15.2
+      - line_sbp: 140-149
+        mean: -8.9
+        sd: 16.4
+      - line_sbp: 150-159
+        mean: -11.1
+        sd: 17.6
+      - line_sbp: 160-169
+        mean: -13.4
+        sd: 19.4
+      - line_sbp: 170-179
+        mean: -15.9
+        sd: 21.7
+      - line_sbp: 180-189
+        mean: -19.1
+        sd: 25.3
+      - line_sbp: 190-199
+        mean: -27.5
+        sd: 31.4
+      range:
+        kind: SD of cuff minus line within each band
+        where: per entry in values
+      units: mmHg
+      population: same cohort as wax2011_overall_bias; bands are of the radial (true, invasive) systolic pressure
+      source:
+        citation: Wax DB, Lin HM, Leibowitz AB. Anesthesiology 2011;115(5):973-978, Figure 1A
+        url: https://journals.lww.com/anesthesiology/fulltext/10.1097/aln.0b013e3182330286
+        pmid: '21952254'
+        evidence: Figure 1A plots mean and SD of the cuff-minus-line systolic difference at each line pressure;
+          the mean falls steadily from large positive near 50 to large negative near 200 mmHg.
+      confidence: low
+      notes: 'Digitised by the extracting agent from the publisher''s figure image (1200 px wide) with a pixel script:
+        in each 1-mmHg column the top and bottom of the shaded mean +/- SD band were located, the midpoint taken
+        as the mean and the half-height as the SD, then averaged over 10-mmHg bins; axes were calibrated from tick
+        marks, and a second pass with slightly different calibration agreed within 1 mmHg. Not independently checked:
+        the verifier could not open the figure (publisher pages bot-checked or paywalled) and confirmed only the
+        direction and the 111 mmHg crossover from the abstract. Few pairs below 60 and above 180 mmHg. From the
+        70s to the 160s the means fall about 0.32 mmHg per mmHg, consistent with Table 1 as the agent read it. Conditioned
+        on the invasive value, which is the right axis for a simulator; SD is smallest (about 14) at 90-120 mmHg.'
+      verification:
+        verdict: fix
+        finding: 'Abstract only; Figure 1A could not be opened, so the digitised means and SDs are unverified. The
+          abstract supports only the direction (cuff above line in hypotension, below in hypertension, crossing
+          at 111 mmHg). The values are internally coherent: the means fall 0.318 mmHg per mmHg from the 70s to the
+          160s and cross zero near 108 mmHg. Confidence low is right; the notes should say the figure was not independently
+          checked.'
+        checked_url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=21952254&rettype=abstract&retmode=text
+        date: '2026-12-11'
+        by: independent verifier agent
+    - name: wax2011_diastolic_and_mean_by_line_pressure_band
+      values:
+        diastolic:
+        - line_dbp: 25-34
+          mean: 16.7
+          sd: 15.8
+        - line_dbp: 35-44
+          mean: 10.4
+          sd: 10.5
+        - line_dbp: 45-54
+          mean: 6.7
+          sd: 9.8
+        - line_dbp: 55-64
+          mean: 5.2
+          sd: 10.4
+        - line_dbp: 65-74
+          mean: 3.7
+          sd: 11.1
+        - line_dbp: 75-84
+          mean: 1.6
+          sd: 12.3
+        - line_dbp: 85-94
+          mean: -1.3
+          sd: 14.9
+        - line_dbp: 95-104
+          mean: -6.8
+          sd: 17.6
+        mean_arterial:
+        - line_map: 40-49
+          mean: 16.0
+          sd: 15.6
+        - line_map: 50-59
+          mean: 9.4
+          sd: 11.7
+        - line_map: 60-69
+          mean: 6.2
+          sd: 10.0
+        - line_map: 70-79
+          mean: 4.3
+          sd: 9.8
+        - line_map: 80-89
+          mean: 2.6
+          sd: 10.2
+        - line_map: 90-99
+          mean: 0.8
+          sd: 10.7
+        - line_map: 100-109
+          mean: -1.0
+          sd: 12.0
+        - line_map: 110-119
+          mean: -3.0
+          sd: 13.2
+        - line_map: 120-129
+          mean: -6.2
+          sd: 15.8
+        - line_map: 130-139
+          mean: -10.1
+          sd: 19.0
+      range:
+        kind: SD of cuff minus line within each band
+        where: per entry in values
+      units: mmHg
+      population: same cohort as wax2011_overall_bias
+      source:
+        citation: Wax DB, Lin HM, Leibowitz AB. Anesthesiology 2011;115(5):973-978, Figure 1B and 1C
+        url: https://journals.lww.com/anesthesiology/fulltext/10.1097/aln.0b013e3182330286
+        pmid: '21952254'
+        evidence: 'Figures 1B and 1C show the same pattern for diastolic and mean pressure: cuff reads high at low
+          line pressure and low at high line pressure.'
+      confidence: low
+      notes: 'Digitised from the same image with the same method, in a single pass for these two panels. Not independently
+        checked: the verifier could not open the figure, and the abstract gives no diastolic or mean detail. Edge
+        bands have few pairs; a 105-114 mmHg diastolic band (about -13, SD 20) came from a partial bin and is omitted.
+        Interpolated zero crossings (about 85 diastolic, 99 mean) sit slightly above the Table 1 crossovers of 80
+        and 95 as the agent read them.'
+      verification:
+        verdict: fix
+        finding: 'Abstract only; Figures 1B and 1C could not be opened, and the abstract says nothing specific about
+          diastolic or mean pressure by band, so these values are unverified. They are internally coherent: zero
+          crossings by interpolation fall near 85 mmHg diastolic and 99 mmHg mean, a little above the 80 and 95
+          the draft takes from Table 1. Confidence low is right; the notes should flag the missing independent check.'
+        checked_url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=21952254&rettype=abstract&retmode=text
+        date: '2026-12-11'
+        by: independent verifier agent
+    - name: lehman2013_icu_regression_bland_altman
+      values:
+        systolic:
+        - avg_pressure: 60
+          bias: 10.05
+          loa:
+          - -15.32
+          - 35.42
+        - avg_pressure: 70
+          bias: 7.04
+          loa:
+          - -19.37
+          - 33.46
+        - avg_pressure: 80
+          bias: 4.03
+          loa:
+          - -23.43
+          - 31.49
+        - avg_pressure: 90
+          bias: 1.02
+          loa:
+          - -27.48
+          - 29.53
+        systolic_crossover_mmHg: 95
+        mean_arterial:
+        - avg_pressure: 40
+          bias: 3.9
+          loa:
+          - -9.72
+          - 17.52
+        - avg_pressure: 50
+          bias: 0.79
+          loa:
+          - -15.06
+          - 16.64
+        - avg_pressure: 60
+          bias: -2.32
+          loa:
+          - -20.41
+          - 15.76
+      range:
+        kind: 95% limits of agreement
+        where: per entry in values
+      units: mmHg
+      population: adult ICUs of one Boston tertiary hospital (MIMIC II, 2001-2007); 27,022 concurrent pairs from
+        852 patient trend records; lines typically radial; Philips oscillometric modules
+      source:
+        citation: Lehman LW, Saeed M, Talmor D, Mark R, Malhotra A. Methods of blood pressure measurement in the
+          ICU. Crit Care Med 2013;41(1):34-40
+        url: https://pmc.ncbi.nlm.nih.gov/articles/PMC3724452/
+        pmid: '23269127'
+        evidence: 'Regression-based Bland-Altman: cuff exceeded line systolic below about 95 mmHg, by about 10 mmHg
+          at 60, with very wide limits; mean pressures agreed better in hypotension.'
+      confidence: medium
+      notes: Full text read on PMC (author manuscript). The x-axis is the average of cuff and line, not the line
+        alone, so values are not conditioned on true pressure. The text gives three values for 70-90 mmHg in 10-mmHg
+        steps; read here as evaluations at 70, 80 and 90 (ambiguous). Diastolic agreement is shown only in an online
+        supplementary figure, which was not read. Derived systolic bias slope about -0.30 per mmHg; derived SD (LoA
+        width / 3.92) rises from 12.9 at 60 to 14.5 at 90 mmHg; MAP SD 6.9 at 40 to 9.2 at 60 mmHg.
+      verification:
+        verdict: ok
+        finding: Full text (author manuscript). MIMIC II 2001-2007, Philips IntelliVue monitors with M1008A/M3000A
+          modules, lines typically radial, 27,022 pairs from 852 trend records, regression-based Bland-Altman on
+          the two-method average. Systolic 10.05 (-15.32, 35.42), 7.04, 4.03, 1.02 with limits, crossover 95, MAP
+          3.90/0.79/-2.32 all match. Derived slope -0.30 and SDs 12.9-14.5 and 6.9-9.2 recompute.
+        checked_url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pmc&id=3724452&retmode=xml
+        date: '2026-12-11'
+        by: independent verifier agent
+    - name: kaufmann2020_icu_agreement
+      values:
+        systolic:
+          mean: 0.8
+          sd: 15.7
+          loa:
+          - -30.2
+          - 31.7
+        diastolic:
+          mean: -2.9
+          sd: 11.0
+          loa:
+          - -24.5
+          - 18.6
+        mean_arterial:
+          mean: -1.0
+          sd: 10.2
+          loa:
+          - -21.0
+          - 18.9
+        on_norepinephrine:
+          systolic:
+            mean: -1.1
+            sd: 16.1
+            loa:
+            - -32.8
+            - 30.6
+          diastolic:
+            mean: -1.9
+            sd: 10.0
+            loa:
+            - -21.5
+            - 17.7
+          mean_arterial:
+            mean: -1.0
+            sd: 9.9
+            loa:
+            - -20.4
+            - 18.5
+        no_norepinephrine:
+          systolic:
+            mean: 2.4
+            sd: 15.2
+            loa:
+            - -27.5
+            - 32.4
+          diastolic:
+            mean: -3.9
+            sd: 11.8
+            loa:
+            - -27.0
+            - 19.3
+          mean_arterial:
+            mean: -1.1
+            sd: 10.4
+            loa:
+            - -21.5
+            - 19.4
+        error_grid_zone_fractions_a_to_e:
+          systolic:
+          - 0.823
+          - 0.132
+          - 0.042
+          - 0.003
+          - 0.0
+          mean_arterial:
+          - 0.783
+          - 0.207
+          - 0.01
+          - 0.0
+          - 0.001
+      range:
+        kind: SD and 95% limits of agreement
+        where: per entry in values
+      units: mmHg (error-grid zones as fractions of pairs)
+      population: 736 acutely admitted adult ICU patients (single-centre SICS-I cohort); one simultaneous pair each
+        at a one-time examination within 24 h of admission; upper-arm oscillometric cuff on the arm opposite a radial
+        catheter, both values read from a Philips IntelliVue MP70 display; nurses chose the cuff size; 352 (48%)
+        on norepinephrine
+      source:
+        citation: Kaufmann T, Cox EGM, Wiersema R, et al. Non-invasive oscillometric versus invasive arterial blood
+          pressure measurements in critically ill patients - a post hoc analysis of a prospective observational
+          study. J Crit Care 2020;57:118-123
+        url: https://doi.org/10.1016/j.jcrc.2020.02.013
+        pmid: '32109843'
+        evidence: In 736 ICU patients the cuff-catheter systolic difference averaged near zero but its SD was about
+          16 mmHg; diastolic and mean SDs were about 11 and 10.
+      confidence: medium
+      notes: The agent read the PubMed abstract plus full-text Methods and Results passages from a research reader;
+        the verifier could read only the abstract (publisher and repository copies blocked) plus Nedel 2022 Table
+        1. Overall SAP, DAP and MAP values and the MAP error-grid zones match the abstract. The noradrenaline subgroups,
+        SAP error-grid zones, MP70 display and cuff-size details were not independently checked; the subgroup means
+        weighted 352/384 reproduce the overall means and each LoA is about mean +/- 1.96 SD. The abstract describes
+        the difference as between oscillometric and invasive values, so cuff minus catheter is the likely direction.
+        Nedel 2022 Table 2 prints this study's MAP bias as +1.0 but with limits centred on -1.0, probably a slip
+        there. About one MAP pair in five fell in error-grid zone B (low risk).
+      verification:
+        verdict: fix
+        finding: Abstract only (ScienceDirect and repository copies returned 403). The abstract gives SAP 0.8 (SD
+          15.7; -30.2 to 31.7), DAP -2.9 (11.0), MAP -1.0 (10.2) and MAP error-grid zones 78.3/20.7/1.0/0/0.1%,
+          all matching. Nedel 2022 Table 1 confirms 736 patients, contralateral brachial cuff, radial line and 352
+          on noradrenaline. Subgroups, SAP zones, MP70 and cuff choice are unverified, but subgroup means weighted
+          352/384 give 0.73, -2.94, -1.05.
+        checked_url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=32109843&rettype=abstract&retmode=text
+        date: '2026-12-11'
+        by: independent verifier agent
+    - name: lakhal2015_icu_arrhythmia_vs_regular
+      values:
+        systolic_arrhythmia:
+          mean: 2.0
+          sd: 11.1
+          loa:
+          - -19.8
+          - 23.8
+        systolic_regular:
+          mean: 4.8
+          sd: 13.0
+          loa:
+          - -20.7
+          - 30.2
+        diastolic_arrhythmia:
+          mean: -5.6
+          sd: 5.3
+          loa:
+          - -16.1
+          - 4.8
+        diastolic_regular:
+          mean: -4.7
+          sd: 6.0
+          loa_as_printed:
+          - 7.1
+          - 16.4
+        mean_arrhythmia:
+          mean: -0.2
+          sd: 5.5
+          loa:
+          - -11.0
+          - 10.6
+        mean_regular:
+          mean: 2.4
+          sd: 6.8
+          loa:
+          - -10.8
+          - 15.6
+        iso_zero_zone_bias:
+          systolic_arrhythmia:
+            mean: 1.5
+            sd: 10.3
+          systolic_regular:
+            mean: 3.7
+            sd: 11.7
+          diastolic_arrhythmia:
+            mean: -4.7
+            sd: 5.9
+          diastolic_regular:
+            mean: -3.6
+            sd: 5.7
+          mean_arrhythmia:
+            mean: -0.1
+            sd: 5.2
+          mean_regular:
+            mean: 1.9
+            sd: 5.9
+      range:
+        kind: SD and 95% limits of agreement
+        where: per entry in values
+      units: mmHg
+      population: patients of three ICUs with an arterial line already in place; 135 with arrhythmia and 136 with
+        regular rhythm, three cuff/line pairs each (405 and 408 pairs)
+      source:
+        citation: Lakhal K, Ehrmann S, Martin M, et al. Blood pressure monitoring during arrhythmia - agreement
+          between automated brachial cuff and intra-arterial measurements. Br J Anaesth 2015;115(4):540-549
+        url: https://www.bjanaesthesia.org/article/S0007-0912(17)31113-3/fulltext
+        pmid: '26385663'
+        evidence: Bias defined as cuff minus line. Systolic SD was 11-13 mmHg in both rhythm groups, failing the
+          ISO limit; mean and diastolic SDs of 5-7 mmHg met it.
+      confidence: medium
+      notes: The agent read Table 1 on the publisher page; the verifier could read only the abstract and Nedel 2022
+        Tables 1-2 (publisher and HAL copies bot-checked). These confirm the ISO zero-zone MAP values (quoted in
+        the abstract) and the Bland-Altman MAP bias and SD, not the systolic and diastolic rows, which are consistent
+        with their limits (mean +/- 1.96 SD). The regular-rhythm diastolic LoA is printed as 7.1, 16.4, which cannot
+        fit a bias of -4.7; -4.7 +/- 1.96 x 6.0 gives -16.5 to 7.1, so probably a sign typo for -16.4. Arrhythmia
+        did not worsen agreement. Diastolic cuff bias is negative here (as in Kaufmann 2020), opposite in sign to
+        Wax 2011, Picone 2017 and Seidlerova 2019. The agent's noradrenaline split (70% arrhythmia vs 39% regular)
+        could not be checked; Nedel 2022 Table 1 lists 54 of the 135 arrhythmia patients on noradrenaline.
+      verification:
+        verdict: fix
+        finding: 'Abstract only (BJA behind Cloudflare; HAL copy behind a proof-of-work page, not bypassed). The
+          abstract confirms three ICUs, 135 vs 136 patients, three pairs each, mean-BP bias -0.1 (5.2) and 1.9 (5.9),
+          systolic SD above 10, ISO met for mean and diastolic. Nedel Table 2 gives MAP -0.2 (5.5) and 2.4 (6.8).
+          Other rows fit their limits (diastolic sign typo confirmed: -4.7 +/- 11.8) but are unverified.'
+        checked_url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=26385663&rettype=abstract&retmode=text
+        date: '2026-12-11'
+        by: independent verifier agent
+    - name: seidlerova2019_cardiogenic_shock
+      values:
+        systolic:
+          mean: -5.8
+          sd: 12.3
+        diastolic:
+          mean: 4.7
+          sd: 9.3
+        mean_arterial:
+          mean: 1.1
+          sd: 8.5
+        slope_systolic_diff_on_invasive_sbp:
+          beta: -0.21
+          pm: 0.02
+        slope_map_diff_on_invasive_map:
+          beta: -0.17
+          pm: 0.02
+        age_effect_systolic_diff_per_year:
+          beta: -0.07
+          pm: 0.03
+      range:
+        kind: SD of oscillometric minus invasive; pm = the +/- printed after each regression coefficient (probably
+          SE)
+        where: per entry in values
+      units: mmHg (betas in mmHg per mmHg, or per year for age)
+      population: 85 patients with cardiogenic shock in the coronary care unit of the University Hospital in Pilsen,
+        Czech Republic (March 2017 - April 2018); mean age 65.5, 74% mechanically ventilated; 967 measurement sets;
+        a Nissei DM-3000 dual device gave oscillometric and auscultatory readings, taken by nine experienced nurses,
+        vs the invasive line; mean invasive BP across sets 126.2/63.2 mmHg (MAP 84.2)
+      source:
+        citation: Seidlerova J, Tumova P, Rokyta R, Hromadka M. Factors influencing the accuracy of non-invasive
+          blood pressure measurements in patients admitted for cardiogenic shock. BMC Cardiovasc Disord 2019;19(1):150
+        url: https://pmc.ncbi.nlm.nih.gov/articles/PMC6582540/
+        pmid: '31215405'
+        evidence: Oscillometric systolic averaged about 6 mmHg below the line (SD 12) and diastolic about 5 above;
+          the oscillometric-minus-invasive systolic difference fell by 0.21 mmHg for each 1 mmHg rise in invasive
+          systolic pressure.
+      confidence: high
+      notes: Full text on PMC (Table 2 and the regression paragraph; the regression accounts for repeated measures).
+        Each comparison used the mean of two oscillometric readings taken 1 min apart on the same arm as the radial
+        line, against the mean of invasive values recorded just before and just after (three consecutive values
+        at each end during arrhythmia), repeated every 6 h for 72 h; the SDs therefore describe averaged pairs and
+        somewhat understate single-reading error. The abstract's oscillometric figures (SBP -4.1, MAP 1.8) have
+        the means of the percent-error row of Table 2, not of the mmHg row used here. The Table 2 limits-of-agreement
+        rows also look like percent-error values, with the oscillometric diastolic and mean entries apparently swapped
+        (agent's arithmetic check), so use mean and SD. Closest population to a hospitalised cardiology patient.
+      verification:
+        verdict: fix
+        finding: 'Full text. Values match: 85 patients, 967 sets, mmHg means -5.8/4.7/1.1 with SDs 12.3/9.3/8.5,
+          betas -0.21 and -0.17 (+/- 0.02) and age -0.07. But each comparison averaged two oscillometric readings
+          1 min apart (cuff on the line arm) against invasive values averaged before and after, so the SDs describe
+          averaged pairs. The evidence''s ''gap widened'' is vague: the difference becomes more negative as invasive
+          SBP rises.'
+        checked_url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC6582540/fullTextXML
+        date: '2026-12-11'
+        by: independent verifier agent
+    - name: picone2017_meta_cuff_vs_intraarterial
+      values:
+        cuff_minus_brachial_line_systolic:
+          mean: -5.7
+          ci95:
+          - -8.0
+          - -3.5
+        cuff_minus_brachial_line_diastolic:
+          mean: 5.5
+          ci95:
+          - 3.5
+          - 7.5
+        brachial_line_minus_aortic_systolic:
+          mean: 8.0
+          ci95:
+          - 5.9
+          - 10.1
+        brachial_line_minus_aortic_diastolic:
+          mean: -1.0
+          ci95:
+          - -2.0
+          - -0.1
+        cuff_minus_aortic_systolic:
+          mean: 0.3
+          ci95:
+          - -1.5
+          - 2.1
+          mean_absolute_difference: 8.0
+          mad_ci95:
+          - 7.1
+          - 8.9
+      range:
+        kind: 95% CI of pooled mean
+        where: per entry in values
+      units: mmHg
+      population: 74 studies, 3,073 participants; three individual-participant-data meta-analyses against intra-arterial
+        aortic or brachial pressure
+      source:
+        citation: Picone DS, Schultz MG, Otahal P, et al. Accuracy of cuff-measured blood pressure - systematic
+          reviews and meta-analyses. J Am Coll Cardiol 2017;70(5):572-586
+        url: https://pubmed.ncbi.nlm.nih.gov/28750701/
+        pmid: '28750701'
+        evidence: Pooled, cuff systolic was about 6 mmHg below brachial intra-arterial and cuff diastolic about
+          5 above; brachial intra-arterial systolic exceeded aortic by about 8.
+      confidence: medium
+      notes: Abstract only. The intra-arterial references were brachial or aortic, not radial. Brachial intra-arterial
+        systolic exceeding both cuff and aortic systolic fits pulse amplification, but the abstract does not test
+        that cause; a radial line (as in Wax 2011) may amplify further. No SD of differences in the abstract.
+      verification:
+        verdict: fix
+        finding: 'Abstract only. All numbers match: cuff minus brachial intra-arterial -5.7 (-8.0, -3.5) systolic
+          and 5.5 (3.5, 7.5) diastolic; brachial minus aortic 8.0 (5.9, 10.1) and -1.0 (-2.0, -0.1); cuff minus
+          aortic 0.3 (-1.5, 2.1) with mean absolute difference 8.0 (7.1, 8.9); 74 studies, 3,073 participants. The
+          notes overreach: the references were brachial or aortic lines, not radial, and the abstract does not name
+          amplification as the cause.'
+        checked_url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=28750701&rettype=abstract&retmode=text
+        date: '2026-12-11'
+        by: independent verifier agent
+    - name: nedel2022_meta_icu_map
+      value: -1.5
+      range:
+        kind: 95% CI of pooled bias
+        lo: -3.34
+        hi: 0.35
+      units: mmHg (cuff minus line, MAP)
+      population: critically ill adults, intermittent oscillometric cuff vs arterial line; 7 studies, 1,593 patients;
+        I2 96%
+      source:
+        citation: Nedel W, Vasconcellos A, Gunsch K, Rigotti Soares P. Accuracy and precision of oscillometric noninvasive
+          blood pressure measurement in critically ill patients - systematic review and meta-analysis. Anaesthesiol
+          Intensive Ther 2022;54(5):425-431
+        url: https://pmc.ncbi.nlm.nih.gov/articles/PMC10156536/
+        pmid: '36734453'
+        evidence: Random-effects pooled MAP bias was -1.5 mmHg with very high heterogeneity; study-level limits
+          of agreement ranged from about -15 to +40 mmHg.
+      confidence: medium
+      notes: Full text on PMC. MAP bias was the primary pooled result; a secondary analysis of six studies also
+        pooled SAP bias -1.23 mmHg (95% CI -7.63 to 5.17; I2 100%) and DAP bias -3.61 (-5.04 to -2.19; I2 95%).
+        No SD was pooled. The 1,593 total counts both Lakhal 2015 rhythm groups. Some Table 2 rows do not match
+        the primary papers (the two Lakhal 2015 groups have their limits swapped; Kaufmann 2020 MAP bias printed
+        as +1.0 with limits centred on -1.0; the Araghi 2006 row, -4.6 with SD 2.5 and limits 31.1 to 40.3, cannot
+        be right), so prefer the primary studies above.
+      verification:
+        verdict: fix
+        finding: Full text. Pooled MAP bias -1.5 (95% CI -3.34 to 0.35; I2 96%), 7 studies and 1,593 patients match;
+          the total counts both Lakhal 2015 rhythm groups (1,457 + 136). But a secondary analysis also pooled SAP
+          -1.23 (-7.63 to 5.17; I2 100%) and DAP -3.61 (-5.04 to -2.19; I2 95%), so 'only MAP bias was pooled' is
+          wrong. The Table 2 slips are confirmed, and the Araghi 2006 row is garbled too.
+        checked_url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC10156536/fullTextXML
+        date: '2026-12-11'
+        by: independent verifier agent
+    - name: mamun2026_within_visit_repeatability
+      values:
+        within_subject_sd_systolic: 3.47
+        within_subject_sd_diastolic: 3.08
+        repeatability_coefficient_systolic: 9.61
+        repeatability_coefficient_diastolic: 8.54
+        reading2_minus_reading1_systolic:
+          mean: -1.06
+          ci95:
+          - -1.2
+          - -0.92
+        reading3_minus_reading2_systolic:
+          mean: -0.28
+          ci95:
+          - -0.37
+          - -0.19
+        single_reading_icc:
+          systolic: 0.964
+          diastolic: 0.932
+      range:
+        kind: residual within-subject SD after participant and reading effects; 95% CI for mean changes
+        where: per entry in values
+      units: mmHg (ICC dimensionless)
+      population: 9,275 Bangladeshi adults, WHO STEPS survey 2009-2010; three readings at one visit (the questionnaire
+        specified 3-min rests, but the authors could not verify actual timing); 40 device-ID categories; medium
+        cuff in 95% of measurements
+      source:
+        citation: Mamun MA, Rashid MU, Abdelall MMR, Al-Mamun F. Within-visit blood pressure variability and protocol-dependent
+          hypertension screening classification in the Bangladesh WHO STEPS 2009-2010 survey sample. Int J Hypertens
+          2026;2026:7983924
+        url: https://pmc.ncbi.nlm.nih.gov/articles/PMC13782134/
+        pmid: '43061177'
+        evidence: Residual within-person SD across three same-visit readings was about 3.5 mmHg systolic and 3.1
+          diastolic; the first reading ran about 1 mmHg above the second.
+      confidence: medium
+      notes: Full text on PMC (Table 2, reliability and repeatability section). Community survey, not hospital patients.
+        Use for per-reading random noise of repeated cuff readings, not for cuff-vs-line error.
+      verification:
+        verdict: ok
+        finding: Full text. Table 2 and the reliability section give within-subject SD 3.47/3.08, repeatability
+          coefficients 9.61/8.54 (1.96 x sqrt(2) x 3.47 = 9.62 recomputes), reading 2 minus 1 systolic -1.06 (-1.20
+          to -0.92), reading 3 minus 2 -0.28, single-reading ICC 0.964/0.932; 9,275 adults; questionnaire-specified
+          3-min rests that could not be verified; 40 device-ID categories; medium cuff in 95%. Matches.
+        checked_url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC13782134/fullTextXML
+        date: '2026-12-11'
+        by: independent verifier agent
+    - name: muntner2012_nhanes3_within_visit_sd
+      values:
+        systolic_person_sd_quintile_cutpoints:
+        - 2.0
+        - 3.0
+        - 4.0
+        - 5.3
+      range:
+        kind: quintile boundaries of each person's SD of three readings
+      units: mmHg
+      population: 15,317 US adults, NHANES III; three readings by physicians at one examination
+      source:
+        citation: Muntner P, Levitan EB, Reynolds K, et al. Within-visit variability of blood pressure and all-cause
+          and cardiovascular mortality among US adults. J Clin Hypertens (Greenwich) 2012;14(3):165-171
+        url: https://pubmed.ncbi.nlm.nih.gov/22372776/
+        pmid: '22372776'
+        evidence: Quintile cut points of the per-person SD of three systolic readings were 2, 3, 4 and 5.3 mmHg,
+          placing the median person between 3 and 4.
+      confidence: medium
+      notes: Abstract only. Device type not stated in the abstract. A three-reading SD is a noisy, downward-biased
+        estimate of each person's true within-visit SD.
+      verification:
+        verdict: ok
+        finding: Abstract only (the PMC page showed a reCAPTCHA and was not read). The abstract gives quintile boundaries
+          of the per-person systolic SD at 2.0, 3.0, 4.0 and 5.3 mmHg in 15,317 NHANES III adults, with three readings
+          taken by physicians at one evaluation. Citation matches PubMed. Device type is not in the abstract, as
+          the notes say.
+        checked_url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=22372776&rettype=abstract&retmode=text
+        date: '2026-12-11'
+        by: independent verifier agent
+    - name: schulze2000_first_reading_excess
+      values:
+        systolic_drop_reading1_to_2:
+          men: 5.0
+          women: 4.9
+        systolic_drop_reading2_to_3:
+          men: 0.9
+          women: 0.8
+        diastolic_drop_reading1_to_2:
+          men: 1.5
+          women: 1.9
+        diastolic_drop_reading2_to_3:
+          men: 0.3
+          women: 0.5
+      range:
+        kind: point estimates (no spread given in abstract)
+      units: mmHg
+      population: 25,891 adults (EPIC-Potsdam); three seated oscillometric readings 2 min apart by trained interviewers
+      source:
+        citation: Schulze MB, Kroke A, Bergmann MM, Boeing H. Differences of blood pressure estimates between consecutive
+          measurements on one occasion - implications for inter-study comparability of epidemiologic studies. Eur
+          J Epidemiol 2000;16(10):891-898
+        url: https://pubmed.ncbi.nlm.nih.gov/11338119/
+        pmid: '11338119'
+        evidence: Mean systolic fell about 5 mmHg from the first to the second reading and under 1 mmHg from second
+          to third; diastolic fell about 1.5-1.9, then under 0.5.
+      confidence: medium
+      notes: Abstract only. The decline depended on BP level, age, BMI and treatment. STEPS (above) found only about
+        1 mmHg, so the first-reading excess is protocol and population dependent (alerting reaction).
+      verification:
+        verdict: ok
+        finding: Abstract only. EPIC-Potsdam, 25,891 adults (10,124 men, 15,767 women), three seated oscillometric
+          readings 2 min apart by trained interviewers; systolic declines 5.0/0.9 (men) and 4.9/0.8 (women), diastolic
+          1.5/0.3 and 1.9/0.5; the decline depended on BP level, age, BMI and BP medication. All match.
+        checked_url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=11338119&rettype=abstract&retmode=text
+        date: '2026-12-11'
+        by: independent verifier agent
+    - name: papaioannou2020_triplicate_spread
+      values:
+        fraction_max_abs_diff_over_10_systolic: 0.129
+        fraction_max_abs_diff_over_10_diastolic: 0.13
+        fraction_decreasing_trend_over_3mmHg_systolic: 0.063
+        fraction_increasing_trend_over_3mmHg_systolic: 0.018
+      range:
+        kind: proportions of participants
+      units: fraction
+      population: 53,737 NHANES participants; three consecutive readings at least 30 s apart
+      source:
+        citation: Papaioannou TG, Protogerou AD, Stamatelopoulos KS, et al. A cohort-based comprehensive characterization
+          of different patterns of very short-term, within-visit, blood pressure variability. Blood Press Monit
+          2020;25(3):131-135
+        url: https://pubmed.ncbi.nlm.nih.gov/32106147/
+        pmid: '32106147'
+        evidence: Within a triplicate, the widest gap between readings exceeded 10 mmHg in about 13% of people for
+          systolic and for diastolic pressure.
+      confidence: medium
+      notes: Abstract only. Useful to check the tail of the simulated repeat-reading distribution.
+      verification:
+        verdict: ok
+        finding: Abstract only. 53,737 NHANES participants with three readings at least 30 s apart; maximum absolute
+          difference above 10 mmHg within the triplicate in 12.9% (systolic) and 13% (diastolic); with the 3 mmHg
+          threshold, systolic decreasing trends in 6.3% and increasing trends in 1.8%. All match.
+        checked_url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=32106147&rettype=abstract&retmode=text
+        date: '2026-12-11'
+        by: independent verifier agent
+    - name: ishigami2023_cuff_size
+      values:
+        regular_cuff_when_small_needed:
+          systolic: -3.6
+          systolic_ci95:
+          - -5.6
+          - -1.7
+          diastolic: -1.3
+          diastolic_ci95:
+          - -2.4
+          - -0.2
+        regular_cuff_when_large_needed:
+          systolic: 4.8
+          systolic_ci95:
+          - 3.0
+          - 6.6
+          diastolic: 1.8
+          diastolic_ci95:
+          - 1.1
+          - 2.6
+        regular_cuff_when_extra_large_needed:
+          systolic: 19.5
+          systolic_ci95:
+          - 16.1
+          - 22.9
+          diastolic: 7.4
+          diastolic_ci95:
+          - 5.7
+          - 9.1
+        small_cuff_when_regular_needed:
+          systolic: 3.0
+          systolic_ci95:
+          - 0.9
+          - 5.2
+        large_cuff_when_extra_large_needed:
+          systolic: 9.6
+          systolic_ci95:
+          - 7.3
+          - 11.9
+      range:
+        kind: 95% CI of mean paired difference vs appropriate cuff
+        where: per entry in values
+      units: mmHg
+      population: 195 community-dwelling adults in Baltimore (68% Black, mean age 54), randomised crossover trial,
+        March-October 2021; Welch Allyn ProBP 2000; triplicate readings 30 s apart after a 5-min seated rest
+      source:
+        citation: Ishigami J, Charleston J, Miller ER, Matsushita K, Appel LJ, Brady TM. Effects of cuff size on
+          the accuracy of blood pressure readings - the Cuff(SZ) randomized crossover trial. JAMA Intern Med 2023;183(10):1061-1068
+        url: https://pmc.ncbi.nlm.nih.gov/articles/PMC10407761/
+        pmid: '37548984'
+        evidence: Too-small cuffs read high and too-large cuffs read low; a regular cuff on an arm needing extra-large
+          raised systolic by about 20 mmHg.
+      confidence: high
+      notes: Full text on the PMC page (Table 2 and Results text). The large-cuff group is n=65 in Table 2 but 66
+        elsewhere. Outpatient volunteers, not ICU; the miscuffing offset adds to device error.
+      verification:
+        verdict: ok
+        finding: Full text from the PMC page. Table 2 and Results give -3.6 (-5.6 to -1.7) / -1.3, 4.8 (3.0 to 6.6)
+          / 1.8, 19.5 (16.1 to 22.9) / 7.4, and the 3.0 and 9.6 systolic contrasts with their CIs; 195 adults in
+          Baltimore, 68% Black, mean age 54, March-October 2021, Welch Allyn ProBP 2000, triplicates 30 s apart
+          after 5 min rest. Matches, including the n = 65 vs 66 discrepancy.
+        checked_url: https://pmc.ncbi.nlm.nih.gov/articles/PMC10407761/
+        date: '2026-12-11'
+        by: independent verifier agent
+    - name: kallioinen2017_cuff_and_procedure_effects
+      values:
+        smaller_cuff:
+          systolic:
+          - 2.08
+          - 11.2
+          diastolic:
+          - 1.61
+          - 6.6
+        larger_cuff:
+          systolic:
+          - -3.7
+          - -1.45
+          diastolic:
+          - -4.7
+          - -0.96
+        reliance_on_single_measurement:
+          systolic:
+          - 3.3
+          - 10.4
+          diastolic:
+          - -2.4
+          - 0.6
+        talking_during_measurement:
+          systolic:
+          - 4
+          - 19
+          diastolic:
+          - 5
+          - 14.3
+        arm_below_heart_level:
+          systolic:
+          - 3.7
+          - 23
+          diastolic:
+          - 2.8
+          - 12
+        automated_device_vs_invasive_criterion:
+          systolic:
+          - -23
+          - 6
+          diastolic:
+          - -3
+          - 5.6
+      range:
+        kind: min-max of significant effects across included studies
+        where: per entry in values
+      units: mmHg
+      population: systematic review of 328 empirical studies of adult resting BP in clinical settings
+      source:
+        citation: Kallioinen N, Hill A, Horswill MS, Ward HE, Watson MO. Sources of inaccuracy in the measurement
+          of adult patients' resting blood pressure in clinical settings - a systematic review. J Hypertens 2017;35(3):421-441
+        url: https://pmc.ncbi.nlm.nih.gov/articles/PMC5278896/
+        pmid: '27977471'
+        evidence: 'The review''s summary table gives ranges of significant effects: undersized cuffs raised systolic
+          by about 2-11 mmHg, oversized cuffs lowered it by about 1.5-4.'
+      confidence: medium
+      notes: Full text on PMC (Table 2). Ranges across heterogeneous studies, not pooled estimates.
+      verification:
+        verdict: ok
+        finding: 'Full text, Table 2. Ranges of significant effects match: smaller cuff +2.08 to +11.2 / +1.61 to
+          +6.6, larger cuff -3.7 to -1.45 / -4.7 to -0.96, single measurement +3.3 to +10.4 / -2.4 to +0.6, talking
+          +4 to +19 / +5 to +14.3, arm below heart +3.7 to +23 / +2.8 to +12, automated device vs invasive -23 to
+          +6 / -3 to +5.6; 328 studies. Ranges, not pooled estimates, as noted.'
+        checked_url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC5278896/fullTextXML
+        date: '2026-12-11'
+        by: independent verifier agent
+    pd: []
+  spo2:
+    params:
+    - name: jubran2015_icu_accuracy_summary
+      values:
+        bias_upper_bound_when_sao2_ge_90: 2
+        precision_upper_bound_when_sao2_ge_90: 3
+      range:
+        kind: upper bounds stated by the review
+      units: saturation percentage points (SpO2 minus SaO2)
+      population: critically ill adults (narrative review)
+      source:
+        citation: Jubran A. Pulse oximetry. Crit Care 2015;19:272
+        url: https://pmc.ncbi.nlm.nih.gov/articles/PMC4504215/
+        pmid: '26179876'
+        evidence: The review says that when SaO2 is 90% or higher, ICU bias stays under 2 points and precision under
+          3, both worsening below 90%.
+      confidence: medium
+      notes: Full text on PMC (narrative review citing primary studies). It also says ear probes respond faster
+        than finger probes; among transmission probes finger sites did best under low perfusion, but in poorly perfused
+        ICU patients forehead reflectance probes beat finger probes. Use as a sanity bound, not a fitted value.
+      verification:
+        verdict: ok
+        finding: Full text. The review states that in critically ill patients with SaO2 of 90% or more, bias against
+          co-oximetry is under 2% and precision (SD of differences) under 3%, both worsening below 90%. It also
+          says ear probes respond faster than finger probes, finger probes did best among transmission sites in
+          low perfusion, and forehead reflectance beat finger probes in poorly perfused ICU patients. Matches.
+        checked_url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC4504215/fullTextXML
+        date: '2026-12-11'
+        by: independent verifier agent
+    - name: wilson2010_sepsis_ed
+      values:
+        bias: 2.75
+        sd: 3.1
+        loa:
+        - -3.4
+        - 8.9
+        sao2_below_90:
+          bias: 4.92
+          loa:
+          - -2.2
+          - 12.0
+          n: 27
+        sao2_90_or_more:
+          bias: 1.89
+          loa:
+          - -2.9
+          - 6.7
+          n: 67
+        fraction_with_sao2_below_90_when_spo2_90_to_93: 0.5
+        fraction_with_sao2_below_90_when_spo2_94_to_97: 0.097
+      range:
+        kind: SD and 95% limits of agreement
+        lo: -3.4
+        hi: 8.9
+      units: saturation percentage points (fractions as labelled)
+      population: 88 consecutive adults with severe sepsis or septic shock in Calgary emergency departments who
+        were admitted to ICU (October 2005 - September 2006), one simultaneous pair each (two venous samples excluded)
+      source:
+        citation: Wilson BJ, Cowan HJ, Lord JA, Zuege DJ, Zygun DA. The accuracy of pulse oximetry in emergency
+          department patients with severe sepsis and septic shock - a retrospective cohort study. BMC Emerg Med
+          2010;10:9
+        url: https://pmc.ncbi.nlm.nih.gov/articles/PMC2876142/
+        pmid: '20444248'
+        evidence: Oximeters overread by 2.75 points on average (SD 3.1); the overread was about 4.9 points when
+          true SaO2 was under 90.
+      confidence: medium
+      notes: Full text on PMC (Results and Table 2). Retrospective. The SaO2 subgroup counts in Table 2 sum to 94,
+        not 88, as printed. 11 of 22 readings at SpO2 90-93% and 3 of 31 at 94-97% had SaO2 under 90. Supports a
+        bias that grows as true saturation falls.
+      verification:
+        verdict: ok
+        finding: Full text. SpO2 minus SaO2 averaged 2.75 (SD 3.1) in 88 Calgary ED sepsis patients admitted to
+          ICU, October 2005 - September 2006; hypoxaemic 4.92 vs non-hypoxaemic 1.89 with the Table 2 limits and
+          counts (27 + 67 = 94, as noted); 11/22 at SpO2 90-93% and 3/31 at 94-97% had SaO2 under 90. Printed limits
+          -3.4 to 8.9 are close to 2.75 +/- 1.96 x 3.1. Matches.
+        checked_url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC2876142/fullTextXML
+        date: '2026-12-11'
+        by: independent verifier agent
+    - name: carter1998_low_saturation_picu
+      values:
+        ohmeda:
+          bias_above_75: -2.8
+          precision_above_75: 4.8
+          bias_below_75: -0.8
+          precision_below_75: 8.0
+        hewlett_packard:
+          bias_above_75: -0.5
+          precision_above_75: 5.1
+          bias_below_75: 0.4
+          precision_below_75: 4.6
+        within_patient_error_correlation:
+          ohmeda: 0.58
+          hewlett_packard: 0.59
+      range:
+        kind: precision = SD of the differences
+        where: per entry in values
+      units: saturation percentage points (correlations dimensionless)
+      population: 66 children with SaO2 below 90% in a 16-bed paediatric ICU (SpO2 24-94%); three arterial samples
+        each over 48 h
+      source:
+        citation: Carter BG, Carlin JB, Tibballs J, et al. Accuracy of two pulse oximeters at low arterial hemoglobin-oxygen
+          saturation. Crit Care Med 1998;26(6):1128-1133
+        url: https://pubmed.ncbi.nlm.nih.gov/9635666/
+        pmid: '9635666'
+        evidence: Below 90% saturation the two oximeters had bias between -2.8 and +0.4 points and precision 4.6-8.0,
+          worst for one device below 75%.
+      confidence: low
+      notes: Abstract only; the direction of subtraction is not defined there (oximeter minus co-oximeter assumed),
+        and the 75% split is by the average of the two methods. Paediatric and older devices; included because data
+        below 80% are scarce. Errors were correlated within a patient (r about 0.58), supporting a patient-persistent
+        error component.
+      verification:
+        verdict: ok
+        finding: Abstract only. 66 children with SaO2 below 90% in a 16-bed PICU, three arterial samples over 48
+          h, SpO2 24-94%; Ohmeda bias/precision -2.8/4.8 above and -0.8/8.0 below 75%, Hewlett-Packard -0.5/5.1
+          and 0.4/4.6; intrapatient r 0.58 and 0.59; the 75% split uses the average of oximeter and co-oximeter.
+          Direction undefined, as the notes say. Matches.
+        checked_url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=9635666&rettype=abstract&retmode=text
+        date: '2026-12-11'
+        by: independent verifier agent
+    - name: ebmeier2018_icu
+      values:
+        bias: 0
+        loa_half_width: 4.4
+        sensitivity_spo2_below_89_for_sao2_below_89: 0.43
+      range:
+        kind: 95% limits of agreement
+        lo: -4.4
+        hi: 4.4
+      units: saturation percentage points
+      population: 404 adult ICU patients in two ICUs, one pair each
+      source:
+        citation: Ebmeier SJ, Barker M, Bacon M, et al. A two centre observational study of simultaneous pulse oximetry
+          and arterial oxygen saturation recordings in intensive care unit patients. Anaesth Intensive Care 2018;46(3):297-303
+        url: https://pubmed.ncbi.nlm.nih.gov/29716488/
+        pmid: '29716488'
+        evidence: No significant overall bias; limits of agreement about plus or minus 4.4 points; body temperature,
+          oximeter model and skin colour influenced bias.
+      confidence: medium
+      notes: Abstract only. The abstract reports no statistically significant overall bias without giving a number;
+        Pilcher 2020 (same group, citing this study) restates it as 0.15 points with limits of +/- 4.4. Pilcher
+        labels that as SaO2 minus SpO2 but uses the same label for its own result, which its Results define as SpO2
+        minus SaO2, so the sign is unknown; 0 is within 0.15 of either reading. Derived SD about 4.4/1.96 = 2.2
+        points. SpO2 below 89% caught only 3 of 7 cases of SaO2 below 89% (specificity 344/384).
+      verification:
+        verdict: fix
+        finding: Abstract only. 404 ICU adults with one pair each, no significant overall bias, limits +/- 4.4%,
+          sensitivity 3/7 and specificity 344/384 for SaO2 under 89%, and links to temperature, oximeter model and
+          skin colour all match. Pilcher 2020 (same group, full text) restates this study's bias as 0.15 points,
+          but with inconsistent direction labels, so the notes should give that number rather than call 0 a bare
+          placeholder.
+        checked_url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=29716488&rettype=abstract&retmode=text
+        date: '2026-12-11'
+        by: independent verifier agent
+    - name: pilcher2020_ward_and_outpatient
+      values:
+        bias: -1.2
+        loa:
+        - -4.4
+        - 2.0
+        fraction_spo2_at_least_4_below_sao2: 0.025
+        fraction_spo2_at_least_4_above_sao2: 0.008
+      range:
+        kind: 95% limits of agreement
+        lo: -4.4
+        hi: 2.0
+      units: saturation percentage points
+      population: '400 adults aged 18.7-95.1 having a clinically indicated arterial blood gas at Christchurch (253),
+        Wellington (103) and Westmead (44) hospitals: outpatients 341 (85.3%), ward 40 (10%), high-dependency unit
+        18 (4.5%), emergency department 1; Fitzpatrick skin types I-IV in 399 (one type V, none VI); SpO2 recorded
+        when blood first appeared in the sample vial'
+      source:
+        citation: Pilcher J, Ploen L, McKinstry S, et al. A multicentre prospective observational study comparing
+          arterial blood gas values to those obtained by pulse oximeters used in adult patients attending Australian
+          and New Zealand hospitals. BMC Pulm Med 2020;20(1):7
+        url: https://pubmed.ncbi.nlm.nih.gov/31918697/
+        pmid: '31918697'
+        evidence: Oximeter minus blood-gas saturation averaged -1.2 points (limits -4.4 to 2.0); no one reading
+          92% or more had SaO2 under 90.
+      confidence: medium
+      notes: Full text on PMC (PMC6953261; read by the verifier, while the agent read only the abstract). Negative
+        bias, unlike the ICU and sepsis studies; mostly well-perfused outpatients with light skin, so not a ward
+        or ICU estimate. Bias showed no relation to SaO2 (Spearman 0.003); diabetics -0.8 (-4.4 to 2.8). At least
+        14 oximeter models were used.
+      verification:
+        verdict: fix
+        finding: 'Full text read (the draft used only the abstract). Values match: SpO2 minus SaO2 -1.2 (-4.4 to
+          2.0); 10/400 and 3/400 off by at least 4 points; nobody with SpO2 of 92% or more had SaO2 under 90. But
+          85% were outpatients (ward 10%, HDU 4.5%, ED one patient) and 399 of 400 had Fitzpatrick types I-IV, so
+          the population line overstates ward coverage. Bias was unrelated to SaO2 (Spearman 0.003).'
+        checked_url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC6953261/fullTextXML
+        date: '2026-12-11'
+        by: independent verifier agent
+    - name: barros2026_icu_level_dependence
+      values:
+        overestimation_increase_per_1pt_sao2_fall:
+        - 0.31
+        - 0.54
+        arms_best_device: 2.91
+        devices_with_arms_over_3: 2 of 3
+        extra_overestimation_per_year_of_age:
+        - 0.05
+        - 0.06
+      range:
+        kind: min-max across the three devices
+      units: saturation percentage points
+      population: '100 adults in the ICU of one tertiary-care hospital in Brazil with a clinically ordered arterial
+        blood gas in 2024 (patients with poor peripheral perfusion or no usable finger excluded); SaO2 85-100%;
+        three oximeters: two fingertip units (G-Tech Oled Graph, Multilaser HC023) and the hospital''s Nihon Kohden
+        Life Scope G5 bedside monitor; skin tone by calibrated colorimeters (individual typology angle)'
+      source:
+        citation: Barros KB, Pinheiro JS, Sampaio MS, et al. Accuracy and bias of pulse oximetry in the intensive
+          care unit - a prospective observational study. Nurs Crit Care 2026;31(3):e70433
+        url: https://pubmed.ncbi.nlm.nih.gov/41856803/
+        pmid: '41856803'
+        evidence: Two of three oximeters exceeded 3% ARMS; overestimation grew by about 0.3-0.5 points for each
+          point fall in SaO2, and with age.
+      confidence: low
+      notes: Full text on PMC (PMC13002348; read by the verifier, while the agent read only the abstract). Small
+        single-centre study; useful for the slope of bias against true saturation. The bedside monitor did best
+        (ARMS 2.91, Deming slope 0.69, so 0.31 points more overestimation per point fall in SaO2); the fingertip
+        units had slopes 0.55 and 0.46. Methods label the bias SaO2 minus SpO2, but the Deming fits put SpO2 above
+        SaO2 and the text calls the positive biases (1.15, 1.45, 0.61) overestimation, so read them as SpO2 minus
+        SaO2. The text's intercept attributions do not match Table 2 (44.04, 52.36, 30.02). The blood gas was analysed
+        by potentiometry and amperometry and co-oximetry is not mentioned, so SaO2 may have been calculated. Measured
+        skin tone showed no association with SpO2 error in the multivariable models.
+      verification:
+        verdict: fix
+        finding: 'Full text read. Values match: Deming slopes 0.55/0.46/0.69 give 0.45/0.54/0.31 extra overestimation
+          per point fall in SaO2; ARMS 3.36/3.61/2.91; age 0.05-0.06 per year; no skin-tone association. But it
+          is one Brazilian tertiary ICU in 2024 with poor perfusion excluded; two devices are fingertip units and
+          the best is the bedside monitor; co-oximetry is not stated; and the text''s bias-sign labels and intercept
+          attributions contradict Table 2.'
+        checked_url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC13002348/fullTextXML
+        date: '2026-12-11'
+        by: independent verifier agent
+    - name: shi2022_pigmentation_meta
+      values:
+        high_pigmentation:
+          bias: 1.11
+          ci95:
+          - 0.29
+          - 1.93
+          sd: 1.52
+          arms: 1.88
+        medium_pigmentation:
+          bias: -0.58
+          ci95:
+          - -2.25
+          - 1.09
+          sd: 1.47
+          arms: 1.58
+        low_pigmentation:
+          bias: -0.35
+          ci95:
+          - -1.36
+          - 0.67
+          sd: 1.49
+          arms: 1.53
+        black_participants:
+          bias: 1.52
+          ci95:
+          - 0.95
+          - 2.09
+          sd: 1.68
+          arms: 2.27
+        white_participants:
+          bias: 0.55
+          ci95:
+          - -0.21
+          - 1.31
+          sd: 1.55
+          arms: 1.64
+        asian_hispanic_or_mixed_participants:
+          bias: 0.31
+          ci95:
+          - 0.09
+          - 0.54
+          sd: 1.55
+          arms: 1.58
+      range:
+        kind: 95% CI of pooled bias; pooled SD
+        where: per entry in values
+      units: saturation percentage points
+      population: 32 studies, 6,505 participants (hospital and laboratory SpO2-SaO2 comparisons)
+      source:
+        citation: Shi C, Goodall M, Dumville J, et al. The accuracy of pulse oximetry in measuring oxygen saturation
+          by levels of skin pigmentation - a systematic review and meta-analysis. BMC Med 2022;20(1):267
+        url: https://pmc.ncbi.nlm.nih.gov/articles/PMC9377806/
+        pmid: '35971142'
+        evidence: Pooled overestimation was about 1.1 points with high pigmentation and 1.5 in Black participants;
+          light pigmentation was close to zero.
+      confidence: medium
+      notes: Full text on PMC (Table 2, primary analyses). Pooled SDs (about 1.5) average within-study SDs, many
+        from controlled studies, and are much smaller than clinical single-pair SDs; do not use them as bedside
+        random error.
+      verification:
+        verdict: ok
+        finding: Full text, Table 2 primary analyses. 32 studies, 6,505 participants; high pigmentation 1.11 (0.29
+          to 1.93), SD 1.52, ARMS 1.88; medium -0.58 (-2.25 to 1.09), SD 1.47; Black 1.52 (0.95 to 2.09), SD 1.68,
+          ARMS 2.27; White 0.55 (-0.21 to 1.31); Asian, Hispanic or mixed 0.31 (0.09 to 0.54). Low row also matches.
+          The notes rightly warn that pooled SDs are small within-study averages.
+        checked_url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC9377806/fullTextXML
+        date: '2026-12-11'
+        by: independent verifier agent
+    - name: singh2024_pigmentation_meta
+      values:
+        light:
+          bias: 0.7
+          ci95:
+          - 0.17
+          - 1.22
+          sd: 3.9
+          arms: 3.96
+          loa:
+          - -6.94
+          - 8.34
+        medium:
+          bias: 0.27
+          ci95:
+          - -0.64
+          - 1.19
+          sd: 4.71
+          arms: 4.71
+          loa:
+          - -8.95
+          - 9.5
+        dark:
+          bias: 1.27
+          ci95:
+          - 0.58
+          - 1.95
+          sd: 3.96
+          arms: 4.15
+          loa:
+          - -6.49
+          - 9.02
+        combined:
+          bias: 0.82
+          ci95:
+          - 0.29
+          - 1.35
+          sd: 3.5
+          arms: 3.6
+          loa:
+          - -6.04
+          - 7.68
+      range:
+        kind: 95% CI of pooled bias; pooled SD; 95% limits of agreement
+        where: per entry in values
+      units: saturation percentage points
+      population: 23 pulse-oximetry studies (95 evaluations), 59,684 people, 197,353 paired observations
+      source:
+        citation: Singh S, Bennett MR, Chen C, Shin S, Ghanbari H, Nelson BW. Impact of skin pigmentation on pulse
+          oximetry blood oxygenation and wearable pulse rate accuracy - systematic review and meta-analysis. J Med
+          Internet Res 2024;26:e62769
+        url: https://pmc.ncbi.nlm.nih.gov/articles/PMC11502980/
+        pmid: '39388258'
+        evidence: Pooled ARMS was about 4 points in every pigmentation group, above the 3-point threshold; overestimation
+          was largest for dark skin (1.27).
+      confidence: medium
+      notes: Full text on PMC (Table 4). Dominated by large clinical datasets, so its SDs (3.5-4.7) reflect real
+        bedside conditions; a better source than Shi 2022 for random error.
+      verification:
+        verdict: ok
+        finding: Full text, Table 4. 23 pulse-oximetry studies, 59,684 people, 197,353 pairs; light 0.70 (0.17 to
+          1.22), SD 3.90, ARMS 3.96, limits -6.94 to 8.34; medium 0.27 (-0.64 to 1.19), SD 4.71, limits -8.95 to
+          9.50; dark 1.27 (0.58 to 1.95), ARMS 4.15; combined 0.82 (0.29 to 1.35). All match, and the larger SDs
+          fit the notes' point that clinical datasets dominate.
+        checked_url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC11502980/fullTextXML
+        date: '2026-12-11'
+        by: independent verifier agent
+    - name: sjoding2020_occult_hypoxemia
+      values:
+        single_centre:
+          black: 0.117
+          white: 0.036
+        multicentre:
+          black: 0.17
+          white: 0.062
+      range:
+        kind: proportion of pairs with SaO2 below 88% given SpO2 92-96%
+      units: fraction
+      population: adult inpatients on supplemental oxygen at the University of Michigan, January-July 2020 (276
+        Black and 1,333 White patients, 10,789 pairs); ICU patients at 178 hospitals, 2014-2015 (1,050 Black and
+        7,342 White patients, 37,308 pairs); pairs within 10 min; only blood gases with co-oximetry
+      source:
+        citation: Sjoding MW, Dickson RP, Iwashyna TJ, Gay SE, Valley TS. Racial bias in pulse oximetry measurement.
+          N Engl J Med 2020;383(25):2477-2478
+        url: https://pmc.ncbi.nlm.nih.gov/articles/PMC7808260/
+        pmid: '33326721'
+        evidence: Among readings of 92-96%, true SaO2 was under 88% in about 12% vs 4% (Black vs White) at one centre
+          and 17% vs 6% across centres.
+      confidence: high
+      notes: Full text read (PMC author manuscript of the letter). A conditional probability, not a bias; reproduce
+        it by simulation as a check on the bias plus noise model.
+      verification:
+        verdict: ok
+        finding: 'Full text (author manuscript of the letter). Michigan inpatients on supplemental oxygen, January-July
+          2020: 10,789 pairs from 1,333 White and 276 Black patients, SaO2 under 88% at SpO2 92-96% in 3.6% vs 11.7%;
+          ICU patients at 178 hospitals, 2014-2015: 37,308 pairs from 7,342 White and 1,050 Black patients, 6.2%
+          vs 17.0%. Matches.'
+        checked_url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pmc&id=7808260&retmode=xml
+        date: '2026-12-11'
+        by: independent verifier agent
+    - name: wong2021_hidden_hypoxemia_icu
+      values:
+        overall: 0.055
+        black: 0.068
+        hispanic: 0.06
+        asian: 0.048
+        white: 0.049
+      range:
+        kind: proportion of first blood-gas pairs per hospital encounter (mostly ICU) with SpO2 of 88% or more but
+          SaO2 below 88%
+      units: fraction
+      population: '87,971 hospital encounters (79,044 patients) from five US databases (eICU-CRD 44.0%, Emory 37.7%,
+        Grady 11.1%, MIMIC-IV 5.0%, MIMIC-III 2.3%; 215 hospitals, 382 ICUs; Emory and Grady data cover all hospital
+        units): the first arterial blood gas of each encounter paired with the closest SpO2 of 88% or more in the
+        preceding 5 min; location at the blood gas ICU 85.7%, ED 6.9%, floor 3.6%, OR 1.3%, stepdown 0.6%, PACU
+        0.6%, other 1.2%'
+      source:
+        citation: Wong AI, Charpignon M, Kim H, et al. Analysis of discrepancies between pulse oximetry and arterial
+          oxygen saturation measurements by race and ethnicity and association with organ dysfunction and mortality.
+          JAMA Netw Open 2021;4(11):e2131674
+        url: https://pmc.ncbi.nlm.nih.gov/articles/PMC9178439/
+        pmid: '34730820'
+        evidence: 'Using each hospital encounter''s first blood gas (mostly taken in ICU), about 5.5% of pairs hid
+          hypoxemia: Black 6.8%, Hispanic 6.0%, Asian 4.8%, White 4.9% (figures from the text).'
+      confidence: high
+      notes: 'Full text on PMC. The definition differs from Sjoding and Valbuena. The race-specific counts in the
+        text (1785, 160, 92, 2822) do not match Table 2 (1789 = 6.9%, 145 = 6.0%, 94 = 4.9%, 2831 = 4.9%); 160 of
+        2,397 Hispanic encounters would be 6.7%, so the 6.0% fits the table count. Table 3 risk of hidden hypoxemia
+        at SpO2 93-96%: White 6.5%, Hispanic 6.6%, Asian 6.8%, Black 10.9%. Hidden hypoxemia was followed by more
+        organ dysfunction 24 h later (mean SOFA 7.2 vs 6.29) and higher in-hospital mortality. No oximeter brand
+        or signal quality was recorded.'
+      verification:
+        verdict: fix
+        finding: 'Full text. The 5.5% overall (4,859 of 87,971) and the race rates match the text, but the text
+          counts (1785, 160, 92, 2822) differ from Table 2 (1789, 145, 94, 2831), and 160 of 2,397 is 6.7%, so 6.0%
+          fits 145. Pairs are the first blood gas per hospital encounter, not per ICU stay: 85.7% were in ICU, the
+          rest ED, floor, theatre and other, and Emory and Grady data cover all units.'
+        checked_url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC9178439/fullTextXML
+        date: '2026-12-11'
+        by: independent verifier agent
+    - name: valbuena2022_ward_bias_and_reproducibility
+      values:
+        bias:
+          white: 2.3
+          black: 4.0
+          hispanic: 3.3
+        precision:
+          white: 6.6
+          black: 7.3
+          hispanic: 6.7
+        occult_hypoxemia_unadjusted:
+          white: 0.156
+          black: 0.196
+          hispanic: 0.162
+        sd_of_difference_between_same_day_pairs:
+          white: 4.1
+          black: 4.9
+      range:
+        kind: precision = SD of SpO2 minus SaO2; between-pair SD as reported
+        where: per entry in values
+      units: saturation percentage points (occult hypoxemia as fraction)
+      population: US Veterans Health Administration medical and surgical inpatients in general (ward) care, 2013-2019;
+        30,039 SpO2-SaO2 pairs taken within 10 min of each other (from 70,153 before exclusions; days with any intensive
+        care, days with more than two blood gases, and values below 70% removed); about 95-97% men; no oximeter
+        brand recorded; occult hypoxemia defined as SaO2 below 88% with SpO2 of 92% or more; 3,016 patient-days
+        had two same-day pairs
+      source:
+        citation: Valbuena VSM, Seelye S, Sjoding MW, et al. Racial bias and reproducibility in pulse oximetry among
+          medical and surgical inpatients in general care in the Veterans Health Administration 2013-19 - multicenter,
+          retrospective cohort study. BMJ 2022;378:e069775
+        url: https://pmc.ncbi.nlm.nih.gov/articles/PMC9254870/
+        pmid: '35793817'
+        evidence: 'Ward veterans: bias 2.3 (White) vs 4.0 (Black) points, precision 6.6 vs 7.3; two same-day pairs
+          differed with an SD of 4.1 vs 4.9.'
+      confidence: medium
+      notes: Full text on PMC. Pairs up to 10 min apart (median about 5 min in the timing sensitivity analysis),
+        so the precision values include true change between readings as well as device error. Whether SaO2 came
+        from co-oximetry is unknown (values labelled calculated or temperature-corrected were excluded). Derived
+        (agent arithmetic, rough; recomputed by the verifier) - if a total error SD of 6.6 splits into a patient-persistent
+        and a per-reading part, and two same-day errors differ with SD 4.1, the per-reading SD is 4.1/sqrt(2) =
+        2.9 and the persistent SD sqrt(6.6^2 - 2.9^2) = 5.9 (White); 3.5 and 6.4 (Black). Assumes the persistent
+        part is stable within a day; it also absorbs any level-dependent bias and timing mismatch. Treat the split
+        as low confidence.
+      verification:
+        verdict: fix
+        finding: Full text. Bias 2.3/4.0/3.3, precision 6.6/7.3/6.7, occult hypoxemia 15.6/19.6/16.2% and same-day
+          SDs 4.1/4.9 match, and the split recomputes (2.9 and 5.9; 3.5 and 6.4). But pairs could be up to 10 min
+          apart (30,039 left of 70,153), ICU days and days with over two gases were dropped, about 95-97% were men,
+          no oximeter brand was recorded and co-oximetry is unknown; precision therefore includes timing mismatch.
+        checked_url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC9254870/fullTextXML
+        date: '2026-12-11'
+        by: independent verifier agent
+    - name: parr2024_occult_hypoxemia_meta
+      values:
+        prevalence_ratio_black_vs_white:
+          value: 1.67
+          ci95:
+          - 1.47
+          - 1.9
+        prevalence_ratio_other_groups_vs_white:
+          value: 1.39
+          ci95:
+          - 1.19
+          - 1.64
+      range:
+        kind: 95% CI of pooled patient-level prevalence ratio versus White patients
+        where: per entry in values
+      units: ratio
+      population: 15 primary studies of hospitalised adults; 732,505 paired readings from 207,464 patients
+      source:
+        citation: Parr NJ, Beech EH, Young S, Valley TS. Racial and ethnic disparities in occult hypoxemia prevalence
+          and clinical outcomes among hospitalized patients - a systematic review and meta-analysis. J Gen Intern
+          Med 2024;39(13):2543-2553
+        url: https://pubmed.ncbi.nlm.nih.gov/39020232/
+        pmid: '39020232'
+        evidence: Pooled across inpatient studies, occult hypoxemia was about 1.7 times as common in Black as in
+          White patients, and about 1.4 times in other groups.
+      confidence: medium
+      notes: 'Full text on PMC (PMC11436614; read by the verifier, while the agent read only the abstract). Ratios
+        are patient level; at the level of paired readings the Black-White ratio was 2.31 (95% CI 1.70 to 3.14).
+        Pooled patient-level prevalence: Black 9.5% (4.7 to 18.3), White 6.4% (3.3 to 11.8), other groups 8.9% (4.0
+        to 18.4); pair level 6.0%, 2.5% and 3.4%. Included studies had to define occult hypoxemia at least as SaO2
+        of 88% or less with a paired SpO2 above 88% within 10 min, and stricter SpO2 cut-offs were allowed, so definitions
+        vary. Other groups combines Asian, Latinx, Indigenous, multiracial and other identities. The authors also
+        note that oximeter accuracy may vary between and within patients. Use as a check on the simulated race-dependent
+        bias, not as a direct input.'
+      verification:
+        verdict: fix
+        finding: Full text read (the draft used only the abstract). 1.67 (1.47 to 1.90) and 1.39 (1.19 to 1.64)
+          match, from 15 studies, 732,505 pairs and 207,464 patients, but both are patient-level ratios; at the
+          level of paired readings the Black-White ratio was larger, 2.31 (1.70 to 3.14). Pooled patient prevalence
+          was 9.5% Black, 6.4% White, 8.9% other; pair level 6.0%, 2.5%, 3.4%.
+        checked_url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC11436614/fullTextXML
+        date: '2026-12-11'
+        by: independent verifier agent
+    - name: broome1992_ear_vs_finger_lag
+      values:
+        finger_minus_ear_delay_s: 4.4
+        mean_minimum_spo2_ear: 86.3
+        mean_minimum_spo2_finger: 83.5
+      range:
+        kind: point estimates (no spread in abstract)
+      units: s (minimum SpO2 in %)
+      population: 28 desaturation episodes in anaesthetised patients over 6 months; two Ohmeda Biox 3700 oximeters
+        (ear and finger)
+      source:
+        citation: Broome IJ, Harris RW, Reilly CS. The response times during anaesthesia of pulse oximeters measuring
+          oxygen saturations during hypoxaemic events. Anaesthesia 1992;47(1):17-19
+        url: https://pubmed.ncbi.nlm.nih.gov/1536395/
+        pmid: '1536395'
+        evidence: During anaesthetic desaturations the finger probe lagged the ear probe by 4.4 s on average; the
+          lag was significant only at saturations of 91% and above.
+      confidence: medium
+      notes: Abstract only. Old device; lag much shorter than in the vasoconstriction studies below.
+      verification:
+        verdict: ok
+        finding: Abstract only. Two Ohmeda Biox 3700 oximeters (ear and finger) recorded 28 desaturation episodes
+          during anaesthesia over 6 months; mean minima 86.3% (ear) and 83.5% (finger); mean finger delay 4.4 s;
+          the finger was slower only at saturations of 91% and above, with no difference at 90% or less. All match.
+        checked_url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=1536395&rettype=abstract&retmode=text
+        date: '2026-12-11'
+        by: independent verifier agent
+    - name: maestri2019_ear_vs_finger_lag_heart_failure
+      value: 12.7
+      range:
+        kind: 95% limits of agreement
+        lo: 2.2
+        hi: 23.0
+      units: s (finger signal delay relative to ear)
+      population: 21 heart-failure patients with Cheyne-Stokes respiration, 40-min in-laboratory resting recording,
+        two identical bedside oximeters on ear and finger
+      source:
+        citation: Maestri R, Robbi E, Lovagnini M, et al. Arterial oxygen saturation during Cheyne-Stokes respiration
+          in heart failure patients - does measurement site matter? Sleep Med 2019;55:6-13
+        url: https://pubmed.ncbi.nlm.nih.gov/30739004/
+        pmid: '30739004'
+        evidence: In heart-failure patients the finger SpO2 trace trailed the ear trace by about 13 s (limits roughly
+          2-23 s).
+      confidence: medium
+      notes: Abstract only. Most relevant lag estimate for a cardiology patient.
+      verification:
+        verdict: ok
+        finding: Abstract only. 21 heart-failure patients with Cheyne-Stokes respiration, 40-min resting laboratory
+          recording, two identical bedside oximeters on ear and finger; the finger signal lagged the ear by 12.7
+          s with 95% limits of agreement 2.2 to 23.0 s. Value, range kind, units and population all match.
+        checked_url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=30739004&rettype=abstract&retmode=text
+        date: '2026-12-11'
+        by: independent verifier agent
+    - name: pertzov2019_ear_vs_finger_lag_bronchoscopy
+      values:
+        finger_minus_ear_delay_to_spo2_90_s:
+          mean: 36
+          ci95:
+          - 27
+          - 45
+        finger_minus_ear_delay_at_episode_end_spo2_95_s:
+          mean: 31
+          ci95:
+          - 19
+          - 43
+        accuracy_vs_blood_gas:
+          ear_bias: 0.24
+          ear_precision: 1.04
+          finger_bias: 2.31
+          finger_precision: 3.37
+      range:
+        kind: 95% CI of mean (delays); bias and precision vs arterial blood gas
+        where: per entry in values
+      units: s (accuracy in saturation percentage points)
+      population: 104 patients enrolled for fibreoptic bronchoscopy under monitored anaesthesia care; the 90 who
+        desaturated were analysed; ear reflectance vs finger transmittance probes
+      source:
+        citation: Pertzov B, Brachfeld E, Unterman A, et al. Significant delay in the detection of desaturation
+          between finger transmittance and earlobe reflectance oximetry probes during fiberoptic bronchoscopy -
+          analysis of 104 cases. Lung 2019;197(1):67-72
+        url: https://pubmed.ncbi.nlm.nih.gov/30474708/
+        pmid: '30474708'
+        evidence: The finger probe registered a fall to 90% about 36 s after the ear reflectance probe did, and
+          agreed less well with blood gases.
+      confidence: medium
+      notes: Abstract only; the direction of the blood-gas bias is not defined there. Sedated patients with rapid
+        desaturation; upper end of reported lags.
+      verification:
+        verdict: ok
+        finding: Abstract only. 104 enrolled for bronchoscopy, 90 desaturated and were analysed; finger lag to SpO2
+          90% +36 s (CI 27-45) and at the episode end (95%) +31 s (CI 19-43); bias (precision) ear 0.24 (1.04),
+          finger 2.31 (3.37). The CI level is not stated (95% is the usual reading) and the bias direction is undefined,
+          as the notes say. Matches.
+        checked_url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=30474708&rettype=abstract&retmode=text
+        date: '2026-12-11'
+        by: independent verifier agent
+    - name: lindholm2007_ear_vs_finger_apnea
+      values:
+        ear_to_finger_nadir_delay_s:
+          mean: 15
+          sd: 3.5
+        finger_minus_ear_at_nadir_pts:
+          oximeter_1:
+            mean: 6.0
+            sd: 3.7
+          oximeter_2:
+            mean: 6.5
+            sd: 4.2
+      range:
+        kind: mean +/- SD as reported
+        where: per entry in values
+      units: s; saturation percentage points
+      population: 7 men aged 18-35; 60-s sub-maximal breath-hold during 50-W leg exercise on a cycle ergometer;
+        two oximeter models (Satlite Trans, Ohmeda Biox) each with ear and finger probes
+      source:
+        citation: Lindholm P, Blogg SL, Gennser M. Pulse oximetry to detect hypoxemia during apnea - comparison
+          of finger and ear probes. Aviat Space Environ Med 2007;78(8):770-773
+        url: https://pubmed.ncbi.nlm.nih.gov/17760284/
+        pmid: '17760284'
+        evidence: Finger probes reached their low point about 15 s after ear probes and read about 6 points higher
+          at their own nadir.
+      confidence: low
+      notes: Abstract only. Tiny volunteer study with apnoea-induced vasoconstriction.
+      verification:
+        verdict: ok
+        finding: Abstract only. Seven men aged 18-35, 60-s breath-holds during 50-W cycling, Satlite Trans and Ohmeda
+          Biox each with ear and finger probes; the finger read 6.0 +/- 3.7 and 6.5 +/- 4.2 points higher at the
+          probes' own nadirs; nadir delay 15 +/- 3.5 s. The +/- values are not labelled SD in the abstract, though
+          SD is the natural reading. Matches.
+        checked_url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=17760284&rettype=abstract&retmode=text
+        date: '2026-12-11'
+        by: independent verifier agent
+    - name: macleod2005_finger_lag_hypothermia
+      values:
+        finger_response_time_normothermia_s: 130
+        finger_response_time_mild_hypothermia_s: 215
+        finger_response_time_hypothermia_plus_gtn_s: 187
+      range:
+        kind: point estimates (means)
+      units: s
+      population: 10 healthy male volunteers, 3-min hypoxic challenges; forehead, ear and finger sensors
+      source:
+        citation: MacLeod DB, Cortinez LI, Keifer JC, et al. The desaturation response time of finger pulse oximeters
+          during mild hypothermia. Anaesthesia 2005;60(1):65-71
+        url: https://pubmed.ncbi.nlm.nih.gov/15601275/
+        pmid: '15601275'
+        evidence: Mild hypothermia lengthened the mean finger response time from 130 to 215 s, while ear and forehead
+          response times did not change.
+      confidence: low
+      notes: Abstract only. Supports making finger lag depend on peripheral perfusion or vasoconstriction.
+      verification:
+        verdict: ok
+        finding: Abstract only. Ten healthy men, three 3-min hypoxic challenges, forehead, ear and finger sensors;
+          mild hypothermia raised the mean finger response time from 130 to 215 s, glyceryl trinitrate brought it
+          to 187 s, and forehead and ear times were unaffected by hypothermia. All match.
+        checked_url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=15601275&rettype=abstract&retmode=text
+        date: '2026-12-11'
+        by: independent verifier agent
+    - name: choi2010_forehead_vs_finger_response
+      values:
+        apnea_to_spo2_90_forehead_s:
+          median: 94.0
+          iqr:
+          - 75.5
+          - 109.5
+        apnea_to_spo2_90_finger_s:
+          median: 100.0
+          iqr:
+          - 84.5
+          - 114.5
+        resaturation_to_100_forehead_s:
+          mean: 23.2
+          sd: 5.6
+        resaturation_to_100_finger_s:
+          mean: 28.9
+          sd: 7.6
+      range:
+        kind: IQR or SD
+        where: per entry in values
+      units: s
+      population: 33 ASA 1-2 patients at induction of anaesthesia without pre-oxygenation
+      source:
+        citation: Choi SJ, Ahn HJ, Yang MK, et al. Comparison of desaturation and resaturation response times between
+          transmission and reflectance pulse oximeters. Acta Anaesthesiol Scand 2010;54(2):212-217
+        url: https://pubmed.ncbi.nlm.nih.gov/19719816/
+        pmid: '19719816'
+        evidence: After apnoea the forehead sensor reached 90% about 6 s before the finger sensor; on reoxygenation
+          it reached 100% about 6 s sooner.
+      confidence: medium
+      notes: Abstract only. Well-perfused patients; site difference small.
+      verification:
+        verdict: ok
+        finding: Abstract only. 33 ASA 1-2 patients, apnoea after induction without pre-oxygenation; time to SpO2
+          90% median 94.0 (IQR 75.5-109.5) s forehead vs 100.0 (84.5-114.5) s finger; resaturation to 100% 23.2
+          +/- 5.6 vs 28.9 +/- 7.6 s. The +/- values are not labelled SD in the abstract. Matches.
+        checked_url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=19719816&rettype=abstract&retmode=text
+        date: '2026-12-11'
+        by: independent verifier agent
+    - name: barker2002_motion_performance
+      values:
+        masimo_set: 0.94
+        agilent_viridia_24c: 0.84
+        agilent_cms: 0.8
+        datex_ohmeda_3740: 0.8
+        nellcor_n395: 0.69
+        criticare_5040_older_design: 0.28
+      range:
+        kind: performance index = fraction of time within 7 points of the still-hand control
+      units: fraction of time
+      population: laboratory volunteers; motorised hand motion during room air and hypoxaemia; 20 oximeter models
+      source:
+        citation: Barker SJ. Motion-resistant pulse oximetry - a comparison of new and old models. Anesth Analg
+          2002;95(4):967-972
+        url: https://pubmed.ncbi.nlm.nih.gov/12351278/
+        pmid: '12351278'
+        evidence: During induced hand motion, newer oximeters stayed within 7 points of a still-hand control 69-94%
+          of the time, an older design only 28%.
+      confidence: low
+      notes: Abstract only. Device-era data; the complement (6-31% of motion time with a large error) bounds artefact
+        rates during patient movement. No ward dropout rate was found.
+      verification:
+        verdict: ok
+        finding: Abstract only. Laboratory volunteers, motorised hand motion during room air and hypoxaemia, 20
+          oximeters, controls on the still hand; performance index (time within 7 points of control) Masimo SET
+          94%, Agilent Viridia 24C 84%, Agilent CMS 80%, Datex-Ohmeda 3740 80%, Nellcor N-395 69%, older Criticare
+          5040 28%. All match.
+        checked_url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=12351278&rettype=abstract&retmode=text
+        date: '2026-12-11'
+        by: independent verifier agent
+    - name: louie2018_motion_low_perfusion
+      values:
+        arms_stationary_control: 1.8
+        devices_with_arms_over_3_during_motion: 3 of 4
+      range:
+        kind: point estimates
+      units: saturation percentage points
+      population: 10 healthy adult volunteers; tapping, pseudorandom and rubbing motion at SaO2 plateaus of 75,
+        88 and 100%; four current oximeters; 190 arterial samples
+      source:
+        citation: Louie A, Feiner JR, Bickler PE, et al. Four types of pulse oximeters accurately detect hypoxia
+          during low perfusion and motion. Anesthesiology 2018;128(3):520-530
+        url: https://pubmed.ncbi.nlm.nih.gov/29200008/
+        pmid: '29200008'
+        evidence: Stationary-control ARMS was 1.8 points, but three of four oximeters exceeded 3 points during motion;
+          low perfusion index added error.
+      confidence: medium
+      notes: Abstract only. Motion error larger at lower SaO2. Per-device ARMS values are in the paper but were
+        not read.
+      verification:
+        verdict: ok
+        finding: Abstract only. 10 healthy volunteers; tapping, pseudorandom and rubbing motion at SaO2 plateaus
+          of 75, 88 and 100%; Masimo Radical-7, Nihon Kohden OxyPal Neo, Nellcor N-600 and Philips MP5; 190 arterial
+          samples; stationary-control ARMS 1.8, three of four above 3 during motion; a low perfusion index added
+          error. Matches.
+        checked_url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=29200008&rettype=abstract&retmode=text
+        date: '2026-12-11'
+        by: independent verifier agent
+    pd: []
+  temperature:
+    params:
+    - name: niven2015_meta_peripheral_vs_central
+      values:
+        adults_fever_loa:
+        - -1.44
+        - 1.46
+        children_fever_loa:
+        - -1.49
+        - 0.43
+        adults_hypothermia_loa:
+        - -2.07
+        - 1.9
+        fever_detection_sensitivity:
+          value: 0.64
+          ci95:
+          - 0.55
+          - 0.72
+        fever_detection_specificity:
+          value: 0.96
+          ci95:
+          - 0.93
+          - 0.97
+      range:
+        kind: pooled 95% limits of agreement (random effects)
+        where: per entry in values
+      units: degC (sensitivity and specificity as fractions)
+      population: 75 studies, 8,682 patients; peripheral thermometers (tympanic, temporal artery, axillary, oral)
+        vs central ones (pulmonary artery catheter, urinary bladder, oesophageal, rectal)
+      source:
+        citation: Niven DJ, Gaudet JE, Laupland KB, et al. Accuracy of peripheral thermometers for estimating temperature
+          - a systematic review and meta-analysis. Ann Intern Med 2015;163(10):768-777
+        url: https://pubmed.ncbi.nlm.nih.gov/26571241/
+        pmid: '26571241'
+        evidence: Pooled peripheral-versus-central limits were about -1.4 to +1.5 C in febrile adults and -2.1 to
+          +1.9 C in hypothermic adults; fever sensitivity 64%, specificity 96%.
+      confidence: medium
+      notes: Abstract only; the publisher page blocked automated access, so per-device pooled values were not read.
+        Derived - the febrile-adult half-width 1.45/1.96 = 0.74 C is exactly labs.py temp_sd_c. That SD pools all
+        devices and applies to fever; it likely overstates error for a good device in a normothermic patient and
+        ignores device bias.
+      verification:
+        verdict: ok
+        finding: Abstract only. 75 studies, 8,682 patients; peripheral (tympanic, temporal artery, axillary, oral)
+          vs central (pulmonary artery, bladder, oesophageal, rectal) thermometers; pooled random-effects 95% limits
+          -1.44 to 1.46 (febrile adults), -1.49 to 0.43 (febrile children), -2.07 to 1.90 (hypothermic adults);
+          fever sensitivity 64% (55-72), specificity 96% (93-97). Derived 1.45/1.96 = 0.74 recomputes. Matches.
+        checked_url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=26571241&rettype=abstract&retmode=text
+        date: '2026-12-11'
+        by: independent verifier agent
+    - name: geijer2016_meta_temporal_artery
+      values:
+        all:
+          bias: -0.19
+          loa:
+          - -1.16
+          - 0.77
+        adults:
+          bias: -0.17
+          loa:
+          - -1.14
+          - 0.79
+        febrile:
+          bias: -0.31
+          loa:
+          - -1.22
+          - 0.59
+        afebrile:
+          bias: 0.07
+          loa:
+          - -0.72
+          - 0.86
+        vs_pulmonary_artery_reference:
+          bias: -0.4
+          loa:
+          - -1.3
+          - 0.51
+        vs_bladder_reference:
+          bias: -0.17
+          loa:
+          - -1.3
+          - 0.95
+        same_population_temporal_artery:
+          bias: -0.06
+          loa:
+          - -0.92
+          - 0.79
+        same_population_tympanic:
+          bias: -0.29
+          loa:
+          - -1.15
+          - 0.57
+      range:
+        kind: pooled 95% limits of agreement
+        where: per entry in values
+      units: degC (device minus reference)
+      population: 37 studies, 5,026 participants (1,301 adults, 3,725 children); reference mostly rectal, also bladder,
+        oesophageal, nasopharyngeal or pulmonary artery; 11 studies also tested tympanic thermometers (1,764 participants)
+      source:
+        citation: Geijer H, Udumyan R, Lohse G, Nilsagard Y. Temperature measurements with a temporal scanner -
+          systematic review and meta-analysis. BMJ Open 2016;6(3):e009509
+        url: https://pmc.ncbi.nlm.nih.gov/articles/PMC4823400/
+        pmid: '27033957'
+        evidence: Temporal scanners read about 0.2 C below reference with limits near plus or minus 1 C, under-reading
+          more in fever; tympanic devices behaved similarly.
+      confidence: medium
+      notes: Full text on PMC (subgroup table and text). Derived adult SD about (0.79 + 1.14)/3.92 = 0.49 C. The
+        pulmonary-artery subgroup rests on only 6 entries in the subgroup table. Fever-dependent negative bias means
+        a constant-SD model misses that peripheral devices damp fever peaks.
+      verification:
+        verdict: ok
+        finding: Full text, Table 2 and text. 37 articles, 5,026 participants (1,301 adults, 3,725 children); all
+          -0.19 (-1.16 to 0.77), adults -0.17 (-1.14 to 0.79), febrile -0.31, afebrile 0.07, pulmonary-artery reference
+          -0.40 (-1.30 to 0.51) from 6 comparisons, bladder -0.17; same-population scanner -0.06 and tympanic -0.29
+          (-1.15 to 0.57) in 11 articles with 1,764 participants. Derived SD (0.79 + 1.14)/3.92 = 0.49 recomputes.
+        checked_url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC4823400/fullTextXML
+        date: '2026-12-11'
+        by: independent verifier agent
+    - name: lefrant2003_icu_vs_pulmonary_artery
+      values:
+        oesophageal:
+          pa_minus_device: 0.11
+          sd: 0.3
+        rectal:
+          pa_minus_device: -0.07
+          sd: 0.4
+        axillary_gallium_glass:
+          pa_minus_device: 0.27
+          sd: 0.45
+        inguinal_gallium_glass:
+          pa_minus_device: 0.17
+          sd: 0.48
+        urinary_bladder:
+          pa_minus_device: -0.21
+          sd: 0.2
+      range:
+        kind: SD of differences
+        where: per entry in values
+      units: degC (positive = device reads lower than pulmonary artery)
+      population: 42 patients with pulmonary artery catheters in a university-hospital ICU; 529 comparisons; PA
+        temperature 33.7-40.2 C
+      source:
+        citation: Lefrant JY, Muller L, de La Coussaye JE, et al. Temperature measurement in intensive care patients
+          - comparison of urinary bladder, oesophageal, rectal, axillary, and inguinal methods versus pulmonary
+          artery core method. Intensive Care Med 2003;29(3):414-418
+        url: https://pubmed.ncbi.nlm.nih.gov/12577157/
+        pmid: '12577157'
+        evidence: Against PA blood, axillary glass thermometers read about 0.27 C low (SD 0.45); bladder and oesophageal
+          probes tracked best (SD 0.2-0.3).
+      confidence: medium
+      notes: Abstract only. Note the reversed sign convention (PA minus device).
+      verification:
+        verdict: ok
+        finding: 'Abstract only. 42 ICU patients with pulmonary artery catheters in a university hospital; PA 33.7-40.2
+          C; 529 comparisons, bladder only in the last 22 patients; PA minus device: oesophageal 0.11 +/- 0.30,
+          rectal -0.07 +/- 0.40, axillary 0.27 +/- 0.45, inguinal 0.17 +/- 0.48, bladder -0.21 +/- 0.20, with gallium-in-glass
+          axillary and inguinal thermometers. The reversed sign is correctly flagged. Matches.'
+        checked_url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=12577157&rettype=abstract&retmode=text
+        date: '2026-12-11'
+        by: independent verifier agent
+    - name: moran2007_icu_tympanic_axillary
+      values:
+        tympanic:
+          delta: 0.36
+          loa:
+          - -0.56
+          - 1.28
+        urinary:
+          delta: -0.05
+          loa:
+          - -0.69
+          - 0.59
+        axillary:
+          delta: 0.3
+          loa:
+          - -0.42
+          - 1.01
+        test_retest_icc: 0.72
+      range:
+        kind: 95% limits of agreement
+        where: per entry in values
+      units: degC
+      population: 110 patients in the multidisciplinary ICU of a university teaching hospital (mean age 65, 76%
+        ventilated, APACHE II 25); 6,703 paired recordings vs pulmonary artery; tympanic averaged over both ears
+        and axillary over both sides
+      source:
+        citation: Moran JL, Peter JV, Solomon PJ, et al. Tympanic temperature measurements - are they reliable in
+          the critically ill? A clinical study of measures of agreement. Crit Care Med 2007;35(1):155-164
+        url: https://pubmed.ncbi.nlm.nih.gov/17095941/
+        pmid: '17095941'
+        evidence: Relative to PA temperature, tympanic differed by 0.36 C (limits -0.56 to 1.28), axillary by 0.30,
+          urinary by -0.05.
+      confidence: low
+      notes: Abstract only. The abstract does not define the direction of delta; PA minus device is inferred because
+        it matches Lefrant 2003 (axillary low, bladder slightly high) and Giuliano 1999 (tympanic low). Confirm
+        before use.
+      verification:
+        verdict: ok
+        finding: Abstract only. 110 patients in a multidisciplinary university ICU (age 65, APACHE II 25, 76% ventilated),
+          6,703 recordings against PA, tympanic averaged over both ears and axillary over both sides; delta (limits)
+          tympanic 0.36 (-0.56, 1.28), urinary -0.05 (-0.69, 0.59), axillary 0.30 (-0.42, 1.01); test-retest ICC
+          0.72. The sign is undefined in the abstract, which the draft flags with low confidence. Matches.
+        checked_url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=17095941&rettype=abstract&retmode=text
+        date: '2026-12-11'
+        by: independent verifier agent
+    - name: giuliano1999_icu_oral_tympanic
+      values:
+        oral:
+          mean: -0.15
+          sd: 0.36
+        tympanic_core_mode:
+          mean: -0.11
+          sd: 0.57
+        tympanic_oral_mode:
+          mean: -0.52
+          sd: 0.53
+      range:
+        kind: SD of device minus PA
+        where: per entry in values
+      units: degC
+      population: convenience sample of 102 orally intubated adults with pulmonary artery catheters in a 24-bed
+        medical/surgical/trauma ICU of a university-affiliated centre; one simultaneous set each
+      source:
+        citation: Giuliano KK, Scott SS, Elliot S, Giuliano AJ. Temperature measurement in critically ill orally
+          intubated adults - a comparison of pulmonary artery core, tympanic, and oral methods. Crit Care Med 1999;27(10):2188-2193
+        url: https://pubmed.ncbi.nlm.nih.gov/10548205/
+        pmid: '10548205'
+        evidence: Oral readings ran 0.15 C below PA (SD 0.36); tympanic ran 0.11 below in core mode and 0.52 below
+          in oral mode, with more scatter.
+      confidence: medium
+      notes: Abstract only.
+      verification:
+        verdict: ok
+        finding: 'Abstract only. Convenience sample of 102 orally intubated adults with PA catheters in a 24-bed
+          medical/surgical/trauma ICU of a university-affiliated centre, one simultaneous set each; differences
+          are explicitly device minus PA: oral -0.15 (SD 0.36), tympanic core mode -0.11 (0.57), tympanic oral mode
+          -0.52 (0.53). Matches.'
+        checked_url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=10548205&rettype=abstract&retmode=text
+        date: '2026-12-11'
+        by: independent verifier agent
+    - name: bijur2016_ed_vs_rectal
+      values:
+        sd_of_difference:
+          tympanic: 0.4
+          oral: 0.6
+          temporal_artery: 0.6
+        fraction_off_by_0_5_or_more:
+          tympanic: 0.36
+          temporal_artery: 0.36
+          oral: 0.5
+        sensitivity_38c_cutpoint_for_rectal_38c:
+          oral: 0.37
+          tympanic: 0.683
+          temporal_artery: 0.711
+        specificity_38c_cutpoint_for_rectal_38c:
+          oral: 0.994
+          tympanic: 0.982
+          temporal_artery: 0.923
+      range:
+        kind: SD of differences; proportions
+        where: per entry in values
+      units: degC (fractions for proportions)
+      population: 987 adults in an urban emergency department who had a rectal temperature taken
+      source:
+        citation: Bijur PE, Shah PD, Esses D. Temperature measurement in the adult emergency department - oral,
+          tympanic membrane and temporal artery temperatures versus rectal temperature. Emerg Med J 2016;33(12):843-847
+        url: https://pubmed.ncbi.nlm.nih.gov/27334759/
+        pmid: '27334759'
+        evidence: Versus rectal, difference SDs were 0.4 C for tympanic and 0.6 C for oral and temporal; at a 38
+          C cutpoint oral caught only 37% of rectal fevers.
+      confidence: medium
+      notes: Abstract only; mean biases not in the abstract. The low oral sensitivity implies oral reads below rectal
+        in fever.
+      verification:
+        verdict: ok
+        finding: Abstract only. 987 adults with a rectal temperature in an urban ED; SD of the difference from rectal
+          0.4 C tympanic and 0.6 C oral and temporal artery; 36% of tympanic and temporal and 50% of oral readings
+          off by 0.5 C or more; sensitivity at 38 C 37.0/68.3/71.1% and specificity 99.4/98.2/92.3% (oral/tympanic/temporal).
+          No mean biases in the abstract, as noted. Matches.
+        checked_url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=27334759&rettype=abstract&retmode=text
+        date: '2026-12-11'
+        by: independent verifier agent
+    - name: mogensen2018_ed_ear_vs_rectal
+      value: 0.06
+      range:
+        kind: 95% limits of agreement
+        lo: -0.8
+        hi: 0.8
+      units: degC
+      population: 599 acutely admitted adults in the emergency-department short-stay unit of the Hospital of Southern
+        Jutland, Denmark; Braun ThermoScan PRO 4000 ear thermometer vs Omron electronic rectal thermometer
+      source:
+        citation: Mogensen CB, Vilhelmsen MB, Jepsen J, et al. Ear measurement of temperature is only useful for
+          screening for fever in an adult emergency department. BMC Emerg Med 2018;18(1):51
+        url: https://pmc.ncbi.nlm.nih.gov/articles/PMC6276133/
+        pmid: '30509206'
+        evidence: A modern ear thermometer matched rectal temperature on average (difference 0.06 C) but with limits
+          of about plus or minus 0.8 C, unchanged by age or hearing aids.
+      confidence: medium
+      notes: Full text on PMC (Table 2). Direction of subtraction not stated in the table; mean temperatures were
+        37.1 C for both. The printed 95% CI of the mean difference (-0.03 to 0.04) does not contain 0.06, so one
+        of them is misprinted. Derived SD about 0.8/1.96 = 0.41 C.
+      verification:
+        verdict: ok
+        finding: Full text, Table 2. 599 adults acutely admitted to the ED short-stay unit, Hospital of Southern
+          Jutland; Braun ThermoScan Pro 4000 ear vs Omron Flex Temp Smart rectal; mean difference 0.06 with printed
+          CI -0.03 to 0.04 and limits -0.8 to 0.8; both means 37.1. The symmetric limits and the CI both suggest
+          a mean near 0, so 0.06 is the likelier misprint. Derived SD 0.8/1.96 = 0.41 recomputes. Matches.
+        checked_url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC6276133/fullTextXML
+        date: '2026-12-11'
+        by: independent verifier agent
+    pd: []
+  monitor_alarms:
+    params:
+    - name: drew2014_icu_alarm_burden
+      values:
+        all_alarms: 2558760
+        arrhythmia_alarms: 1154201
+        parameter_alarms: 612927
+        technical_alarms: 791632
+        audible_alarms: 381560
+        audible_alarms_per_bed_day: 187
+        monitored_hours: 48173
+        derived_all_alarms_per_occupied_bed_day: 1252
+        derived_audible_alarms_per_monitored_hour: 7.9
+        derived_all_alarms_per_monitored_hour: 53.1
+      range:
+        kind: counts over the 31-day study (no spread reported)
+      units: alarms (as labelled)
+      population: 461 consecutive adult patients treated in five ICUs (77 beds, mean census 65.9) of UCSF Medical
+        Center, March 2013; GE Solar 8000i monitors at hospital default settings
+      source:
+        citation: Drew BJ, Harris P, Zegre-Hemsey JK, et al. Insights into the problem of alarm fatigue with physiologic
+          monitor devices - a comprehensive observational study of consecutive intensive care unit patients. PLoS
+          One 2014;9(10):e110274
+        url: https://pmc.ncbi.nlm.nih.gov/articles/PMC4206416/
+        pmid: '25338067'
+        evidence: In one month across five ICUs, monitors raised about 2.56 million alarms, 381,560 of them audible,
+          an audible load of 187 per bed per day.
+      confidence: high
+      notes: Full text on PMC. The 187 figure matches the occupied-bed census (381,560 / (65.9 x 31)). Derived rates
+        by the agent - all alarms / (65.9 x 31) and per monitored hour (48,173 h). PVC alarms alone numbered 854,901.
+      verification:
+        verdict: ok
+        finding: Full text. 2,558,760 alarms in the 31 days of March 2013 (arrhythmia 1,154,201, parameter 612,927,
+          technical 791,632), 381,560 audible, 187 per bed per day, 48,173 monitored hours, 461 consecutive patients,
+          77 beds, census 65.9, Solar 8000i monitors at UCSF default settings, 854,901 PVC alarms. Derived 1,252
+          per occupied bed-day and 7.9 and 53.1 per monitored hour recompute. Matches.
+        checked_url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC4206416/fullTextXML
+        date: '2026-12-11'
+        by: independent verifier agent
+    - name: drew2014_false_positive_rate_by_arrhythmia_type
+      values:
+        asystole:
+          alarms: 792
+          false_fraction: 0.67
+        ventricular_fibrillation:
+          alarms: 158
+          false_fraction: 0.323
+        ventricular_tachycardia:
+          alarms: 3861
+          false_fraction: 0.868
+        accelerated_ventricular_rhythm:
+          alarms: 4361
+          false_fraction: 0.948
+        pause:
+          alarms: 2239
+          false_fraction: 0.877
+        ventricular_bradycardia:
+          alarms: 1260
+          false_fraction: 0.967
+        all_six_types:
+          alarms: 12671
+          false_fraction: 0.888
+        true_vt_lasting_10s_or_more: 25 of 168
+        true_vt_lasting_30s_or_more: 12 of 168
+      range:
+        kind: proportions (annotated census; no CI)
+      units: fraction of alarms judged false positive
+      population: same ICU cohort; 250 patients produced the 12,671 annotated audible arrhythmia alarms; four nurse
+        scientists reviewed all seven ECG leads (95% agreement, kappa 0.86, on 300 alarms rated twice)
+      source:
+        citation: Drew BJ, et al. PLoS One 2014;9(10):e110274, Table 6
+        url: https://pmc.ncbi.nlm.nih.gov/articles/PMC4206416/
+        pmid: '25338067'
+        evidence: 'Table 6: overall 88.8% of annotated arrhythmia alarms were false, from 32% for VF to 97% for
+          ventricular bradycardia; few true VT runs lasted 30 s.'
+      confidence: high
+      notes: 'Full text on PMC. Alarm-level fractions, not patient-level rates: one patient with low-amplitude limb-lead
+        QRS (heart rate undercounted) produced 5,725 (45.2%) of the 12,671 annotated alarms, and 15 alarms could
+        not be classified. The 168 true VT alarms exclude 334 from one patient whose implanted device kept terminating
+        a VT storm (502 true VT in all). Causes named in the paper include artefact or low QRS amplitude in the
+        displayed leads, wide QRS from bundle branch block or ventricular pacing, unsuited default limits, and non-actionable
+        events (PVCs, short ST changes). The 12 true VT runs lasting 30 s or more were life-threatening events in
+        6 patients (all 3 with do-not-resuscitate orders died; of 3 resuscitated, 1 survived to discharge).'
+      verification:
+        verdict: fix
+        finding: Full text, Table 6. Counts and false fractions match (VT 3,352 of 3,861 = 86.8%; total 11,251 of
+          12,671 = 88.8%), as do 250 patients, kappa 0.86 on 300 alarms, and 25 and 12 of 168. But one patient,
+          whose low limb-lead QRS caused heart-rate undercounting, produced 5,725 (45.2%) of the annotated alarms,
+          and the 168 true VT exclude 334 from one device-treated VT storm. The notes omit both and call the 12
+          long runs cardiac arrests.
+        checked_url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC4206416/fullTextXML
+        date: '2026-12-11'
+        by: independent verifier agent
+    - name: drew2014_technical_ecg_quality_and_resp_alarms
+      values:
+        artifact_messages: 538277
+        single_lead_fail_messages: 90547
+        derived_artifact_messages_per_occupied_bed_day: 263
+        derived_lead_fail_messages_per_occupied_bed_day: 44
+        apnea_or_rr_alarms: 161931
+        apnea_or_rr_alarms_per_bed_day: 79
+        st_alarm_durations:
+          under_30s: 0.8
+          s30_to_60: 0.11
+          over_60s: 0.09
+        annotated_alarms_poor_signal_quality: 0.085
+        poor_signal_among_false_alarms: 0.093
+        poor_signal_among_true_alarms: 0.009
+      range:
+        kind: counts and proportions over the study (no spread)
+      units: as labelled
+      population: same ICU cohort; ST data from the single 16-bed cardiac ICU using ST monitoring (6,196 ST alarm
+        events)
+      source:
+        citation: Drew BJ, et al. PLoS One 2014;9(10):e110274 (Results; Table 5; Figure 9; signal-quality figure)
+        url: https://pmc.ncbi.nlm.nih.gov/articles/PMC4206416/
+        pmid: '25338067'
+        evidence: Most technical alarms (79.4%) were silent text messages, chiefly artefact and single-lead failure;
+          apnoea or respiratory-rate alarms ran at 79 per bed per day.
+      confidence: high
+      notes: Full text on PMC. Counts, not time fractions; no lead-off time fraction was reported. The paper does
+        not say how respiration was sensed for the 161,931 apnoea or rate alarms; Figure 9 shows one ventilated,
+        adequately breathing patient whose ECG-impedance respiration trace was flat and read a false rate of 4 per
+        minute. Only about 9% of false arrhythmia alarms had poor signal quality; the paper links many false alarms
+        to brief motion artefact in otherwise good ECG, low QRS amplitude in some leads, wide QRS complexes, and
+        default limits that did not suit the patient.
+      verification:
+        verdict: fix
+        finding: 'Full text. Counts match: artifact 538,277 and single lead fail 90,547 (263 and 44 per occupied
+          bed-day recompute), 161,931 apnoea or RR alarms (79 per bed per day), ST durations 80/11/9% of 6,196,
+          poor signal 8.5% overall and 9.3% vs 0.9% in false vs true alarms. But the paper does not attribute the
+          161,931 alarms to impedance (only the Figure 9 case), and the notes'' algorithm-or-settings conclusion
+          oversimplifies the causes it names.'
+        checked_url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC4206416/fullTextXML
+        date: '2026-12-11'
+        by: independent verifier agent
+    - name: clifford2015_physionet_false_alarm_fraction_by_type
+      values:
+        training:
+          asystole:
+            false: 100
+            true: 20
+          extreme_bradycardia:
+            false: 45
+            true: 45
+          extreme_tachycardia:
+            false: 8
+            true: 131
+          ventricular_tachycardia:
+            false: 253
+            true: 90
+          ventricular_flutter_fibrillation:
+            false: 52
+            true: 6
+          total:
+            false: 458
+            true: 292
+        test:
+          asystole:
+            false: 90
+            true: 12
+          extreme_bradycardia:
+            false: 38
+            true: 26
+          extreme_tachycardia:
+            false: 5
+            true: 68
+          ventricular_tachycardia:
+            false: 176
+            true: 45
+          ventricular_flutter_fibrillation:
+            false: 34
+            true: 6
+          total:
+            false: 343
+            true: 157
+        derived_false_fraction_combined:
+          asystole: 0.856
+          extreme_bradycardia: 0.539
+          extreme_tachycardia: 0.061
+          ventricular_tachycardia: 0.761
+          ventricular_flutter_fibrillation: 0.878
+          all: 0.641
+      range:
+        kind: counts in the challenge set (fractions derived)
+      units: alarms
+      population: 1,250 expert-annotated ICU multiparameter records, each 5 min long and ending at a critical arrhythmia
+        alarm (750 training, 500 test), drawn from 1,564 eligible alarms; at least two annotators per alarm with
+        a two-thirds majority
+      source:
+        citation: Clifford GD, Silva I, Moody B, et al. The PhysioNet/Computing in Cardiology Challenge 2015 - reducing
+          false arrhythmia alarms in the ICU. Comput Cardiol 2015;42:273-276
+        url: https://pmc.ncbi.nlm.nih.gov/articles/PMC4910643/
+        pmid: '27331073'
+        evidence: 'Table 1 counts true and false alarms per type: asystole and VF alarms were mostly false, extreme
+          tachycardia mostly true.'
+      confidence: medium
+      notes: Full text on PMC (Table 1). The sample was drawn to keep the source data's mix of alarm types and roughly
+        its true-to-false ratio per type, but it is still a selected set, not a consecutive census. Fractions derived
+        by the agent from training plus test counts. The best retrospective entry suppressed about 80% of false
+        alarms while suppressing about 1% of true ones.
+      verification:
+        verdict: ok
+        finding: Full text (author manuscript). Table 1 counts per type match (training 458 false and 292 true;
+          test 343 and 157); 1,250 five-minute records (750 training, 500 test) drawn from 1,564 eligible alarms,
+          at least two annotators with a two-thirds majority. Derived fractions recompute (asystole 190/222 = 0.856;
+          all 801/1,250 = 0.641). The best retrospective entry suppressed 80% of false and 1% of true alarms. Matches.
+        checked_url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pmc&id=4910643&retmode=xml
+        date: '2026-12-11'
+        by: independent verifier agent
+    - name: siebig2010_micu_alarm_validity
+      values:
+        alarms_per_hour: 6
+        technically_false: 0.4
+        manipulation_share_of_technically_false: 0.68
+        clinically_relevant: 0.15
+        threshold_alarms: 0.7
+        arterial_bp_related: 0.45
+      range:
+        kind: proportions (no CI in abstract)
+      units: as labelled
+      population: medical ICU of a university hospital, January 2006 - May 2007; 982 h of video recordings annotated
+        by an experienced physician, 5,934 alarms
+      source:
+        citation: Siebig S, Kuhls S, Imhoff M, et al. Intensive care unit alarms - how many do we need? Crit Care
+          Med 2010;38(2):451-456
+        url: https://pubmed.ncbi.nlm.nih.gov/20016379/
+        pmid: '20016379'
+        evidence: About six alarms per hour; roughly 40% technically false (mostly from handling), only 15% clinically
+          relevant; most were threshold alarms, many from arterial pressure.
+      confidence: medium
+      notes: Abstract only. Gives the BP-alarm share and handling (manipulation) as the main technical cause.
+      verification:
+        verdict: ok
+        finding: Abstract only. Medical ICU of a university hospital, January 2006 - May 2007; 982 h of video annotated
+          by an experienced physician; 5,934 alarms (six per hour); about 40% technically false, 68% of those from
+          manipulation; 885 (15%) clinically relevant; 70% threshold alarms; 45% related to arterial pressure. All
+          match.
+        checked_url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=20016379&rettype=abstract&retmode=text
+        date: '2026-12-11'
+        by: independent verifier agent
+    - name: tsien1997_picu_alarm_ppv
+      values:
+        false_positive: 0.86
+        true_but_clinically_irrelevant: 0.06
+        true_and_significant: 0.08
+        ppv_pulse_oximeter_heart_rate: under 0.01
+        ppv_arterial_mean_bp_no_intervention: 0.74
+      range:
+        kind: proportions
+      units: fraction
+      population: multidisciplinary ICU of a university-affiliated children's hospital (primary heart disease excluded);
+        one bedspace at a time over 10 weeks, 298 monitored hours, 2,942 alarms
+      source:
+        citation: Tsien CL, Fackler JC. Poor prognosis for existing monitors in the intensive care unit. Crit Care
+          Med 1997;25(4):614-619
+        url: https://pubmed.ncbi.nlm.nih.gov/9142025/
+        pmid: '9142025'
+        evidence: 86% of alarms were false and only 8% true and important; pulse-oximeter alarms were the worst
+          offenders, mostly from poor contact or connection.
+      confidence: low
+      notes: Abstract only. Paediatric and old; included for per-device PPV (SpO2 worst, invasive MAP best). PPVs
+        refer to periods free of patient interventions.
+      verification:
+        verdict: ok
+        finding: Abstract only. Multidisciplinary ICU of a university-affiliated children's hospital (primary heart
+          disease excluded), one bedspace at a time over 10 weeks, 298 h, 2,942 alarms; 86% false, 6% true but irrelevant,
+          8% true and significant; PPV from under 1% (oximeter heart rate) to 74% (arterial mean pressure) in intervention-free
+          periods; the oximeter was the worst source, from bad connection or contact. Matches.
+        checked_url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=9142025&rettype=abstract&retmode=text
+        date: '2026-12-11'
+        by: independent verifier agent
+    - name: chambrin1999_adult_icu_alarms
+      values:
+        alarms_per_hour_derived: 1.62
+        cause_staff_manipulation: 0.237
+        cause_technical: 0.175
+        cause_patient: 0.588
+        source_ventilator: 0.378
+        source_cardiovascular_monitor: 0.327
+        source_pulse_oximeter: 0.149
+        source_capnography: 0.135
+        alarm_had_a_consequence: 0.258
+        ppv: 0.27
+        npv: 0.99
+        sensitivity: 0.97
+        specificity: 0.58
+        led_to_physician_call: 0.059
+      range:
+        kind: proportions
+      units: fraction (rate in alarms per hour)
+      population: 131 patients ventilated at admission in two university-hospital and three general-hospital ICUs;
+        1,971 h of nurse-recorded care, 3,188 alarms
+      source:
+        citation: Chambrin MC, Ravaux P, Calvelo-Aros D, et al. Multicentric study of monitoring alarms in the adult
+          intensive care unit (ICU) - a descriptive analysis. Intensive Care Med 1999;25(12):1360-1366
+        url: https://pubmed.ncbi.nlm.nih.gov/10660842/
+        pmid: '10660842'
+        evidence: About one alarm every 37 minutes; a quarter came from staff handling, a sixth were technical;
+          positive predictive value was 27%.
+      confidence: medium
+      notes: Abstract only. Rate derived by the agent (3,188 / 1,971 h). Ventilated patients; includes ventilator
+        alarms.
+      verification:
+        verdict: ok
+        finding: Abstract only. 131 patients ventilated at admission in two university and three general ICUs, 1,971
+          h, 3,188 alarms (one per 37 min; 3,188/1,971 = 1.62 per h recomputes); causes 23.7/17.5/58.8%; sources
+          ventilator 37.8, cardiovascular monitor 32.7, oximeter 14.9, capnography 13.5%; consequence 25.8%; physician
+          called 5.9%; PPV 27%, NPV 99%, sensitivity 97%, specificity 58%. Matches.
+        checked_url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=10660842&rettype=abstract&retmode=text
+        date: '2026-12-11'
+        by: independent verifier agent
+    - name: gorges2009_micu_alarm_response
+      values:
+        alarms_per_hour: 6.07
+        alarm_active_minutes_per_hour: 3.28
+        effective: 0.23
+        ineffective: 0.36
+        ignored: 0.41
+        median_alarm_duration_s: 17
+        share_of_ignored_or_ineffective_removed_by_14s_delay: 0.5
+        share_of_ignored_or_ineffective_removed_by_19s_delay: 0.67
+      range:
+        kind: proportions
+      units: as labelled
+      population: one medical ICU, 200 h of direct observation, 1,214 alarms; effective = action within 5 min, ineffective
+        = no response, ignored = consciously ignored or silenced
+      source:
+        citation: Gorges M, Markewitz BA, Westenskow DR. Improving alarm performance in the medical intensive care
+          unit using delays and clinical context. Anesth Analg 2009;108(5):1546-1552
+        url: https://pubmed.ncbi.nlm.nih.gov/19372334/
+        pmid: '19372334'
+        evidence: Alarms came about six times an hour; under a quarter prompted action within 5 min, and half of
+          the rest lasted under about 14 s.
+      confidence: medium
+      notes: Abstract only. Short alarm duration supports a self-resolving artefact model with a configurable delay.
+      verification:
+        verdict: ok
+        finding: Abstract only. 200 h of observation in one medical ICU, 1,214 alarms; 6.07 per hour, active 3.28
+          min per hour; 23% effective (action within 5 min), 36% ineffective, 41% ignored; median duration 17 s;
+          a 14-s delay would remove 50% and a 19-s delay 67% of ignored or ineffective alarms. All match.
+        checked_url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=19372334&rettype=abstract&retmode=text
+        date: '2026-12-11'
+        by: independent verifier agent
+    - name: gross2011_med_surg_telemetry_alarm_load
+      values:
+        alarms_per_patient_day:
+          mean: 95.6
+          sd: 124.2
+          median: 34.2
+        alarms_per_patient_stay:
+          mean: 69.7
+          sd: 90.3
+          median: 28
+        monitored_hours_per_patient:
+          mean: 16.5
+          sd: 8.3
+          median: 22
+        true_fraction_critical_alarms: 0.34
+        true_fraction_high_priority_alarms: 0.63
+        spo2_alarm_reduction_limit_90_to_85: 0.36
+        spo2_alarm_reduction_limit_90_to_80: 0.65
+      range:
+        kind: SD and median of per-patient values
+      units: alarms per patient-day or per patient; hours; fractions
+      population: 4,104 patients on 79 continuously monitored medical-surgical floor beds of a community hospital
+        (country not stated in the abstract), April 2009 - January 2010; Philips IntelliVue MP-5 bedside or telemetry
+        at default alarm limits; alarms went to a remote telehealth centre, not the unit; adjudication in 30 patients
+      source:
+        citation: Gross B, Dahl D, Nielsen L. Physiologic monitoring alarm load on medical/surgical floors of a
+          community hospital. Biomed Instrum Technol 2011;Suppl:29-36
+        url: https://pubmed.ncbi.nlm.nih.gov/21599479/
+        pmid: '21599479'
+        evidence: Floor patients averaged about 96 alarms per day (median 34, highly skewed); a third of critical
+          and two-thirds of high-priority alarms were true.
+      confidence: medium
+      notes: Abstract only. Ward analogue for a cardiology inpatient. Raising the high-HR limit from 120 to 130
+        cut HR alarms by more than half.
+      verification:
+        verdict: fix
+        finding: 'Abstract only. Values match: 79 floor beds, April 2009 - January 2010, 4,104 patients, Philips
+          IntelliVue MP-5 and telemetry at default limits, alarms routed to a remote telehealth centre, adjudication
+          in 30; 95.6 (SD 124.2, median 34.2) per patient-day, 69.7 per patient, 16.5 h monitored; 34% and 63% true;
+          36% and 65% fewer SpO2 alarms. But the abstract does not say the community hospital is in the US.'
+        checked_url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=21599479&rettype=abstract&retmode=text
+        date: '2026-12-11'
+        by: independent verifier agent
+    - name: albert2015_telemetry_false_alarm_events
+      values:
+        false_alarm_events_per_100_patient_days_disposable_leads: 79.1
+        false_alarm_events_per_100_patient_days_reusable_leads: 97.9
+        false_alarm_relative_risk_disposable:
+          rr: 0.81
+          ci95:
+          - 0.63
+          - 1.06
+        no_telemetry_lead_fail_or_off_relative_risk_disposable:
+          rr: 0.71
+          ci95:
+          - 0.53
+          - 0.96
+      range:
+        kind: rates; adjusted relative risk with 95% CI
+      units: events per 100 patient-days
+      population: 1,611 patients, 9,385.5 patient-days on four cardiac telemetry units over 4 months (two units
+        randomised to reusable lead wires, two alternating); events assessed by a blinded remote monitoring team
+      source:
+        citation: Albert NM, Murray T, Bena JF, et al. Differences in alarm events between disposable and reusable
+          electrocardiography lead wires. Am J Crit Care 2015;24(1):67-73
+        url: https://pubmed.ncbi.nlm.nih.gov/25554556/
+        pmid: '25554556'
+        evidence: On cardiac telemetry units, false-alarm events ran at about 79-98 per 100 patient-days; lead-fail
+          or leads-off events were 29% lower with disposable lead wires.
+      confidence: medium
+      notes: Abstract only. Counts events flagged by a remote monitoring team, not every raw monitor alarm, so much
+        lower than Drew 2014. The false-alarm difference between lead types was not significant.
+      verification:
+        verdict: ok
+        finding: Abstract only. Four cardiac telemetry units over 4 months (two randomised to reusable lead wires,
+          two alternating), 1,611 patients, 9,385.5 patient-days, blinded remote monitoring team; false-alarm events
+          79.1 vs 97.9 per 100 patient-days, RR 0.81 (0.63-1.06); no-telemetry, leads-fail or leads-off RR 0.71
+          (0.53-0.96). Matches.
+        checked_url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=25554556&rettype=abstract&retmode=text
+        date: '2026-12-11'
+        by: independent verifier agent
+    - name: bradley2012_icu_waveform_loss
+      values:
+        ecg_missing_fraction:
+          median: 0.029
+          iqr:
+          - 0.013
+          - 0.097
+          max: 0.364
+        etco2_missing_fraction:
+          median: 0.031
+          iqr:
+          - 0.011
+          - 0.114
+          max: 0.845
+        hrv_windows_lost_to_disconnection:
+          median: 0.013
+          iqr:
+          - 0.01
+          - 0.021
+          max: 0.059
+      range:
+        kind: median with IQR and max across patients
+        where: per entry in values
+      units: fraction of recorded time (or of 5-min analysis windows)
+      population: 34 ICU patients (mean age 56.5, APACHE II 22.8) recorded continuously from ICU admission and intubation
+        to discharge or 14 days (mean 11.0 days)
+      source:
+        citation: Bradley B, Green GC, Batkin I, Seely AJ. Feasibility of continuous multiorgan variability analysis
+          in the intensive care unit. J Crit Care 2012;27(2):218.e9-218.e20
+        url: https://pubmed.ncbi.nlm.nih.gov/22172799/
+        pmid: '22172799'
+        evidence: Median missing ECG waveform was about 3% of recording time (IQR 1-10%, worst patient 36%); disconnections
+          alone removed about 1% of analysis windows.
+      confidence: medium
+      notes: Abstract only. Closest found proxy for an ECG lead-off or no-signal time fraction (ICU, research recording).
+      verification:
+        verdict: ok
+        finding: Abstract only. 34 ICU patients (age 56.5, APACHE II 22.8) recorded from admission and intubation
+          to discharge or 14 days (mean 11.0 days); missing ECG 2.9% (IQR 1.3-9.7, max 36.4), etCO2 3.1% (1.1-11.4,
+          max 84.5); HRV windows lost to disconnection 1.3% (1.0-2.1, max 5.9). All match.
+        checked_url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=22172799&rettype=abstract&retmode=text
+        date: '2026-12-11'
+        by: independent verifier agent
+    - name: allen1996_ccu_ecg_noise_events
+      values:
+        out_of_range_events_per_hour_day: 19.8
+        out_of_range_events_per_hour_night: 9.3
+      range:
+        kind: point estimates
+      units: events per hour
+      population: ECG from a single coronary care unit bed recorded continuously for 10 weeks; day 6 am-6 pm, night
+        6 pm-6 am
+      source:
+        citation: Allen J, Murray A. Assessing ECG signal quality on a coronary care unit. Physiol Meas 1996;17(4):249-258
+        url: https://pubmed.ncbi.nlm.nih.gov/8953623/
+        pmid: '8953623'
+        evidence: ECG excursions beyond plus or minus 4 mV occurred about 20 times an hour by day and 9 by night.
+      confidence: low
+      notes: Abstract only. Single bed; supports a day-night difference in artefact rate.
+      verification:
+        verdict: ok
+        finding: Abstract only. A fixed-gain ECG from one CCU bed monitored continuously for 10 weeks; out-of-range
+          events (beyond +/- 4 mV) fell from 19.8 per hour by day (6 am-6 pm) to 9.3 per hour by night (6 pm-6 am).
+          Values, units and population match.
+        checked_url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=8953623&rettype=abstract&retmode=text
+        date: '2026-12-11'
+        by: independent verifier agent
+    pd: []
+  respiratory_rate:
+    params:
+    - name: kallioinen2021_count_duration_bias
+      values:
+        fifteen_s_count_minus_sixty_s:
+          hill2018: -2.19
+          hooker1989: -1.7
+          takayama2019:
+            mean: -2.1
+            loa:
+            - -7.7
+            - 3.5
+          rimbi2019:
+            mean: -1.22
+            loa:
+            - -7.16
+            - 4.72
+        thirty_s_count_minus_sixty_s:
+          hill2018: -0.95
+          rimbi2019:
+            mean: -0.46
+            loa:
+            - -3.89
+            - 2.97
+      range:
+        kind: 95% limits of agreement where reported
+        where: per entry in values
+      units: breaths/min
+      population: primary studies tabulated by the review - video raters of healthy volunteers, triage nurses, nurses
+        rating a mock patient, admission nurses in Uganda
+      source:
+        citation: Kallioinen N, Hill A, Christofidis MJ, Horswill MS, Watson MO. Quantitative systematic review
+          - sources of inaccuracy in manually measured adult respiratory rate data. J Adv Nurs 2021;77(1):98-124
+        url: https://pmc.ncbi.nlm.nih.gov/articles/PMC7756810/
+        pmid: '33038030'
+        evidence: Across studies, 15-second counts multiplied by four undercounted by about 2 breaths/min versus
+          full-minute counts; 30-second counts by about 0.5-1.
+      confidence: medium
+      notes: Full text on PMC (Table 2 and text). Per-study values, not pooled.
+      verification:
+        verdict: ok
+        finding: 'Full text, Table 2. 15-s minus 60-s counts: Hill 2018 -2.19, Hooker 1989 -1.7, Takayama 2019 -2.1
+          (-7.7 to 3.5), Rimbi 2019 -1.22 (-7.16 to 4.72); 30-s counts: Hill -0.95, Rimbi -0.46 (-3.89 to 2.97).
+          Per-study values, not pooled, as the notes say, and the rater populations match the table rows. Matches.'
+        checked_url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC7756810/fullTextXML
+        date: '2026-12-11'
+        by: independent verifier agent
+    - name: kallioinen2021_usual_care_vs_criterion
+      values:
+        lovett2005_triage_nurses:
+          mean: 0.45
+          loa:
+          - -8.6
+          - 9.5
+        bianchi2013_triage:
+          mean: 0.3
+          loa:
+          - -8.0
+          - 8.3
+        nielsen2015_nurses_mock_patient:
+        - true_rate: 5
+          mean: 0.33
+          loa:
+          - -1.01
+          - 1.68
+        - true_rate: 10
+          mean: -1.61
+          loa:
+          - -2.98
+          - -0.24
+        - true_rate: 15
+          mean: -4.89
+          loa:
+          - -6.65
+          - -3.13
+        - true_rate: 30
+          mean: 0.67
+          loa:
+          - -0.49
+          - 1.83
+        philip2015_doctors_mock_patient:
+        - true_rate: 6
+          mean: 2.46
+          loa:
+          - -3.2
+          - 8.1
+        - true_rate: 30
+          mean: -0.02
+          loa:
+          - -11.7
+          - 11.6
+        - true_rate: 72
+          mean: -5.43
+          loa:
+          - -30.9
+          - 20.0
+      range:
+        kind: 95% limits of agreement
+        where: per entry in values
+      units: breaths/min (usual-care count minus criterion or known rate)
+      population: triage patients (criterion = researcher 60-s count) and video mock patients breathing at known
+        rates
+      source:
+        citation: Kallioinen N, et al. J Adv Nurs 2021;77(1):98-124, Table 2
+        url: https://pmc.ncbi.nlm.nih.gov/articles/PMC7756810/
+        pmid: '33038030'
+        evidence: Routine triage counts matched careful 60-s counts on average (within 0.5) but with limits of roughly
+          plus or minus 8-9 breaths/min.
+      confidence: medium
+      notes: Full text on PMC. Bianchi limits were estimated from a plot by the review authors. Limits widen at
+        high true rates in the Philip study.
+      verification:
+        verdict: ok
+        finding: Full text, Table 2. Lovett +0.45 (-8.6 to 9.5), Bianchi 0.3 (-8.0 to 8.3) with limits estimated
+          by the review from a plot, Nielsen mock-patient rows at 5, 10, 15 and 30 breaths/min (e.g. -4.89, -6.65
+          to -3.13 at 15) and Philip rows at 6, 30 and 72 (-5.43, -30.9 to 20.0 at 72) all match. The widening of
+          limits at high true rates is as stated.
+        checked_url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC7756810/fullTextXML
+        date: '2026-12-11'
+        by: independent verifier agent
+    - name: kallioinen2021_observer_variability
+      values:
+        lim2002_nurse_vs_investigator_simultaneous:
+          mean: 0.1
+          loa:
+          - -4.2
+          - 4.4
+        lim2002_different_nurse_15min_later:
+          mean: 0
+          loa:
+          - -5.7
+          - 5.7
+        lim2002_same_nurse_15min_later:
+          mean: 0.04
+          loa:
+          - -4.9
+          - 4.9
+        dinh2013_ambulance_then_ed_staff:
+          mean: -0.55
+          loa:
+          - -12
+          - 10
+      range:
+        kind: 95% limits of agreement
+        where: per entry in values
+      units: breaths/min
+      population: Lim 2002 (245 UK medical-ward or lung-function patients) and Dinh 2013 (1,181 Australian adults
+        arriving by ambulance), as tabulated by the review
+      source:
+        citation: Kallioinen N, et al. J Adv Nurs 2021;77(1):98-124, Table 3
+        url: https://pmc.ncbi.nlm.nih.gov/articles/PMC7756810/
+        pmid: '33038030'
+        evidence: Two people counting at the same moment agreed within about plus or minus 4 breaths/min; counts
+          by different teams at different times differed by up to about 10-12.
+      confidence: medium
+      notes: Full text on PMC. The Dinh differences include true change between ambulance and emergency department,
+        not observer error alone.
+      verification:
+        verdict: ok
+        finding: 'Full text, Table 3. Lim 2002 (245 UK medical-ward or lung-function patients): simultaneous nurse
+          vs investigator +0.1 (-4.2 to 4.4), a different nurse 15 min later 0 (-5.7 to 5.7), the same nurse 0.04
+          (-4.9 to 4.9); Dinh 2013 (1,181 ambulance arrivals) -0.55 (-12 to 10). The notes rightly say later or
+          cross-team comparisons include true change. Matches.'
+        checked_url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC7756810/fullTextXML
+        date: '2026-12-11'
+        by: independent verifier agent
+    - name: kallioinen2021_awareness_effect
+      values:
+        hill2018_aware_vs_unaware_of_count: -2.13
+        han1997_told_vs_not_told_device_recording: -1.1
+        western_patrick1988_asked_to_count_breaths_in_threes_vs_not: -2.4
+      range:
+        kind: point estimates (mean differences as tabulated)
+      units: breaths/min
+      population: healthy volunteers (video counting in Hill; Respitrace inductance plethysmography in Han and in
+        Western and Patrick), as tabulated by the review
+      source:
+        citation: Kallioinen N, et al. J Adv Nurs 2021;77(1):98-124, Table 4
+        url: https://pmc.ncbi.nlm.nih.gov/articles/PMC7756810/
+        pmid: '33038030'
+        evidence: Making people aware of their breathing, or that it was being recorded, lowered their rate by about
+          1-2.4 breaths/min in all three studies.
+      confidence: medium
+      notes: Full text on PMC. Not meta-analysed. A true physiological change caused by observation, not a counting
+        error.
+      verification:
+        verdict: ok
+        finding: Full text, Table 4. Hill 2018 aware vs unaware -2.13 (13.28 vs 15.40), Han 1997 told vs not told
+          of recording -1.1, Western and Patrick 1988 asked to count breaths vs not -2.4, all in healthy volunteers
+          with the stated methods (video counts; Respitrace plethysmography). Not meta-analysed, as noted. Matches.
+        checked_url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC7756810/fullTextXML
+        date: '2026-12-11'
+        by: independent verifier agent
+    - name: kallioinen2021_value_bias
+      values:
+        pooled_share_of_two_most_common_values:
+          value: 0.715
+          ci95:
+          - 0.632
+          - 0.791
+          prediction_interval:
+          - 0.462
+          - 0.911
+        semler2013_18_or_20:
+          charted: 0.718
+          criterion: 0.13
+        bianchi2013_16_or_18:
+          charted: 0.754
+          criterion: 0.204
+        mukkamala2008_20:
+          charted: 0.501
+          criterion: 0.028
+        studies_with_value_among_top_two:
+          '20': 6
+          '18': 6
+          '16': 3
+          '15': 1
+      range:
+        kind: 95% CI and prediction interval of pooled proportion
+      units: fraction of charted values (counts of studies for the last entry)
+      population: eight hospital studies of charted respiratory rates (three with criterion recounts)
+      source:
+        citation: Kallioinen N, et al. J Adv Nurs 2021;77(1):98-124 (value-bias section, Table 5, Figure 2)
+        url: https://pmc.ncbi.nlm.nih.gov/articles/PMC7756810/
+        pmid: '33038030'
+        evidence: In eight studies the two commonest charted rates made up about 72% of entries; one audit found
+          18 or 20 charted 72% of the time versus 13% on recount.
+      confidence: medium
+      notes: Full text on PMC. Study counts per value tallied by the agent from Table 5. Use for a digit-preference
+        model of charted RR.
+      verification:
+        verdict: ok
+        finding: Full text. Pooled share of the two commonest charted values 71.5% (95% CI 63.2-79.1; prediction
+          interval 46.2-91.1) across eight studies; Semler 71.8% vs 13.0% on recount, Bianchi 75.4% vs 20.4%, Mukkamala
+          50.1% vs 2.8%; the agent's tally of top-two values from Table 5 (20 and 18 six times each, 16 three times,
+          15 once) is consistent. Matches.
+        checked_url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC7756810/fullTextXML
+        date: '2026-12-11'
+        by: independent verifier agent
+    - name: badawy2017_charted_rr_distribution
+      values:
+        skewness: 3.99
+        kurtosis: 23.9
+        modes:
+        - 18
+        - 20
+        fraction_days_max_rr_18_or_20: 0.75
+        fraction_days_min_equals_max: 0.26
+        cv_by_day:
+          first_day: 0.26
+          two_days_before_discharge: 0.21
+          discharge_day: 0.16
+        cv_day_before_icu_transfer: 0.24
+      range:
+        kind: summary statistics
+      units: dimensionless (fractions for proportions)
+      population: 36,966 adult medical hospitalisations (220,665 hospital days) at six US hospitals, November 2009
+        - October 2010; direct ICU admissions excluded; distribution assessed on the maximum charted RR on admission
+      source:
+        citation: Badawy J, Nguyen OK, Clark C, Halm EA, Makam AN. Is everyone really breathing 20 times a minute?
+          Assessing epidemiology and variation in recorded respiratory rate in hospitalised adults. BMJ Qual Saf
+          2017;26(10):832-836
+        url: https://pmc.ncbi.nlm.nih.gov/articles/PMC5812442/
+        pmid: '28652259'
+        evidence: Charted admission rates bunched at 18 and 20 and were right skewed, unlike heart rate; on about
+          a quarter of hospital days the lowest charted rate equalled the highest.
+      confidence: medium
+      notes: 'Full text on PMC. Indirect evidence (no criterion counts). Variation did not rise before ICU transfer:
+        the CV on the day before transfer was 0.24 (1,318 transfers; 0.25 in the 352 with respiratory failure) vs
+        0.26 on the first hospital day. The 0.21 two days before discharge comes from stays of at least 4 days (26,223
+        hospitalisations).'
+      verification:
+        verdict: fix
+        finding: 'Full text. Skewness 3.99, kurtosis 23.9, clustering at 18 and 20, maximum 18 or 20 on 75% and
+          minimum equal to maximum on 26% of days, CVs 0.26/0.21/0.16, 36,966 hospitalisations and 220,665 days
+          all match. But the notes say variation barely rose before ICU transfer: the CV was 0.24 vs 0.26 on admission
+          (0.25 with respiratory failure), so it did not rise, and the 0.21 applies only to stays of 4 days or more.'
+        checked_url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pmc&id=5812442&retmode=xml
+        date: '2026-12-11'
+        by: independent verifier agent
+    - name: lovett2005_triage_nurse_and_impedance
+      values:
+        between_patient_sd_nurse: 3.3
+        between_patient_sd_impedance: 4.1
+        between_patient_sd_criterion: 4.8
+      range:
+        kind: SD across patients
+      units: breaths/min
+      population: 159 consecutive adult patients at triage in an urban teaching emergency department; criterion
+        = 60-s auscultation or observation by research assistants; electronic rate by transthoracic impedance during
+        triage
+      source:
+        citation: Lovett PB, Buchwald JM, Sturmann K, Bijur P. The vexatious vital - neither clinical measurements
+          by nurses nor an electronic monitor provides accurate measurements of respiratory rate in triage. Ann
+          Emerg Med 2005;45(1):68-76
+        url: https://pubmed.ncbi.nlm.nih.gov/15635313/
+        pmid: '15635313'
+        evidence: Both nurse and impedance rates varied less across patients than careful counts and agreed poorly
+          with them, missing slow and fast breathing.
+      confidence: medium
+      notes: Abstract only, plus the nurse limits (+0.45, -8.6 to 9.5) as tabulated by Kallioinen 2021, which lists
+        n = 135 for this comparison. Impedance Bland-Altman values are not in the abstract.
+      verification:
+        verdict: ok
+        finding: Abstract only. 159 consecutive triage patients in an urban teaching ED; impedance rate recorded
+          during triage; criterion 60-s auscultation or observation by research assistants; between-patient SD 3.3
+          (nurses), 4.1 (impedance) and 4.8 (criterion). Kallioinen 2021 lists +0.45 (-8.6 to 9.5) for the nurse
+          comparison with n = 135 aged 18-89, as the notes say. Matches.
+        checked_url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=15635313&rettype=abstract&retmode=text
+        date: '2026-12-11'
+        by: independent verifier agent
+    - name: vanloon2018_impedance_vs_capnography
+      values:
+        impedance:
+          bias: -1.9
+          loa_98_9:
+          - -13.1
+          - 9.2
+          sd: 4.1
+        acoustic:
+          bias: 0.1
+          loa_98_9:
+          - -7.9
+          - 7.9
+          sd: 2.9
+        radar:
+          bias: -1.6
+          loa_98_9:
+          - -10.8
+          - 7.6
+          sd: 3.5
+        correct_treatment_decisions:
+          impedance: 0.94
+          radar: 0.95
+          acoustic: 0.96
+      range:
+        kind: 98.9% limits of agreement (as reported)
+        where: per entry in values
+      units: breaths/min (device minus capnography assumed; the paper does not define the direction)
+      population: 20 adults after major abdominal surgery in the post-anaesthesia care unit of University Medical
+        Centre Utrecht, December 2014 - February 2015; about 1 h each (1,203 min); per-minute median rates from
+        impedance pneumography (Datex-Ohmeda Compact S3 module), FMCW radar and an acoustic monitor vs sidestream
+        capnography; 1,101, 1,188 and 952 pairs
+      source:
+        citation: van Loon K, Peelen LM, van de Vlasakker EC, et al. Accuracy of remote continuous respiratory rate
+          monitoring technologies intended for low care clinical settings - a prospective observational study. Can
+          J Anaesth 2018;65(12):1324-1332
+        url: https://pubmed.ncbi.nlm.nih.gov/30194672/
+        pmid: '30194672'
+        evidence: Against capnography, thoracic impedance read about 2 breaths/min low with very wide limits, about
+          -13 to +9.
+      confidence: medium
+      notes: Full text on PMC (PMC6244627; read by the verifier, while the agent read only the abstract). Limits
+        are 98.9%, computed as bias +/- 2.63 x SD with the SD corrected for repeated measures; Table 2 gives that
+        SD directly (impedance 4.1, radar 3.5, acoustic 2.9), so the agent's derived 4.4 is superseded (the printed
+        impedance limits imply about 4.2). A mixed-model analysis gave smaller SDs (3.1, 2.8, 2.3) and limits of
+        -10.2 to 6.3, -8.8 to 5.7 and -6.2 to 6.2. Between-subject variance was 0.26-0.31 of the total. Treatment-decision
+        fractions come from Clarke error-grid analysis.
+      verification:
+        verdict: fix
+        finding: Full text read (the draft used only the abstract). Biases, 98.9% limits and decision rates match.
+          But Table 2 prints the Bland-Altman SDs (impedance 4.1, radar 3.5, acoustic 2.9) and the paper sets limits
+          at 2.63 SD for repeated measures, so the derived 4.4 (via 2.54) is superseded; mixed-model SDs were 3.1/2.8/2.3.
+          Patients were 20 adults after major abdominal surgery at UMC Utrecht, and the paper never defines the
+          direction.
+        checked_url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC6244627/fullTextXML
+        date: '2026-12-11'
+        by: independent verifier agent
+    - name: gaucher2012_impedance_vs_visual_count
+      values:
+        impedance:
+          bias: -2.2
+          loa:
+          - -6.5
+          - 2.0
+        capnomask:
+          bias: 0.0
+          loa:
+          - -1.0
+          - 1.0
+      range:
+        kind: 95% limits of agreement
+        where: per entry in values
+      units: breaths/min (device minus 1-min visual count assumed; the abstract does not define the direction)
+      population: 20 men just extubated in a post-anaesthesia care unit, receiving supplemental oxygen at different
+        flow rates
+      source:
+        citation: Gaucher A, Frasca D, Mimoz O, Debaene B. Accuracy of respiratory rate monitoring by capnometry
+          using the Capnomask in extubated patients receiving supplemental oxygen after surgery. Br J Anaesth 2012;108(2):316-320
+        url: https://pubmed.ncbi.nlm.nih.gov/22157953/
+        pmid: '22157953'
+        evidence: Impedance pneumography undercounted by about 2 breaths/min against a one-minute visual count,
+          with limits of roughly -6.5 to +2.
+      confidence: medium
+      notes: Abstract only. Small sample; consistent with van Loon on the sign of impedance bias.
+      verification:
+        verdict: ok
+        finding: Abstract only (the BJA page is bot-checked). 20 men just extubated in the PACU after general anaesthesia,
+          one set each at different oxygen flow rates; against a 1-min visual count, Capnomask 0.0 (1.0 to -1.0)
+          and impedance -2.2 (2.0 to -6.5) breaths/min. The limit level is not stated (95% is the usual reading)
+          and the direction is undefined, as the draft says. Matches.
+        checked_url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=22157953&rettype=abstract&retmode=text
+        date: '2026-12-11'
+        by: independent verifier agent
+    - name: granholm2016_wireless_patch_and_ward_staff
+      values:
+        standardised_minus_patch:
+          bias: 0.3
+          loa:
+          - -11.5
+          - 12.1
+        standardised_minus_patch_without_3_outliers:
+          bias: -0.1
+          loa:
+          - -4.2
+          - 4.0
+        staff_minus_patch:
+          bias: 1.7
+          loa:
+          - -13.3
+          - 16.8
+      range:
+        kind: 95% limits of agreement
+        where: per entry in values
+      units: breaths/min
+      population: 50 acutely admitted adults on a medical ward; standardised 60-s count with the patient still and
+        silent vs SensiumVitals wireless patch vs ward staff
+      source:
+        citation: Granholm A, Pedersen NE, Lippert A, Petersen LF, Rasmussen LS. Respiratory rates measured by a
+          standardised clinical approach, ward staff, and a wireless device. Acta Anaesthesiol Scand 2016;60(10):1444-1452
+        url: https://pubmed.ncbi.nlm.nih.gov/27592538/
+        pmid: '27592538'
+        evidence: The patch agreed with standardised counts on average but limits were about plus or minus 12 breaths/min,
+          narrowing to about 4 once three large outliers were removed.
+      confidence: medium
+      notes: Abstract only. Sign convention as phrased in the abstract (first-named method minus second). The patch's
+        sensing principle was not checked, so do not treat it as impedance data. Outlier-driven error suggests a
+        mixture model (rare gross errors plus small noise).
+      verification:
+        verdict: ok
+        finding: Abstract only. 50 acutely admitted adults on a medical ward; standardised 60-s count (patient still
+          and silent) minus SensiumVitals patch 0.3 (limits -11.5 to 12.1), -0.1 (-4.2 to 4.0) without three outliers;
+          staff minus patch 1.7 (-13.3 to 16.8). All match, and the notes rightly avoid treating the patch as impedance
+          data.
+        checked_url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=27592538&rettype=abstract&retmode=text
+        date: '2026-12-11'
+        by: independent verifier agent
+    pd: []
