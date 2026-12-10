@@ -205,7 +205,11 @@ for _i, _n in enumerate(ACC_FIELDS):
 N_ACC = len(ACC_FIELDS)
 
 WAVE_FIELDS = ["t", "p_sa", "p_ao", "p_lv", "p_la", "p_ra", "p_rv", "p_pa", "v_lv", "v_rv",
-               "q_av", "q_mv", "e_lv", "e_la", "p_it", "p_peri"]
+               "q_av", "q_mv", "e_lv", "e_la", "p_it", "p_peri",
+               # venous return into the thoracic great veins, split into the superior (head and the upper
+               # share of the 'other' bed) and inferior (kidney, splanchnic, lower 'other') caval inflows;
+               # great veins to right atrium; tricuspid forward flow (all mL/s)
+               "q_svc", "q_ivc", "q_vc_ra", "q_tv", "q_pv"]
 N_WAVE = len(WAVE_FIELDS)
 
 MMHG_V2 = 3.98e-4  # Bernoulli coefficient (see module docstring)
@@ -415,6 +419,8 @@ def _derivs(y, p, eff, e_lv, e_rv, e_la, e_ra, pit, dy, pr, fl, vs_ws, v_eff):
     fl[9] = q_avreg
     fl[10] = q_tvreg
     fl[11] = q_pvreg
+    fl[12] = q_cer_v + (1.0 - f_ivc) * q_oth_v
+    fl[13] = q_ren_v + q_spl_v + f_ivc * q_oth_v
 
 
 @njit(cache=True)
@@ -488,7 +494,7 @@ def integrate_chunk(y, p, hist, u, dt, nsteps, acc, beats, wave, wave_every, bt,
     k4 = np.zeros(N_DYN)
     ytmp = np.zeros(N_DYN)
     pr = np.zeros(18)
-    fl = np.zeros(12)
+    fl = np.zeros(14)
     eff = np.zeros(8)
 
     nb = 0
@@ -710,13 +716,18 @@ def integrate_chunk(y, p, hist, u, dt, nsteps, acc, beats, wave, wave_every, bt,
         # ---------------- RK4 ---------------------------------------------------
         vt_scale = p[P_VT_EFF] if rhythm == RHYTHM_VT else 1.0
         vs_ws = y[S_V_SPT]
-        # effusion volume moves toward its target no faster than peri_rate (mL/s)
+        # effusion volume moves toward its target no faster than peri_rate (mL/s); it can only grow while the
+        # pericardial pressure is below aortic pressure, the highest pressure any source of fluid can have
         dve = p[P_PERI_VEFF] - y[S_V_EFF]
         mx = p[P_PERI_RATE] * dt
         if dve > mx:
             dve = mx
         elif dve < -mx:
             dve = -mx
+        if dve > 0.0:
+            p_sac = _ped(y[0] + y[1] + y[2] + y[3] + y[S_V_EFF], p[P_PERI_P0], p[P_PERI_LAM], p[P_PERI_V0])
+            if p_sac >= (y[4] - p[P_AO_V0]) / p[P_AO_C]:
+                dve = 0.0
         y[S_V_EFF] += dve
         v_eff = y[S_V_EFF]
         ta = y[S_T_A]
@@ -861,6 +872,11 @@ def integrate_chunk(y, p, hist, u, dt, nsteps, acc, beats, wave, wave_every, bt,
             wave[nw, 13] = e_a
             wave[nw, 14] = pit
             wave[nw, 15] = pr[14]
+            wave[nw, 16] = fl[12]
+            wave[nw, 17] = fl[13]
+            wave[nw, 18] = fl[6]
+            wave[nw, 19] = y[S_Q_TV]
+            wave[nw, 20] = y[S_Q_PV]
             nw += 1
 
         # ---------------- baroreflex (explicit Euler) ---------------------------
