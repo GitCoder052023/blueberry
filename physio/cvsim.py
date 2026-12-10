@@ -36,6 +36,9 @@ def _initial_state(p: np.ndarray) -> np.ndarray:
     s = np.sqrt(0.9)
     y[cv.S_TC_V_CUR] = g("tc_v") * s
     y[cv.S_TR_V_CUR] = g("tr_v") * s
+    y[cv.S_DH_T1] = g("v_tau1") * s
+    y[cv.S_DH_T2] = g("v_tau2") * s
+    y[cv.S_DH_K] = float(cv._dhill_norm(y[cv.S_DH_T1], y[cv.S_DH_T2], g("v_m1"), g("v_m2")))
     y[cv.S_SINUS_PHASE] = 0.99
     y[cv.S_V_SPT] = g("spt_v0")
     return y

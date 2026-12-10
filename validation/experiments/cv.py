@@ -264,6 +264,42 @@ def valsalva_on(s: CVSim, strain_mmhg: float = 40.0, strain_s: float = 15.0) -> 
             "t_release": float(post[0, cv.B_T_ONSET]) if len(post) else t_on + strain_s}
 
 
+def systolic_intervals(res) -> dict:
+    """Systolic time intervals from a waveform record (needs wave sampling) and its beat records: per complete
+    beat, ventricular activation onset to aortic valve opening (mechanical pre-ejection; no electromechanical
+    delay is modelled), LV ejection time (forward aortic flow > 5 mL/s) and peak aortic flow; means over the
+    beats, with the heart rate over the same beats."""
+    W = {n: i for i, n in enumerate(cv.WAVE_FIELDS)}
+    t, q = res.wave[:, W["t"]], res.wave[:, W["q_av"]]
+    onset = res.beats[:, cv.B_T_ONSET]
+    ej = q > 5.0
+    up = np.where(ej[1:] & ~ej[:-1])[0] + 1
+    down = np.where(~ej[1:] & ej[:-1])[0] + 1
+    pep, lvet, qpk = [], [], []
+    for a, b in zip(onset[:-1], onset[1:]):
+        o = up[(t[up] > a) & (t[up] < b)]
+        if not len(o):
+            continue
+        f = down[(down > o[0]) & (t[down] <= b)]
+        if not len(f):
+            continue
+        pep.append(t[o[0]] - a)
+        lvet.append(t[f[0]] - t[o[0]])
+        qpk.append(float(q[o[0]:f[0]].max()))
+    if not lvet:
+        nan = float("nan")
+        return dict(pep_mech_ms=nan, lvet_ms=nan, q_av_peak_mls=nan, hr_sti_bpm=nan)
+    return dict(pep_mech_ms=1000.0 * float(np.mean(pep)), lvet_ms=1000.0 * float(np.mean(lvet)),
+                q_av_peak_mls=float(np.mean(qpk)), hr_sti_bpm=60.0 / float(np.mean(np.diff(onset))))
+
+
+@experiment("cv.systolic_intervals")
+def systolic_intervals_rest(ctx, seconds: float = 20.0) -> dict:
+    """Resting systolic time intervals (1-ms waveform sampling)."""
+    s = reference_sim(ctx.seed)
+    return systolic_intervals(s.run(seconds, wave_every=2))
+
+
 @experiment("cv.deep_breathing")
 def deep_breathing(ctx, rate: float = 6.0, vt_ratio: float = 1200.0 / 500.0, minutes: float = 1.0) -> dict:
     """Deep-breathing heart-rate test: paced breathing at `rate` breaths/min with a tidal volume of about

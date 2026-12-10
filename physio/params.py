@@ -199,6 +199,11 @@ DEFAULTS: dict[str, tuple[float, str, str]] = {
     "n_sd_sym": (0.0, "structural", "relative SD of central sympathetic fluctuation; 0 (off) until fitted"),
     "n_sd_vag": (0.0, "structural", "relative SD of central vagal fluctuation; 0 (off) until fitted"),
     "n_tau": (5.0, "structural", "correlation time of central autonomic fluctuations, s; placeholder until fitted"),
+    "act_shape": (1.0, "structural", "ventricular activation curve: 1 double Hill (kondiboyina2022 shape); 0 the earlier raised cosine (tc_v, tr_v), whose LV ejection time was about 40% short of cv.sti.lvet_index_male"),
+    "v_tau1": (0.3008, "kondiboyina2022", "s at RR 1 s, scaled by sqrt(RR): LV contraction time constant 0.269 s at HR 75 (Table B1)"),
+    "v_tau2": (0.5054, "kondiboyina2022", "s at RR 1 s, scaled by sqrt(RR): LV relaxation time constant 0.452 s at HR 75 (Table B1)"),
+    "v_m1": (1.32, "kondiboyina2022", "LV contraction rate exponent (Table B1; double-Hill shape of Stergiopulos 1996)"),
+    "v_m2": (21.9, "kondiboyina2022", "LV relaxation rate exponent (Table B1; double-Hill shape of Stergiopulos 1996)"),
 }
 
 # Reference compartment volumes (mL) used to build the initial state; organ venous

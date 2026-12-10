@@ -115,3 +115,18 @@ def test_septum_shifts_left_with_rv_pressure_overload(settled):
     s = fresh(settled, r_pa_pc=0.0436 * 6)
     s.run(60.0)
     assert s.get_state("v_spt") < v0
+
+
+def test_double_hill_activation_peaks_at_one_and_scales_with_rr():
+    """The double-Hill ventricular activation is normalised to a peak of exactly 1 (within grid error) and
+    its time to peak shortens with heart rate by the same sqrt(RR) rule as the raised cosine."""
+    t1, t2, m1, m2 = 0.3008, 0.5054, 1.32, 21.9
+    peaks = []
+    for s in (1.0, 0.8):
+        k = cv._dhill_norm(t1 * s, t2 * s, m1, m2)
+        tt = np.linspace(0.0, 2.0 * t2 * s, 20001)
+        e = np.array([cv._vact(x, 0.3, 0.2, 1.0, t1 * s, t2 * s, m1, m2, k) for x in tt])
+        assert abs(e.max() - 1.0) < 1e-3
+        assert e[0] == 0.0 and e[-1] < 1e-5
+        peaks.append(tt[np.argmax(e)])
+    assert abs(peaks[1] / peaks[0] - 0.8) < 0.01

@@ -132,6 +132,12 @@ def _(ctx, t):
 
 
 # ------------------------------------------------------------------ valves
+@bind("cv.sti.lvet_index_male", note="LV ejection time (forward aortic flow) over 20 s at rest + 1.7 x HR")
+def _(ctx, t):
+    r = ctx.get("cv.systolic_intervals")
+    return r["lvet_ms"] + 1.7 * r["hr_sti_bpm"]
+
+
 @bind("cv.valve.severe_as_grading",
       note="aortic valve area 0.8 / 1.25 / 1.75 cm2 at normal flow: mean gradient and peak jet velocity classes")
 def _(ctx, t):

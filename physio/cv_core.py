@@ -73,6 +73,8 @@ STATE_NAMES = [
     "v_eff",
     # central autonomic fluctuations (relative; Ornstein-Uhlenbeck) and their update timer
     "n_sym", "n_vag", "n_acc",
+    # this beat's double-Hill ventricular activation time constants (s) and normalising factor
+    "dh_t1", "dh_t2", "dh_k",
 ]
 N_DYN = 18
 for _i, _n in enumerate(STATE_NAMES):
@@ -146,6 +148,10 @@ PARAM_NAMES = [
     # inflation measured as pleural-pressure fall over rsa_ref mmHg) and slow random fluctuation of
     # sympathetic and vagal drive (relative SD, correlation time s)
     "rsa_k", "rsa_ref", "n_sd_sym", "n_sd_vag", "n_tau",
+    # ventricular activation curve: 0 = raised cosine (tc_v, tr_v); 1 = double Hill (Stergiopulos shape:
+    # contraction Hill with time constant v_tau1 and exponent v_m1, times relaxation Hill with v_tau2, v_m2;
+    # time constants in s at RR 1 s, scaled by sqrt(RR) like tc_v)
+    "act_shape", "v_tau1", "v_tau2", "v_m1", "v_m2",
 ]
 for _i, _n in enumerate(PARAM_NAMES):
     globals()["P_" + _n.upper()] = _i
@@ -213,6 +219,38 @@ def _act(t, tc, tr):
     if t < tc + tr:
         return 0.5 * (1.0 + math.cos(math.pi * (t - tc) / tr))
     return 0.0
+
+
+@njit(cache=True)
+def _dhill(t, t1, t2, m1, m2):
+    """Double-Hill activation before normalisation: a contraction Hill function (rises from 0 with time
+    constant t1) times a relaxation Hill function (falls steeply around t2)."""
+    if t <= 0.0:
+        return 0.0
+    g1 = (t / t1) ** m1
+    g2 = (t / t2) ** m2
+    return (g1 / (1.0 + g1)) / (1.0 + g2)
+
+
+@njit(cache=True)
+def _dhill_norm(t1, t2, m1, m2):
+    """1 / peak of the double-Hill product (grid search over 0..2*t2; the peak is flat, so the grid error
+    is far below 0.1%)."""
+    best = 0.0
+    n = 400
+    for i in range(1, n + 1):
+        v = _dhill(2.0 * t2 * i / n, t1, t2, m1, m2)
+        if v > best:
+            best = v
+    return 1.0 / best if best > 0.0 else 1.0
+
+
+@njit(cache=True)
+def _vact(t, tc, tr, shape, t1, t2, m1, m2, k):
+    """Ventricular activation 0..1 for the chosen curve shape."""
+    if shape > 0.5:
+        return _dhill(t, t1, t2, m1, m2) * k
+    return _act(t, tc, tr)
 
 
 @njit(cache=True)
@@ -604,6 +642,10 @@ def integrate_chunk(y, p, hist, u, dt, nsteps, acc, beats, wave, wave_every, bt)
             s = math.sqrt(min(max(y[S_RR_PREV], 0.25), 2.5))
             y[S_TC_V_CUR] = p[P_TC_V] * s
             y[S_TR_V_CUR] = p[P_TR_V] * s
+            if p[P_ACT_SHAPE] > 0.5:
+                y[S_DH_T1] = p[P_V_TAU1] * s
+                y[S_DH_T2] = p[P_V_TAU2] * s
+                y[S_DH_K] = _dhill_norm(y[S_DH_T1], y[S_DH_T2], p[P_V_M1], p[P_V_M2])
             y[S_T_V] = 0.0
             b_t0 = y[S_TIME]
             b_edv = y[S_V_LV]
@@ -648,6 +690,8 @@ def integrate_chunk(y, p, hist, u, dt, nsteps, acc, beats, wave, wave_every, bt)
         tv = y[S_T_V]
         tcv = y[S_TC_V_CUR]
         trv = y[S_TR_V_CUR]
+        ash, dh1, dh2, dhk = p[P_ACT_SHAPE], y[S_DH_T1], y[S_DH_T2], y[S_DH_K]
+        vm1, vm2 = p[P_V_M1], p[P_V_M2]
         ph = y[S_RESP_PHASE]
         rr_dt = dt * p[P_RESP_RATE] / 60.0
         for stage in range(4):
@@ -657,7 +701,7 @@ def integrate_chunk(y, p, hist, u, dt, nsteps, acc, beats, wave, wave_every, bt)
                 h = dt
             else:
                 h = 0.5 * dt
-            e_v = _act(tv + h, tcv, trv) * vt_scale
+            e_v = _vact(tv + h, tcv, trv, ash, dh1, dh2, vm1, vm2, dhk) * vt_scale
             e_a = _act(ta + h, p[P_TC_A], p[P_TR_A])
             php = ph + (h / dt) * rr_dt
             pit = p[P_PIT0] - p[P_PIT_AMP] * 0.5 * (1.0 - math.cos(2.0 * math.pi * php))
@@ -688,7 +732,7 @@ def integrate_chunk(y, p, hist, u, dt, nsteps, acc, beats, wave, wave_every, bt)
         y[S_TIME] += dt
 
         # ---------------- outputs at end of step --------------------------------
-        e_v = _act(y[S_T_V], y[S_TC_V_CUR], y[S_TR_V_CUR]) * vt_scale
+        e_v = _vact(y[S_T_V], tcv, trv, ash, dh1, dh2, vm1, vm2, dhk) * vt_scale
         e_a = _act(y[S_T_A], p[P_TC_A], p[P_TR_A])
         pit = p[P_PIT0] - p[P_PIT_AMP] * 0.5 * (1.0 - math.cos(2.0 * math.pi * y[S_RESP_PHASE]))
         _derivs(y, p, eff, e_v, e_v, e_a, e_a, pit, k1, pr, fl, vs_ws, v_eff)

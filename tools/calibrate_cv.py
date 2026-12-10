@@ -1,7 +1,8 @@
 """Calibrate the circulation (heart + vessels) against resting and dynamic targets.
 
 The loss uses resting haemodynamics and volumes (validation/targets/cardiovascular.yaml), the normal
-mitral inflow pattern, the open-loop Frank-Starling slope and the response to atrial pacing.
+mitral inflow pattern, the left ventricular ejection time (Weissler index), the open-loop Frank-Starling
+slope and the response to atrial pacing.
 Held out of the loss and used as independent checks afterwards: haemorrhage (cv.hemorrhage.*),
 AF atrial kick, valve disease, tamponade and pulsus paradoxus.
 
@@ -27,6 +28,7 @@ sys.path.insert(0, str(ROOT))
 import physio.cv_core as cv  # noqa: E402
 from physio.cvsim import CVSim, calibrate_reflex_reference, observables  # noqa: E402
 from physio.params import DEFAULTS, default_params  # noqa: E402
+from validation.experiments.cv import systolic_intervals  # noqa: E402
 
 # (name, low, high, log-scale)
 PARAMS = [
@@ -35,7 +37,8 @@ PARAMS = [
     ("rv_ees", 0.35, 1.2, False), ("rv_p0", 0.1, 3.0, True), ("rv_lam", 0.010, 0.035, False),
     ("la_ees", 0.15, 0.7, False), ("la_p0", 0.1, 2.0, True), ("la_lam", 0.03, 0.10, False),
     ("ra_lam", 0.03, 0.10, False),
-    ("mv_l", 5e-5, 6e-4, True), ("tv_l", 4e-5, 5e-4, True), ("tr_v", 0.08, 0.20, False),
+    ("mv_l", 5e-5, 6e-4, True), ("tv_l", 4e-5, 5e-4, True),
+    ("v_tau1", 0.20, 0.40, False), ("v_tau2", 0.38, 0.65, False),   # double-Hill activation (act_shape 1)
     ("t0_heart", 0.55, 0.80, False),
     ("sa_c", 0.6, 2.0, False), ("ao_c", 0.2, 1.0, False),
     ("cer_ra", 4.0, 10.0, False), ("ren_ra", 3.0, 7.0, False), ("spl_ra", 2.5, 6.0, False),
@@ -74,6 +77,7 @@ GOALS = [
     ("cpo_w", 0.95, 0.10, "c"),              # cv.shock.cpo_normal (0.8-1.1)
     ("e_a", 1.4, 0.35, "c"),                 # mitral E/A at ~40 y (nagueh2009 Table 1: 1.53 / 1.28)
     ("dt_ms", 175.0, 20.0, "c"),             # E deceleration time at ~40 y (nagueh2009: 166 / 181 ms)
+    ("lvet_index", 413.0, 10.0, "c"),        # cv.sti.lvet_index_male: LVET + 1.7 x HR, 413 +/- 10 ms
     ("starling_slope", 0.30, 0.10, "lo"),    # cv.pv.cardiac_function_curve (open loop, >= 0.3 L/min/mmHg)
     ("pace_co_pct", 0.0, 6.0, "c"),          # cv.rate.atrial_pacing
     ("pace_sv_pct", -43.0, 5.0, "c"),        # cv.rate.atrial_pacing
@@ -145,6 +149,9 @@ def evaluate(overrides: dict, pacing: bool = True, starling: bool = True) -> dic
     m = dict(o)
     _, wres = _measure(s, 8.0, waves=True)
     m.update(_filling(s, wres))
+    si = systolic_intervals(wres)               # cv.systolic_intervals (8 s here, 20 s in the scorecard)
+    m.update(si)
+    m["lvet_index"] = si["lvet_ms"] + 1.7 * si["hr_sti_bpm"]
     m["ci"] = o["co_lpm"] / BSA
     v = {c: s.y[SI["V_" + c]] for c in SYSTEMIC + ("pa", "pc", "pv")}
     st_sys = sum(v[c] - _v0_eff(s, c) for c in SYSTEMIC)

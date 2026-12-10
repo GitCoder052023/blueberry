@@ -52,3 +52,8 @@ shields2009:
   url: https://pubmed.ncbi.nlm.nih.gov/19376980/
   doi: 10.3949/ccjm.76.s2.08
   used_for: "deep-breathing test protocol: about 6 breaths/min, and a tidal volume of about 1.2 L in an average adult for a maximal heart-rate response (sets the depth of the simulated cv.deep_breathing protocol relative to the 0.5 L resting tidal volume)"
+kondiboyina2022:
+  citation: "Kondiboyina A, Harrington HA, Smolich JJ, Cheung MMH, Mynard JP. Optimized design of an arterial network model reproduces characteristic central and peripheral haemodynamic waveform features of young adults. J Physiol. 2022;600(16):3725-3747"
+  url: https://pmc.ncbi.nlm.nih.gov/articles/PMC9544402/
+  doi: 10.1113/JP282942
+  used_for: "double-Hill time-varying elastance of the left ventricle (Table B1, heart rate 75/min): systolic time constant 0.269 s, diastolic time constant 0.452 s, contraction exponent 1.32, relaxation exponent 21.9 (the Stergiopulos 1996 shape); converted to RR 1 s with our sqrt(RR) activation scaling"
