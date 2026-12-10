@@ -22,9 +22,9 @@
 
 ## 1. CURRENT STATE / NEXT ACTION  *(keep this section current)*
 
-- **Last updated:** 2026-12-10 (evening, after circulation fit round 1)
+- **Last updated:** 2026-12-10 (late evening: fit round 2 applied; LV ejection-time defect found, new activation curve, fit round 3 running)
 - **Phase:** A, building the world. No Claude agent is connected to the world yet (that is Phase B).
-- **Code:** `feat/world-core` was merged into `main` at 04475aa (merge 3d9af8c). Work continues on `feat/world-core`; since that merge it has cbbe5fb (persistent beat trackers, abdominal straining pressure, autonomic protocols, calibrator) and f45cd08 (circulation fit round 1), not yet merged into `main`.
+- **Code:** `feat/world-core` was merged into `main` at 04475aa (merge 3d9af8c). Work continues on `feat/world-core`; since that merge it has cbbe5fb (persistent beat trackers, abdominal straining pressure, autonomic protocols, calibrator) and f45cd08 (circulation fit round 1), b12b2dd (baroreflex calibrator) and fe84dcd (circulation fit round 2; heart-rate-variability mechanisms, off until fitted), not yet merged into `main`.
 - **Done:**
   - **Circulation core** (`physio/cv_core.py`, `params.py`, `cvsim.py`), about 1,000x real time.
     - Four chambers, valves (stenosis and regurgitation), and an interventricular septum (Smith 2004).
@@ -66,7 +66,7 @@
   | Layer | Pass | Weighted pass | Note |
   |---|---|---|---|
   | renal_fluid | 30/53 (47 bound) | 54.9% | round 0 was 27/53, 50.3% |
-  | cardiovascular | 26/45 (35 bound) | 55.9% | fit round 1 (f45cd08); was 20/45, 45.9% |
+  | cardiovascular | 27/45 (35 bound) | 58.6% | fit round 2 (fe84dcd); round 1 26/45, 55.9%; start 20/45, 45.9% |
   | pharmacology, autonomic, ECG/labs, respiratory/metabolism | n/a | n/a | autonomic bindings written (not yet scored); others not written |
 
 - **In progress:** circulation recalibration (`tools/calibrate_cv.py`, applied with `tools/apply_cv_calib.py`).
@@ -74,20 +74,25 @@
     - Fixed: open-loop Frank-Starling slope 0.35 L/min/mmHg (was flat); haemorrhage 1 L heart-rate and stroke-volume responses (held-out check).
     - Pacing: cardiac output +11.3% (was +33%; band +-10%).
     - Still failing: mean RAP -0.7 mmHg (band 0-8; the abdominal venous waterfall is engaged already at rest, it should engage only when RAP falls); haemorrhage MAP fall too large (weak reflex compensation, next action 3); valve and pericardium mechanics.
-  - Round 2 running: the same fit restricted to within 20% of each parameter's range around round 1. The calibrator now prepares and measures exactly as the scorecard does (4 reflex-reference rounds, 60-s settle, 60-s rest window, cv.pacing sample at 5.5 min). The mitral E-velocity goal was dropped from the loss (it depends on the assumed orifice area); E/A and deceleration time use `nagueh2009` age-band values.
+  - Round 2 (applied, fe84dcd): the same fit restricted to within 20% of each parameter's range around round 1; loss 29.4 to 24.5 under the updated goals; cardiovascular 26/45 to 27/45 (weighted 58.6%); mean RAP now +0.6 mmHg (passes).
+  - **Defect found after round 2: the LV ejected too fast.** LV ejection time was 174-180 ms at HR 70 against about 291 ms expected (Weissler male equation, LVET index 413 +/- 10 ms), so peak aortic flow was about 800 mL/s (normal-valve jet 2.3 m/s, about 1.6 m/s expected). This also inflated the aortic stenosis gradients (`cv.valve.severe_as_grading` fails high). Cause: the raised-cosine activation rises too slowly at first and ends ejection at its peak.
+    - New target `cv.sti.lvet_index_male` (draft `validation/targets_draft/cv_timing.yaml`; source Yan 2025, ESC Heart Fail, restating Weissler 1968; independent verification pending).
+    - New ventricular activation option `act_shape = 1`: the double-Hill curve with published left-ventricle constants (`kondiboyina2022` Table B1, Stergiopulos shape), now the default. Unfitted, it gives LVET 327 ms (index 446), peak aortic flow 574 mL/s, and moves atrial pacing into its band (CO -3.8%, SV -44%).
+    - Round 3 running: `tools/calibrate_cv.py --radius 0.3 --maxiter 40 --popsize 4 -j 9` with the LVET index as a goal and `v_tau1`, `v_tau2` replacing `tr_v`; writes `tools/out/cv_calib_r3.json`. The calibrator now prepares and measures exactly as the scorecard does (4 reflex-reference rounds, 60-s settle, 60-s rest window, cv.pacing sample at 5.5 min). The mitral E-velocity goal was dropped from the loss (it depends on the assumed orifice area); E/A and deceleration time use `nagueh2009` age-band values.
   - Resting targets are scored on the full patient (kidney layer included); it differs from the circulation-only fit by about 0.1 mmHg in RAP (renal autoregulation), which is expected.
   - Held out of the fit as independent checks: haemorrhage, ATLS classes, AF atrial kick, valves, tamponade.
 - **Next action:**
-  1. Apply round 2 if it improves the cardiovascular score; commit with the score change; merge `feat/world-core` into `main`.
-  2. Kidney/fluid failures:
+  1. Merge the verified `cv_timing` target (`uv run python tools/merge_verified.py cv_timing`). Apply fit round 3 if it improves the cardiovascular score (`tools/apply_cv_calib.py --kind cv --fit tools/out/cv_calib_r3.json --tag r3`); commit with the score change; merge `feat/world-core` into `main`.
+  2. Joint baroreflex + heart-rate-variability fit: `uv run python tools/calibrate_reflex.py --maxiter 40 -j 9` (start loss 415; HRV mechanisms are off until then, so the four `auto.hrv.*` targets fail by design), apply with `--kind reflex --tag r1`, then check the held-out haemorrhage, ATLS and blood-donation targets.
+  3. Kidney/fluid failures:
      - saline natriuresis about half of observed
      - renin and aldosterone response to dietary sodium too weak
      - ADH after a water load
      - creatinine kinetics timing
      - urine concentration after 12 h without water
-  3. Bind the autonomic targets; refit the baroreflex (L5, L8).
-  4. Rhythm/ECG, labs, disease modules for the case ladder.
-  5. Drug formulary: parked by the user (see Blockers).
+  4. Valve and pericardium mechanics (MR regurgitant fraction, acute MR v-wave, pulsus paradoxus, tamponade pressure equalisation).
+  5. Rhythm/ECG, labs, disease modules for the case ladder.
+  6. Drug formulary: parked by the user (see Blockers).
 - **Blockers:**
   - **Drug-response calibration is paused.** On 2026-12-10 the Opus 5.5 safeguard (`[bio]`) cut off two main-session replies: one during a kidney salt-loading analysis, one during diuretic dose-response calibration. A cut-off reply is discarded with its unfinished tool calls; the session itself continues. **User decision (2026-12-10): keep the drug layer parked.** Work continues on the circulation, reflexes, rhythm/ECG and labs. Do not resume drug-response calibration (or the kidney salt-loading analysis) unless the user reopens it. Work that has not triggered the safeguard so far: circulation, reflexes, documentation.
 - **How to resume:**
@@ -405,6 +410,17 @@ PhysioNet credentialing for MIMIC-IV, eICU, HiRID and SICdb:
   - Ventricular contraction and relaxation times scale with √RR.
 - **Randomness:** pre-generated uniforms from a seeded `numpy` Generator, one supply per chunk. Same seed → identical run.
 - **Outputs:** chunk-integrated means, per-beat records (EDV/ESV, SBP/DBP, PA pressures, regurgitant volumes…), optional waveforms.
+
+**Added 2026-12-10 (evening, `feat/world-core`):**
+- **Abdominal venous waterfall** (`takata1990`): the abdominal inferior vena cava cannot drain below intra-abdominal pressure, `p_ivc = smooth-max(p_vc, p_abd)`, with `p_abd = iap0 + k_abd·(pit0 − pit) + iap_ext`. This makes venous return plateau when right atrial pressure falls (why pacing barely changes cardiac output). Fit round 1 set `iap0` ≈ 3.3 mmHg; the waterfall currently engages already at rest (RAP −0.7), which round 2 aims to fix.
+- **Straining pressure `iap_ext`:** extra abdominal pressure around the splanchnic and renal beds and the abdominal IVC, used with a raised `pit0` for Valsalva (pleural and abdominal pressures both rise by the strain).
+- **Beat trackers persist across integration chunks** (`bt` array in the state and snapshots), so protocols run in short chunks (1-s pressor-ramp steps) keep every beat.
+- **Heart-rate variability sources** (off by default until the joint reflex/HRV fit):
+  - Respiratory gating of cardiac vagal outflow: vagal firing is multiplied by `1 + rsa_k·0.5·cos(2π·phase)·pit_amp/rsa_ref` (zero mean over a breath, lowest at end-inspiration), so the gating deepens with tidal volume. With the vagal time constant of 1.5 s the response falls off above about 0.1 Hz, as in human data.
+  - Slow random fluctuation of central sympathetic and vagal drive: Ornstein-Uhlenbeck processes (`n_sd_sym`, `n_sd_vag`, `n_tau`) updated every 0.1 s from the seeded random supply, multiplying the efferent firing before the reflex delays.
+  - Both default to 0; with them off every result is bit-for-bit unchanged.
+- **Deep-breathing protocol** (`cv.deep_breathing`): 6 breaths/min with the pleural swing scaled by tidal volume 1.2 L / 0.5 L (`shields2009`, `respiratory.vent.tidal_volume`).
+- **Ventricular activation curve (`act_shape`):** the original raised cosine (`tc_v` rise, `tr_v` decay) ended ejection at its peak and rose too slowly at first, so LV ejection lasted only about 175 ms at HR 70. Default is now the double-Hill curve, `e(t) = k * [g1/(1+g1)] * [1/(1+g2)]` with `g1 = (t/tau1)^m1`, `g2 = (t/tau2)^m2`, `m1 = 1.32`, `m2 = 21.9` and `k` normalising the peak to 1 (computed per beat). `tau1`, `tau2` are given at RR 1 s and scaled by sqrt(RR) like before; their starting values come from `kondiboyina2022` (0.269 / 0.452 s at HR 75). Atria keep the raised cosine. Measured by `cv.systolic_intervals` (activation onset to aortic opening, ejection time from forward aortic flow, peak flow).
 - **Smoke behaviour (not yet scored):**
   - Rest: HR 65, BP 120/77, CO 5.9, LVEF 59%, PCWP 11, CVP 3.
   - 30% bleed: MAP 79, HR only +7 (reflex too weak?).
@@ -704,3 +720,8 @@ blueberry/
   - Safeguard cut-off of a main-session reply during diuretic dose-response work; drug-response calibration paused (§1 Blockers, §14).
   - The Mac was suspended for about 3 hours mid-run; long jobs resumed without loss.
   - User decision: drug layer parked; continue with circulation, reflexes, rhythm/ECG and labs.
+- **2026-12-10 (late evening):**
+  - `feat/world-core`:
+    - b12b2dd: baroreflex calibrator; the calibrators now prepare and measure exactly as the scorecard does.
+    - fe84dcd: circulation fit round 2 (cardiovascular 26/45 to 27/45, weighted 55.9% to 58.6%). Heart-rate-variability mechanisms (respiratory vagal gating, seeded central autonomic fluctuations), off by default until the joint reflex/HRV fit; deep-breathing protocol (`shields2009`); bindings for SDNN, RMSSD, deep-breathing HR difference and E/I ratio.
+  - LV ejection time found about 40% short (174-180 ms vs about 291 ms at HR 70); peak aortic flow and stenosis gradients too high as a consequence. New target `cv.sti.lvet_index_male` drafted (verification pending); double-Hill ventricular activation (`kondiboyina2022`) made the default; circulation fit round 3 started with the ejection-time goal.
