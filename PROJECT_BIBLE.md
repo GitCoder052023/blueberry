@@ -22,9 +22,9 @@
 
 ## 1. CURRENT STATE / NEXT ACTION  *(keep this section current)*
 
-- **Last updated:** 2026-12-10 (night)
+- **Last updated:** 2026-12-10 (evening, after circulation fit round 1)
 - **Phase:** A, building the world. No Claude agent is connected to the world yet (that is Phase B).
-- **Code:** `feat/world-core` was merged into `main` at 04475aa (merge 3d9af8c). Work continues on `feat/world-core`.
+- **Code:** `feat/world-core` was merged into `main` at 04475aa (merge 3d9af8c). Work continues on `feat/world-core`; since that merge it has cbbe5fb (persistent beat trackers, abdominal straining pressure, autonomic protocols, calibrator) and f45cd08 (circulation fit round 1), not yet merged into `main`.
 - **Done:**
   - **Circulation core** (`physio/cv_core.py`, `params.py`, `cvsim.py`), about 1,000x real time.
     - Four chambers, valves (stenosis and regurgitation), and an interventricular septum (Smith 2004).
@@ -43,7 +43,8 @@
     - Linear compartmental PK with exact matrix-exponential steps.
     - Allometric scaling; GFR-scaled renal clearance.
     - Effect site; Emax PD with Loewe additivity.
-    - No formulary encoded yet.
+    - Formulary drafts for 18 renal/electrolyte drugs are verified (3 independent verifier agents; `validation/params_draft/drugs_renal.verify.{A,B,C}.yaml`; merge with `tools/merge_verified_params.py drugs_renal`, not yet run).
+    - First formulary entry and its experiment are scaffolded (`physio/drugs/formulary.py`, `validation/bindings/drugs.py`), not validated. See Blockers.
   - **385 verified targets** in `validation/targets/`:
 
     | File | Targets |
@@ -65,20 +66,19 @@
   | Layer | Pass | Weighted pass | Note |
   |---|---|---|---|
   | renal_fluid | 30/53 (47 bound) | 54.9% | round 0 was 27/53, 50.3% |
-  | cardiovascular | 20/45 (35 bound) | 45.9% | |
-  | pharmacology, autonomic, ECG/labs, respiratory/metabolism | n/a | n/a | bindings not written yet |
+  | cardiovascular | 26/45 (35 bound) | 55.9% | fit round 1 (f45cd08); was 20/45, 45.9% |
+  | pharmacology, autonomic, ECG/labs, respiratory/metabolism | n/a | n/a | autonomic bindings written (not yet scored); others not written |
 
-- **In progress:** circulation recalibration (`tools/calibrate_cv.py`).
-  - Diagnosis:
-    - The left ventricle is too stiff in diastole (about 0.5 vs about 0.2 mmHg/mL).
-    - The mitral filling pattern is restrictive (E/A 4.8).
-    - Venous return is not limited when right atrial pressure falls, so atrial pacing raises cardiac output by 30% (it should not change).
-  - Changes:
-    - Abdominal venous waterfall added (collapsible inferior vena cava; parameters `iap0`, `ivc_oth_frac`).
-    - Differential-evolution fit against resting targets, mitral E/A and deceleration time (`nagueh2009`), the open-loop Starling slope and atrial pacing.
+- **In progress:** circulation recalibration (`tools/calibrate_cv.py`, applied with `tools/apply_cv_calib.py`).
+  - Round 1 (60 generations, loss 85.5 to 34.9; no parameter at a bound):
+    - Fixed: open-loop Frank-Starling slope 0.35 L/min/mmHg (was flat); haemorrhage 1 L heart-rate and stroke-volume responses (held-out check).
+    - Pacing: cardiac output +11.3% (was +33%; band +-10%).
+    - Still failing: mean RAP -0.7 mmHg (band 0-8; the abdominal venous waterfall is engaged already at rest, it should engage only when RAP falls); haemorrhage MAP fall too large (weak reflex compensation, next action 3); valve and pericardium mechanics.
+  - Round 2 running: the same fit restricted to within 20% of each parameter's range around round 1. The calibrator now prepares and measures exactly as the scorecard does (4 reflex-reference rounds, 60-s settle, 60-s rest window, cv.pacing sample at 5.5 min). The mitral E-velocity goal was dropped from the loss (it depends on the assumed orifice area); E/A and deceleration time use `nagueh2009` age-band values.
+  - Resting targets are scored on the full patient (kidney layer included); it differs from the circulation-only fit by about 0.1 mmHg in RAP (renal autoregulation), which is expected.
   - Held out of the fit as independent checks: haemorrhage, ATLS classes, AF atrial kick, valves, tamponade.
 - **Next action:**
-  1. Finish the circulation fit, re-run the cardiovascular scorecard, then commit with the score change.
+  1. Apply round 2 if it improves the cardiovascular score; commit with the score change; merge `feat/world-core` into `main`.
   2. Kidney/fluid failures:
      - saline natriuresis about half of observed
      - renin and aldosterone response to dietary sodium too weak
@@ -86,16 +86,16 @@
      - creatinine kinetics timing
      - urine concentration after 12 h without water
   3. Bind the autonomic targets; refit the baroreflex (L5, L8).
-  4. Drug formulary:
-     - Verify `validation/params_draft/drugs_renal.yaml` (18 drugs, drafted; loop-diuretic Emax parameters still unsourced).
-     - Encode furosemide first.
+  4. Drug formulary: blocked, see Blockers.
   5. Rhythm/ECG, labs, disease modules for the case ladder.
-- **Blockers:** none.
+- **Blockers:**
+  - **Drug-response calibration is paused.** On 2026-12-10 the Opus 5.5 safeguard (`[bio]`) cut off two main-session replies: one during a kidney salt-loading analysis, one during diuretic dose-response calibration. A cut-off reply is discarded with its unfinished tool calls; the session itself continues. The user decides how the drug layer proceeds (see §14). Work that has not triggered it so far: circulation, reflexes, documentation.
 - **How to resume:**
   1. Read this section and `validation/STATUS.md`.
-  2. Run `uv run pytest`.
-  3. Run `uv run python -m validation.scorecard --layer cardiovascular --no-write -j 8` (about 30 s).
+  2. Run `uv run pytest` (31 tests, about 2 min on an idle machine).
+  3. Run `uv run python -m validation.scorecard --layer cardiovascular --no-write -j 8` (about 30 s with a warm cache).
   4. Run the same with `--layer renal_fluid` (about 8 min).
+  5. Circulation fit: `uv run python tools/calibrate_cv.py --report` shows the loss terms of the current defaults; a fit writes `tools/out/cv_calib*.json` (git-ignored) and `uv run python tools/apply_cv_calib.py --fit <json> --tag rN` writes it into `physio/params.py`.
 
 ---
 
@@ -672,6 +672,8 @@ blueberry/
 - **Pulse on Apple Silicon:** build status unknown (it is only a reference oracle, so not blocking).
 - **Model safeguards (main session):** on 2026-12-10 the build session itself was paused once by the Opus 5.5 safeguard (`[bio]`) while analysing a very-high-salt-intake test result. That analysis was dropped and the protocol parked (L11).
 - **Model safeguards:** on 2026-12-10, Opus 5.5 safeguards stopped one research subagent (drug PK/PD part 2, flag `[bio]`). The brief was reworded to cover routine label dosing and responses only, with no toxicity detail, and rerun on Sonnet 5.5 (`model: sonnet`); it succeeded. For future pharmacology research agents, keep briefs to therapeutic label data and expect this risk.
+- **Model safeguards (main session, second cut-off):** on 2026-12-10 the safeguard cut off a main-session reply again, this time during diuretic dose-response calibration against healthy-volunteer data. The app shows a "Session paused" box, but the session continues; only the cut-off reply and its unfinished tool calls are lost. Drug-response calibration is paused until the user decides how to proceed. Options the app offers: send feedback that the flag was wrong, or continue that part on Opus 5.
+- **Phase B implication of the safeguards:** the evaluated models will order and titrate drugs. A safeguard cut-off during a ward run must be logged as its own outcome (not scored as a clinical error or an omission), and the harness must resume or end the run cleanly. Measure the cut-off rate per model in the M0 G2/G3 gates before the main runs.
 
 ---
 
@@ -692,3 +694,12 @@ blueberry/
     - 04475aa: kidney/fluid layer v3 and two-compartment creatinine, drug PK/PD engine, cardiovascular and kidney bindings, cardiovascular (45) and fluid-kinetics (44) targets, for 385 targets in all.
   - Merged into `main` (3d9af8c).
   - Scores: renal_fluid 30/53 (weighted 54.9%, up from 50.3%); cardiovascular 20/45 (weighted 45.9%).
+- **2026-12-10 (evening):**
+  - `feat/world-core`:
+    - cbbe5fb: per-beat trackers persist across integration chunks (short chunks no longer lose beats); abdominal straining pressure (`iap_ext`); autonomic protocols and bindings (pressor ramp, Valsalva, blockade, sequence-method BRS); open-loop cardiac function curve; circulation calibrator; verified-parameter merge tool; drug-layer scaffolding; sources `nagueh2009`, `takata1990`, `heldt2002`, `wakelkamp1997`.
+    - f45cd08: circulation fit round 1. Cardiovascular 20/45 to 26/45 pass, weighted 45.9% to 55.9%.
+  - Formulary drafts verified by three independent agents:
+    - A (loop and thiazide diuretics) and B (MRAs, SGLT2 inhibitors, acetazolamide): 92 `params` entries, 86 kept (83 confirmed, 3 corrected), 6 rejected (all qualitative). A second pass on their `pd` entries: 31 entries, all kept (2 corrected).
+    - C (electrolytes, insulin, salbutamol, K binders): 41 entries (`params` and `pd`), all kept (3 corrected; therapeutic ranges only).
+  - Safeguard cut-off of a main-session reply during diuretic dose-response work; drug-response calibration paused (§1 Blockers, §14).
+  - The Mac was suspended for about 3 hours mid-run; long jobs resumed without loss.
