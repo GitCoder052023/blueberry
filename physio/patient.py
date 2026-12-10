@@ -79,6 +79,11 @@ class Patient:
     dt_slow: float = 10.0
     cv_window: float = 6.0          # seconds of CV simulated per slow step in fast mode
     obs_tau: float = 20.0           # s, smoothing of CV observables passed to slow layers
+    # s of circulation averaged to set the slow layers' resting references. Heart-rate variability and
+    # slow autonomic fluctuations make short windows noisy: 6-s means of MAP vary with SD of about
+    # 3 mmHg, and a 20-s sample left the kidneys calibrated to a pressure the patient does not keep
+    # (plasma volume drifted +1.1% in 6 h).
+    init_window: float = 300.0
     modules: list[Module] = field(default_factory=list)
 
     def __post_init__(self) -> None:
@@ -111,7 +116,7 @@ class Patient:
         self._compose()
         calibrate_reflex_reference(self.cv)
         self.cv.settle(settle_s)
-        r = self.cv.run(20.0)
+        r = self.cv.run(self.init_window)
         self.last_obs = observables(r)
         self.slow_obs = {k: float(v) for k, v in self.last_obs.items()
                          if not k.startswith("_") and isinstance(v, (float, int, np.floating))}
