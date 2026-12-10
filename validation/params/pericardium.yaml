@@ -1,0 +1,2161 @@
+# Verified parameters merged from params_draft/pericardium.yaml on 2026-12-10.
+# Do not edit numbers here to make the simulator pass (see CLAUDE.md rule 5).
+groups:
+  pericardial_pv:
+    params:
+    - name: normal_pericardial_fluid_volume
+      value: 50
+      value_type: upper bound (normal is below this)
+      units: mL
+      population: normal adult humans (guideline statement)
+      source:
+        citation: Klein AL, Abbara S, Agler DA, et al. American Society of Echocardiography clinical recommendations
+          for multimodality cardiovascular imaging of patients with pericardial disease. J Am Soc Echocardiogr 2013;26:965-1012
+          (full text; physiology, effusion and tamponade sections read)
+        url: https://www.asecho.org/wp-content/uploads/2025/04/2013_Multimodality-CV-Imaging-for-Pericardial-Disease.pdf
+        pmid: '23998693'
+        evidence: Guideline says the healthy pericardial cavity holds under 50 mL of serous plasma ultrafiltrate;
+          more than 50 mL counts as abnormal.
+      confidence: high
+      notes: 'Consensus statement, no measured distribution. Same guideline: an echo-free space present in both
+        systole and diastole implies more than about 50 mL.'
+      verification:
+        verdict: ok
+        finding: The ASE physiology section puts normal sac contents under 50 mL of ultrafiltrate, calls more than
+          that abnormal, and links an echo-free space in both systole and diastole to more than about 50 mL. Value
+          and labels match.
+        checked_url: https://www.asecho.org/wp-content/uploads/2025/04/2013_Multimodality-CV-Imaging-for-Pericardial-Disease.pdf
+        date: '2026-12-10'
+        by: independent verifier agent
+    - name: pericardial_reserve_volume
+      value: 50
+      value_type: approximate upper bound
+      units: mL
+      population: normal adult humans (guideline statement)
+      source:
+        citation: Klein AL, Abbara S, Agler DA, et al. American Society of Echocardiography clinical recommendations
+          for multimodality cardiovascular imaging of patients with pericardial disease. J Am Soc Echocardiogr 2013;26:965-1012
+          (full text; physiology, effusion and tamponade sections read)
+        url: https://www.asecho.org/wp-content/uploads/2025/04/2013_Multimodality-CV-Imaging-for-Pericardial-Disease.pdf
+        pmid: '23998693'
+        evidence: 'Recesses and sinuses give a small reserve of roughly under 50 mL: enough for normal inspiratory
+          right-heart filling, but exceeded by large dyspnoeic intrathoracic swings.'
+      confidence: medium
+      notes: 'Not a measurement. Same section describes the PV shape qualitatively: flat initial limb, an upward
+        bend once the reserve is used, then a steep limb; slow accumulation stretches and grows the sac, shifting
+        the curve right.'
+      verification:
+        verdict: ok
+        finding: The guideline describes a small reserve (under about 50 mL) in recesses and sinuses that covers
+          normal inspiratory right-heart filling but is exceeded by large swings with dyspnoea. It also gives the
+          qualitative flat-then-steep PV shape. Matches, and medium confidence is fair for a figure that was not
+          measured.
+        checked_url: https://www.asecho.org/wp-content/uploads/2025/04/2013_Multimodality-CV-Imaging-for-Pericardial-Disease.pdf
+        date: '2026-12-10'
+        by: independent verifier agent
+    - name: effusion_size_bands
+      values:
+        volume_mL:
+          small:
+          - 50
+          - 100
+          moderate:
+          - 100
+          - 500
+          large_above: 500
+        end_diastolic_echo_free_space_mm:
+          small_below: 10
+          moderate:
+          - 10
+          - 20
+          large_above: 20
+          very_large_above: 25
+      units: mL; mm
+      population: adult humans (guideline convention)
+      source:
+        citation: Klein AL, Abbara S, Agler DA, et al. American Society of Echocardiography clinical recommendations
+          for multimodality cardiovascular imaging of patients with pericardial disease. J Am Soc Echocardiogr 2013;26:965-1012
+          (full text; physiology, effusion and tamponade sections read)
+        url: https://www.asecho.org/wp-content/uploads/2025/04/2013_Multimodality-CV-Imaging-for-Pericardial-Disease.pdf
+        pmid: '23998693'
+        evidence: 'Guideline calls the bands arbitrary: small 50-100 mL, moderate 100-500 mL, large over 500 mL;
+          echo bands <10, 10-20, >20 and >25 mm. Size predicts haemodynamics poorly.'
+      confidence: high
+      notes: Conventions, not physiology. Useful to map simulated effusion volume onto reported echo size (for example
+        the Sagrista-Sauleda 2008 cohort, 31 +/- 13 mm).
+      verification:
+        verdict: ok
+        finding: The volume bands (50-100, 100-500, >500 mL) and echo bands (<10, 10-20, >20, >25 mm) are in the
+          guideline, which itself calls them arbitrary. Matches.
+        checked_url: https://www.asecho.org/wp-content/uploads/2025/04/2013_Multimodality-CV-Imaging-for-Pericardial-Disease.pdf
+        date: '2026-12-10'
+        by: independent verifier agent
+    - name: acute_vs_chronic_volume_for_severe_tamponade
+      values:
+        acute_added_volume_reaching_30mmHg_mL:
+        - 100
+        - 200
+        acute_aspirate_giving_dramatic_relief_mL: 100
+        chronic_volume_at_30mmHg: a few hundred mL to several litres, depending on accumulation rate
+      units: mL
+      population: adult humans (expert review; no cohort data)
+      source:
+        citation: 'Shabetai R. Pericardial effusion: haemodynamic spectrum. Heart 2004;90:255-256 (full text read
+          on PMC)'
+        url: https://pmc.ncbi.nlm.nih.gov/articles/PMC1768129/
+        pmid: '14966038'
+        evidence: 'Review: a sudden 100-200 mL can lift pericardial pressure from about ambient to 30 mmHg or more,
+          while slowly accumulating effusions reach litres with modest pressure.'
+      confidence: medium
+      notes: 'Narrative, no data table. Mechanism given: slow stretch raises compliance, moving the PV curve right
+        and flattening its steep limb. Acute tamponade can be relieved by removing about 100 mL; chronic tamponade
+        needs much more removed.'
+      verification:
+        verdict: ok
+        finding: The PMC full text says that 100-200 mL added quickly can raise pressure to 30 mmHg or more, that
+          removing about 100 mL relieves acute tamponade, and that slow effusions reach a few hundred mL to litres.
+          Matches; the review is narrative, so medium confidence is fine.
+        checked_url: https://pmc.ncbi.nlm.nih.gov/articles/PMC1768129/
+        date: '2026-12-10'
+        by: independent verifier agent
+    - name: acute_haemopericardium_tamponade_volume
+      value: 250
+      value_type: low end quoted ('as small as')
+      units: mL
+      population: acute bleeding into the pericardium (aortic dissection, invasive cardiac procedures)
+      source:
+        citation: Klein AL, Abbara S, Agler DA, et al. American Society of Echocardiography clinical recommendations
+          for multimodality cardiovascular imaging of patients with pericardial disease. J Am Soc Echocardiogr 2013;26:965-1012
+          (full text; physiology, effusion and tamponade sections read)
+        url: https://www.asecho.org/wp-content/uploads/2025/04/2013_Multimodality-CV-Imaging-for-Pericardial-Disease.pdf
+        pmid: '23998693'
+        evidence: Guideline notes acute bleeding from dissection or procedures often tamponades with as little as
+          about 250 mL, whereas medical effusions build over days to weeks.
+      confidence: medium
+      notes: Single quoted figure without a distribution. Compare Shabetai 2004 (100-200 mL acute).
+      verification:
+        verdict: ok
+        finding: The guideline quotes about 250 mL as enough for tamponade with acute bleeding (dissection or procedures),
+          against days-to-weeks accumulation for medical effusions. Matches.
+        checked_url: https://www.asecho.org/wp-content/uploads/2025/04/2013_Multimodality-CV-Imaging-for-Pericardial-Disease.pdf
+        date: '2026-12-10'
+        by: independent verifier agent
+    - name: pericardial_pv_exponential_fit_normal_dog
+      values:
+        model_form: P = alpha*(exp(beta*V) - 1); V = empty-heart volume (heart weight/1.05) plus infused saline;
+          unstressed volume fixed at 0
+        beta_per_mL_by_dog:
+        - 0.0125
+        - 0.0137
+        - 0.0201
+        - 0.022
+        - 0.0226
+        - 0.0087
+        alpha_mmHg_by_dog:
+        - 0.2541
+        - 0.173
+        - 0.1603
+        - 0.0371
+        - 0.0154
+        - 0.7425
+        beta_mean_own_arithmetic: 0.0166
+      range:
+      - 0.0087
+      - 0.0226
+      range_kind: min-max of per-dog beta (n=6)
+      units: beta 1/mL; alpha mmHg
+      population: 6 normal mongrel dogs (20-29 kg); KCl-arrested hearts emptied of blood; pericardium intact in
+        situ; saline added in 10-20 mL steps
+      source:
+        citation: Freeman GL, LeWinter MM. Pericardial adaptations during chronic cardiac dilation in dogs. Circ
+          Res 1984;54:294-300 (full text; scanned PDF OCR, Tables 1-2 checked on page images)
+        url: https://www.ahajournals.org/doi/10.1161/01.RES.54.3.294
+        pmid: '6230171'
+        evidence: Per-dog monoexponential fits of pericardial pressure against total pericardial contents; the slope
+          constant beta spanned about 0.009-0.023 per mL in normal dogs.
+      confidence: medium
+      notes: Table 2. Dog, arrested heart, so V includes the heart itself (same spirit as the Blueberry form on
+        V_heart + V_effusion, but v0 = 0 here). Freeing V0 gave negative values in most dogs, so authors fixed it.
+        Filling stopped at stress relaxation (onset 12-24 mmHg) or at 30 mmHg. Per-fit SDs omitted. Not directly
+        transferable to a 70 kg human; treat as shape evidence.
+      verification:
+        verdict: ok
+        finding: 'The Table 2 page image matches all six normal-dog alpha and beta values (dog 5 was excluded for
+          a leak). Mean beta 0.0166 and range 0.0087-0.0226 are right. Model form, empty-heart volume, the V0 problem,
+          10-20 mL steps and the 12-24 mmHg stress-relaxation stop are as stated. Not mentioned: four of the six
+          had a small pericardial incision, two of them sealed with cement.'
+        checked_url: http://web.archive.org/web/20231202211345/https://www.ahajournals.org/doi/pdf/10.1161/01.res.54.3.294
+        date: '2026-12-10'
+        by: independent verifier agent
+    - name: pericardial_pv_exponential_fit_chronic_overload_dog
+      values:
+        beta_per_mL_by_dog:
+        - 0.0051
+        - 0.009
+        - 0.0076
+        - 0.0104
+        - 0.0097
+        - 0.0047
+        - 0.0074
+        alpha_mmHg_by_dog:
+        - 1.6124
+        - 0.0903
+        - 0.0642
+        - 0.2002
+        - 0.0546
+        - 1.015
+        - 0.4506
+        beta_mean_own_arithmetic: 0.0077
+        pericardial_area_cm2_per_kg:
+          normal: 5.74
+          overload: 7.49
+        pericardial_thickness_mm:
+          normal: 0.28
+          overload: 0.31
+      range:
+      - 0.0047
+      - 0.0104
+      range_kind: min-max of per-dog beta (n=7)
+      units: beta 1/mL; alpha mmHg; area cm2/kg; thickness mm
+      population: 7 dogs with aortocaval fistula for 46-107 days and heart weight/body weight above 8 g/kg
+      source:
+        citation: Freeman GL, LeWinter MM. Pericardial adaptations during chronic cardiac dilation in dogs. Circ
+          Res 1984;54:294-300 (full text; scanned PDF OCR, Tables 1-2 checked on page images)
+        url: https://www.ahajournals.org/doi/10.1161/01.RES.54.3.294
+        pmid: '6230171'
+        evidence: After weeks of fistula volume overload beta was significantly lower, roughly half, and pericardial
+          area and mass grew while thickness and stress-strain constants stayed unchanged.
+      confidence: medium
+      notes: Tables 1-2; area and thickness are mean values (SEM area 0.21 and 0.25; thickness 0.03 and 0.02). Authors
+        attribute the change mainly to a larger unstressed volume from new tissue. Supports modelling chronic effusion
+        as a rightward shift plus a lower slope, not stiffer tissue.
+      verification:
+        verdict: ok
+        finding: The seven overload alpha and beta values match Table 2, and mean beta 0.0077 is right. Table 1
+          gives area 5.74 vs 7.49 cm2/kg and thickness 0.28 vs 0.31 mm with the quoted SEMs. Fistula durations of
+          46-107 days and the >8 g/kg hypertrophy rule match.
+        checked_url: http://web.archive.org/web/20231202211345/https://www.ahajournals.org/doi/pdf/10.1161/01.res.54.3.294
+        date: '2026-12-10'
+        by: independent verifier agent
+    - name: pericardial_contents_volume_at_2mmHg_dog
+      values:
+        normal_mL: 163
+        normal_mL_per_kg: 7.0
+        chronic_overload_mL: 292
+        chronic_overload_mL_per_kg: 10.8
+        in_vivo_pericardial_pressure_at_LV_end_diastole_mmHg: 2.3
+      range:
+        normal_mL:
+        - 154.6
+        - 171.4
+        normal_mL_per_kg:
+        - 6.5
+        - 7.5
+        chronic_overload_mL:
+        - 268.3
+        - 315.7
+        chronic_overload_mL_per_kg:
+        - 10.1
+        - 11.5
+        in_vivo_pericardial_pressure_at_LV_end_diastole_mmHg:
+        - 1.1
+        - 3.5
+      range_kind: mean +/- SEM
+      units: mL; mL/kg; mmHg
+      population: 6 normal and 7 chronically volume-overloaded dogs (as above); in vivo pressure by catheter before
+        arrest, all dogs
+      source:
+        citation: Freeman GL, LeWinter MM. Pericardial adaptations during chronic cardiac dilation in dogs. Circ
+          Res 1984;54:294-300 (full text; scanned PDF OCR, Tables 1-2 checked on page images)
+        url: https://www.ahajournals.org/doi/10.1161/01.RES.54.3.294
+        pmid: '6230171'
+        evidence: Total pericardial contents at 2 mmHg were about 7 mL/kg in normal dogs and about 11 mL/kg after
+          chronic overload; in vivo end-diastolic pericardial pressure was about 2 mmHg.
+      confidence: medium
+      notes: Table 1 and Results text. Volume includes the empty heart (normal heart weight 148 g). The text prints
+        the normal per-kg value as 7.0 +/- 1.4 while Table 1 gives SEM 0.5; table used. Ranges are own arithmetic
+        from mean +/- SEM.
+      verification:
+        verdict: ok
+        finding: Table 1 gives 163 (SEM 8.4) and 292 (23.7) mL, and 7.0 (0.5) and 10.8 (0.7) mL/kg; the text gives
+          2.3 +/- 1.2 mmHg in vivo. The paper declares mean +/- SEM, the 7.0 +/- 1.4 clash in the text is real,
+          and the ranges are computed correctly. If the 1.2 really is an SEM over about 14 dogs, the SD would be
+          near 4.5 mmHg, so it may in fact be an SD.
+        checked_url: http://web.archive.org/web/20231202211345/https://www.ahajournals.org/doi/pdf/10.1161/01.res.54.3.294
+        date: '2026-12-10'
+        by: independent verifier agent
+    - name: in_situ_vs_in_vitro_pericardial_stiffness_dog
+      values:
+        beta_pressure_volume_in_situ_as_printed: 0.002
+        beta_pressure_volume_in_vitro: 0.078
+        beta_pressure_normalised_volume_in_situ: 3.52
+        beta_pressure_normalised_volume_in_vitro: 11.03
+        beta_stress_strain_in_situ: 19.6
+        beta_stress_strain_in_vitro: 62.3
+      sd: null
+      units: PV beta 1/mL; other betas dimensionless
+      population: 6 dog pericardia tested in situ and then in vitro
+      source:
+        citation: Freeman GL, Little WC. Comparison of in situ and in vitro studies of pericardial pressure-volume
+          relation in dogs. Am J Physiol 1986;251:H421-H427 (abstract only)
+        url: https://pubmed.ncbi.nlm.nih.gov/3740294/
+        pmid: '3740294'
+        evidence: The same pericardia stiffened more abruptly in vitro, with larger beta in every analysis; authors
+          infer that in-situ attachments buffer loading of the membrane.
+      confidence: low
+      notes: 'Abstract only; +/- not defined (spread). The in-situ PV beta printed as 0.002 +/- 0.009 per mL is
+        arithmetically impossible for six positive values (with that mean the SD can be at most about 0.005), so
+        the abstract misprints it. A value of 0.020 would fit Freeman & LeWinter 1984 (0.009-0.023) and the roughly
+        threefold in-vitro/in-situ ratio of the other two analyses (11.03/3.52, 62.3/19.6). This stays unverified
+        without the full text. Use only the direction: isolated-tissue constants overstate in-situ chamber stiffness.'
+      spread:
+        beta_pressure_volume_in_situ_as_printed: 0.009
+        beta_pressure_volume_in_vitro: 0.029
+        beta_pressure_normalised_volume_in_situ: 1.75
+        beta_pressure_normalised_volume_in_vitro: 5.31
+        beta_stress_strain_in_situ: 6.6
+        beta_stress_strain_in_vitro: 18.8
+      verification:
+        verdict: fix
+        finding: 'All six pairs and n=6 match the abstract, but it never says the +/- are SD, so they belong under
+          spread. The in-situ 0.002 +/- 0.009 cannot be correct: the largest SD that six positive betas with mean
+          0.002 can have is about 0.005 (reading it as an SEM is worse), so the abstract misprints it, most plausibly
+          for 0.020.'
+        checked_url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=3740294&rettype=abstract&retmode=text
+        date: '2026-12-10'
+        by: independent verifier agent
+    - name: pericardial_pressure_during_serial_drainage
+      values:
+        patient_A_mL_removed_vs_pericardial_mmHg:
+        - - 0
+          - 18
+        - - 50
+          - 13
+        - - 100
+          - 9.5
+        - - 150
+          - 8.5
+        - - 250
+          - 4
+        - - 350
+          - -2
+        patient_A_ra_plateau_mmHg: 8.5
+        patient_B_mL_removed_vs_pericardial_mmHg:
+        - - 0
+          - 20.5
+        - - 50
+          - 18.5
+        - - 100
+          - 16.5
+        - - 150
+          - 6.5
+        - - 350
+          - -5.5
+        patient_B_ra_plateau_mmHg: 10.5
+        patient_C_mL_removed_vs_pericardial_mmHg:
+        - - 0
+          - 18
+        - - 100
+          - 14
+        - - 450
+          - 6
+        initial_drainage_slope_mmHg_per_mL_own_arithmetic:
+        - 0.04
+        - 0.1
+      units: pairs of [cumulative mL withdrawn, pericardial mmHg]
+      population: 3 adults with tamponade drained in 50 mL aliquots
+      source:
+        citation: 'Reddy PS, Curtiss EI, O''Toole JD, Shaver JA. Cardiac tamponade: hemodynamic observations in
+          man. Circulation 1978;58:265-272 (full text; scanned PDF read by OCR)'
+        url: https://www.ahajournals.org/doi/10.1161/01.CIR.58.2.265
+        pmid: '668074'
+        evidence: During 50 mL withdrawals pericardial and RA pressures fell together at first; once pericardial
+          pressure dropped below RA, RA stopped changing while pericardial kept falling.
+      confidence: low
+      notes: 'Figure 3, figure estimate read by eye from rendered scanned pages. Initial slope means the first 50
+        mL aliquot (A 0.10, B 0.04, C about 0.05 mmHg/mL; own arithmetic). The steepest segment was patient B at
+        100-150 mL (about 0.2 mmHg/mL), as pericardial pressure fell below RA; B also has points near 4, 0 and -4
+        mmHg at 200, 250 and 300 mL. Drainage curves are not pure sac PV curves: ventricular volumes re-expand as
+        fluid leaves (Grose 1982, Manyari 1983), so drainage dP/dV understates sac stiffness. Most haemodynamic
+        gain came in the early withdrawals, while RA and pericardial pressures stayed equal.'
+      verification:
+        verdict: fix
+        finding: 'Re-reading Figure 3 at high zoom, every listed pair and both RA plateaus (about 8.5 and 10.5)
+          agree within reading error, and patient C''s last point is near 450 mL. The ''initial slope'' is mislabelled:
+          the first-aliquot slopes are 0.04-0.10 mmHg/mL, and 0.2 is patient B''s 100-150 mL step, where pericardial
+          pressure split from RA.'
+        checked_url: http://web.archive.org/web/20230529213328/https://www.ahajournals.org/doi/pdf/10.1161/01.CIR.58.2.265
+        date: '2026-12-10'
+        by: independent verifier agent
+    - name: tamponade_fluid_removed_per_patient
+      values:
+        tamponade_mL:
+        - 775
+        - 880
+        - 850
+        - 400
+        - 500
+        - 1325
+        - 500
+        - 480
+        - 1200
+        - 1000
+        - 500
+        - 615
+        - 640
+        - 1500
+        no_tamponade_mL:
+        - 90
+        - 615
+        - 50
+        - 240
+        - 350
+        tamponade_mean_own_arithmetic: 798
+        tamponade_median_own_arithmetic: 708
+      range:
+      - 400
+      - 1500
+      range_kind: min-max (tamponade, n=14)
+      units: mL
+      population: 14 adults with catheter-defined tamponade; 5 effusions without tamponade
+      source:
+        citation: 'Reddy PS, Curtiss EI, O''Toole JD, Shaver JA. Cardiac tamponade: hemodynamic observations in
+          man. Circulation 1978;58:265-272 (full text; scanned PDF read by OCR)'
+        url: https://www.ahajournals.org/doi/10.1161/01.CIR.58.2.265
+        pmid: '668074'
+        evidence: 'Per-patient table: fluid withdrawn was 400-1500 mL in tamponade and 50-615 mL in effusions without
+          tamponade.'
+      confidence: medium
+      notes: Table 1 via OCR of the scanned full text. Withdrawn volume may be less than the total effusion. These
+        tamponades involved several hundred mL to over 1 L, consistent with a chronic, right-shifted PV curve rather
+        than an acute sac.
+      verification:
+        verdict: ok
+        finding: On the Table 1 page image, all 14 tamponade volumes and all 5 non-tamponade volumes match (patient
+          1 is 775 mL). Mean 797.5 and median 707.5 are right.
+        checked_url: http://web.archive.org/web/20230529213328/https://www.ahajournals.org/doi/pdf/10.1161/01.CIR.58.2.265
+        date: '2026-12-10'
+        by: independent verifier agent
+    - name: partial_drainage_pericardial_below_ra
+      values:
+        removed_at_intermediate_step_mL: 280
+        residual_effusion_mL: 570
+        pericardial_after_intermediate_mmHg: 6
+        ra_after_intermediate_mmHg: 10
+        total_drained_mL: 810
+      spread:
+        removed_at_intermediate_step_mL: 160
+        residual_effusion_mL: 320
+        pericardial_after_intermediate_mmHg: 3
+        ra_after_intermediate_mmHg: 3
+        total_drained_mL: 430
+      units: mL; mmHg
+      population: 10 patients with subacute tamponade
+      source:
+        citation: Boltwood CM Jr. Ventricular performance related to transmural filling pressure in clinical cardiac
+          tamponade. Circulation 1987;75:941-955 (abstract only)
+        url: https://pubmed.ncbi.nlm.nih.gov/3568311/
+        pmid: '3568311'
+        evidence: After about 280 mL drained, catheter pericardial pressure (about 6) fell below RA (about 10 mmHg)
+          although about 570 mL remained; complete drainage averaged about 810 mL.
+      confidence: medium
+      notes: Abstract only; +/- not defined. Author proposes subacute tamponade enlarges pericardial capacity, so
+        partial drainage removes constraint before the sac is empty.
+      verification:
+        verdict: ok
+        finding: The abstract gives 280 +/- 160 mL removed, 570 +/- 320 mL left, pericardial 6 +/- 3 vs RA 10 +/-
+          3 mmHg, and 810 +/- 430 mL in total, for 10 patients. The +/- is undefined there and is correctly kept
+          as spread.
+        checked_url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=3568311&rettype=abstract&retmode=text
+        date: '2026-12-10'
+        by: independent verifier agent
+    - name: pericardial_pressure_after_drainage_effusive_constrictive
+      values:
+        pericardial_before_median: 12
+        pericardial_after_median: -5
+        cases: 15
+        catheterised_tamponade_cases: 190
+      range:
+        pericardial_before_median:
+        - 7
+        - 18
+        pericardial_after_median:
+        - -5
+        - 0
+      range_kind: IQR
+      units: mmHg
+      population: 15 patients with effusive-constrictive pericarditis among 190 tamponade patients who had combined
+        pericardiocentesis and catheterisation
+      source:
+        citation: Sagrista-Sauleda J, Angel J, Sanchez A, Permanyer-Miralda G, Soler-Soler J. Effusive-constrictive
+          pericarditis. N Engl J Med 2004;350:469-475 (abstract only)
+        url: https://pubmed.ncbi.nlm.nih.gov/14749455/
+        pmid: '14749455'
+        evidence: Pericardial pressure was raised (median 12 mmHg) and fell to a median of -5 mmHg after pericardiocentesis,
+          while RA and ventricular diastolic pressures stayed high.
+      confidence: medium
+      notes: Abstract only. Shows open-catheter pericardial liquid pressure becomes subatmospheric after drainage.
+        Persistently high RA after drainage marks visceral constriction (about 8% of catheterised tamponade, own
+        arithmetic 15/190).
+      verification:
+        verdict: ok
+        finding: The abstract gives 15 of 190 catheterised tamponade patients, with pericardial pressure at median
+          12 (IQR 7-18) falling to -5 (IQR -5 to 0) mmHg while RA stayed high. 15/190 = 7.9% is right.
+        checked_url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=14749455&rettype=abstract&retmode=text
+        date: '2026-12-10'
+        by: independent verifier agent
+    pd: []
+  tamponade_hemodynamics:
+    params:
+    - name: ra_pressure_tamponade_vs_post_drainage
+      values:
+        tamponade: 16
+        post_drainage: 7
+        fall_mean: 10
+      range:
+        tamponade:
+        - 12
+        - 20
+        post_drainage:
+        - 2
+        - 12
+        fall_mean:
+        - 6
+        - 15
+      range_kind: mean +/- SD for pressures; min-max for the fall
+      units: mmHg
+      population: 14 adults with catheter-confirmed tamponade, before and after pericardiocentesis
+      source:
+        citation: 'Reddy PS, Curtiss EI, O''Toole JD, Shaver JA. Cardiac tamponade: hemodynamic observations in
+          man. Circulation 1978;58:265-272 (full text; scanned PDF read by OCR)'
+        url: https://www.ahajournals.org/doi/10.1161/01.CIR.58.2.265
+        pmid: '668074'
+        evidence: Mean RA pressure fell from 16 to 7 mmHg with drainage (average fall 10, range 6-15); RV end-diastolic
+          pressure exceeded 7 mmHg and equalled pericardial pressure.
+      confidence: medium
+      notes: 'Abstract and Results. Internal inconsistency: the abstract means (16 and 7) differ by 9, but the text
+        gives a mean fall of 10 and the Figure 1 mean bars read about 14.5 and 4.4 mmHg (figure estimate). Treat
+        tamponade RA as about 14-16 mmHg and post-drainage RA as about 4-7 mmHg. RVEDP equalled pericardial pressure
+        in every tamponade patient and in none of the 5 without tamponade. A model RA of about 6 mmHg is far below
+        the tamponade mean on either reading, and close to the post-drainage level.'
+      verification:
+        verdict: fix
+        finding: 'The abstract (16 +/- 4 to 7 +/- 5 mmHg, SD) and the text''s mean fall of 10 (6-15) are transcribed
+          correctly, but the paper disagrees with itself: 16 - 7 = 9, while Figure 1''s mean bars read about 14.5
+          and 4.4 mmHg, which fits the 10 mmHg fall. Flag the conflict and lower confidence.'
+        checked_url: http://web.archive.org/web/20230529213328/https://www.ahajournals.org/doi/pdf/10.1161/01.CIR.58.2.265
+        date: '2026-12-10'
+        by: independent verifier agent
+    - name: cardiac_output_tamponade_vs_post_drainage
+      values:
+        tamponade: 3.87
+        post_drainage: 7.0
+        tamponade_fraction_of_post_own_arithmetic: 0.55
+      range:
+        tamponade:
+        - 2.1
+        - 5.64
+        post_drainage:
+        - 4.8
+        - 9.2
+      range_kind: mean +/- SD
+      units: L/min
+      population: Adults with catheter-confirmed tamponade; output before and after drainage is plotted for 8 of
+        the 14 (Figure 1). Post-drainage output was measured in 13 of all 19 patients.
+      source:
+        citation: 'Reddy PS, Curtiss EI, O''Toole JD, Shaver JA. Cardiac tamponade: hemodynamic observations in
+          man. Circulation 1978;58:265-272 (full text; scanned PDF read by OCR)'
+        url: https://www.ahajournals.org/doi/10.1161/01.CIR.58.2.265
+        pmid: '668074'
+        evidence: Cardiac output rose from about 3.9 to 7 L/min after pericardiocentesis in tamponade; effusions
+          without tamponade showed no significant change.
+      confidence: medium
+      notes: 'Own arithmetic: tamponade output about 55% of post-drainage (a 45% deficit), more severe than the
+        simulated 35% fall. The abstract attaches the output change to all 14 tamponade patients, but only 8 have
+        paired values in Figure 1 (means about 4.1 and 7.3 L/min, figure estimate; paired ratio about 0.56).'
+      verification:
+        verdict: fix
+        finding: 'The values match the abstract, but output was not paired in all 14: Methods say post-drainage
+          output was measured in 13 of the 19 patients, and Figure 1 shows only 8 tamponade pairs (means read by
+          eye at about 4.1 and 7.3 L/min). The 0.55 ratio is correct arithmetic; the paired figure data give about
+          0.56.'
+        checked_url: http://web.archive.org/web/20230529213328/https://www.ahajournals.org/doi/pdf/10.1161/01.CIR.58.2.265
+        date: '2026-12-10'
+        by: independent verifier agent
+    - name: inspiratory_arterial_pulse_pressure
+      values:
+        tamponade: 45
+        post_drainage: 81
+      range:
+        tamponade:
+        - 16
+        - 74
+        post_drainage:
+        - 58
+        - 104
+      range_kind: mean +/- SD
+      units: mmHg (systolic minus diastolic, measured in inspiration)
+      population: 14 adults with catheter-confirmed tamponade
+      source:
+        citation: 'Reddy PS, Curtiss EI, O''Toole JD, Shaver JA. Cardiac tamponade: hemodynamic observations in
+          man. Circulation 1978;58:265-272 (full text; scanned PDF read by OCR)'
+        url: https://www.ahajournals.org/doi/10.1161/01.CIR.58.2.265
+        pmid: '668074'
+        evidence: Inspiratory systemic arterial pulse pressure rose from about 45 to 81 mmHg with drainage.
+      confidence: high
+      notes: Abstract.
+      verification:
+        verdict: ok
+        finding: The abstract gives 45 +/- 29 and 81 +/- 23 mmHg. Recomputing from the inspiratory systolic/diastolic
+          pairs in Table 1 gives 45.1 +/- 29.1 and 81.4 +/- 22.9 for the 14 patients, which confirms both the values
+          and the SD label.
+        checked_url: http://web.archive.org/web/20230529213328/https://www.ahajournals.org/doi/pdf/10.1161/01.CIR.58.2.265
+        date: '2026-12-10'
+        by: independent verifier agent
+    - name: pulsus_paradoxus_per_patient
+      values:
+        with_pp_pre_mmHg:
+        - 34
+        - 66
+        - 53
+        - 37
+        - 19
+        - 14
+        - 37
+        - 31
+        - 36
+        - 35
+        with_pp_pre_pct_of_expiratory_systolic:
+        - 27
+        - 48.5
+        - 36
+        - 34
+        - 18
+        - 12.3
+        - 29
+        - 19.5
+        - 32
+        - 25.7
+        with_pp_post_mmHg:
+        - 17
+        - 20
+        - 14
+        - 6
+        - 4
+        - 8
+        - 11
+        - 14
+        - 7
+        - 5
+        renal_no_pp_pre_mmHg:
+        - 19
+        - 7
+        - 14
+        - 7
+        renal_no_pp_pre_pct:
+        - 8.4
+        - 3.6
+        - 7.8
+        - 4.5
+        renal_no_pp_post_mmHg:
+        - 12
+        - 10
+        - 5
+        - 4
+        with_pp_pre_mean_own_arithmetic: 36.2
+        with_pp_pre_median_own_arithmetic: 35.5
+        with_pp_post_mean_own_arithmetic: 10.6
+      range:
+      - 14
+      - 66
+      range_kind: min-max of pre-drainage paradox in the 10 patients with paradox
+      units: mmHg (expiratory minus inspiratory systolic) and % of expiratory systolic
+      population: '14 tamponade patients: 10 with paradox, 4 uraemic without'
+      source:
+        citation: 'Reddy PS, Curtiss EI, O''Toole JD, Shaver JA. Cardiac tamponade: hemodynamic observations in
+          man. Circulation 1978;58:265-272 (full text; scanned PDF read by OCR)'
+        url: https://www.ahajournals.org/doi/10.1161/01.CIR.58.2.265
+        pmid: '668074'
+        evidence: Table lists expiratory and inspiratory systolic pressures before and after drainage; paradox was
+          defined as an inspiratory systolic fall above 10% of expiratory systolic.
+      confidence: medium
+      notes: All values are own arithmetic from Table 1 (page image checked). After drainage, inspiratory falls
+        across all 19 patients were 4-20 mmHg, and over 10 mmHg in 8, seven of whom had systolic pressure above
+        160 mmHg. The authors tie the absolute size of the fall to systolic pressure height, so they define paradox
+        in percent (residual 2-10%). One patient with a 15% fall had marked intrathoracic swings (pericardial pressure
+        12 to -9 mmHg). Every patient with equalised left-sided pressures had paradox of 14 mmHg or more.
+      verification:
+        verdict: fix
+        finding: 'Every per-patient value, percentage, mean and median recomputes correctly from the Table 1 page
+          image. The note misreads the footnote: the authors attribute the 4-20 mmHg post-drainage falls (all 19
+          patients; over 10 mmHg in 8, seven of them with systolic pressure above 160) to the height of systolic
+          pressure. Only one patient (15%) had large intrathoracic swings.'
+        checked_url: http://web.archive.org/web/20230529213328/https://www.ahajournals.org/doi/pdf/10.1161/01.CIR.58.2.265
+        date: '2026-12-10'
+        by: independent verifier agent
+    - name: paradox_requires_left_sided_equalisation
+      values:
+        pp_group_lv_filling_fall_after_drainage_mean: 10
+        pp_group_lv_filling_fall_range:
+        - 2
+        - 20
+        pp_group_lv_filling_after_drainage_mean: 6
+        pp_group_lv_filling_after_drainage_range:
+        - -2
+        - 12
+        uraemic_no_pp_pericardial_pressure_range:
+        - 11
+        - 18
+        uraemic_no_pp_lv_filling_mean: 17
+        uraemic_no_pp_lv_filling_range:
+        - 14
+        - 19
+        uraemic_no_pp_ra_fall_mean: 8
+        uraemic_no_pp_ra_fall_range:
+        - 6
+        - 11
+      range_kind: ranges are min-max
+      units: mmHg (LV filling = pulmonary wedge)
+      population: '14 tamponade patients: 10 with paradox and equalised left pressures, 4 uraemic without paradox'
+      source:
+        citation: 'Reddy PS, Curtiss EI, O''Toole JD, Shaver JA. Cardiac tamponade: hemodynamic observations in
+          man. Circulation 1978;58:265-272 (full text; scanned PDF read by OCR)'
+        url: https://www.ahajournals.org/doi/10.1161/01.CIR.58.2.265
+        pmid: '668074'
+        evidence: Paradox appeared only when LV filling pressure equalled pericardial pressure; uraemic patients
+          whose LV filling exceeded pericardial pressure had no paradox and unchanged LV filling after drainage.
+      confidence: high
+      notes: Full text. In two serially studied patients paradox vanished once pericardial pressure fell below LV
+        filling pressure. Wedge equalled pericardial pressure except early in each respiratory phase (briefly lower
+        in inspiration, higher in expiration); inspiratory RA never fell below pericardial pressure.
+      verification:
+        verdict: ok
+        finding: 'The page image confirms: LV filling fall 10 (2-20); post-drainage 6 (range -2 to 12, minus sign
+          present); uraemic pericardial 11-18, LV filling 17 (14-19) and RA fall 8 (6-11). The wedge behaviour and
+          the two serially studied patients are as described (text and Figure 5 legend).'
+        checked_url: http://web.archive.org/web/20230529213328/https://www.ahajournals.org/doi/pdf/10.1161/01.CIR.58.2.265
+        date: '2026-12-10'
+        by: independent verifier agent
+    - name: no_equalisation_without_tamponade
+      values:
+        rvedp_mmHg:
+        - 11
+        - 14
+        - 14
+        rvedp_minus_pericardial_mmHg:
+        - 4
+        - 7
+        - 9
+      units: mmHg
+      population: 3 effusion patients without tamponade who had raised RV end-diastolic pressure
+      source:
+        citation: 'Reddy PS, Curtiss EI, O''Toole JD, Shaver JA. Cardiac tamponade: hemodynamic observations in
+          man. Circulation 1978;58:265-272 (full text; scanned PDF read by OCR)'
+        url: https://www.ahajournals.org/doi/10.1161/01.CIR.58.2.265
+        pmid: '668074'
+        evidence: In effusions without tamponade, RV end-diastolic pressure stayed several mmHg above pericardial
+          pressure; equilibration was never seen.
+      confidence: medium
+      notes: Full text OCR (individual values). Illustrates the pre-tamponade stage in which pericardial pressure
+        is below RA/RV filling pressure.
+      verification:
+        verdict: ok
+        finding: The text gives RVEDP of 11, 14 and 14 mmHg, exceeding pericardial pressure by 4, 7 and 9, in three
+          effusion patients without tamponade. Matches.
+        checked_url: http://web.archive.org/web/20230529213328/https://www.ahajournals.org/doi/pdf/10.1161/01.CIR.58.2.265
+        date: '2026-12-10'
+        by: independent verifier agent
+    - name: serial_drainage_single_case
+      values:
+        control:
+          equalised_pericardial_rvedp_lvedp_mmHg: 14
+          pp_pct: 27
+          co_L_min: 5.7
+          sv_mL: 55
+          hr_bpm: 103
+        after_about_350mL:
+          equalised_pressures_mmHg: 6
+          pp_pct: 13
+          co_L_min: 9.2
+          sv_mL: 98
+          hr_bpm: 94
+        pericardial_at_700mL_mmHg: 0
+        pericardial_at_1000mL_mmHg: -3
+        rvedp_late_mmHg: 6
+      units: mmHg; %; L/min; mL; beats/min
+      population: 1 young man with uraemic pericardial tamponade, 1000 mL removed stepwise
+      source:
+        citation: 'Reddy PS, Curtiss EI, O''Toole JD, Shaver JA. Cardiac tamponade: hemodynamic observations in
+          man. Circulation 1978;58:265-272 (full text; scanned PDF read by OCR)'
+        url: https://www.ahajournals.org/doi/10.1161/01.CIR.58.2.265
+        pmid: '668074'
+        evidence: 'Serial-drainage figure: as equalised diastolic and pericardial pressures fell, stroke volume
+          and output rose and paradox shrank; later pericardial pressure went below zero with RV pressure flat.'
+      confidence: low
+      notes: Figure 4, figure estimate read by eye. The patient is Table 1 patient 10. His printed brachial pressures
+        give the exact control paradox (expiratory/inspiratory systolic 136/101 mmHg, 35 mmHg = 25.7%) and the post-drainage
+        value (160/155, 5 mmHg = 3.1%); the Figure 2 legend gives 28% for the same patient. Usable as one trajectory
+        for a drainage scenario test.
+      verification:
+        verdict: fix
+        finding: Figure 4 is Table 1 patient 10 (22-year-old man, uraemic, 1000 mL). Most reads hold, but at high
+          zoom control HR is 103 (not 102), paradox near 350 mL is about 13% (not 12), and pericardial pressure
+          at 1000 mL is about -3 (not -2). Table 1 gives this patient's exact control paradox (136 to 101 mmHg,
+          25.7%); the Figure 2 legend says 28%.
+        checked_url: http://web.archive.org/web/20230529213328/https://www.ahajournals.org/doi/pdf/10.1161/01.CIR.58.2.265
+        date: '2026-12-10'
+        by: independent verifier agent
+    - name: tamponade_stage_changes_after_drainage
+      values:
+        group_I_pericardial_below_ra_and_paw:
+          n: 16
+          d_pericardial: -7
+          d_ra: -3
+          d_paw: -2
+          d_inspiratory_systolic_fall: -3
+          d_co: not significant
+        group_II_pericardial_equals_ra_only:
+          n: 13
+          d_pericardial: -11
+          d_ra: -6
+          d_paw: -4
+          d_inspiratory_systolic_fall: -8
+          d_co_L_min: 1.1
+        group_III_pericardial_equals_ra_and_paw:
+          n: 48
+          d_pericardial: -16
+          d_ra: -9
+          d_paw: -8
+          d_inspiratory_systolic_fall: -17
+          d_co_L_min: 2.8
+      spread:
+        group_I_pericardial_below_ra_and_paw:
+          d_pericardial: 2
+          d_ra: 2
+          d_paw: 2
+          d_inspiratory_systolic_fall: 4
+        group_II_pericardial_equals_ra_only:
+          d_pericardial: 5
+          d_ra: 4
+          d_paw: 5
+          d_inspiratory_systolic_fall: 7
+          d_co_L_min: 1.2
+        group_III_pericardial_equals_ra_and_paw:
+          d_pericardial: 7
+          d_ra: 4
+          d_paw: 5
+          d_inspiratory_systolic_fall: 11
+          d_co_L_min: 1.5
+      units: mmHg (changes with drainage, negative = fall); L/min
+      population: 77 consecutive patients with effusion above 150 mL, catheterised before and after pericardiocentesis
+      source:
+        citation: Reddy PS, Curtiss EI, Uretsky BF. Spectrum of hemodynamic changes in cardiac tamponade. Am J Cardiol
+          1990;66:1487-1491 (abstract only)
+        url: https://pubmed.ncbi.nlm.nih.gov/2251997/
+        pmid: '2251997'
+        evidence: Patients staged by which pressures matched pericardial pressure; drainage effects grew from stage
+          I (pressures only) to stage III (largest falls and CO up 2.8 L/min).
+      confidence: medium
+      notes: 'Abstract only (truncated); +/- not defined. Pre-drainage absolute pressures are not in the abstract.
+        Gives a graded target: CO gain 0 / +1.1 / +2.8 L/min and paradox fall 3 / 8 / 17 mmHg across stages.'
+      verification:
+        verdict: ok
+        finding: 'The abstract values for stages I-III all match: n 16/13/48 and the changes in pericardial, RA
+          and wedge pressure, inspiratory fall and output, with their +/-. The +/- is undefined there and is kept
+          as spread.'
+        checked_url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=2251997&rettype=abstract&retmode=text
+        date: '2026-12-10'
+        by: independent verifier agent
+    - name: paradox_thresholds_and_severity
+      values:
+        control_95pct_limit_mmHg: 12
+        control_95pct_limit_pct: 9
+        accuracy_gt_12mmHg: 0.92
+        accuracy_gt_9pct: 0.97
+        moderate_severe_marker: 'fall >25 mmHg, or >15% with expiratory systolic <=120, or inspiratory pulse loss:
+          31 of 32 moderate-severe vs 2 of 33 others'
+        severity_by_co_rise_after_drainage_pct:
+          absent_below: 20
+          mild:
+          - 20
+          - 49
+          moderate_severe_at_least: 50
+      units: mmHg; % of expiratory systolic
+      population: 101 control patients; 65 effusion patients graded by CO rise after drainage (24 absent, 9 mild,
+        32 moderate-severe)
+      source:
+        citation: 'Curtiss EI, Reddy PS, Uretsky BF, Cecchetti AA. Pulsus paradoxus: definition and relation to
+          the severity of cardiac tamponade. Am Heart J 1988;115:391-398 (abstract only)'
+        url: https://pubmed.ncbi.nlm.nih.gov/3341174/
+        pmid: '3341174'
+        evidence: 'Controls: 95% limit of inspiratory systolic fall 12 mmHg or 9%. Larger falls, scaled to severity,
+          separated moderate-severe tamponade (CO rise of 50% or more) from milder cases.'
+      confidence: medium
+      notes: 'Abstract only. Own arithmetic: a 35% CO deficit means a 54% CO rise after drainage, which is in the
+        moderate-severe band where nearly all patients had a fall above 25 mmHg or above 15%.'
+      verification:
+        verdict: ok
+        finding: The abstract gives the 12 mmHg / 9% control limits, 92% and 97% accuracy, the moderate-severe marker
+          (31 of 32 vs 2 of 33) and the output-rise grading. 1/0.65 - 1 = 54% is right.
+        checked_url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=3341174&rettype=abstract&retmode=text
+        date: '2026-12-10'
+        by: independent verifier agent
+    - name: fluid_bolus_in_tamponade
+      values:
+        baseline:
+          pericardial: 8.31
+          ra: 9.76
+          lvedp: 14.21
+          cardiac_index: 2.46
+          map: 88
+        after_500mL_saline_over_10min:
+          pericardial: 11.02
+          ra: 12.82
+          lvedp: 19.48
+          cardiac_index: 2.64
+          map: 94
+        effusion_size_mm: 31
+        ci_response_fraction:
+          rose_over_10pct: 0.47
+          unchanged: 0.22
+          fell: 0.31
+      sd:
+        baseline:
+          pericardial: 5.98
+          ra: 5.91
+          lvedp: 5.97
+          cardiac_index: 0.8
+          map: 21
+        after_500mL_saline_over_10min:
+          pericardial: 6.27
+          ra: 6.34
+          lvedp: 6.19
+          cardiac_index: 0.68
+          map: 23
+        effusion_size_mm: 13
+      units: mmHg; L/min/m2; mm
+      population: 49 unselected adults with large effusion and catheter-defined tamponade (57% with clinical signs,
+        20% hypotensive)
+      source:
+        citation: Sagrista-Sauleda J, Angel J, Sambola A, Permanyer-Miralda G. Hemodynamic effects of volume expansion
+          in patients with cardiac tamponade. Circulation 2008;117:1545-1549 (abstract only)
+        url: https://pubmed.ncbi.nlm.nih.gov/18332261/
+        pmid: '18332261'
+        evidence: A 500 mL saline bolus raised pericardial, RA and LV end-diastolic pressures by about 3-5 mmHg;
+          cardiac index rose modestly overall and by over 10% in about half.
+      confidence: medium
+      notes: Abstract only, mean +/- SD. Scenario test for a fluid bolus. This cohort is milder than Reddy 1978
+        or Appleton 1988 (pericardial 8.3 mmHg) and LVEDP exceeded RA by about 4.5 mmHg on average (own arithmetic).
+        Low systolic pressure and low CI predicted a good response.
+      verification:
+        verdict: ok
+        finding: 'The abstract matches: 49 patients, effusion 31 +/- 13 mm, every baseline and post-bolus value,
+          and CI response fractions of 47/22/31%. The +/- is not named, but SEM is impossible at n=49 (pericardial
+          SD would be about 42 mmHg), so SD is right. LVEDP minus RA of about 4.5 mmHg is correct.'
+        checked_url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=18332261&rettype=abstract&retmode=text
+        date: '2026-12-10'
+        by: independent verifier agent
+    - name: pericardial_ra_wedge_before_drainage
+      values:
+        pericardial: 13
+        ra: 14
+        pcwp: 16
+        cardiac_output_L_min: 3
+        r_pericardial_vs_ra: 0.97
+        r_pericardial_vs_pcwp: 0.69
+        co_rise_complete_drainage_pct: 72
+        co_rise_incomplete_drainage_pct: 52
+      spread:
+        pericardial: 5
+        ra: 4
+        pcwp: 3
+        cardiac_output_L_min: 1
+      units: mmHg; L/min
+      population: 24 patients having pericardiocentesis (22 therapeutic, 2 diagnostic), all with haemodynamic tamponade
+      source:
+        citation: 'Roca J, Dominguez de Rozas JM, Manito N, et al. Pericardiocentesis: usefulness in the routine
+          determination of intrapericardial pressure. Rev Esp Cardiol 1989;42:98-104 (Spanish; English abstract
+          only)'
+        url: https://pubmed.ncbi.nlm.nih.gov/2781108/
+        pmid: '2781108'
+        evidence: 'Before drainage: pericardial 13, RA 14, wedge 16 mmHg, output 3 L/min; pericardial pressure tracked
+          RA closely (r 0.97) and wedge less (r 0.69).'
+      confidence: medium
+      notes: Abstract only; +/- not defined.
+      verification:
+        verdict: ok
+        finding: 'The English abstract matches: 24 patients, pericardial 13 +/- 5, RA 14 +/- 4, wedge 16 +/- 3 mmHg,
+          output 3 +/- 1 L/min, r 0.97 and 0.69, and output rises of 72% vs 52%. The +/- is undefined and kept as
+          spread.'
+        checked_url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=2781108&rettype=abstract&retmode=text
+        date: '2026-12-10'
+        by: independent verifier agent
+    - name: lv_volumes_during_drainage
+      values:
+        lvedv_before: 52
+        lvedv_after_500mL: 111
+        lvesv_before: 17
+        lvesv_after_500mL: 34
+        ejection_fraction: 0.7
+        stroke_volume_before_own_arithmetic: 35
+        stroke_volume_after_own_arithmetic: 77
+      spread:
+        lvedv_before: 8
+        lvedv_after_500mL: 13
+        lvesv_before: 5
+        lvesv_after_500mL: 7
+      units: mL; fraction
+      population: 7 patients with clinical and haemodynamic tamponade, radionuclide ventriculography during pericardiocentesis
+      source:
+        citation: Grose R, Greenberg M, Steingart R, Cohen MV. Left ventricular volume and function during relief
+          of cardiac tamponade in man. Circulation 1982;66:149-155 (abstract only)
+        url: https://pubmed.ncbi.nlm.nih.gov/7083501/
+        pmid: '7083501'
+        evidence: LV end-diastolic volume roughly doubled (52 to 111 mL) over the first 500 mL drained, mostly within
+          200 mL; ejection fraction stayed about 70%.
+      confidence: medium
+      notes: Abstract only; +/- not defined. Stroke volume is own arithmetic (EDV minus ESV). Tamponade SV deficit
+        is underfilling with preserved contractility; drainage past 500 mL changed LV volume no further.
+      verification:
+        verdict: ok
+        finding: The abstract gives 7 patients, EDV 52 +/- 8 to 111 +/- 13 mL and ESV 17 +/- 5 to 34 +/- 7 mL over
+          the first 500 mL, mostly within the first 200 mL, with EF about 70%. SV of 35 and 77 mL is correct arithmetic.
+        checked_url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=7083501&rettype=abstract&retmode=text
+        date: '2026-12-10'
+        by: independent verifier agent
+    - name: biventricular_volume_change_after_drainage
+      values:
+        lvedv_change_pct_tamponade: 56
+        lvedv_change_pct_no_tamponade: 17
+        rvedv_change_pct_tamponade: 72
+        rvedv_change_pct_no_tamponade: 23
+        volume_drained_mL: 527
+      range:
+        volume_drained_mL:
+        - 140
+        - 1100
+      range_kind: min-max (mean +/- SD 527 +/- 305 mL)
+      units: '% change in end-diastolic volume; mL'
+      population: 10 patients, 14 pericardiocenteses, 5 with tamponade; gated blood-pool scintigraphy
+      source:
+        citation: Manyari DE, Kostuk WJ, Purves P. Effect of pericardiocentesis on right and left ventricular function
+          and volumes in pericardial effusion. Am J Cardiol 1983;52:159-162 (abstract only)
+        url: https://pubmed.ncbi.nlm.nih.gov/6858905/
+        pmid: '6858905'
+        evidence: Drainage raised end-diastolic volume more with tamponade (LV +56%, RV +72%) than without (+17%,
+          +23%); ejection fractions did not change.
+      confidence: medium
+      notes: Abstract only. RV re-expands more than LV after drainage.
+      verification:
+        verdict: ok
+        finding: 'The abstract matches: LV +56% vs +17%, RV +72% vs +23%, drained 527 +/- 305 mL (SD, range 140-1100),
+          and 10 patients with 14 taps, 5 of them with tamponade.'
+        checked_url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=6858905&rettype=abstract&retmode=text
+        date: '2026-12-10'
+        by: independent verifier agent
+    - name: acute_tamponade_dog_spontaneous_breathing
+      values:
+        pericardial_baseline: -1.2
+        pericardial_tamponade: 10.5
+        co_baseline_L_min: 5.86
+        co_tamponade_L_min: 2.34
+        lv_systolic_baseline: 125.8
+        lv_systolic_tamponade: 81.7
+        pp_baseline: 4.3
+        pp_tamponade: 10.7
+      spread:
+        pericardial_baseline: 0.8
+        pericardial_tamponade: 3
+        co_baseline_L_min: 1.48
+        co_tamponade_L_min: 0.98
+        lv_systolic_baseline: 12.1
+        lv_systolic_tamponade: 26.7
+        pp_baseline: 1.6
+        pp_tamponade: 1.2
+      units: mmHg; L/min
+      population: 6 sedated, spontaneously breathing dogs with acute experimental tamponade
+      source:
+        citation: 'Gonzalez MS, Basnight MA, Appleton CP. Experimental cardiac tamponade: a hemodynamic and Doppler
+          echocardiographic reexamination of the relation of right and left heart ejection dynamics to the phase
+          of respiration. J Am Coll Cardiol 1991;18:243-252 (abstract only)'
+        url: https://pubmed.ncbi.nlm.nih.gov/2050928/
+        pmid: '2050928'
+        evidence: 'Acute tamponade: pericardial pressure about -1 to 10.5 mmHg, output down about 60%, paradox 4
+          to 11 mmHg; LV and RV ejection ran near 180 degrees out of phase.'
+      confidence: medium
+      notes: Abstract only; +/- not defined. CO fall is own arithmetic. No delayed series (pulmonary transit) effect
+        on LV output was seen.
+      verification:
+        verdict: ok
+        finding: 'The abstract matches: six sedated, spontaneously breathing dogs; pericardial -1.2 to 10.5 mmHg,
+          output 5.86 to 2.34 L/min, LV systolic 125.8 to 81.7, paradox 4.3 to 10.7 mmHg, near-180-degree phase
+          opposition, and no pulmonary-transit effect. The 60% output fall is right.'
+        checked_url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=2050928&rettype=abstract&retmode=text
+        date: '2026-12-10'
+        by: independent verifier agent
+    - name: acute_tamponade_dog_golinko
+      values:
+        pericardial_tamponade_range_mmHg:
+        - 11
+        - 14
+        co_control_L_min: 4.7
+        co_tamponade_L_min: 1.7
+        lv_systolic_respiratory_variation_control_mmHg:
+        - 2
+        - 8
+        lv_systolic_respiratory_variation_tamponade_mmHg:
+        - 15
+        - 22
+        saline_infused_mL:
+        - 100
+        - 180
+        dog_weight_kg:
+        - 15
+        - 20
+      units: mmHg; L/min; mL; kg
+      population: 5 pentobarbital dogs, chest closed after instrumentation, spontaneous breathing (inferred from
+        negative inspiratory intrathoracic pressure and the inspiratory-occlusion protocol)
+      source:
+        citation: Golinko RJ, Kaplan N, Rudolph AM. The mechanism of pulsus paradoxus during acute pericardial tamponade.
+          J Clin Invest 1963;42:249-257 (full text; JCI PDF OCR, Table I checked on page image)
+        url: https://pmc.ncbi.nlm.nih.gov/articles/PMC289273/
+        pmid: '13948861'
+        evidence: With 100-180 mL saline, pericardial pressure reached 11-14 mmHg, output fell from 4.7 to 1.7 L/min
+          and respiratory LV systolic swings grew from 2-8 to 15-22 mmHg.
+      confidence: medium
+      notes: Ranges are the reported spans of experiment averages. CO by dye dilution in 2 experiments only. Paradox
+        disappeared in extreme tamponade with marked hypotension.
+      verification:
+        verdict: ok
+        finding: 'The JCI PDF matches: 5 mongrel dogs of 15-20 kg, 100-180 mL saline, pericardial pressure 11-14
+          mmHg, dye-dilution output 4.7 to 1.7 L/min (two experiments), LV systolic swings growing from 2-8 to 15-22
+          mmHg, and loss of paradox with extreme hypotension. Spontaneous breathing is correctly marked as inferred.'
+        checked_url: https://www.jci.org/articles/view/104711/version/1/pdf/render.pdf
+        date: '2026-12-10'
+        by: independent verifier agent
+    - name: paradox_in_dogs_with_uncontrolled_venous_return
+      values:
+        aortic_systolic_insp_fall_tamponade: 13.6
+        aortic_systolic_insp_fall_tamponade_by_dog:
+        - 18
+        - 12
+        - 8
+        - 14
+        - 20
+        - 11
+        - 12
+        aortic_systolic_insp_fall_control: 5.6
+        aortic_systolic_insp_fall_control_by_dog:
+        - 7
+        - 9
+        - 4
+        - 5
+        - 5
+        - 5
+        - 4
+        table_I_aortic_fall_ranges_mmHg:
+          control:
+          - 2
+          - 10
+          tamponade:
+          - 4
+          - 25
+        table_I_pericardial_pressure_rise_range_mmHg:
+        - 5.5
+        - 17
+        pericardial_rise_that_consistently_gave_paradox_mmHg: 6
+      range:
+      - 8
+      - 20
+      range_kind: min-max of tamponade inspiratory aortic systolic fall (Table III section C, n=7)
+      units: mmHg
+      population: pentobarbital dogs, closed chest, spontaneous breathing (Table III section C n=7; Table I n=12)
+      source:
+        citation: Shabetai R, Fowler NO, Fenton JC, Masangkay M. Pulsus paradoxus. J Clin Invest 1965;44:1882-1898
+          (full text; scanned PDF OCR, Table III checked on page images)
+        url: https://pmc.ncbi.nlm.nih.gov/articles/PMC289688/
+        pmid: '5843718'
+        evidence: With intact venous return, tamponade raised the inspiratory aortic systolic fall to 13.6 mmHg
+          (8-20) from 5.6 in control; a pericardial rise of 6 mmHg or more reliably gave paradox.
+      confidence: high
+      notes: Two dogs of the Table I caval-flow group (nos. 4 and 5), whose blood pressure fell markedly with tamponade,
+        developed no paradox. All seven Table III section C dogs had inspiratory falls of 8-20 mmHg.
+      verification:
+        verdict: fix
+        finding: 'The Table III section C values (dogs 19-25), the means 13.6 and 5.6, the Table I ranges and the
+          6 mmHg statement all match. The note is ambiguous: the two dogs without paradox (severe hypotension) were
+          Table I dogs 4 and 5, not two of the section C seven, all of whom had falls of 8-20 mmHg.'
+        checked_url: https://www.jci.org/articles/view/105295/version/1/pdf/render.pdf
+        date: '2026-12-10'
+        by: independent verifier agent
+    - name: paradox_vs_pericardial_pressure_slope
+      values:
+        slope_normal_lv: 0.74
+        slope_lv_dysfunction: 0.32
+        graded_pericardial_levels_mmHg:
+        - 5
+        - 10
+        - 15
+        pp_over_10mmHg_before_lv_dysfunction: all animals
+        pp_over_10mmHg_after: 1 animal
+      spread:
+        slope_normal_lv: 0.12
+        slope_lv_dysfunction: 0.12
+      units: mmHg inspiratory aortic systolic fall per mmHg pericardial pressure
+      population: closed-chest dogs, graded tamponade, before and after microsphere-induced diffuse ischaemic LV
+        dysfunction
+      source:
+        citation: Hoit BD, Gabel M, Fowler NO. Cardiac tamponade in left ventricular dysfunction. Circulation 1990;82:1370-1376
+          (abstract only)
+        url: https://pubmed.ncbi.nlm.nih.gov/2401070/
+        pmid: '2401070'
+        evidence: Inspiratory aortic systolic fall rose about 0.74 mmHg per mmHg pericardial pressure with normal
+          LVs but 0.32 after LV dysfunction, when paradox mostly vanished.
+      confidence: medium
+      notes: 'Abstract only; intercept and n not given. Own arithmetic (slope only, ignores intercept): 15 mmHg
+        pericardial pressure implies about 11 mmHg of paradox with a normal LV. With LV dysfunction LA stayed above
+        pericardial pressure, and the pericardial PV relation shifted left and up, so RA/RV collapse occurred at
+        smaller fluid volumes.'
+      verification:
+        verdict: ok
+        finding: The abstract gives slopes of 0.74 +/- 0.12 and 0.32 +/- 0.12 at graded pericardial pressures of
+          5, 10 and 15 mmHg in closed-chest dogs, with paradox above 10 mmHg in all before and one after LV dysfunction.
+          0.74 x 15 = 11.1 is right.
+        checked_url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=2401070&rettype=abstract&retmode=text
+        date: '2026-12-10'
+        by: independent verifier agent
+    - name: guideline_tamponade_thresholds
+      values:
+        pulsus_paradoxus_definition_above_mmHg: 10
+        mild_pericardial_pressure_typically_below: 10
+        severe_pericardial_pressure_typically_above: 15
+        low_pressure_tamponade_equalised_pressures_below: 10
+      units: mmHg
+      population: adult humans (guideline)
+      source:
+        citation: Klein AL, Abbara S, Agler DA, et al. American Society of Echocardiography clinical recommendations
+          for multimodality cardiovascular imaging of patients with pericardial disease. J Am Soc Echocardiogr 2013;26:965-1012
+          (full text; physiology, effusion and tamponade sections read)
+        url: https://www.asecho.org/wp-content/uploads/2025/04/2013_Multimodality-CV-Imaging-for-Pericardial-Disease.pdf
+        pmid: '23998693'
+        evidence: 'Guideline: paradox is an inspiratory systolic fall over 10 mmHg; mild tamponade typically has
+          pericardial pressure under 10, severe over 15; low-pressure tamponade equalises under 10.'
+      confidence: medium
+      notes: 'Typical values, not distributions. Same text: hypotension is a late sign because sympathetic tone
+        holds pressure while output falls; inspiration still raises RV venous return in tamponade.'
+      verification:
+        verdict: ok
+        finding: The guideline defines paradox as a fall over 10 mmHg and gives mild tamponade typically under 10
+          mmHg, severe typically over 15, and low-pressure equalisation under 10, with hypotension as a late sign
+          because of sympathetic tone. Matches.
+        checked_url: https://www.asecho.org/wp-content/uploads/2025/04/2013_Multimodality-CV-Imaging-for-Pericardial-Disease.pdf
+        date: '2026-12-10'
+        by: independent verifier agent
+    - name: review_tamponade_staging
+      values:
+        moderate_when_pericardial_above_mmHg:
+        - 10
+        - 12
+        severe_when_pericardial_above_mmHg: 25
+        pa_systolic_seldom_much_above_mmHg: 40
+      units: mmHg
+      population: adult humans (expert review)
+      source:
+        citation: 'Shabetai R. Pericardial effusion: haemodynamic spectrum. Heart 2004;90:255-256 (full text read
+          on PMC)'
+        url: https://pmc.ncbi.nlm.nih.gov/articles/PMC1768129/
+        pmid: '14966038'
+        evidence: Review stages tamponade by which atrial pressures pericardial pressure has reached; above 10-12
+          mmHg is moderate (paradox often absent), above 25 mmHg severe with prominent paradox.
+      confidence: medium
+      notes: At the moderate stage BP and CO are said to be only slightly lowered; at the severe stage SV and BP
+        fall clearly with sinus tachycardia. The severe threshold (25) differs from the ASE guideline (15). Also
+        states pulmonary and systemic respiratory changes run nearly 180 degrees out of phase.
+      verification:
+        verdict: ok
+        finding: 'The full text matches: moderate stage above 10-12 mmHg with paradox often absent, severe above
+          25 mmHg, PA systolic seldom much over 40, and pulmonary and systemic changes nearly 180 degrees apart.'
+        checked_url: https://pmc.ncbi.nlm.nih.gov/articles/PMC1768129/
+        date: '2026-12-10'
+        by: independent verifier agent
+    - name: low_pressure_tamponade_share
+      values:
+        low_pressure_n: 29
+        classic_n: 114
+        fraction_low_pressure: 0.2
+      units: count; fraction
+      population: 143 patients meeting catheter criteria for tamponade (of 279 with combined pericardiocentesis
+        and catheterisation, 1986-2004)
+      source:
+        citation: 'Sagrista-Sauleda J, Angel J, Sambola A, et al. Low-pressure cardiac tamponade: clinical and hemodynamic
+          profile. Circulation 2006;114:945-952 (abstract only)'
+        url: https://pubmed.ncbi.nlm.nih.gov/16923755/
+        pmid: '16923755'
+        evidence: About one fifth of catheter-defined tamponade was low-pressure; output still rose after drainage,
+          though tamponade was usually milder and typical signs often absent.
+      confidence: medium
+      notes: Abstract only; the numeric criteria for low pressure were not seen (full text paywalled). A model RA
+        of about 6 mmHg fits only this hypovolaemic minority, not classic tamponade.
+      verification:
+        verdict: ok
+        finding: The abstract gives 29 low-pressure vs 114 classic cases among the 279 combined procedures (1986-2004),
+          which the authors state as 20%. 29/143 = 0.20; the numeric criteria are correctly flagged as unseen.
+        checked_url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=16923755&rettype=abstract&retmode=text
+        date: '2026-12-10'
+        by: independent verifier agent
+    - name: rv_diastolic_collapse_onset
+      values:
+        co_fall_at_collapse_onset_pct: 21
+        mean_aortic_pressure_change: none
+      units: '%'
+      population: 6 chronically instrumented conscious dogs, continuous intrapericardial saline infusion
+      source:
+        citation: 'Leimgruber PP, Klopfenstein HS, Wann LS, Brooks HL. The hemodynamic derangement associated with
+          right ventricular diastolic collapse in cardiac tamponade: an experimental echocardiographic study. Circulation
+          1983;68:612-620 (abstract only)'
+        url: https://pubmed.ncbi.nlm.nih.gov/6872172/
+        pmid: '6872172'
+        evidence: RV diastolic collapse appeared together with a 21% fall in output while mean aortic pressure held;
+          brief partial PA obstruction markedly reduced early collapse.
+      confidence: medium
+      notes: Abstract only. Early tamponade cuts output before arterial pressure falls; collapse implies pericardial
+        pressure briefly above RV early-diastolic pressure.
+      verification:
+        verdict: ok
+        finding: 'The abstract matches: six conscious instrumented dogs, RV collapse at onset with a 21% output
+          fall and no change in mean aortic pressure, and reduced collapse with transient PA obstruction.'
+        checked_url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=6872172&rettype=abstract&retmode=text
+        date: '2026-12-10'
+        by: independent verifier agent
+    pd: []
+  respiratory_mechanics:
+    params:
+    - name: pleural_pressure_swing_dog
+      values:
+        control_exp_insp:
+        - -3.2
+        - -8.6
+        tamponade_exp_insp:
+        - -3.4
+        - -9.4
+        tamponade_pleural_fall_by_dog_own_arithmetic:
+        - 4.5
+        - 7
+        - 8
+        - 3.5
+        - 5.5
+        - 9
+        - 5
+      units: mmHg
+      population: 7 pentobarbital dogs, closed chest, spontaneous breathing (Table III section C)
+      source:
+        citation: Shabetai R, Fowler NO, Fenton JC, Masangkay M. Pulsus paradoxus. J Clin Invest 1965;44:1882-1898
+          (full text; scanned PDF OCR, Table III checked on page images)
+        url: https://pmc.ncbi.nlm.nih.gov/articles/PMC289688/
+        pmid: '5843718'
+        evidence: Mean pleural pressure went from about -3 in expiration to about -9 mmHg in inspiration both before
+          and during tamponade; breathing depth did not differ significantly.
+      confidence: high
+      notes: Swing about 5.4 mmHg control and 6.0 mmHg tamponade (own arithmetic).
+      verification:
+        verdict: ok
+        finding: The Table III section C page image gives pleural -3.2/-8.6 (control) and -3.4/-9.4 (tamponade).
+          The per-dog falls of 3.5-9 recompute correctly (mean 6.0), as do the 5.4 and 6.0 swings. The text says
+          breathing depth did not differ.
+        checked_url: https://www.jci.org/articles/view/105295/version/1/pdf/render.pdf
+        date: '2026-12-10'
+        by: independent verifier agent
+    - name: pericardial_share_of_pleural_swing_in_tamponade
+      values:
+        transpericardial_insp_change_control: 1.1
+        transpericardial_insp_change_tamponade: 4.5
+        transpericardial_exp_insp_tamponade:
+        - 8.7
+        - 13.2
+        transpericardial_insp_change_tamponade_by_dog:
+        - 4
+        - 6.5
+        - 4.5
+        - 5
+        - 3.5
+        - 4
+        - 4
+        pericardial_insp_change_tamponade_by_dog_own_arithmetic:
+        - -0.5
+        - -0.5
+        - -3.5
+        - 1.5
+        - -2
+        - -5
+        - -1
+        fraction_of_pleural_fall_reaching_pericardium_own_arithmetic:
+          control: 0.8
+          tamponade: 0.26
+      range:
+      - 3.5
+      - 6.5
+      range_kind: min-max of per-dog inspiratory rise in transpericardial pressure in tamponade (n=7)
+      units: mmHg; fraction
+      population: 7 pentobarbital dogs, closed chest, spontaneous breathing (Table III section C)
+      source:
+        citation: Shabetai R, Fowler NO, Fenton JC, Masangkay M. Pulsus paradoxus. J Clin Invest 1965;44:1882-1898
+          (full text; scanned PDF OCR, Table III checked on page images)
+        url: https://pmc.ncbi.nlm.nih.gov/articles/PMC289688/
+        pmid: '5843718'
+        evidence: In tamponade, pericardial-minus-pleural pressure rose 4.5 mmHg in inspiration (8.7 to 13.2) versus
+          1.1 in control, so pericardial pressure fell far less than pleural.
+      confidence: high
+      notes: 'Own arithmetic: in tamponade pericardial pressure fell about 1.6 of a 6.0 mmHg pleural fall (about
+        one quarter) versus about 4.3 of 5.4 (about 80%) in control. Mechanism: the inspiratory rise in venous return
+        adds volume to a tense sac. With venous return held constant the rise vanished (next entry). Table I (12
+        dogs) gives a milder ratio, about 2.6 of 5.0 mmHg (own arithmetic).'
+      verification:
+        verdict: ok
+        finding: Section C gives transpericardial pressure 8.7 to 13.2 (per-dog rises 3.5-6.5) vs a 1.1 rise in
+          control. The per-dog pericardial changes, the 0.26 and 0.80 shares, and the Table I ratio (about 2.6 of
+          5.0) all recompute correctly.
+        checked_url: https://www.jci.org/articles/view/105295/version/1/pdf/render.pdf
+        date: '2026-12-10'
+        by: independent verifier agent
+    - name: constant_venous_return_abolishes_paradox
+      values:
+        A_constant_ra_return:
+          tamponade_transpericardial_insp_change: -0.4
+          tamponade_aortic_insp_fall: 4.0
+          control_aortic_insp_fall: 3.8
+        B_constant_pa_return:
+          tamponade_transpericardial_insp_change: 0.5
+          tamponade_aortic_insp_fall: 4.2
+          control_aortic_insp_fall: 4.4
+        pericardial_pressure_rise_range_tested_mmHg:
+        - 8
+        - 32
+      units: mmHg
+      population: pentobarbital dogs on pump bypass delivering constant venous return (Table III sections A, B)
+      source:
+        citation: Shabetai R, Fowler NO, Fenton JC, Masangkay M. Pulsus paradoxus. J Clin Invest 1965;44:1882-1898
+          (full text; scanned PDF OCR, Table III checked on page images)
+        url: https://pmc.ncbi.nlm.nih.gov/articles/PMC289688/
+        pmid: '5843718'
+        evidence: With venous return held constant, inspiration no longer raised transpericardial pressure and the
+          aortic systolic fall stayed about 4 mmHg despite high pericardial pressure.
+      confidence: high
+      notes: 'Key mechanism check for the model: paradox needs an inspiratory boost of systemic venous return into
+        a tense pericardium. If simulated venous return barely responds to pleural pressure, paradox stays small.'
+      verification:
+        verdict: ok
+        finding: 'Table III sections A and B match: transpericardial changes -0.4 and +0.5; aortic falls 4.0 vs
+          3.8 and 4.2 vs 4.4; bypass tests at pericardial rises of 8-32 mmHg; closed chest and spontaneous breathing.'
+        checked_url: https://www.jci.org/articles/view/105295/version/1/pdf/render.pdf
+        date: '2026-12-10'
+        by: independent verifier agent
+    - name: caval_flow_inspiratory_increase
+      values:
+        svc_control_pct: 61.3
+        svc_tamponade_pct: 47.3
+        ivc_control_pct: 52.5
+        ivc_tamponade_pct: 61.7
+      units: '% rise of caval flow in inspiration'
+      population: 12 pentobarbital dogs with flowmeters on SVC or IVC (Table I)
+      source:
+        citation: Shabetai R, Fowler NO, Fenton JC, Masangkay M. Pulsus paradoxus. J Clin Invest 1965;44:1882-1898
+          (full text; scanned PDF OCR, Table III checked on page images)
+        url: https://pmc.ncbi.nlm.nih.gov/articles/PMC289688/
+        pmid: '5843718'
+        evidence: Caval inflow rose by roughly half in inspiration both before and during tamponade (SVC 61% vs
+          47%, IVC 53% vs 62%).
+      confidence: high
+      notes: Tamponade did not abolish the inspiratory rise in systemic venous return. Expiratory pericardial pressures
+        in this table were 4-16 mmHg.
+      verification:
+        verdict: ok
+        finding: 'Table I and the text match: 12 dogs, SVC +61.3% vs +47.3%, IVC +52.5% vs +61.7%, expiratory pericardial
+          pressures 4-16 mmHg. The data come from Table I, although the citation line names Table III.'
+        checked_url: https://www.jci.org/articles/view/105295/version/1/pdf/render.pdf
+        date: '2026-12-10'
+        by: independent verifier agent
+    - name: pulmonary_artery_flow_inspiratory_increase
+      values:
+        control_pct: 47
+        tamponade_pct: 83.7
+      units: '% rise of pulmonary arterial branch flow in inspiration'
+      population: 6 pentobarbital dogs, closed chest, spontaneous breathing (group E, Table IV, dogs 13-18). Flow
+        probe on the right lower-lobe pulmonary artery branch, taken as representative of main PA flow.
+      source:
+        citation: Shabetai R, Fowler NO, Fenton JC, Masangkay M. Pulsus paradoxus. J Clin Invest 1965;44:1882-1898
+          (full text; scanned PDF OCR, Table III checked on page images)
+        url: https://pmc.ncbi.nlm.nih.gov/articles/PMC289688/
+        pmid: '5843718'
+        evidence: The inspiratory rise in pulmonary arterial flow was larger during tamponade (about 84%) than in
+          control (47%).
+      confidence: medium
+      notes: 'Table IV per-dog inspiratory rise: control 50, 45, 46, 35, 37, 66% (mean 47, median 45.5); tamponade
+        213, 42, 60, 42, 31, 114% (mean 83.7, median 51). The tamponade mean rests on one dog; give the 84% figure
+        low weight.'
+      verification:
+        verdict: fix
+        finding: The means of 47% and 83.7% are right. But group E is 6 closed-chest dogs with flow measured in
+          a right lower-lobe branch (with a slightly constricting probe), and Table IV shows one dog at 213% carries
+          the tamponade mean (the others are 31-114%; median 51% vs a control median of 45.5%).
+        checked_url: https://www.jci.org/articles/view/105295/version/1/pdf/render.pdf
+        date: '2026-12-10'
+        by: independent verifier agent
+    - name: pulmonary_vein_to_la_gradient_dog
+      values:
+        pair_order: '[expiration, inspiration]'
+        control:
+          la:
+          - 5.1
+          - 1.9
+          pulmonary_vein:
+          - 7.4
+          - 3.0
+          pericardial:
+          - 1.8
+          - -0.7
+          intrathoracic:
+          - -1.0
+          - -5.2
+          pv_minus_la:
+          - 2.3
+          - 1.1
+        tamponade:
+          la:
+          - 13.4
+          - 10.8
+          pulmonary_vein:
+          - 16.3
+          - 10.6
+          pericardial:
+          - 14.0
+          - 11.0
+          intrathoracic:
+          - -0.6
+          - -4.5
+          pv_minus_la:
+          - 2.9
+          - -0.2
+      units: mmHg
+      population: 5 pentobarbital dogs (15-20 kg), chest closed, spontaneous breathing (inferred), saline tamponade
+      source:
+        citation: Golinko RJ, Kaplan N, Rudolph AM. The mechanism of pulsus paradoxus during acute pericardial tamponade.
+          J Clin Invest 1963;42:249-257 (full text; JCI PDF OCR, Table I checked on page image)
+        url: https://pmc.ncbi.nlm.nih.gov/articles/PMC289273/
+        pmid: '13948861'
+        evidence: 'In tamponade the pulmonary-vein-to-LA gradient fell from +2.9 in expiration to -0.2 mmHg in inspiration:
+          pulmonary veins followed intrathoracic swings, LA followed pericardial pressure.'
+      confidence: medium
+      notes: 'Table I, averages of 5 experiments, no SD. Own arithmetic for tamponade inspiratory falls: pulmonary
+        vein 5.7, LA 2.6, pericardial 3.0, intrathoracic 3.9 mmHg. Unlike Shabetai 1965, the averaged pericardial
+        fall here is about three quarters of the intrathoracic fall, though the text reports marked damping. Contrast
+        showed pulmonary venous flow reversal in inspiration during tamponade.'
+      verification:
+        verdict: ok
+        finding: 'The Table I page image matches every control and tamponade pair, the falls (5.7, 2.6, 3.0, 3.9
+          mmHg) and the inspiratory flow reversal on contrast. Caveats: intrathoracic pressure came from an oesophageal
+          balloon or a pleural catheter, and the single-experiment Table III shows pericardial swings larger than
+          intrathoracic ones, which does not fit the text''s claim of strong damping.'
+        checked_url: https://www.jci.org/articles/view/104711/version/1/pdf/render.pdf
+        date: '2026-12-10'
+        by: independent verifier agent
+    - name: wedge_minus_pericardial_gradient_respiration
+      values:
+        mean_tamponade: 4
+        inspiration: 0.2
+        after_complete_drainage: 8
+      spread:
+        mean_tamponade: 2
+        inspiration: 1.3
+        after_complete_drainage: 4
+      units: mmHg
+      population: 10 patients with subacute tamponade
+      source:
+        citation: Boltwood CM Jr. Ventricular performance related to transmural filling pressure in clinical cardiac
+          tamponade. Circulation 1987;75:941-955 (abstract only)
+        url: https://pubmed.ncbi.nlm.nih.gov/3568311/
+        pmid: '3568311'
+        evidence: Wedge-minus-pericardial pressure averaged about 4 mmHg in tamponade but fell to about 0.2 in inspiration,
+          tracking beat-to-beat arterial pulse pressure.
+      confidence: medium
+      notes: 'Abstract only; +/- not defined. Human counterpart of the Golinko gradient loss: equalisation is mainly
+        an inspiratory finding.'
+      verification:
+        verdict: ok
+        finding: The abstract gives a gradient of 4 +/- 2 mmHg in tamponade, 0.2 +/- 1.3 in inspiration and 8 +/-
+          4 after complete drainage, tracking pulse pressure beat by beat. Matches; kept as spread.
+        checked_url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=3568311&rettype=abstract&retmode=text
+        date: '2026-12-10'
+        by: independent verifier agent
+    - name: guideline_doppler_variation_thresholds
+      values:
+        normal_mitral_E_variation_pct: 5
+        normal_inspiratory_left_filling_change_below_pct: 5
+        tamponade_mitral_E_variation_usually_above_pct: 30
+        tamponade_tricuspid_E_variation_usually_above_pct: 60
+        research_diagnostic_mitral_E_drop_pct: 30
+      units: '% (mitral computed as (expiration - inspiration)/expiration)'
+      population: adult humans (guideline)
+      source:
+        citation: Klein AL, Abbara S, Agler DA, et al. American Society of Echocardiography clinical recommendations
+          for multimodality cardiovascular imaging of patients with pericardial disease. J Am Soc Echocardiogr 2013;26:965-1012
+          (full text; physiology, effusion and tamponade sections read)
+        url: https://www.asecho.org/wp-content/uploads/2025/04/2013_Multimodality-CV-Imaging-for-Pericardial-Disease.pdf
+        pmid: '23998693'
+        evidence: 'Guideline: normal mitral E varies about 5% with breathing; in tamponade mitral E usually varies
+          over 30% and tricuspid E over 60%, largest on the first beats.'
+      confidence: medium
+      notes: With positive-pressure ventilation tamponade shows only minimal respiratory variation, so the spontaneous
+        pleural swing drives the phenomenon. Variation alone is not diagnostic without chamber collapse, IVC plethora
+        or hepatic vein changes.
+      verification:
+        verdict: ok
+        finding: 'The guideline matches: normal mitral E variation about 5% (under 5% for left filling); in tamponade
+          usually over 30% mitral and over 60% tricuspid; a 30% research cut-off; the (exp - insp)/exp formula;
+          minimal variation under positive-pressure ventilation; and not diagnostic on its own.'
+        checked_url: https://www.asecho.org/wp-content/uploads/2025/04/2013_Multimodality-CV-Imaging-for-Pericardial-Disease.pdf
+        date: '2026-12-10'
+        by: independent verifier agent
+    - name: oesophageal_pressure_swing_healthy_2026
+      values:
+        rest_cmH2O: 7
+        light_exercise_cmH2O: 11
+        strenuous_exercise_cmH2O: 14
+        rest_respiratory_rate_per_min: 14
+        light_exercise_respiratory_rate_per_min: 18
+        rest_mmHg_own_arithmetic: 5.2
+      range:
+        rest_cmH2O:
+        - 5
+        - 9
+        light_exercise_cmH2O:
+        - 8
+        - 13
+        strenuous_exercise_cmH2O:
+        - 11
+        - 17
+        rest_respiratory_rate_per_min:
+        - 12
+        - 15
+        light_exercise_respiratory_rate_per_min:
+        - 14
+        - 21
+      range_kind: IQR around the median
+      units: cmH2O; breaths/min
+      population: 38 healthy volunteers, semi-recumbent at 45 degrees, full-face mask, breathing at atmospheric
+        pressure (no ventilator)
+      source:
+        citation: Lindner S, Doerflinger L, Drotleff LS, et al. Impact of CPAP and ventilator system resistance
+          on respiratory effort in healthy volunteers. BMC Pulm Med 2026;26:381 (full text on PMC)
+        url: https://pmc.ncbi.nlm.nih.gov/articles/PMC13525642/
+        pmid: '42668369'
+        evidence: Tidal oesophageal swing at rest without a ventilator was median 7 cmH2O (IQR 5-9), rising to 11
+          and 14 cmH2O with light and strenuous exercise.
+      confidence: high
+      notes: Oesophageal swing is the standard surrogate for pleural swing. 7 cmH2O is about 5.2 mmHg (own arithmetic).
+      verification:
+        verdict: ok
+        finding: 'The full text (Tables 2-3 and text) matches: 38 volunteers at 45 degrees semi-recumbent, full-face
+          mask, no ventilator connection. Swing 7 (5-9) at rest, 11 (8-13) with light and 14 (11-17) cmH2O with
+          strenuous exercise; RR 14 (12-15) and 18 (14-21). 7 cmH2O = 5.2 mmHg.'
+        checked_url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pmc&id=13525642&rettype=xml
+        date: '2026-12-10'
+        by: independent verifier agent
+    - name: oesophageal_pressure_swing_healthy_2024
+      values:
+        rest_swing_mbar: 4
+        end_expiratory_oesophageal_mbar: 9
+      range:
+        rest_swing_mbar:
+        - 3
+        - 5
+        end_expiratory_oesophageal_mbar:
+        - 5
+        - 10
+      range_kind: IQR around the median
+      units: mbar (about 0.75 mmHg each)
+      population: 23 healthy volunteers (median age 28), semi-recumbent at 45 degrees, mask on but not connected
+      source:
+        citation: Lindner S, Hoermann C, Teichert J, et al. Correlation of diaphragm thickening fraction and oesophageal
+          pressure swing in non-invasive ventilation of healthy subjects. BMC Pulm Med 2024;24:289 (full text on
+          PMC)
+        url: https://pmc.ncbi.nlm.nih.gov/articles/PMC11191247/
+        pmid: '38902702'
+        evidence: At rest with the mask unconnected, the oesophageal pressure swing was median 4 mbar (IQR 3-5)
+          and end-expiratory oesophageal pressure median 9 mbar.
+      confidence: high
+      notes: About 3 mmHg (own arithmetic). Lower than the 2026 cohort; healthy resting swings span roughly 3-7
+        cmH2O across the two.
+      verification:
+        verdict: ok
+        finding: 'The full text matches: 23 volunteers, median age 28, 45 degrees semi-recumbent, oronasal mask
+          fastened but not connected. Swing 4 mbar (IQR 3-5), end-expiratory pressure 9 mbar (5-10). 4 mbar = 3.0
+          mmHg.'
+        checked_url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pmc&id=11191247&rettype=xml
+        date: '2026-12-10'
+        by: independent verifier agent
+    - name: oesophageal_pressure_swing_heart_failure
+      values:
+        chf_inspiratory_amplitude: 9.9
+        healthy_inspiratory_amplitude: 5.5
+        chf_systolic_pes: -4.1
+        healthy_systolic_pes: -2.2
+      spread:
+        chf_inspiratory_amplitude: 0.8
+        healthy_inspiratory_amplitude: 0.4
+        chf_systolic_pes: 0.3
+        healthy_systolic_pes: 0.1
+      units: mmHg
+      population: 15 patients with congestive heart failure and 9 healthy subjects (wakefulness not stated in the
+        abstract)
+      source:
+        citation: Naughton MT, Rahman MA, Hara K, Floras JS, Bradley TD. Effect of continuous positive airway pressure
+          on intrathoracic and left ventricular transmural pressures in patients with congestive heart failure.
+          Circulation 1995;91:1725-1731 (abstract only)
+        url: https://pubmed.ncbi.nlm.nih.gov/7882480/
+        pmid: '7882480'
+        evidence: Inspiratory oesophageal pressure amplitude was about 10 mmHg in heart failure versus about 5.5
+          mmHg in healthy subjects.
+      confidence: medium
+      notes: Abstract only; +/- not defined (small values suggest SEM). Dyspnoeic cardiac patients breathe with
+        roughly double the normal pleural swing. No oesophageal data in tamponade patients were found.
+      verification:
+        verdict: fix
+        finding: The values match the abstract (amplitude 9.9 +/- 0.8 vs 5.5 +/- 0.4 mmHg; systolic Pes -4.1 +/-
+          0.3 vs -2.2 +/- 0.1), and keeping the +/- as spread is right. But neither the abstract nor the MeSH record
+          says the subjects were awake, so that word is unsupported.
+        checked_url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=7882480&rettype=abstract&retmode=text
+        date: '2026-12-10'
+        by: independent verifier agent
+    - name: intrathoracic_pressure_swing_acute_left_heart_failure
+      values:
+        swing_no_cpap_cmH2O: 15.2
+        swing_cpap10_cmH2O: 10.8
+        swing_no_cpap_mmHg_own_arithmetic: 11.2
+      spread:
+        swing_no_cpap_cmH2O: 1.9
+        swing_cpap10_cmH2O: 1.8
+      units: cmH2O
+      population: 9 patients with acute left heart failure (PAOP at least 18 mmHg, CI at most 2.8 L/min/m2)
+      source:
+        citation: Lenique F, Habis M, Lofaso F, et al. Ventilatory and hemodynamic effects of continuous positive
+          airway pressure in left heart failure. Am J Respir Crit Care Med 1997;155:500-505 (abstract only)
+        url: https://pubmed.ncbi.nlm.nih.gov/9032185/
+        pmid: '9032185'
+        evidence: Negative intrathoracic swings were about 15 cmH2O without CPAP and about 11 cmH2O on 10 cmH2O
+          CPAP in acute left heart failure.
+      confidence: medium
+      notes: Abstract only; +/- not defined. Closest acute-dyspnoea analogue for a breathless tamponade patient.
+      verification:
+        verdict: ok
+        finding: 'The abstract matches: 9 patients (PAOP at least 18 mmHg, CI at most 2.8), face-mask CPAP, negative
+          intrathoracic swings 15.2 +/- 1.9 falling to 10.8 +/- 1.8 cmH2O. 15.2 x 0.736 = 11.2 mmHg.'
+        checked_url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=9032185&rettype=abstract&retmode=text
+        date: '2026-12-10'
+        by: independent verifier agent
+    pd: []
+  interdependence:
+    params:
+    - name: pericardial_vs_ra_pressure_human
+      values:
+        slope: 1.16
+        intercept_mmHg: 0.71
+        r_range:
+        - 0.86
+        - 0.97
+        ra_range_mmHg:
+        - -4
+        - 20
+        max_volume_infused_L: 2.1
+      sd:
+        slope: 0.2
+        intercept_mmHg: 2.48
+      units: mmHg per mmHg; mmHg
+      population: 9 adults at elective cardiac surgery just after thoracotomy; flat balloon over the lateral LV
+        free wall; Ringer infusion
+      source:
+        citation: 'Tyberg JV, Taichman GC, Smith ER, et al. The relationship between pericardial pressure and right
+          atrial pressure: an intraoperative study. Circulation 1986;73:428-432 (abstract only)'
+        url: https://pubmed.ncbi.nlm.nih.gov/3948353/
+        pmid: '3948353'
+        evidence: Pericardial surface pressure tracked mean RA pressure with slope near one and intercept near zero
+          across RA pressures of -4 to 20 mmHg during volume loading.
+      confidence: medium
+      notes: Abstract only, mean +/- SD. Supports treating pericardial contact pressure as roughly equal to RA pressure
+        in the normal closed pericardium.
+      verification:
+        verdict: ok
+        finding: 'The abstract matches: 9 surgical patients, flat balloon, slope 1.16 +/- 0.20 (SD stated), intercept
+          0.71 +/- 2.48 mmHg, r 0.86-0.97, RA -4 to 20 mmHg, up to 2.1 L Ringer''s.'
+        checked_url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=3948353&rettype=abstract&retmode=text
+        date: '2026-12-10'
+        by: independent verifier agent
+    - name: pericardial_constraint_share_of_cavity_pressure
+      values:
+        human_ra_transmural_mmHg: 1.0
+        human_rv_transmural_at_cvp_5_10_15_mmHg:
+        - 1.2
+        - 2.3
+        - 3.4
+        human_constraint_fraction_at_cvp10:
+          ra: 0.89
+          rv: 0.77
+        dog_rv_pericardial_at_cavity_5_10_15_mmHg:
+        - 4.3
+        - 8.6
+        - 13.3
+        dog_ra_pericardial_at_cavity_5_10_15_mmHg:
+        - 4.8
+        - 9.6
+        - 14.6
+        dog_constraint_fraction_at_10:
+          ra: 0.96
+          rv_at_least: 0.86
+      sd:
+        human_ra_transmural_mmHg: 1.5
+        human_rv_transmural_at_cvp_5_10_15_mmHg:
+        - 1.9
+        - 1.9
+        - 2.0
+        dog_rv_pericardial_at_cavity_5_10_15_mmHg:
+        - 0.3
+        - 1.0
+        - 1.5
+        dog_ra_pericardial_at_cavity_5_10_15_mmHg:
+        - 0.3
+        - 0.6
+        - 0.6
+      units: mmHg; fraction
+      population: 6 open-chest dogs; adults aged 19-76 at cardiac surgery (RV n=7, RA n=6); balloon pericardial
+        pressures
+      source:
+        citation: 'Hamilton DR, Dani RS, Semlacher RA, et al. Right atrial and right ventricular transmural pressures
+          in dogs and humans: effects of the pericardium. Circulation 1994;90:2492-2500 (abstract only)'
+        url: https://pubmed.ncbi.nlm.nih.gov/7955207/
+        pmid: '7955207'
+        evidence: 'Balloon studies: with the pericardium intact, pericardial pressure made up about 89% of RA and
+          77% of RV cavity pressure in humans at a CVP of 10 mmHg.'
+      confidence: medium
+      notes: Abstract only, mean +/- SD. Human RA transmural pressure about 1 mmHg over CVP 3-16. Open-catheter
+        liquid pressures (next entries) measure a different quantity and read much lower.
+      verification:
+        verdict: ok
+        finding: 'The abstract (mean +/- SD) matches: six open-chest dogs with pericardial balloons; dog pericardial
+          pressures at cavity pressures of 5/10/15; human RA and RV transmural values (RV n=7, RA n=6); and the
+          89% and 77% shares at CVP 10.'
+        checked_url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=7955207&rettype=abstract&retmode=text
+        date: '2026-12-10'
+        by: independent verifier agent
+    - name: pericardial_pressure_measurement_method
+      values:
+        patients_catheter_pericardial_after_drainage: 2.1
+        patients_rv_filling_after_drainage: 8.7
+        dogs_empty_sac_rv_filling: 12.9
+        dogs_empty_sac_catheter: 1.4
+        dogs_empty_sac_balloon: 12.4
+      spread:
+        patients_catheter_pericardial_after_drainage: 1.0
+        patients_rv_filling_after_drainage: 1.7
+        dogs_empty_sac_rv_filling: 0.9
+        dogs_empty_sac_catheter: 1.9
+        dogs_empty_sac_balloon: 1.5
+      units: mmHg
+      population: 9 patients with chronic effusion; 6 open-chest volume-loaded dogs with 50 mL then 0 mL of pericardial
+        fluid
+      source:
+        citation: 'Smiseth OA, Frais MA, Kingma I, et al. Assessment of pericardial constraint: the relation between
+          right ventricular filling pressure and pericardial pressure measured after pericardiocentesis. J Am Coll
+          Cardiol 1986;7:307-314 (abstract only)'
+        url: https://pubmed.ncbi.nlm.nih.gov/3944349/
+        pmid: '3944349'
+        evidence: After near-complete drainage, catheter pericardial pressure (about 2 mmHg) was far below RV filling
+          pressure (about 9); in dogs, balloon pressure stayed equal to RV filling pressure.
+      confidence: medium
+      notes: 'Abstract only; patient values mean +/- SE, dog spread not defined. With 50 mL of fluid in dogs, catheter,
+        balloon and RV pressures were equal. Implication: a lumped model should apply contact pressure (close to
+        RA) once the effusion is gone; liquid pressure matters while fluid separates the layers.'
+      verification:
+        verdict: ok
+        finding: 'The abstract matches: 9 patients with catheter pressure 2.1 +/- 1.0 (SE) vs RV filling 8.7 +/-
+          1.7 after drainage; dogs with an empty sac at RV 12.9, catheter 1.4 and balloon 12.4 mmHg; all equal with
+          50 mL of fluid.'
+        checked_url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=3944349&rettype=abstract&retmode=text
+        date: '2026-12-10'
+        by: independent verifier agent
+    - name: catheter_pericardial_pressure_with_volume_expansion_dog
+      values:
+        closed_chest_la_transmural:
+        - 8.4
+        - 15.5
+        closed_chest_pericardial:
+        - 2.6
+        - 3.9
+        open_chest_la_transmural:
+        - 9.5
+        - 16.4
+        open_chest_pericardial:
+        - 1.1
+        - 3.0
+        cardiac_fossa_share_after_expansion: 0.56
+        ligament_transection_drop_mmHg:
+        - 1
+        - 2
+      sd:
+        closed_chest_la_transmural:
+        - 1.2
+        - 1.6
+        closed_chest_pericardial:
+        - 1.2
+        - 1.7
+        open_chest_la_transmural:
+        - 2.5
+        - 0.6
+        open_chest_pericardial:
+        - 0.9
+        - 1.6
+      units: mmHg; pairs are [before, after] dextran volume expansion
+      population: 7 pentobarbital dogs, studied closed-chest then open-chest. The pericardial pressure method is
+        not stated in the abstract; an open liquid catheter is inferred.
+      source:
+        citation: Freeman GL, LeWinter MM. Determinants of intrapericardial pressure in dogs. J Appl Physiol 1986;60:758-764
+          (abstract only)
+        url: https://pubmed.ncbi.nlm.nih.gov/2420777/
+        pmid: '2420777'
+        evidence: Raising LA transmural pressure from about 8 to 16 mmHg lifted catheter pericardial pressure only
+          from 2.6 to 3.9 mmHg; the cardiac fossa supplied over half after expansion.
+      confidence: medium
+      notes: 'Abstract only, mean +/- SD. The measurement method is inferred, not read: low values at high LA pressure
+        fit liquid (catheter) pressure and the authors'' 1984 method. Treat comparison with balloon values (Hamilton
+        1994, Smiseth 1986) as tentative.'
+      verification:
+        verdict: fix
+        finding: Every number matches the abstract (7 pentobarbital dogs, SD stated). But the abstract never says
+          how pericardial pressure was measured, so 'open-catheter (liquid)' is an inference (the group's 1984 study
+          used an open side-hole tube) and must be labelled as one. The APS full text was not reachable.
+        checked_url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=2420777&rettype=abstract&retmode=text
+        date: '2026-12-10'
+        by: independent verifier agent
+    - name: direct_diastolic_interaction_gain
+      values:
+        pooled_gain: 0.33
+        gain_at_lvedp_5: 0.32
+        gain_at_lvedp_10: 0.38
+        gain_at_lvedp_15: 0.28
+      range:
+        pooled_gain:
+        - 0.16
+        - 0.51
+      range_kind: 95% CI (pooled gain)
+      sd:
+        gain_at_lvedp_5: 0.32
+        gain_at_lvedp_10: 0.23
+        gain_at_lvedp_15: 0.32
+      units: dimensionless (change in LVEDP / change in RVEDP on the next beat)
+      population: dogs, intact circulation; caval occlusion plus abrupt 10-15 mL RV withdrawal
+      source:
+        citation: Slinker BK, Goto Y, LeWinter MM. Direct diastolic ventricular interaction gain measured with sudden
+          hemodynamic transients. Am J Physiol 1989;256:H567-H573 (abstract only)
+        url: https://pubmed.ncbi.nlm.nih.gov/2916689/
+        pmid: '2916689'
+        evidence: The next-beat change in LV end-diastolic pressure was about one third of an abrupt RV end-diastolic
+          pressure change, independent of baseline LVEDP between 5 and 15 mmHg.
+      confidence: medium
+      notes: 'Abstract only. Pericardial state not stated in the abstract. Model check: an abrupt RV diastolic pressure
+        step with series effects frozen should move LVEDP by about 0.33 times the step.'
+      verification:
+        verdict: ok
+        finding: The abstract gives gains of 0.32 +/- 0.32, 0.38 +/- 0.23 and 0.28 +/- 0.32 (SD stated) at LVEDP
+          5/10/15, pooled 0.33 (95% CI 0.16-0.51), with caval occlusion plus 10-15 mL RV withdrawal. The species
+          is not in the abstract text, but the MeSH record lists dogs.
+        checked_url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=2916689&rettype=medline&retmode=text
+        date: '2026-12-10'
+        by: independent verifier agent
+    - name: direct_vs_series_interaction_ratio
+      values:
+        pericardium_closed:
+          end_diastole: 0.5
+          end_systole: 0.33
+        pericardium_removed:
+          end_diastole: 0.2
+          end_systole: 0.17
+      units: ratio of direct to series interaction effect on LV size
+      population: dogs; transient pulmonary artery and vena caval constrictions
+      source:
+        citation: Slinker BK, Glantz SA. End-systolic and end-diastolic ventricular interaction. Am J Physiol 1986;251:H1062-H1075
+          (abstract only)
+        url: https://pubmed.ncbi.nlm.nih.gov/3777194/
+        pmid: '3777194'
+        evidence: With the pericardium closed, direct interaction was half as important as series interaction at
+          end-diastole and a third at end-systole; removing the pericardium shrank both.
+      confidence: medium
+      notes: Abstract only. Values are the printed fractions 1/2, 1/3, 1/5 and 1/6.
+      verification:
+        verdict: ok
+        finding: The abstract gives 1/2 and 1/3 with the pericardium closed and 1/5 and 1/6 with it removed (end-diastole/end-systole);
+          the decimals are right. Dogs comes from the MeSH record, not the abstract text.
+        checked_url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=3777194&rettype=medline&retmode=text
+        date: '2026-12-10'
+        by: independent verifier agent
+    - name: septal_shift_vs_transseptal_gradient_dog
+      values:
+        transseptal_ed_gradient_control: 2.1
+        transseptal_ed_gradient_rv_volume_load: -2.6
+        rv_septum_to_free_wall_change_mm: 2.5
+        lv_septum_to_free_wall_change_mm: -2.8
+        lv_anteroposterior_change_mm: 0
+        r_rv_diameter: 0.85
+        r_lv_diameter: 0.8
+      units: mmHg (LV minus RV end-diastolic); mm
+      population: '8 open-chest dogs: PA-to-RA shunt volume loading, PA constriction, RV pacing'
+      source:
+        citation: Kingma I, Tyberg JV, Smith ER. Effects of diastolic transseptal pressure gradient on ventricular
+          septal position and motion. Circulation 1983;68:1304-1314 (abstract only)
+        url: https://pubmed.ncbi.nlm.nih.gov/6640880/
+        pmid: '6640880'
+        evidence: RV volume loading reversed the end-diastolic LV-RV gradient from +2.1 to -2.6 mmHg, moving the
+          septum leftward about 2.5-2.8 mm with LV anteroposterior size unchanged.
+      confidence: medium
+      notes: 'Abstract only (truncated at 250 words). Septal position tracked the gradient (r 0.80-0.85). Calibration
+        check for the Smith 2004 septum: a gradient reversal of about 4.7 mmHg moves the septum a few mm in a dog
+        heart.'
+      verification:
+        verdict: ok
+        finding: 'The abstract matches: 8 open-chest dogs; gradient +2.1 to -2.6 mmHg; RV septum-to-free-wall +2.5
+          mm and LV -2.8 mm; LV AP size unchanged; r 0.85 and 0.80. The 4.7 mmHg reversal is right.'
+        checked_url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=6640880&rettype=abstract&retmode=text
+        date: '2026-12-10'
+        by: independent verifier agent
+    - name: mueller_manoeuvre_septal_flattening_human
+      values:
+        airway_pressure_mmHg:
+        - -80
+        - -40
+        patients: 9
+      units: mmHg (airway pressure during the manoeuvre)
+      population: 9 patients with simultaneous RV and LV micromanometers and 2D echo
+      source:
+        citation: Guzman PA, Maughan WL, Yin FC, et al. Transseptal pressure gradient with leftward septal displacement
+          during the Mueller manoeuvre in man. Br Heart J 1981;46:657-662 (abstract only)
+        url: https://pubmed.ncbi.nlm.nih.gov/7317234/
+        pmid: '7317234'
+        evidence: Mueller manoeuvres flattened and shifted the septum leftward as the left-to-right diastolic gradient
+          fell, without RV pressure needing to exceed LV pressure.
+      confidence: medium
+      notes: Abstract only (PMC482713 full text not read). Strongly negative intrathoracic pressure loads the RV
+        and shifts the septum without RV diastolic pressure exceeding LV; relevant to deep dyspnoeic inspiration.
+      verification:
+        verdict: ok
+        finding: 'The abstract matches: 9 patients with RV and LV micromanometers and 2D echo; Mueller manoeuvres
+          at -40 to -80 mmHg; leftward septal flattening as the left-to-right diastolic gradient fell, without reversal.'
+        checked_url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=7317234&rettype=abstract&retmode=text
+        date: '2026-12-10'
+        by: independent verifier agent
+    - name: right_heart_bolus_in_tamponade_dog
+      values:
+        volume_added_mL:
+        - 15
+        - 30
+        tamponade:
+          pericardial_rise_range:
+          - 2
+          - 10
+          pericardial_rise_mean: 5.5
+          aortic_systolic_fall_range:
+          - 4
+          - 11
+          aortic_systolic_fall_mean: 6.66
+          stroke_flow_fall_range_mL:
+          - 3
+          - 9
+          stroke_flow_fall_mean_mL: 4.8
+          pa_systolic_rise_range:
+          - 5
+          - 13
+        control:
+          pericardial_change: 0
+          aortic_systolic_fall_range:
+          - 0
+          - 2
+          aortic_systolic_fall_mean: 0.55
+          stroke_flow_change_range_mL:
+          - -1
+          - 2
+          stroke_flow_change_mean_mL: 0.3
+          pa_systolic_rise_range:
+          - 4
+          - 10
+        implied_pericardial_dP_dV_tamponade_mmHg_per_mL_own_arithmetic:
+        - 0.2
+        - 0.4
+      units: mmHg; mL
+      population: 9 pentobarbital dogs (3 closed-chest, 6 open-chest) with caval return pumped at a constant rate
+        into the RA; 15-30 mL added to RA inflow over 3-4 beats during apnoea; aortic stroke flow (descending-aorta
+        probe) measured in the 6 open-chest dogs
+      source:
+        citation: Shabetai R, Fowler NO, Fenton JC, Masangkay M. Pulsus paradoxus. J Clin Invest 1965;44:1882-1898
+          (full text; scanned PDF OCR, Table III checked on page images)
+        url: https://pmc.ncbi.nlm.nih.gov/articles/PMC289688/
+        pmid: '5843718'
+        evidence: 'A 15-30 mL right-heart bolus during apnoea mimicked inspiration only in tamponade: pericardial
+          pressure rose about 5.5 mmHg while aortic systolic pressure and stroke flow fell.'
+      confidence: high
+      notes: 'Group D. Own arithmetic: about 5.5 mmHg per 15-30 mL gives a local sac stiffness of roughly 0.2-0.4
+        mmHg/mL at tamponade pressures in dogs. Because the heart keeps ejecting while the bolus arrives, the intrapericardial
+        volume gain is smaller than the bolus, so this is a lower bound. Compare: an exponential sac law has local
+        slope lambda*(P + p0).'
+      verification:
+        verdict: fix
+        finding: 'The group D numbers match the text, but the preparation is under-described: 3 closed-chest and
+          6 open-chest dogs; caval return pumped at a constant rate into the RA; the bolus given over 3-4 beats
+          (about 5 mL per beat); stroke flow from a descending-aorta probe in the six open-chest dogs. The heart
+          keeps ejecting during the bolus, so 0.2-0.4 mmHg/mL is a lower bound.'
+        checked_url: https://www.jci.org/articles/view/105295/version/1/pdf/render.pdf
+        date: '2026-12-10'
+        by: independent verifier agent
+    - name: lv_enlargement_shifts_pericardial_pressure_volume_curve
+      values:
+        pericardial_pressure_upshift_mmHg: 3.4
+      units: mmHg at any given intrapericardial fluid volume
+      population: 5 spontaneously breathing dogs, repeated tamponade with and without descending aortic constriction
+      source:
+        citation: Cogswell TL, Bernath GA, Keelan MH Jr, Wann LS, Klopfenstein HS. The shift in the relationship
+          between intrapericardial fluid pressure and volume induced by acute left ventricular pressure overload
+          during cardiac tamponade. Circulation 1986;74:173-180 (abstract only)
+        url: https://pubmed.ncbi.nlm.nih.gov/3708772/
+        pmid: '3708772'
+        evidence: Aortic constriction, enlarging the LV, raised pericardial pressure about 3.4 mmHg at any effusion
+          volume, so RV diastolic collapse began at smaller fluid volumes.
+      confidence: medium
+      notes: Abstract only. Supports pericardial pressure as a function of heart plus fluid volume, as in the Blueberry
+        formulation.
+      verification:
+        verdict: ok
+        finding: 'The abstract matches: 5 spontaneously breathing dogs; descending aortic constriction raised pericardial
+          pressure 3.4 mmHg at any fluid volume, and RV collapse began at smaller volumes.'
+        checked_url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=3708772&rettype=abstract&retmode=text
+        date: '2026-12-10'
+        by: independent verifier agent
+    - name: pericardial_share_of_normal_right_heart_diastolic_pressure
+      value: 50
+      value_type: lower bound (at least 50%)
+      units: '% of normal RA/RV diastolic pressure'
+      population: normal adult humans (guideline statement)
+      source:
+        citation: Klein AL, Abbara S, Agler DA, et al. American Society of Echocardiography clinical recommendations
+          for multimodality cardiovascular imaging of patients with pericardial disease. J Am Soc Echocardiogr 2013;26:965-1012
+          (full text; physiology, effusion and tamponade sections read)
+        url: https://www.asecho.org/wp-content/uploads/2025/04/2013_Multimodality-CV-Imaging-for-Pericardial-Disease.pdf
+        pmid: '23998693'
+        evidence: 'Guideline: pericardial restraint accounts for at least half of normal RA and RV diastolic pressure;
+          the thin-walled right chambers are affected most.'
+      confidence: medium
+      notes: 'Symbol read from the page image (greater than or equal to). Balloon data (Hamilton 1994: 77-89% at
+        CVP 10 mmHg) are consistent with this lower bound.'
+      verification:
+        verdict: fix
+        finding: 'The page image shows the lost symbol is ''greater than or equal to'': at least 50% of normal RA/RV
+          diastolic pressure comes from the pericardium. So the value is a lower bound, not ''about half'', and
+          confidence can rise to medium.'
+        checked_url: https://www.asecho.org/wp-content/uploads/2025/04/2013_Multimodality-CV-Imaging-for-Pericardial-Disease.pdf
+        date: '2026-12-10'
+        by: independent verifier agent
+    pd: []

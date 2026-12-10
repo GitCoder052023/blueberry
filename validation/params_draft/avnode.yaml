@@ -1,0 +1,2093 @@
+# Draft AV node and His-Purkinje parameter extraction (Blueberry Phase A: mechanistic AV conduction).
+# Every work named in a source.citation field was opened by the extracting agent. Works mentioned only inside evidence
+# or notes (for example Denes 1974, Deshmukh 2000, Natale 1994) were not opened and are labelled 'secondary'.
+# PubMed abstracts were read through NCBI E-utilities. Full texts were read on PMC, on open journal pages (SciELO;
+# OUP via WebFetch), or as scanned J-STAGE PDFs rendered to images (Kadena 1991, Tseng 2011; read visually and
+# cross-checked by OCR). Each citation says 'abstract only' or 'full text read'.
+# Evidence fields are the extractor's own paraphrases (<=30 words), not quotations.
+# range.kind says what the spread is: SD, SEM, IQR, min-max, normal range, or '+/- (SD or SEM not stated)'.
+# 'own arithmetic' marks values the extractor derived (unit conversions, means or shares computed from a table).
+# Model-derived numbers (AV node network models fitted to AF RR series) are not measurements; confidence <= medium.
+# Animal data (dog, rabbit) are included only to fill gaps in the human data and are labelled as such.
+# Access limits: publisher pages for AHA, APS, Elsevier/ScienceDirect and Mayo Clinic Proceedings returned HTTP 403
+# (NCBI Bookshelf a CAPTCHA), so those full texts were not read; Firecrawl credits ran out during the search.
+groups:
+  baseline_intervals:
+    params:
+    - name: pa_interval
+      value: 23
+      range: {kind: SD, spread: 9}
+      units: ms
+      population: 124 patients whose EP study was judged normal, from the first 1,500 EPS/ablation cases at one Brazilian
+        centre; age 52 +/- 21 y, 51% male
+      source:
+        citation: 'Leiria TLL, dos Santos CBL, Sant''anna RT, Trombetta JS, Osterkamp G, Kruse ML, Pires LM, Lima GG. Analysis
+          of conduction intervals in normal electrophysiological studies: establishment of reference values for the Brazilian
+          population. Int J Cardiovasc Sci 2020;33(5). doi:10.36660/ijcs.20180087 (full text read, SciELO)'
+        url: https://www.scielo.br/j/ijcs/a/SxJPc98pnGtg8mspNwX4K6q/?lang=en
+        evidence: Mean PA, timed from P-wave onset to the earliest atrial deflection on the His catheter, was 23 ms (SD
+          9); Table 2 quartiles 18 and 26 ms.
+      confidence: medium
+      notes: Full text read (abstract, Methods, Tables 2-4). The abstract gives the percentile range as 13-25 ms, while
+        Table 2 gives P25-P75 as 18-26 ms. Referred patients, not volunteers; drug use and comorbidities were not recorded
+        (stated limitation).
+    - name: ah_interval
+      value: 88
+      range: {kind: SD, spread: 25}
+      units: ms
+      population: 124 patients whose EP study was judged normal, from the first 1,500 EPS/ablation cases at one Brazilian
+        centre; age 52 +/- 21 y, 51% male
+      source:
+        citation: 'Leiria TLL, dos Santos CBL, Sant''anna RT, Trombetta JS, Osterkamp G, Kruse ML, Pires LM, Lima GG. Analysis
+          of conduction intervals in normal electrophysiological studies: establishment of reference values for the Brazilian
+          population. Int J Cardiovasc Sci 2020;33(5). doi:10.36660/ijcs.20180087 (full text read, SciELO)'
+        url: https://www.scielo.br/j/ijcs/a/SxJPc98pnGtg8mspNwX4K6q/?lang=en
+        evidence: Abstract reports AH 88 ms (SD 25); Table 2 of the same article instead lists 97 ms (SD 34), median 91,
+          quartiles 76-114 ms.
+      confidence: medium
+      notes: 'Internal inconsistency: abstract 88 +/- 25 versus Table 2 97 +/- 34 (median 91). The 19-64 y subgroup in Table
+        4 is 88 +/- 25.5, so the abstract figure may describe adults only. A mean of 88-97 ms is defensible; Alboni 1985
+        strict normals gave 83 ms.'
+    - name: hv_interval
+      value: 44
+      range: {kind: SD, spread: 7}
+      units: ms
+      population: 124 patients whose EP study was judged normal, from the first 1,500 EPS/ablation cases at one Brazilian
+        centre; age 52 +/- 21 y, 51% male
+      source:
+        citation: 'Leiria TLL, dos Santos CBL, Sant''anna RT, Trombetta JS, Osterkamp G, Kruse ML, Pires LM, Lima GG. Analysis
+          of conduction intervals in normal electrophysiological studies: establishment of reference values for the Brazilian
+          population. Int J Cardiovasc Sci 2020;33(5). doi:10.36660/ijcs.20180087 (full text read, SciELO)'
+        url: https://www.scielo.br/j/ijcs/a/SxJPc98pnGtg8mspNwX4K6q/?lang=en
+        evidence: HV averaged 44 ms (SD 7) in the abstract and 45 ms (SD 8) in Table 2, with median 46 and quartiles 40
+          and 52 ms.
+      confidence: medium
+      notes: HV timed from the His deflection to the earliest ventricular activation on surface or local ECG. Consistent
+        with Taneja 2001 (45-48 ms) and Alboni 1985 (39.5 ms).
+    - name: conduction_intervals_by_age
+      values:
+        age_1_18y:
+          n: 10
+          PA: {mean: 19, sd: 6}
+          AH: {mean: 94, sd: 19}
+          HV: {mean: 38, sd: 6}
+        age_19_64y:
+          n: 75
+          PA: {mean: 22, sd: 9}
+          AH: {mean: 88, sd: 25.5}
+          HV: {mean: 44, sd: 7}
+        age_65y_plus:
+          n: not stated
+          PA: {mean: 27.5, sd: 11}
+          AH: {mean: 106, sd: 30}
+          HV: {mean: 47, sd: 6}
+        p_values_as_printed:
+          PA: {g1_vs_g2: 0.64, g1_vs_g3: 0.048, g2_vs_g3: 0.009}
+          AH: {g1_vs_g2: 0.398, g1_vs_g3: 0.004, g2_vs_g3: 0.403}
+          HV: {g1_vs_g2: 0.008, g1_vs_g3: 0.001, g2_vs_g3: 0.107}
+      range: {kind: SD per cell}
+      units: ms
+      population: 124 patients whose EP study was judged normal, from the first 1,500 EPS/ablation cases at one Brazilian
+        centre; age 52 +/- 21 y, 51% male
+      source:
+        citation: 'Leiria TLL, dos Santos CBL, Sant''anna RT, Trombetta JS, Osterkamp G, Kruse ML, Pires LM, Lima GG. Analysis
+          of conduction intervals in normal electrophysiological studies: establishment of reference values for the Brazilian
+          population. Int J Cardiovasc Sci 2020;33(5). doi:10.36660/ijcs.20180087 (full text read, SciELO)'
+        url: https://www.scielo.br/j/ijcs/a/SxJPc98pnGtg8mspNwX4K6q/?lang=en
+        evidence: 'Table 4 by age (1-18, 19-64, 65+ y): PA 19, 22, 27.5 ms; AH 94, 88, 106 ms; HV 38, 44, 47 ms.'
+      confidence: low
+      notes: Full text Table 4 (Kruskal-Wallis). The third column header is misprinted as '19 to 64 years n = 75'; it is
+        the 65+ group, n not given (about 39 by subtraction, own arithmetic). The printed AH p-values (1 vs 3 p=0.004 but
+        2 vs 3 p=0.403) look inconsistent.
+    - name: lab_normal_ranges_compiled
+      values:
+        Narula:
+          PA: [25, 60]
+          AH: [50, 120]
+          HV: [35, 45]
+        Damato:
+          PA: [24, 45]
+          AH: [60, 140]
+          HV: [30, 55]
+        Castellanos:
+          PA: [20, 50]
+          AH: [50, 120]
+          HV: [25, 55]
+        Puech_printed_Peuch:
+          PA: [30, 55]
+          AH: [45, 100]
+          HV: [35, 55]
+        Beckeit_as_printed:
+          PA: [10, 50]
+          AH: [50, 125]
+          HV: [35, 45]
+        Rosen:
+          PA: [9, 45]
+          AH: [54, 130]
+          HV: [31, 55]
+        Josephson:
+          PA: [9, 45]
+          AH: [54, 130]
+          HV: [31, 55]
+        Leiria_own_lab_IC_FUC:
+          PA: [18, 26]
+          AH: [76, 114]
+          HV: [40, 50]
+      range: {kind: normal range (laboratory-defined)}
+      units: ms
+      population: laboratory normal ranges from several historical EP laboratories (compiled table)
+      source:
+        citation: 'Leiria TLL, dos Santos CBL, Sant''anna RT, Trombetta JS, Osterkamp G, Kruse ML, Pires LM, Lima GG. Analysis
+          of conduction intervals in normal electrophysiological studies: establishment of reference values for the Brazilian
+          population. Int J Cardiovasc Sci 2020;33(5). doi:10.36660/ijcs.20180087 (full text read, SciELO)'
+        url: https://www.scielo.br/j/ijcs/a/SxJPc98pnGtg8mspNwX4K6q/?lang=en
+        evidence: 'Table 3 compiles laboratory normal ranges (after Josephson): AH limits roughly 45-60 to 100-140 ms, HV
+          about 25-35 to 45-55 ms, PA up to 45-60 ms.'
+      confidence: medium
+      notes: Secondary compilation (Josephson data, updated by the authors). The Schulenburg row is shifted by one column
+        (85-150, 35-55, blank) and is omitted. Laboratory names kept as printed. The own-lab HV upper limit is printed as
+        50 here but P75 is 52 in Table 2.
+    - name: ah_interval_strict_normals
+      value: 83
+      range: {kind: SD, spread: 15.9}
+      units: ms
+      population: 20 normal subjects selected by strict criteria, age 43.9 +/- 15.7 y
+      source:
+        citation: Alboni P, Pirani R, Paparella N, Tomasi AM, Masoni A. Electrophysiology of normal anterograde atrio-ventricular
+          conduction with and without autonomic blockade. Eur Heart J 1985;6:602-8 (abstract only)
+        url: https://pubmed.ncbi.nlm.nih.gov/4043107/
+        pmid: '4043107'
+        evidence: In 20 rigorously selected normal subjects, resting AH lay between 55 and 110 ms, mean 83 ms (SD 15.9).
+      confidence: high
+      notes: Abstract only. Min-max 55-110 ms. Rhythm for the AH measurement presumed sinus (not stated).
+    - name: hv_interval_strict_normals
+      value: 39.5
+      range: {kind: SD, spread: 3.9}
+      units: ms
+      population: 20 normal subjects selected by strict criteria, age 43.9 +/- 15.7 y
+      source:
+        citation: Alboni P, Pirani R, Paparella N, Tomasi AM, Masoni A. Electrophysiology of normal anterograde atrio-ventricular
+          conduction with and without autonomic blockade. Eur Heart J 1985;6:602-8 (abstract only)
+        url: https://pubmed.ncbi.nlm.nih.gov/4043107/
+        pmid: '4043107'
+        evidence: HV in the same 20 normal subjects ranged 35-45 ms, mean 39.5 ms (SD 3.9).
+      confidence: high
+      notes: Abstract only. Min-max 35-45 ms.
+    - name: his_deflection_duration
+      value: 17
+      range: {kind: SD, spread: 4.1}
+      units: ms
+      population: 20 normal subjects selected by strict criteria, age 43.9 +/- 15.7 y
+      source:
+        citation: Alboni P, Pirani R, Paparella N, Tomasi AM, Masoni A. Electrophysiology of normal anterograde atrio-ventricular
+          conduction with and without autonomic blockade. Eur Heart J 1985;6:602-8 (abstract only)
+        url: https://pubmed.ncbi.nlm.nih.gov/4043107/
+        pmid: '4043107'
+        evidence: His deflection width was 10-20 ms (mean 17, SD 4.1) and, like HV, did not change in any subject after
+          autonomic blockade.
+      confidence: high
+      notes: Abstract only. Min-max 10-20 ms.
+    - name: hv_interval_by_sex
+      values:
+        men: {n: 124, mean: 48, sd: 9}
+        women: {n: 230, mean: 45, sd: 8}
+      range: {kind: SD (presumed; not labelled in abstract)}
+      units: ms
+      population: 354 consecutive drug-free adults without structural heart disease or pre-excitation having a clinically
+        indicated EP study; mean age 45 (men) and 47 (women) y
+      source:
+        citation: Taneja T, Mahnert BW, Passman R, Goldberger J, Kadish A. Effects of sex and age on electrocardiographic
+          and cardiac electrophysiological properties in adults. Pacing Clin Electrophysiol 2001;24:16-21 (abstract only)
+        url: https://pubmed.ncbi.nlm.nih.gov/11227963/
+        pmid: '11227963'
+        evidence: HV measured 48 ms (SD 9) in 124 men and 45 ms (SD 8) in 230 women; age independently lengthened AH, HV,
+          AV nodal ERP and Wenckebach CL.
+      confidence: high
+      notes: Abstract only. Age slopes are not given in the abstract. AV nodal ERP was measured at pacing CL 500 ms with
+        an 8-beat drive and 3-s pause (values not in abstract).
+    - name: pr_interval_by_age_secondary
+      values: {age_20_35y: 159, age_60y: 172}
+      range: {kind: not reported}
+      units: ms
+      population: general adult population (secondary citation)
+      source:
+        citation: 'Leiria TLL, dos Santos CBL, Sant''anna RT, Trombetta JS, Osterkamp G, Kruse ML, Pires LM, Lima GG. Analysis
+          of conduction intervals in normal electrophysiological studies: establishment of reference values for the Brazilian
+          population. Int J Cardiovasc Sci 2020;33(5). doi:10.36660/ijcs.20180087 (full text read, SciELO)'
+        url: https://www.scielo.br/j/ijcs/a/SxJPc98pnGtg8mspNwX4K6q/?lang=en
+        evidence: Discussion cites mean PR of 159 ms at ages 20-35 versus 172 ms at about 60 years (secondary citation,
+          their reference 12).
+      confidence: low
+      notes: Secondary statement in the Discussion; the primary source (their reference 12) was not opened.
+    - name: ah_interval_by_age_avnrt
+      values:
+        age_lt_20y: {n: 103, mean: 80.0, sd: 38.8}
+        age_20_39y: {n: 558, mean: 78.0, sd: 22.0}
+        age_40_59y: {n: 786, mean: 78.3, sd: 25.2}
+        age_60y_plus: {n: 664, mean: 86.9, sd: 28.8}
+        p_value: <0.01
+      range: {kind: SD per cell}
+      units: ms
+      population: 2,111 consecutive AVNRT ablation patients (Taipei), age 48.8 +/- 17.6 (11-92) y; antiarrhythmics stopped
+        for at least 5 half-lives
+      source:
+        citation: 'Tseng TW, Hu YF, Tsai CF, et al. Paradoxical aging changes of the atrioventricular nodal properties in
+          patients with atrioventricular nodal re-entrant tachycardia. Circ J 2011;75:1581-4 (full text read: J-STAGE PDF
+          rendered to images, Methods and Table 1; OCR cross-check)'
+        url: https://www.jstage.jst.go.jp/article/circj/75/7/75_CJ-10-1205/_pdf
+        pmid: '21512257'
+        evidence: Among 2,111 AVNRT ablation patients, AH was 78-80 ms below age 60 but 86.9 ms at 60 or older (p<0.01).
+      confidence: medium
+      notes: Full text Table 1 (page 1583). AVNRT population with dual-pathway physiology. HV and Wenckebach CL were not
+        tabulated. OCR misread the 40-59 y n as 982; 786 is confirmed visually and by the 2,111 total.
+  avn_recovery:
+    params:
+    - name: recovery_curve_form_teague
+      value: delta(x) = A*exp(-B*x); delta = extra AV nodal delay of a premature beat over the basic beat, x = extrastimulus
+        coupling interval
+      range: {kind: not applicable (qualitative)}
+      units: A in ms, B in 1/ms
+      population: 50 patients with normal AV conduction (AH <130 ms, AV nodal ERP <380 ms, FRP <500 ms, no dual pathways);
+        sinus rhythm or longest paced CL
+      source:
+        citation: Teague S, Collins S, Wu D, Denes P, Rosen K, Arzbaecher R. A quantitative description of normal AV nodal
+          conduction curve in man. J Appl Physiol 1976;40:74-8 (abstract only)
+        url: https://pubmed.ncbi.nlm.nih.gov/1248986/
+        pmid: '1248986'
+        evidence: Normal human AV nodal conduction curves fitted a single decaying exponential of added nodal delay against
+          extrastimulus interval; constants obtained by log-linear least squares.
+      confidence: medium
+      notes: Abstract only. Population values of A and B are not in the abstract and the full text was not accessible. The
+        inclusion cut-offs (AH <130, ERP <380, FRP <500 ms) double as upper normal limits.
+    - name: recovery_curve_form_lin1997
+      value: A2H2 = A0H0 + exp(alpha - H1A2/tau), valid for H1A2 >= theta (nodal ERP)
+      range: {kind: not applicable (qualitative)}
+      units: ms
+      population: 43 children and young adults (3.3-21.9 y, 25 male) without AV nodal disease; extrastimuli at a slow basic
+        rate
+      source:
+        citation: Lin MH, Young ML, Wu JM, Wolff GS. Developmental changes of atrioventricular nodal recovery properties.
+          Am J Cardiol 1997;80:1178-82 (abstract only)
+        url: https://pubmed.ncbi.nlm.nih.gov/9359546/
+        pmid: '9359546'
+        evidence: A0H0 and alpha showed no age trend, whereas tau (r=0.324) and theta (r=0.401) rose with age; largest A2H2
+          change per 10-ms H1A2 step was 32 ms.
+      confidence: medium
+      notes: Abstract only. Fitted means of A0H0, alpha, tau and theta are not reported in the abstract. Uses H1A2 (His-to-atrium
+        recovery interval) as input, as in the planned Blueberry form.
+    - name: recovery_curve_max_slope
+      value: 3.2
+      range: {kind: not reported}
+      units: ms of A2H2 per ms of H1A2 (dimensionless)
+      population: 43 children and young adults (3.3-21.9 y) without AV nodal disease
+      source:
+        citation: Lin MH, Young ML, Wu JM, Wolff GS. Developmental changes of atrioventricular nodal recovery properties.
+          Am J Cardiol 1997;80:1178-82 (abstract only)
+        url: https://pubmed.ncbi.nlm.nih.gov/9359546/
+        pmid: '9359546'
+        evidence: The largest A2H2 increase for a 10-ms shortening of H1A2 was 32 ms and did not change significantly with
+          age.
+      confidence: low
+      notes: 'Own arithmetic: 32 ms / 10 ms = 3.2, the local slope at the steep end near the ERP. Young population. Compare
+        the mean half-curve slopes of Kadena 1991 (0.11-0.74).'
+    - name: recovery_curve_form_dorveaux1988
+      value: A2H2 = K1 + K2*exp(-A1A2/K3)
+      range: {kind: not applicable (qualitative)}
+      units: ms
+      population: 15 patients; 8-beat drive at 100/min, each extrastimulus scan repeated three times
+      source:
+        citation: Dorveaux LD, Twidale N, Robinson N, Tonkin AM. Computer algorithm for modeling transmission over one or
+          two conduction pathways through AV node. Am J Physiol 1988;255:H1247-53 (abstract only)
+        url: https://pubmed.ncbi.nlm.nih.gov/2847559/
+        pmid: '2847559'
+        evidence: For single-pathway curves an exponential in A1A2 fitted better than a hyperbola; a two-exponential algorithm
+          judged 57% of trials to show dual pathways.
+      confidence: medium
+      notes: Abstract only; fitted K1-K3 values not given. Input is A1A2, not H1A2.
+    - name: single_exponential_adequacy
+      value: 0.62
+      range: {kind: not reported}
+      units: fraction of analysable A2H2 plots
+      population: 61 unselected EP patients; basic CL 600 and 462 ms
+      source:
+        citation: Dorveaux L, Heddle W, Jones M, Tonkin A. Examination of an exponential model of conduction through the
+          human atrioventricular node. Pacing Clin Electrophysiol 1985;8:646-55 (abstract only)
+        url: https://pubmed.ncbi.nlm.nih.gov/2414745/
+        pmid: '2414745'
+        evidence: Single exponentials passed the runs test in 44 of 71 analysable A2H2 plots; multiple pathways showed as
+          discontinuities in about 20% or slope changes in about 6% of trials.
+      confidence: medium
+      notes: 'Abstract only. 0.62 = 44/71 (own arithmetic). H1H2 plots: 34 of 63.'
+    - name: a2h2_min_max_single_pathway
+      values:
+        bcl_700ms:
+          min_a2h2: {mean: 114, sd: 21}
+          max_a2h2: {mean: 225, sd: 45}
+        bcl_500ms:
+          min_a2h2: {mean: 138, sd: 35}
+          max_a2h2: {mean: 234, sd: 35}
+      range: {kind: SD per cell}
+      units: ms
+      population: 20 EP patients without dual AV nodal pathways (16 paroxysmal AF, 4 concealed WPW), age 14-77 (56 +/- 17)
+        y; sinus AH required 60-130 ms; cardiac drugs stopped 72 h before study
+      source:
+        citation: 'Kadena M, Isomoto S, Tanigawa M, Konoe A, Shimizu A, Fukatani M, Hashiba K. Conduction properties of
+          the antegrade fast and slow AV nodal pathways associated with AV nodal reentrant tachycardia. Jpn Heart J 1991;32:759-74
+          (full text read: scanned J-STAGE PDF rendered to images, Methods, Results text, Table II; OCR cross-check)'
+        url: https://www.jstage.jst.go.jp/article/ihj1960/32/6/32_6_759/_pdf
+        pmid: '1811085'
+        evidence: In nodes without dual pathways, minimum A2H2 was 114 ms (BCL 700) and 138 ms (BCL 500); maximum A2H2 was
+          225 and 234 ms.
+      confidence: medium
+      notes: 'Full text (scanned): Results text and Table II, mean +/- SD. Max minus min is about 110 ms at BCL 700 (own
+        arithmetic), the nodal delay reserve. Controls were selected to exclude very slow or very fast nodes (see avn_refractoriness:
+        wenckebach_rate_controls_kadena).'
+    - name: a2h2_increment_ratio
+      values:
+        bcl_700ms:
+          first_half: {mean: 0.11, sd: 0.06}
+          second_half: {mean: 0.44, sd: 0.15}
+        bcl_500ms:
+          first_half: {mean: 0.17, sd: 0.11}
+          second_half: {mean: 0.74, sd: 0.26}
+      range: {kind: SD per cell}
+      units: ms of A2H2 rise per ms of A1A2 shortening
+      population: 20 EP patients without dual AV nodal pathways (16 paroxysmal AF, 4 concealed WPW), age 14-77 (56 +/- 17)
+        y; sinus AH required 60-130 ms; cardiac drugs stopped 72 h before study
+      source:
+        citation: 'Kadena M, Isomoto S, Tanigawa M, Konoe A, Shimizu A, Fukatani M, Hashiba K. Conduction properties of
+          the antegrade fast and slow AV nodal pathways associated with AV nodal reentrant tachycardia. Jpn Heart J 1991;32:759-74
+          (full text read: scanned J-STAGE PDF rendered to images, Methods, Results text, Table II; OCR cross-check)'
+        url: https://www.jstage.jst.go.jp/article/ihj1960/32/6/32_6_759/_pdf
+        pmid: '1811085'
+        evidence: Average A2H2 rise per unit A1A2 shortening in normal nodes was 0.11 (long-coupling half) and 0.44 (short
+          half) at BCL 700; 0.17 and 0.74 at BCL 500.
+      confidence: medium
+      notes: Full text Results and Table II. The halves split the coupling-interval zone over which A2 conducts. The curve
+        is steeper at the shorter drive cycle, consistent with rate memory.
+    - name: a2h2_vs_drive_cl
+      values:
+        constant_cl_600ms:
+          shortest_a2h2: {mean: 144, plus_minus: 18}
+          longest_a2h2: {mean: 185, plus_minus: 18}
+        constant_cl_400ms:
+          shortest_a2h2: {mean: 162, plus_minus: 17}
+          longest_a2h2: {mean: 236, plus_minus: 26}
+        abrupt_400_to_600ms:
+          shortest_a2h2: {mean: 142, plus_minus: 14}
+          longest_a2h2: {mean: 199, plus_minus: 21}
+      range: {kind: +/- (SD or SEM not stated)}
+      units: ms
+      population: 10 of 18 EP patients (diagnoses not given in abstract)
+      source:
+        citation: Shenasa M, Lacombe P, Godin D, Sadr-Ameli MA, Faugere G, Nadeau RA. Atrioventricular nodal conduction
+          and refractoriness following abrupt changes in cycle length. Pacing Clin Electrophysiol 1988;11:1281-90 (abstract
+          only)
+        url: https://pubmed.ncbi.nlm.nih.gov/2460832/
+        pmid: '2460832'
+        evidence: Shortest/longest A2H2 were 144/185 ms at constant CL 600, 162/236 ms at CL 400, and 142/199 ms just after
+          switching from 400 to 600 ms.
+      confidence: medium
+      notes: Abstract only. After an abrupt short-to-long switch, the most premature beats kept part of the CL-400 delay
+        (cumulative rate memory confined to early premature beats).
+    - name: recovery_time_constant_canine
+      value: 66
+      range: {kind: SEM, spread: 2}
+      units: ms
+      population: dogs (species from MeSH; preparation details not in abstract)
+      source:
+        citation: Nayebpour M, Talajic M, Nattel S. Quantitation of dynamic AV nodal properties and application to predict
+          rate-dependent AV conduction. Am J Physiol 1991;261:H292-300 (abstract only)
+        url: https://pubmed.ncbi.nlm.nih.gov/1877657/
+        pmid: '1877657'
+        evidence: Canine AV nodal delay of single premature beats fell exponentially with coupling interval, time constant
+          66 ms (SE 2); one short facilitation cycle shifted the curve leftward without changing tau.
+      confidence: low
+      notes: Abstract only; animal data. Kept because no opened human source reported a population recovery time constant
+        (the Teague 1976 and Lin 1997 constants are not in their abstracts).
+    - name: fatigue_time_constant_canine
+      value: 70
+      range: {kind: not reported}
+      units: beats
+      population: dogs (species from MeSH)
+      source:
+        citation: Nayebpour M, Talajic M, Nattel S. Quantitation of dynamic AV nodal properties and application to predict
+          rate-dependent AV conduction. Am J Physiol 1991;261:H292-300 (abstract only)
+        url: https://pubmed.ncbi.nlm.nih.gov/1877657/
+        pmid: '1877657'
+        evidence: With HA held fixed during tachycardia, AV conduction slowed as a first-order process with a time constant
+          near 70 beats; its size fell exponentially with HA.
+      confidence: low
+      notes: Abstract only; animal data. Printed as 'in the range of 70 beats'.
+    - name: fatigue_magnitude_rabbit
+      values:
+        a2h2_prolongation_ms: {mean: 12.3, plus_minus: 1.3}
+        block_h1a2_increase_ms: {mean: 24.8, plus_minus: 4.0}
+        steady_increase_ms_by_pacing_depth:
+          pct50: {mean: 5.4, plus_minus: 1.8}
+          pct75: {mean: 9.0, plus_minus: 2.7}
+          pct100: {mean: 12.5, plus_minus: 2.1}
+        time_to_50pct_s: {mean: 17.1, plus_minus: 3.5}
+        time_to_90pct_s: {mean: 92.6, plus_minus: 15.4}
+      range: {kind: +/- (SD or SEM not stated)}
+      units: ms or s as keyed
+      population: isolated rabbit hearts, n = 6
+      source:
+        citation: Billette J, Metayer R, St-Vincent M. Selective functional characteristics of rate-induced fatigue in rabbit
+          atrioventricular node. Circ Res 1988;62:790-9 (abstract only)
+        url: https://pubmed.ncbi.nlm.nih.gov/2450696/
+        pmid: '2450696'
+        evidence: Pacing near the 1:1 limit for 5 min lengthened all A2H2 by 12.3 ms and block H1A2 by 24.8 ms; half-development
+          took 17.1 s, 90% took 92.6 s.
+      confidence: low
+      notes: Abstract only; animal data. Onset time course did not depend on pacing interval; offset was symmetric with
+        onset. Pacing depth = 50/75/100% shortening within the 1:1 range.
+    - name: blocked_beat_effect_dual_pathway
+      values:
+        fast_pathway_erp_ms:
+          before: {mean: 357, plus_minus: 76}
+          after_blocked_beat: {mean: 235, plus_minus: 62}
+        slow_pathway_erp_ms_n6:
+          before: {mean: 268, plus_minus: 16}
+          after_blocked_beat: {mean: 215, plus_minus: 38}
+        slow_pathway_window_ms:
+          before: {mean: 80, plus_minus: 65}
+          after_blocked_beat: {mean: 26, plus_minus: 42}
+      range: {kind: +/- (SD or SEM not stated)}
+      units: ms
+      population: 11 patients aged 9-17 y with dual AV nodal pathways
+      source:
+        citation: Lee PC, Wu JM, Wolff GS, Young ML. Effects of a blocked atrial beat on the atrioventricular nodal recovery
+          property in patients with dual nodal pathways. Pacing Clin Electrophysiol 2003;26:2091-5 (abstract only)
+        url: https://pubmed.ncbi.nlm.nih.gov/14622309/
+        pmid: '14622309'
+        evidence: Measured from a blocked premature beat, fast-pathway ERP was 235 vs 357 ms and slow-pathway ERP 215 vs
+          268 ms; the fast-pathway recovery curve shifted left.
+      confidence: medium
+      notes: Abstract only. Post-block values use the blocked beat-to-A3 interval as recovery time, so part of the shortening
+        is a change of time reference (see blocked_beat_format_dependence). Slow-pathway conduction vanished after the blocked
+        beat in 5 of 11.
+    - name: blocked_beat_format_dependence
+      value: 'qualitative: curves shift right against H1A3 or A1A3, left against blocked beat-to-A3 interval'
+      range: {kind: not applicable (qualitative)}
+      units: n/a
+      population: 21 EP patients with one blocked atrial extrastimulus (6 with 2-3 consecutive blocks)
+      source:
+        citation: 'Wu JM, Young ML, Lin MH, Wolff GS. Effects of blocked atrial beats on the atrioventricular nodal recovery
+          property: facilitation or depression? J Cardiovasc Electrophysiol 1998;9:481-90 (abstract only)'
+        url: https://pubmed.ncbi.nlm.nih.gov/9607456/
+        pmid: '9607456'
+        evidence: In 21 patients, recovery curves after a blocked beat shifted right when plotted against H1A3 or A1A3 but
+          left when plotted against the blocked beat-to-A3 interval.
+      confidence: medium
+      notes: 'Abstract only; no magnitudes. Reading for the model: a concealed impulse partly resets nodal recovery, an
+        effect between no reset and the full reset of a conducted beat.'
+    - name: concealed_conduction_magnitude
+      value: 'qualitative: blocked A2 always conceals, with a roughly fixed effect; a conducted A2 delays later beats much
+        more'
+      range: {kind: not applicable (qualitative)}
+      units: n/a
+      population: 8 subjects, S1S2S3 atrial stimulation
+      source:
+        citation: Wu D, Denes P, Dhingra RC, Wyndham CR, Rosen KM. Quantification of human atrioventricular nodal concealed
+          conduction utilizing S1S2S3 stimulation. Circ Res 1976;39:659-65 (abstract only)
+        url: https://pubmed.ncbi.nlm.nih.gov/184975/
+        pmid: '184975'
+        evidence: In eight subjects a blocked A2 always concealed, with a fairly constant effect whatever its timing; a
+          slowly conducted A2 delayed later conduction and recovery much more.
+      confidence: medium
+      notes: Abstract only; numbers not in abstract.
+    - name: recovery_curve_predicts_wenckebach
+      value: 'qualitative: an iterated recovery-curve map reproduced 1:1, Wenckebach, reverse Wenckebach and 2:1 rhythms'
+      range: {kind: not applicable (qualitative)}
+      units: n/a
+      population: 7 EP patients
+      source:
+        citation: Shrier A, Dubarsky H, Rosengarten M, Guevara MR, Nattel S, Glass L. Prediction of complex atrioventricular
+          conduction rhythms in humans with use of the atrioventricular nodal recovery curve. Circulation 1987;76:1196-205
+          (abstract only; scanned full text not read)
+        url: https://pubmed.ncbi.nlm.nih.gov/3677347/
+        pmid: '3677347'
+        evidence: In 7 patients, iterating recovery curves measured at two basic cycle lengths matched observed 1:1, Wenckebach,
+          reverse Wenckebach and 2:1 responses to periodic pacing.
+      confidence: medium
+      notes: Abstract only. Supports generating Wenckebach periodicity from the recovery curve alone, with drive-CL dependence.
+    - name: recovery_facilitation_fatigue_interplay
+      value: 'qualitative: facilitation builds within one short cycle; fatigue builds over minutes'
+      range: {kind: not applicable (qualitative)}
+      units: n/a
+      population: review (mostly animal preparations)
+      source:
+        citation: 'Billette J, Nattel S. Dynamic behavior of the atrioventricular node: a functional model of interaction
+          between recovery, facilitation, and fatigue. J Cardiovasc Electrophysiol 1994;5:90-102 (abstract only)'
+        url: https://pubmed.ncbi.nlm.nih.gov/8186879/
+        pmid: '8186879'
+        evidence: 'Review: nodal delay is the net of recovery, facilitation and fatigue; facilitation appears within one
+          short cycle and fades within one long cycle; fatigue accrues over minutes, symmetric offset.'
+      confidence: medium
+      notes: Abstract only; mechanistic review.
+    - name: av_nodal_alternans_example
+      values:
+        va_interval_ms: 60
+        ah_alternation_ms: [127, 167]
+      range: {kind: not reported}
+      units: ms
+      population: 1 patient (38 y woman, WPW, dual AV nodal pathways) after atropine plus propranolol, from 5 EP patients
+        (52 +/- 17 y) with normal AV nodal conduction
+      source:
+        citation: 'Christini DJ, Stein KM, Markowitz SM, Mittal S, Slotwiner DJ, Scheiner MA, et al. Nonlinear-dynamical
+          arrhythmia control in humans. Proc Natl Acad Sci U S A 2001;98:5827-32 (full text read on PMC: Methods, Table
+          1, Results, Fig. 3 legend)'
+        url: https://pmc.ncbi.nlm.nih.gov/articles/PMC33298/
+        pmid: '11320216'
+        evidence: With pacing timed at a fixed 60-ms VA interval after autonomic blockade, AH alternated between 127 and
+          167 ms; two of five patients alternated only after blockade.
+      confidence: low
+      notes: Full text read (Methods, Table 1, Results, Fig. 3 legend). Single illustrative patient who also had dual pathways
+        and an accessory pathway; shows period-2 nodal dynamics, not a population value. Blockade was propranolol 0.2 mg/kg
+        plus atropine 0.04 mg/kg; three of the five patients took digoxin (two with verapamil or disopyramide).
+  avn_refractoriness:
+    params:
+    - name: avn_erp_adult_dubrow
+      value: 293
+      range: {kind: SEM, spread: 7}
+      units: ms
+      population: adults (comparison series; n and selection not stated in abstract), paced at the longest CL with atrial
+        capture, mean 699 +/- 29 (SEM) ms
+      source:
+        citation: DuBrow W, Fisher EA, Amaty-Leon G, Denes P, Wu D, Rosen K, Hastreiter AR. Comparison of cardiac refractory
+          periods in children and adults. Circulation 1975;51:485-91 (abstract only)
+        url: https://pubmed.ncbi.nlm.nih.gov/1139759/
+        pmid: '1139759'
+        evidence: With drive CL 699 ms, adult AV nodal ERP was 293 ms and FRP 403 ms (SEM 7 each); children paced at 566
+          ms had 239 and 360 ms.
+      confidence: medium
+      notes: Abstract only; mean +/- SEM with unknown adult n, so the SD cannot be recovered.
+    - name: avn_frp_adult_dubrow
+      value: 403
+      range: {kind: SEM, spread: 7}
+      units: ms
+      population: adults (comparison series), drive CL 699 +/- 29 (SEM) ms
+      source:
+        citation: DuBrow W, Fisher EA, Amaty-Leon G, Denes P, Wu D, Rosen K, Hastreiter AR. Comparison of cardiac refractory
+          periods in children and adults. Circulation 1975;51:485-91 (abstract only)
+        url: https://pubmed.ncbi.nlm.nih.gov/1139759/
+        pmid: '1139759'
+        evidence: Adult AV nodal functional refractory period averaged 403 ms (SEM 7) at a drive CL of 699 ms, longer than
+          in children (360 ms).
+      confidence: medium
+      notes: Abstract only; mean +/- SEM.
+    - name: avn_refractoriness_children_dubrow
+      values:
+        drive_cl: {mean: 566, sem: 15}
+        avn_erp: {mean: 239, sem: 11}
+        avn_frp: {mean: 360, sem: 13}
+        atrial_erp: {mean: 196, sem: 9}
+        atrial_frp: {mean: 225, sem: 8}
+      range: {kind: SEM per cell}
+      units: ms
+      population: 40 children, 7 months to 16 y, with normal PR and QRS
+      source:
+        citation: DuBrow W, Fisher EA, Amaty-Leon G, Denes P, Wu D, Rosen K, Hastreiter AR. Comparison of cardiac refractory
+          periods in children and adults. Circulation 1975;51:485-91 (abstract only)
+        url: https://pubmed.ncbi.nlm.nih.gov/1139759/
+        pmid: '1139759'
+        evidence: Children paced at CL 566 ms had AV nodal ERP 239 ms and FRP 360 ms, shorter than adults also within the
+          two shorter matched cycle-length bands.
+      confidence: medium
+      notes: Abstract only; mean +/- SEM.
+    - name: avn_erp_strict_normals
+      value: 269.3
+      range: {kind: SD, spread: 27.2}
+      units: ms
+      population: 20 normal subjects selected by strict criteria, age 43.9 +/- 15.7 y
+      source:
+        citation: Alboni P, Pirani R, Paparella N, Tomasi AM, Masoni A. Electrophysiology of normal anterograde atrio-ventricular
+          conduction with and without autonomic blockade. Eur Heart J 1985;6:602-8 (abstract only)
+        url: https://pubmed.ncbi.nlm.nih.gov/4043107/
+        pmid: '4043107'
+        evidence: Twenty normal subjects had AV nodal ERP of 230-310 ms (mean 269.3, SD 27.2), below earlier published norms.
+      confidence: medium
+      notes: Abstract only; min-max 230-310 ms. Drive CL not stated in the abstract. Authors attribute lower values to strict
+        subject selection.
+    - name: avn_frp_strict_normals
+      value: 395
+      range: {kind: SD, spread: 41.2}
+      units: ms
+      population: 20 normal subjects selected by strict criteria, age 43.9 +/- 15.7 y
+      source:
+        citation: Alboni P, Pirani R, Paparella N, Tomasi AM, Masoni A. Electrophysiology of normal anterograde atrio-ventricular
+          conduction with and without autonomic blockade. Eur Heart J 1985;6:602-8 (abstract only)
+        url: https://pubmed.ncbi.nlm.nih.gov/4043107/
+        pmid: '4043107'
+        evidence: AV nodal functional refractory period in the same 20 normals ranged 330-450 ms (mean 395, SD 41.2).
+      confidence: medium
+      notes: Abstract only; min-max 330-450 ms; drive CL not stated.
+    - name: avn_refractoriness_normal_ah_paparella
+      values:
+        avn_erp: {mean: 342.2, sd: 41}
+        avn_frp: {mean: 435.9, sd: 58.9}
+        atrial_erp: {mean: 249.5, sd: 29.6}
+        atrial_frp: {mean: 276.4, sd: 27.1}
+      range: {kind: +/- (presumed SD)}
+      units: ms
+      population: 21 subjects with AH <=120 ms and normal sinus rate, age 54.3 +/- 16.3 y
+      source:
+        citation: Paparella N, Alboni P, Pirani R, Tomasi AM, Masoni A. Effects of the autonomic nervous system on the refractory
+          periods of atrioventricular conduction in man [Italian]. G Ital Cardiol 1985;15:63-9 (English abstract only, truncated
+          at 250 words)
+        url: https://pubmed.ncbi.nlm.nih.gov/4007355/
+        pmid: '4007355'
+        evidence: In 21 subjects with normal nodal conduction, baseline AV nodal ERP was 342.2 ms and FRP 435.9 ms; atrial
+          ERP was 249.5 ms.
+      confidence: medium
+      notes: English abstract of an Italian paper; drive CL not stated. Longer than Alboni 1985 (same group), perhaps from
+        a different drive CL or selection.
+    - name: avn_erp_by_drive_cl_kadena
+      values:
+        bcl_700ms: {mean: 297, sd: 40}
+        bcl_500ms: {mean: 301, sd: 55}
+      range: {kind: SD per cell}
+      units: ms
+      population: 20 EP patients without dual AV nodal pathways (16 paroxysmal AF, 4 concealed WPW), age 14-77 (56 +/- 17)
+        y; sinus AH required 60-130 ms; cardiac drugs stopped 72 h before study
+      source:
+        citation: 'Kadena M, Isomoto S, Tanigawa M, Konoe A, Shimizu A, Fukatani M, Hashiba K. Conduction properties of
+          the antegrade fast and slow AV nodal pathways associated with AV nodal reentrant tachycardia. Jpn Heart J 1991;32:759-74
+          (full text read: scanned J-STAGE PDF rendered to images, Methods, Results text, Table II; OCR cross-check)'
+        url: https://www.jstage.jst.go.jp/article/ihj1960/32/6/32_6_759/_pdf
+        pmid: '1811085'
+        evidence: Control-group AV nodal ERP was 297 ms (SD 40) at BCL 700 and 301 ms (SD 55) at BCL 500.
+      confidence: medium
+      notes: Full text Results and Table II. Several individual ERPs were limited by atrial refractoriness and listed as
+        '<' values, so the true means are slightly lower.
+    - name: avn_erp_vs_drive_cl_shenasa
+      values:
+        constant_cl_600ms: {mean: 279, plus_minus: 13}
+        constant_cl_400ms: {mean: 300, plus_minus: 15}
+        abrupt_400_to_600ms: {mean: 294, plus_minus: 13}
+      range: {kind: +/- (SD or SEM not stated)}
+      units: ms
+      population: 10 of 18 EP patients
+      source:
+        citation: Shenasa M, Lacombe P, Godin D, Sadr-Ameli MA, Faugere G, Nadeau RA. Atrioventricular nodal conduction
+          and refractoriness following abrupt changes in cycle length. Pacing Clin Electrophysiol 1988;11:1281-90 (abstract
+          only)
+        url: https://pubmed.ncbi.nlm.nih.gov/2460832/
+        pmid: '2460832'
+        evidence: AV nodal ERP was 279 ms at constant CL 600, 300 ms at constant CL 400, and 294 ms right after a 400-to-600
+          switch (n=10).
+      confidence: medium
+      notes: Abstract only. Nodal ERP lengthens as drive CL shortens (unlike atrial or ventricular muscle) and keeps a memory
+        of the preceding fast rate.
+    - name: avn_pathway_erp_by_age_avnrt
+      values:
+        antegrade_fast_erp:
+          age_lt_20y: {mean: 312.2, sd: 74.8}
+          age_20_39y: {mean: 331.0, sd: 79.7}
+          age_40_59y: {mean: 320.2, sd: 68.6}
+          age_60y_plus: {mean: 324.4, sd: 67.1}
+          p: 0.02
+        antegrade_slow_erp:
+          age_lt_20y: {mean: 263.3, sd: 38.6}
+          age_20_39y: {mean: 278.4, sd: 54.7}
+          age_40_59y: {mean: 275.9, sd: 44.1}
+          age_60y_plus: {mean: 289.8, sd: 49.9}
+          p: <0.01
+        atrial_erp:
+          age_lt_20y: {mean: 192.2, sd: 31.9}
+          age_20_39y: {mean: 202.5, sd: 34.9}
+          age_40_59y: {mean: 210.5, sd: 32.4}
+          age_60y_plus: {mean: 221.2, sd: 35.1}
+          p: <0.01
+      range: {kind: SD per cell}
+      units: ms
+      population: 2,111 consecutive AVNRT ablation patients; n per age group 103, 558, 786, 664
+      source:
+        citation: 'Tseng TW, Hu YF, Tsai CF, et al. Paradoxical aging changes of the atrioventricular nodal properties in
+          patients with atrioventricular nodal re-entrant tachycardia. Circ J 2011;75:1581-4 (full text read: J-STAGE PDF
+          rendered to images, Methods and Table 1; OCR cross-check)'
+        url: https://www.jstage.jst.go.jp/article/circj/75/7/75_CJ-10-1205/_pdf
+        pmid: '21512257'
+        evidence: In 2,111 AVNRT patients, antegrade slow-pathway ERP rose from 263.3 ms (<20 y) to 289.8 ms (60+ y); fast-pathway
+          ERP peaked at 331.0 ms in 20-39-year-olds.
+      confidence: medium
+      notes: Full text Table 1. Drive CL for ERP testing not stated in Methods. Dual-pathway population; slow-pathway ERP
+        approximates the shortest nodal ERP.
+    - name: wenckebach_rate_strict_normals
+      value: 176.5
+      range: {kind: SD, spread: 13.8}
+      units: beats/min (atrial pacing rate)
+      population: 20 normal subjects selected by strict criteria, age 43.9 +/- 15.7 y
+      source:
+        citation: Alboni P, Pirani R, Paparella N, Tomasi AM, Masoni A. Electrophysiology of normal anterograde atrio-ventricular
+          conduction with and without autonomic blockade. Eur Heart J 1985;6:602-8 (abstract only)
+        url: https://pubmed.ncbi.nlm.nih.gov/4043107/
+        pmid: '4043107'
+        evidence: The slowest atrial pacing rate producing Wenckebach periods in 20 normals was 150-200/min, mean 176.5
+          (SD 13.8).
+      confidence: high
+      notes: Abstract only. Min-max 150-200/min. Equivalent CL about 340 ms (range 300-400 ms), own arithmetic (60000/rate).
+        After full autonomic blockade 179.5 +/- 13.5/min (150-220).
+    - name: wenckebach_cl_normals_sethi
+      value: 319
+      range: {kind: SD, spread: 46}
+      units: ms
+      population: 10 normal subjects
+      source:
+        citation: Sethi KK, Balachandar J, Jaishankar S, Gupta MP. Differential effects of autonomic blockade on sinus and
+          atrioventricular nodal function in normals and in intrinsic sinus node dysfunction. Int J Cardiol 1986;12:233-42
+          (abstract only)
+        url: https://pubmed.ncbi.nlm.nih.gov/3744602/
+        pmid: '3744602'
+        evidence: Ten normals reached AH Wenckebach at a paced CL of 319 ms (SD 46), 311.5 ms after total autonomic blockade;
+          the intrinsic upper normal limit was 390 ms.
+      confidence: medium
+      notes: Abstract only; +/- presumed SD. 390 ms = mean + 2 SD after blockade. In 7 of 10 the Wenckebach CL rose or stayed
+        the same after blockade although sinus CL shortened in all.
+    - name: wenckebach_cl_distribution_jackman
+      values: {fraction_shortest_1to1_pcl_le_300ms: 0.23, fraction_sinus_ah_le_60ms: 0.41, fraction_delta_ah_le_100ms: 0.48,
+        fraction_all_three: 0.11}
+      range: {kind: not reported}
+      units: fraction of patients
+      population: 160 consecutive EP patients without accessory pathways or second-degree AV block
+      source:
+        citation: 'Jackman WM, Prystowsky EN, Naccarelli GV, Fineberg NS, Rahilly GT, Heger JJ, Zipes DP. Reevaluation of
+          enhanced atrioventricular nodal conduction: evidence to suggest a continuum of normal atrioventricular nodal physiology.
+          Circulation 1983;67:441-8 (abstract only)'
+        url: https://pubmed.ncbi.nlm.nih.gov/6848235/
+        pmid: '6848235'
+        evidence: Of 160 consecutive patients, 23% kept 1:1 nodal conduction at pacing CL of 300 ms or less and 41% had
+          sinus AH of 60 ms or less; distributions were unimodal.
+      confidence: medium
+      notes: Abstract only. 'Enhanced AV nodal conduction' is the tail of one continuous distribution, so sample the shortest
+        1:1 CL from a single unimodal distribution.
+    - name: wenckebach_rate_controls_kadena
+      values:
+        per_patient_wbr_per_min: [180, 180, 190, 180, 130, 170, 170, 190, 150, 180, 190, 150, 190, 180, 180, 190, 170, 160,
+          160, 190]
+        mean_own_arithmetic: 174
+        median_own_arithmetic: 180
+        min: 130
+        max: 190
+      range: {kind: min-max, low: 130, high: 190}
+      units: beats/min (atrial pacing rate at AV nodal Wenckebach)
+      population: 20 EP patients without dual AV nodal pathways (16 paroxysmal AF, 4 concealed WPW), age 14-77 (56 +/- 17)
+        y; sinus AH required 60-130 ms; cardiac drugs stopped 72 h before study
+      source:
+        citation: 'Kadena M, Isomoto S, Tanigawa M, Konoe A, Shimizu A, Fukatani M, Hashiba K. Conduction properties of
+          the antegrade fast and slow AV nodal pathways associated with AV nodal reentrant tachycardia. Jpn Heart J 1991;32:759-74
+          (full text read: scanned J-STAGE PDF rendered to images, Methods, Results text, Table II; OCR cross-check)'
+        url: https://www.jstage.jst.go.jp/article/ihj1960/32/6/32_6_759/_pdf
+        pmid: '1811085'
+        evidence: Table II lists per-patient Wenckebach AV nodal block rates of 130-190/min in the 20 controls; pacing rate
+          rose 10/min per step until 2:1 AH block.
+      confidence: low
+      notes: 'Read from the scanned Table II (rendered page and OCR); mean and median are own arithmetic. Selection truncates
+        the distribution: controls with AH block below 130/min or 1:1 conduction at 200/min or more were excluded.'
+    - name: wenckebach_cl_children_adolescents
+      values:
+        age_0_4_to_12_8y: {n: 49, mean: 305, sd: 63}
+        age_13_4_to_20y: {n: 30, mean: 350, sd: 91}
+        dual_pathway_fraction: {age_0_4_to_12_8y: 0.15, age_13_4_to_20y: 0.44}
+        retrograde_va_block_cl_mean_ms: 360
+      range:
+        kind: +/- as printed (abstract labels SD for ages)
+      units: ms
+      population: 79 patients aged 0.4-20 y with normal hearts and no AV nodal arrhythmia
+      source:
+        citation: Cohen MI, Wieand TS, Rhodes LA, Vetter VL. Electrophysiologic properties of the atrioventricular node
+          in pediatric patients. J Am Coll Cardiol 1997;29:403-7 (abstract only)
+        url: https://pubmed.ncbi.nlm.nih.gov/9014996/
+        pmid: '9014996'
+        evidence: Anterograde AV block occurred at CL 305 ms (SD 63) under 13 years versus 350 ms (SD 91) at 13-20 years;
+          dual pathways 15% versus 44%.
+      confidence: medium
+      notes: Abstract only. Nodal block CL lengthens through adolescence.
+    - name: wenckebach_cl_age_with_disease_grecu
+      values:
+        younger_lone_avnrt_lt65y:
+          n: 90
+          wenckebach_cl: {mean: 329, sd: 38}
+          ah: {mean: 74, sd: 17}
+          hv: {mean: 41, sd: 5}
+          slow_pathway_erp: {mean: 268, sd: 7}
+        older_with_conduction_disease_gt65y:
+          n: 14
+          wenckebach_cl: {mean: 436, sd: 90}
+          ah: {mean: 144, sd: 44}
+          hv: {mean: 57, sd: 7}
+          slow_pathway_erp: {mean: 344, sd: 94}
+      range: {kind: +/- as printed (presumed SD)}
+      units: ms
+      population: '104 slow-pathway ablation patients: 90 under 65 y with lone AVNRT, 14 over 65 y with AV conduction abnormalities
+        and structural heart disease'
+      source:
+        citation: Grecu M, Floria M, Georgescu CA. Abnormal atrioventricular node conduction and atrioventricular nodal
+          reentrant tachycardia in patients older versus younger than 65 years of age. Pacing Clin Electrophysiol 2009;32
+          Suppl 1:S98-100 (abstract only)
+        url: https://pubmed.ncbi.nlm.nih.gov/19250123/
+        pmid: '19250123'
+        evidence: AVNRT patients over 65 with conduction abnormalities and heart disease had Wenckebach CL 436 vs 329 ms,
+          AH 144 vs 74 ms and HV 57 vs 41 ms.
+      confidence: low
+      notes: Abstract only. Age is confounded with structural disease and pre-selected conduction abnormality; use only
+        as a diseased-elderly bound.
+    - name: age_effect_on_avn_erp_kavanagh
+      value: positive linear correlation with age (slope not in abstract)
+      range: {kind: not applicable (qualitative)}
+      units: n/a
+      population: 30 subjects aged 18-73 y; occult heart disease excluded by exercise test, radionuclide angiography and/or
+        catheterisation
+      source:
+        citation: Kavanagh KM, Wyse DG, Mitchell LB, Duff HJ. Cardiac refractoriness. Age-dependence in normal subjects.
+          J Electrocardiol 1989;22:221-5 (abstract only)
+        url: https://pubmed.ncbi.nlm.nih.gov/2760556/
+        pmid: '2760556'
+        evidence: In 30 subjects aged 18-73 without heart disease, AV nodal ERP, atrial ERP/FRP and ventricular ERP/FRP
+          each correlated significantly with age.
+      confidence: medium
+      notes: Abstract only; no slope or r. Taneja 2001 (354 patients) also reports age prolongation of AV nodal ERP and
+        Wenckebach CL without slopes.
+  autonomic_modulation:
+    params:
+    - name: full_blockade_normals_alboni
+      values:
+        ah_ms:
+          basal: {mean: 83, sd: 15.9}
+          blockade: {mean: 82.5, sd: 15}
+        wenckebach_rate_per_min:
+          basal: {mean: 176.5, sd: 13.8}
+          blockade: {mean: 179.5, sd: 13.5}
+        avn_erp_ms:
+          basal: {mean: 269.3, sd: 27.2}
+          blockade: {mean: 260.8, sd: 32}
+        avn_frp_ms:
+          basal: {mean: 395, sd: 41.2}
+          blockade: {mean: 383.3, sd: 43.7}
+        hv: unchanged in every subject
+      range: {kind: SD per cell}
+      units: as keyed
+      population: 20 normal subjects selected by strict criteria, age 43.9 +/- 15.7 y
+      source:
+        citation: Alboni P, Pirani R, Paparella N, Tomasi AM, Masoni A. Electrophysiology of normal anterograde atrio-ventricular
+          conduction with and without autonomic blockade. Eur Heart J 1985;6:602-8 (abstract only)
+        url: https://pubmed.ncbi.nlm.nih.gov/4043107/
+        pmid: '4043107'
+        evidence: In 20 normals, pharmacological autonomic blockade left AH (83 vs 82.5 ms), Wenckebach rate and nodal ERP/FRP
+          statistically unchanged; HV unchanged in all.
+      confidence: high
+      notes: Abstract only; drugs and doses not named in this abstract (the companion Paparella 1985 study used propranolol
+        0.2 mg/kg plus atropine 0.04 mg/kg). Suggests a small net resting autonomic effect on the normal node in the supine
+        lab state.
+    - name: full_blockade_paparella
+      values:
+        avn_erp_ms:
+          basal: {mean: 342.2, sd: 41}
+          blockade: {mean: 337.2, sd: 54.2}
+        avn_frp_ms:
+          basal: {mean: 435.9, sd: 58.9}
+          blockade: {mean: 430, sd: 60.9}
+        atrial_erp_ms:
+          basal: {mean: 249.5, sd: 29.6}
+          blockade: {mean: 256.6, sd: 31.9}
+        atrial_frp_ms:
+          basal: {mean: 276.4, sd: 27.1}
+          blockade: {mean: 287.7, sd: 33.4}
+        hps_relative_rp_ms_n3:
+          basal: {mean: 420, sd: 20}
+          blockade: {mean: 463.3, sd: 15.2}
+      range: {kind: +/- (presumed SD)}
+      units: ms
+      population: 21 subjects with AH <=120 ms and normal sinus rate, age 54.3 +/- 16.3 y; propranolol 0.2 mg/kg plus atropine
+        0.04 mg/kg IV
+      source:
+        citation: Paparella N, Alboni P, Pirani R, Tomasi AM, Masoni A. Effects of the autonomic nervous system on the refractory
+          periods of atrioventricular conduction in man [Italian]. G Ital Cardiol 1985;15:63-9 (English abstract only, truncated
+          at 250 words)
+        url: https://pubmed.ncbi.nlm.nih.gov/4007355/
+        pmid: '4007355'
+        evidence: Propranolol plus atropine left mean nodal ERP and FRP unchanged in 21 subjects, though individuals shifted
+          markedly either way; AH and Wenckebach CL also unchanged.
+      confidence: medium
+      notes: English abstract only. His-Purkinje relative refractory period rose in all 3 tested (420 to 463 ms).
+    - name: full_blockade_sethi
+      values:
+        ah_at_fixed_paced_rate_ms:
+          control: {mean: 119, sd: 36}
+          blockade: {mean: 93, sd: 17.6}
+        wenckebach_cl_ms:
+          control: {mean: 319, sd: 46}
+          blockade: {mean: 311.5, sd: 39}
+        resting_hr_per_min: {mean: 87.3, sd: 12}
+        intrinsic_hr_per_min: {mean: 113.3, sd: 11.6}
+      range: {kind: +/- (presumed SD)}
+      units: as keyed
+      population: 10 normal subjects
+      source:
+        citation: Sethi KK, Balachandar J, Jaishankar S, Gupta MP. Differential effects of autonomic blockade on sinus and
+          atrioventricular nodal function in normals and in intrinsic sinus node dysfunction. Int J Cardiol 1986;12:233-42
+          (abstract only)
+        url: https://pubmed.ncbi.nlm.nih.gov/3744602/
+        pmid: '3744602'
+        evidence: In 10 normals, total blockade shortened AH at an identical paced rate from 119 to 93 ms, left Wenckebach
+          CL unchanged and raised heart rate from 87 to 113/min.
+      confidence: medium
+      notes: Abstract only; doses not given. The AH fall implies resting vagal predominance on nodal conduction time, whereas
+        the block CL was less tone-sensitive.
+    - name: full_blockade_enhanced_conduction_benditt
+      values:
+        non_eavc_n12_min_1to1_pcl_ms:
+          control: {mean: 392, plus_minus: 69}
+          blockade: {mean: 382, plus_minus: 49}
+        eavc_n10_min_1to1_pcl_ms:
+          control: {mean: 268, plus_minus: 25}
+          blockade: {mean: 307, plus_minus: 34}
+      range: {kind: +/- (SD or SEM not stated)}
+      units: ms
+      population: 22 EP patients (10 with enhanced AV nodal conduction, 12 without); propranolol 0.2 mg/kg plus atropine
+        0.04 mg/kg IV
+      source:
+        citation: 'Benditt DG, Klein GJ, Kriett JM, Dunnigan A, Benson DW Jr. Enhanced atrioventricular nodal conduction
+          in man: electrophysiologic effects of pharmacologic autonomic blockade. Circulation 1984;69:1088-95 (abstract
+          only)'
+        url: https://pubmed.ncbi.nlm.nih.gov/6713613/
+        pmid: '6713613'
+        evidence: Blockade lengthened the shortest 1:1 pacing CL from 268 to 307 ms in enhanced-conduction patients but
+          not in the others (392 vs 382 ms).
+      confidence: medium
+      notes: Abstract only. Sympathetic tone contributes to very short block CL in 'enhanced' nodes, but intrinsic differences
+        persisted after blockade.
+    - name: full_blockade_avnrt_lin1998
+      values:
+        sinus_cl:
+          baseline: {mean: 801, plus_minus: 105}
+          blockade: {mean: 630, plus_minus: 80}
+        av_block_cl:
+          baseline: {mean: 365, plus_minus: 64}
+          blockade: {mean: 338, plus_minus: 61}
+        fast_pathway_erp:
+          baseline: {mean: 369, plus_minus: 67}
+          blockade: {mean: 305, plus_minus: 73}
+        fast_pathway_frp:
+          baseline: {mean: 408, plus_minus: 56}
+          blockade: {mean: 350, plus_minus: 62}
+        slow_pathway_erp:
+          baseline: {mean: 271, plus_minus: 30}
+          blockade: {mean: 258, plus_minus: 27}
+        slow_pathway_frp:
+          baseline: {mean: 344, plus_minus: 60}
+          blockade: {mean: 295, plus_minus: 50}
+        va_block_cl_ns:
+          baseline: {mean: 349, plus_minus: 94}
+          blockade: {mean: 326, plus_minus: 89}
+        retrograde_fast_pathway_erp_ns:
+          baseline: {mean: 228, plus_minus: 38}
+          blockade: {mean: 240, plus_minus: 80}
+      range: {kind: +/- (SD or SEM not stated)}
+      units: ms
+      population: 17 patients (39 +/- 17 y) with slow-fast AVNRT; atropine 0.04 mg/kg plus propranolol 0.2 mg/kg
+      source:
+        citation: Lin LJ, Lin JL, Lai LP, Chen JH, Tseng YZ, Lien WP. Effects of pharmacological autonomic blockade on dual
+          atrioventricular nodal pathways physiology in patients with slow-fast atrioventricular nodal reentrant tachycardia.
+          Pacing Clin Electrophysiol 1998;21:1375-9 (abstract only)
+        url: https://pubmed.ncbi.nlm.nih.gov/9670180/
+        pmid: '9670180'
+        evidence: In 17 slow-fast AVNRT patients, atropine plus propranolol shortened AV block CL from 365 to 338 ms and
+          fast-pathway ERP from 369 to 305 ms; retrograde measures were unchanged.
+      confidence: medium
+      notes: Abstract only. Five were isoproterenol-dependent for induction. Net resting tone acted as vagal predominance
+        on the antegrade node (blockade shortened ERPs).
+    - name: atropine_ah_effect
+      value: -30
+      range: {kind: not reported}
+      units: '% change in AH'
+      population: 25 EP patients without pre-excitation
+      source:
+        citation: Ito M. The effects of atropine on atrio-ventricular conduction in patients with Wolff-Parkinson-White
+          syndrome. Studies with His bundle electrogram. Jpn Circ J 1976;40:1285-300 (abstract only)
+        url: https://pubmed.ncbi.nlm.nih.gov/1018334/
+        pmid: '1018334'
+        evidence: Atropine cut AH by 30% on average in 25 patients without pre-excitation, while PA, HV and QRS width stayed
+          unchanged.
+      confidence: medium
+      notes: Abstract only; dose and rhythm (sinus versus paced) not given, so the change mixes the direct nodal effect
+        with a faster sinus rate. Junctional rhythm with AV dissociation appeared in 9 of 40 within 2.5 min.
+    - name: atropine_refractoriness
+      value: AV nodal ERP and FRP decrease; His-Purkinje refractoriness not directly changed
+      range: {kind: not applicable (qualitative)}
+      units: n/a
+      population: EP patients (n not in abstract)
+      source:
+        citation: Bissett JK, de Soyza ND, Kane JJ, Murphy ML. Electrophysiology of atropine. Cardiovasc Res 1975;9:73-80
+          (abstract only)
+        url: https://pubmed.ncbi.nlm.nih.gov/804352/
+        pmid: '804352'
+        evidence: Atropine shortened AV nodal effective and functional refractory periods without changing atrial conduction;
+          faster nodal transmission could unmask His-Purkinje block of premature beats.
+      confidence: medium
+      notes: Abstract only; no numbers or dose.
+    - name: isoproterenol_effects_vargas
+      value: AV nodal ERP and FRP decrease; HV unchanged; HPS relative RP slightly shorter
+      range: {kind: not applicable (qualitative)}
+      units: n/a
+      population: 16 EP patients; isoproterenol 1 microgram/min IV
+      source:
+        citation: Vargas G, Akhtar M, Damato AN. Electrophysiologic effects of isoproterenol on cardiac conduction system
+          in man. Am Heart J 1975;90:25-34 (abstract only)
+        url: https://pubmed.ncbi.nlm.nih.gov/1136936/
+        pmid: '1136936'
+        evidence: Isoproterenol 1 microgram/min sped the sinus node and nodal conduction, lowered nodal ERP and FRP, spared
+          HV and slightly shortened His-Purkinje relative refractoriness.
+      confidence: medium
+      notes: Abstract only; magnitudes not given. HPS change seen in the 5 patients where it could be compared.
+    - name: isoproterenol_dose_sensitivity_cossu
+      value: AV nodal Wenckebach CL falls proportionally more than sinus CL at 0.007 microgram/kg/min
+      range: {kind: not applicable (qualitative)}
+      units: n/a
+      population: 38 consecutive EP patients; isoproterenol 0.007, 0.014, 0.021 and 0.028 microgram/kg/min, 5 min per step
+      source:
+        citation: 'Cossu SF, Rothman SA, Chmielewski IL, Hsia HH, Vogel RL, Miller JM, Buxton AE. The effects of isoproterenol
+          on the cardiac conduction system: site-specific dose dependence. J Cardiovasc Electrophysiol 1997;8:847-53 (abstract
+          only)'
+        url: https://pubmed.ncbi.nlm.nih.gov/9261710/
+        pmid: '9261710'
+        evidence: At the lowest isoproterenol dose, anterograde and retrograde nodal Wenckebach CL shortened proportionally
+          more than sinus CL (P<0.0001); higher doses removed the difference.
+      confidence: medium
+      notes: Abstract only; percentage changes not given. The node is more catecholamine-sensitive than the sinus node at
+        low dose.
+    - name: catecholamine_ah_denervated_heart
+      values:
+        isoproterenol_ah_change_ms: -25
+        norepinephrine_ah_change_ms: -27
+        donor_atrial_rate_rise_per_min: {isoproterenol: 40, norepinephrine: 32}
+      range: {kind: not reported}
+      units: ms or beats/min as keyed
+      population: 5 heart-transplant recipients 1-3 y after transplant; isoproterenol up to 5.2 microgram bolus (n=3), norepinephrine
+        4-8 microgram/min (n=4)
+      source:
+        citation: Cannom DS, Rider AK, Stinson EB, Harrison DC. Electrophysiologic studies in the denervated transplanted
+          human heart. II. Response to norepinephrine, isoproterenol and propranolol. Am J Cardiol 1975;36:859-66 (abstract
+          only)
+        url: https://pubmed.ncbi.nlm.nih.gov/1106169/
+        pmid: '1106169'
+        evidence: In denervated transplanted hearts, isoproterenol shortened AH by 25 ms on average and norepinephrine by
+          27 ms; propranolol abolished both effects.
+      confidence: medium
+      notes: 'Abstract only; tiny n. Interpretation (not the authors''): AH shortened although the donor atrial rate rose,
+        so the direct nodal effect is probably at least this large. Propranolol 7 mg was given to 3 patients.'
+    - name: epinephrine_effects_morady
+      value: dose-dependent AV nodal ERP shortening and faster nodal conduction at 25-50 ng/kg/min
+      range: {kind: not applicable (qualitative)}
+      units: n/a
+      population: 40 subjects in 4 groups of 10 (one group without structural heart disease)
+      source:
+        citation: Morady F, Nelson SD, Kou WH, Pratley R, Schmaltz S, De Buitleir M, Halter JB. Electrophysiologic effects
+          of epinephrine in humans. J Am Coll Cardiol 1988;11:1235-44 (abstract only)
+        url: https://pubmed.ncbi.nlm.nih.gov/2835408/
+        pmid: '2835408'
+        evidence: Physiological epinephrine infusions (25 and 50 ng/kg/min) shortened AV nodal ERP dose-dependently and
+          sped nodal conduction via beta-receptors; propranolol alone slowed conduction.
+      confidence: medium
+      notes: Abstract only; magnitudes not given. Alpha stimulation had no nodal effect.
+    - name: sympathetic_max_effect_secondary
+      value: 30
+      range: {kind: not reported}
+      units: '% decrease (upper bound)'
+      population: secondary statement about isoproterenol studies in humans
+      source:
+        citation: Plappert F, Wallman M, Abdollahpur M, Platonov PG, Ostenson S, Sandberg F. An atrioventricular node model
+          incorporating autonomic tone. Front Physiol 2022;13:976468 (full text read on PMC)
+        url: https://pmc.ncbi.nlm.nih.gov/articles/PMC9520409/
+        pmid: '36187793'
+        evidence: Discussion notes isoproterenol-induced decreases of up to 30% in AV nodal refractory period and conduction
+          delay, citing Lister 1965, Dhingra 1973 and Cossu 1997.
+      confidence: low
+      notes: Secondary statement (Discussion); primary sources not opened. Plappert kept smaller tilt factors (5% refractory,
+        10% delay reduction) as reasonable, since isoproterenol raised heart rate far more than tilt.
+    - name: pr_hr_relation_exercise
+      values:
+        slope_ms_per_bpm: -0.351
+        intercept_ms: 176.7
+        hr_range_bpm: [60, 160]
+      range: {kind: not reported}
+      units: ms
+      population: 12 healthy young subjects; rest, standing and graded treadmill exercise to HR 160-170
+      source:
+        citation: Carruthers SG, McCall B, Cordell BA, Wu R. Relationships between heart rate and PR interval during physiological
+          and pharmacological interventions. Br J Clin Pharmacol 1987;23:259-65 (abstract only, truncated at 250 words)
+        url: https://pubmed.ncbi.nlm.nih.gov/2882775/
+        pmid: '2882775'
+        evidence: In 12 healthy young subjects, pooled exercise data fit PR = 176.7 - 0.351 x HR over HR 60-160 bpm; every
+          individual showed a negative linear relation.
+      confidence: high
+      notes: Abstract only. Predicts PR about 156 ms at 60 bpm and 121 ms at 160 bpm (own arithmetic).
+    - name: pr_hr_relation_isoprenaline
+      values:
+        slope_ms_per_bpm: -0.582
+        intercept_ms: 186.5
+        hr_range_bpm: [60, 110]
+      range: {kind: not reported}
+      units: ms
+      population: 12 healthy young subjects; isoprenaline infusion to HR 100-110
+      source:
+        citation: Carruthers SG, McCall B, Cordell BA, Wu R. Relationships between heart rate and PR interval during physiological
+          and pharmacological interventions. Br J Clin Pharmacol 1987;23:259-65 (abstract only, truncated at 250 words)
+        url: https://pubmed.ncbi.nlm.nih.gov/2882775/
+        pmid: '2882775'
+        evidence: During isoprenaline infusion, pooled data fit PR = 186.5 - 0.582 x HR over HR 60-110 bpm, with 11 of 12
+          subjects individually linear.
+      confidence: high
+      notes: Abstract only. PR falls more per beat than in exercise, consistent with direct beta-adrenergic nodal acceleration
+        (interpretation). PR about 128 ms at 100 bpm (own arithmetic).
+    - name: beta_blockade_pr_excess
+      value: PR longer than rate-predicted after beta-blockade; excess grows from rest to standing to exercise
+      range: {kind: not applicable (qualitative)}
+      units: n/a
+      population: healthy subjects in three drug groups (n per group not in abstract)
+      source:
+        citation: Carruthers SG, McCall B, Cordell BA, Wu R. Relationships between heart rate and PR interval during physiological
+          and pharmacological interventions. Br J Clin Pharmacol 1987;23:259-65 (abstract only, truncated at 250 words)
+        url: https://pubmed.ncbi.nlm.nih.gov/2882775/
+        pmid: '2882775'
+        evidence: After beta-blockers, PR exceeded the value expected for the observed heart rate, and this rate-adjusted
+          prolongation was larger during exercise than standing or rest.
+      confidence: medium
+      notes: Abstract only (truncated); magnitudes not in abstract.
+    - name: pr_hr_relation_exercise_atterhog
+      values:
+        pr_at_hr90_ms: {mean: 167, plus_minus: 8}
+        pr_at_hr140_ms: {mean: 136, plus_minus: 5}
+        plateau_up_to_hr_bpm: 180
+        shortest_pr_ms: 100
+      range: {kind: +/- (SD or SEM not stated)}
+      units: ms or bpm as keyed
+      population: healthy men (n not in abstract); supine and sitting bicycle exercise, with and without atropine or propranolol
+      source:
+        citation: Atterhog JH, Loogna E. P-R interval in relation to heart rate during exercise and the influence of posture
+          and autonomic tone. J Electrocardiol 1977;10:331-6 (abstract only)
+        url: https://pubmed.ncbi.nlm.nih.gov/915401/
+        pmid: '915401'
+        evidence: Supine exercise shortened PR linearly from 167 to 136 ms between HR 90 and 140, with no further fall to
+          180 bpm; atropine, not propranolol, affected this fall.
+      confidence: medium
+      notes: 'Abstract only. The printed regression PR = 0.287 HR + 182.9 (r = 0.40) has a positive slope that contradicts
+        the reported fall (probable sign misprint); the endpoint slope is about -0.62 ms/bpm (own arithmetic). Sitting:
+        further fall above HR 150-160.'
+    - name: ah_rise_to_wenckebach_with_pacing
+      values: {fraction_delta_ah_le_100ms: 0.48, implied_median_delta_ah_ms: 100}
+      range: {kind: not reported}
+      units: fraction or ms as keyed
+      population: 160 consecutive EP patients without accessory pathways or second-degree AV block
+      source:
+        citation: 'Jackman WM, Prystowsky EN, Naccarelli GV, Fineberg NS, Rahilly GT, Heger JJ, Zipes DP. Reevaluation of
+          enhanced atrioventricular nodal conduction: evidence to suggest a continuum of normal atrioventricular nodal physiology.
+          Circulation 1983;67:441-8 (abstract only)'
+        url: https://pubmed.ncbi.nlm.nih.gov/6848235/
+        pmid: '6848235'
+        evidence: At the shortest pacing CL keeping 1:1 conduction, AH had risen by no more than 100 ms over sinus AH in
+          48% of 160 patients.
+      confidence: low
+      notes: Abstract only. The median rise of about 100 ms is own inference from 48% <= 100 ms. At rest AH lengthens as
+        paced rate rises, the opposite of exercise, where PR shortens with rate.
+    - name: paced_vs_exercise_av_interval_linde
+      value: 'qualitative: stimulus-Q lengthens with paced rate at rest but not in exercise; longer at rest at every rate'
+      range: {kind: not applicable (qualitative)}
+      units: n/a
+      population: 21 sinus node disease patients with AAI or AAIR pacemakers
+      source:
+        citation: 'Linde C, Nordlander R, Rosenqvist M. Atrial rate adaptive pacing: what happens to AV conduction? Pacing
+          Clin Electrophysiol 1994;17:1581-9 (abstract only, truncated at 250 words)'
+        url: https://pubmed.ncbi.nlm.nih.gov/7800559/
+        pmid: '7800559'
+        evidence: Spike-to-Q interval grew with overdrive-paced rate at rest but not during exercise, and at each rate was
+          longer at rest than in exercise.
+      confidence: medium
+      notes: Abstract only; no group values. Supports separate rate (decremental) and autonomic (exercise) inputs to nodal
+        delay.
+    - name: paced_vs_exercise_ar_interval_ruiter
+      value: 'qualitative: incremental pacing prolongs A-R, blunted in exercise; at a fixed paced rate exercise shortens
+        A-R'
+      range: {kind: not applicable (qualitative)}
+      units: n/a
+      population: 16 pacemaker patients with severe atrial bradycardia and intact AV conduction
+      source:
+        citation: 'Ruiter JH, de Boer H, Begemann MJ, van Mechelen R. The A-R interval as exercise indicator: a new option
+          for rate adaptation in single and dual chamber pacing. Pacing Clin Electrophysiol 1990;13:1656-65 (abstract only)'
+        url: https://pubmed.ncbi.nlm.nih.gov/1704519/
+        pmid: '1704519'
+        evidence: Incremental atrial pacing lengthened the stimulus-to-R interval, less so during exercise; with paced rate
+          held constant, rising workload shortened it promptly and markedly.
+      confidence: medium
+      notes: Abstract only; magnitudes not given.
+    - name: aair_exercise_drug_treated_schwaab
+      values:
+        sq_at_70_per_min_lowest_stage_ms: {mean: 228, plus_minus: 32}
+        sq_at_peak_paced_rate_ms: {mean: 250, plus_minus: 31}
+        fraction_nonphysiological_sq_increase: 0.78
+        fraction_postexercise_second_degree_block: 0.39
+      range: {kind: +/- (SD or SEM not stated)}
+      units: ms or fraction as keyed
+      population: 36 atrially paced (AAIR) bradycardia-tachycardia patients on antiarrhythmic drugs, of 43 aged 68 +/- 7
+        y
+      source:
+        citation: Schwaab B, Frohlig G, Pistorius C, Schwerdt H, Schieffer H. AV conduction with atrial rate adaptive pacing
+          in the bradycardia tachycardia syndrome. Pacing Clin Electrophysiol 1999;22:1502-9 (abstract only)
+        url: https://pubmed.ncbi.nlm.nih.gov/10588153/
+        pmid: '10588153'
+        evidence: In drug-treated AAIR patients, stimulus-Q rose from 228 ms at 70/min to 250 ms at the peak paced rate
+          during exercise; 78% lengthened abnormally.
+      confidence: low
+      notes: Abstract only; drug-treated population. 39% (14/36) developed second-degree AV block 15-240 s after exercise
+        when the peak paced rate was kept.
+    - name: aair_paradoxical_av_mabo
+      values:
+        n_normal_shortening: 6
+        n_no_change: 6
+        n_paradoxical_increase: 5
+        paradoxical_group_stimulus_r_ms:
+          rest: {mean: 220, plus_minus: 19}
+          peak_exercise: {mean: 286, plus_minus: 10}
+      range: {kind: +/- (SD or SEM not stated)}
+      units: ms or count as keyed
+      population: 17 AAIR-paced sinus node disease patients with chronotropic incompetence, 56 +/- 12 y
+      source:
+        citation: Mabo P, Pouillot C, Kermarrec A, Lelong B, Lebreton H, Daubert C. Lack of physiological adaptation of
+          the atrioventricular interval to heart rate in patients chronically paced in the AAIR mode. Pacing Clin Electrophysiol
+          1991;14:2133-42 (abstract only)
+        url: https://pubmed.ncbi.nlm.nih.gov/1723196/
+        pmid: '1723196'
+        evidence: Of 17 AAIR patients, 6 shortened stimulus-R normally with exercise, 6 did not change and 5 lengthened
+          it from 220 to 286 ms at peak.
+      confidence: low
+      notes: Abstract only. Non-adaptation was linked to heart disease, beta-blockers, class I drugs and denervation.
+    - name: beta_blockade_af_metoprolol
+      values:
+        hr_bpm:
+          baseline: {mean: 110, sd: 22}
+          metoprolol: {mean: 88, sd: 15}
+        afr_fpm:
+          baseline: {mean: 386, sd: 47}
+          metoprolol: {mean: 367, sd: 63}
+        abs_rp_slow_pathway_ms:
+          baseline: {mean: 337, sd: 60}
+          metoprolol: {mean: 398, sd: 79}
+        abs_rp_fast_pathway_ms:
+          baseline: {mean: 430, sd: 91}
+          metoprolol: {mean: 517, sd: 100}
+        rp_prolongation_slow_ms_ns:
+          baseline: {mean: 237, sd: 200}
+          metoprolol: {mean: 280, sd: 230}
+        rp_prolongation_fast_ms:
+          baseline: {mean: 208, sd: 203}
+          metoprolol: {mean: 356, sd: 260}
+        slow_pathway_probability_alpha:
+          baseline: {mean: 0.35, sd: 0.2}
+          metoprolol: {mean: 0.33, sd: 0.18}
+        abs_rp_relative_prolongation_pct:
+          slow_pathway: {mean: 19, sd: 21}
+          fast_pathway: {mean: 24, sd: 30}
+      range: {kind: SD per cell}
+      units: as keyed
+      population: 60 RATAF patients with permanent AF (71 +/- 9 y, 42 men), no heart failure or known ischaemic heart disease;
+        15-min ECG segments, pre-treatment baseline versus metoprolol (100 mg once daily per the RATAF reports)
+      source:
+        citation: 'Corino VD, Sandberg F, Platonov PG, Mainardi LT, Ulimoen SR, Enger S, Tveit A, Sornmo L. Non-invasive
+          evaluation of the effect of metoprolol on the atrioventricular node during permanent atrial fibrillation. Europace
+          2014;16 Suppl 4:iv129-34 (full text read on the OUP page: Methods, Table 3; abstract via PubMed)'
+        url: https://academic.oup.com/europace/article/16/suppl_4/iv129/2805426
+        pmid: '25362163'
+        evidence: 'Metoprolol lowered heart rate from 110 to 88 bpm and lengthened ECG-estimated nodal refractory periods:
+          slow pathway 337 to 398 ms, fast pathway 430 to 517 ms.'
+      confidence: medium
+      notes: 'Full text: Table 3 and Results text (alpha and percentage prolongation; read via WebFetch). Refractory periods
+        are model estimates from RR series, not invasive values. The article gives no dose; 100 mg once daily and the untreated,
+        washed-out baseline come from Ulimoen 2013 and Horjen 2016. The metoprolol segment began at 2 pm (peak drug effect);
+        the abstract implies the same start for baseline. The text calls the refractory-prolongation (rRP) change non-significant,
+        but Table 3 flags the fast-pathway rRP change as P<0.001.'
+    - name: beta_blockade_af_esmolol
+      values:
+        abs_rp_slow_pathway_ms:
+          before: {mean: 387, plus_minus: 73}
+          esmolol: {mean: 409, plus_minus: 62}
+        abs_rp_fast_pathway_ms:
+          before: {mean: 490, plus_minus: 80}
+          esmolol: {mean: 529, plus_minus: 58}
+      range: {kind: +/- (presumed SD)}
+      units: ms
+      population: 14 AF patients (58 +/- 8 y, 10 men); esmolol 100 then 50 microgram/kg/min after tecadenoson washout
+      source:
+        citation: 'Corino VD, Sandberg F, Mainardi LT, Platonov PG, Sornmo L. Noninvasive assessment of atrioventricular
+          nodal function: effect of rate-control drugs during atrial fibrillation. Ann Noninvasive Electrocardiol 2015;20:534-41
+          (abstract only; the PMC record had no body text)'
+        url: https://pubmed.ncbi.nlm.nih.gov/25545540/
+        pmid: '25545540'
+        evidence: During esmolol, ECG-estimated absolute refractory periods lengthened, slow pathway 387 to 409 ms and fast
+          pathway 490 to 529 ms, while heart rate and AFR fell.
+      confidence: low
+      notes: Abstract only; model-derived; baseline follows tecadenoson washout.
+    - name: athletes_intrinsic_av_node
+      value: longer Wenckebach CL and AV nodal ERP in athletes, persisting after double autonomic blockade
+      range: {kind: not applicable (qualitative)}
+      units: n/a
+      population: 6 endurance-trained men versus 6 untrained men
+      source:
+        citation: Stein R, Medeiros CM, Rosito GA, Zimerman LI, Ribeiro JP. Intrinsic sinus and atrioventricular node electrophysiologic
+          adaptations in endurance athletes. J Am Coll Cardiol 2002;39:1033-8 (abstract only)
+        url: https://pubmed.ncbi.nlm.nih.gov/11897447/
+        pmid: '11897447'
+        evidence: Endurance athletes had a longer nodal Wenckebach cycle and anterograde ERP than untrained men at baseline,
+          after atropine, and after atropine plus propranolol.
+      confidence: medium
+      notes: Abstract only; no numbers. Supports an intrinsic (non-autonomic) component in trained people.
+  his_purkinje:
+    params:
+    - name: hv_autonomic_independence
+      value: 0
+      range: {kind: not reported}
+      units: ms change in HV
+      population: 20 normal subjects selected by strict criteria
+      source:
+        citation: Alboni P, Pirani R, Paparella N, Tomasi AM, Masoni A. Electrophysiology of normal anterograde atrio-ventricular
+          conduction with and without autonomic blockade. Eur Heart J 1985;6:602-8 (abstract only)
+        url: https://pubmed.ncbi.nlm.nih.gov/4043107/
+        pmid: '4043107'
+        evidence: After pharmacological autonomic blockade, HV and His deflection duration did not change in any of 20 normal
+          subjects.
+      confidence: high
+      notes: 'Abstract only. Concordant: atropine left HV unchanged (Ito 1976) and isoproterenol 1 microgram/min had no
+        effect on His-Purkinje conduction time (Vargas 1975); see autonomic_modulation.'
+    - name: hps_relative_rp_cycle_dependence
+      values:
+        long_preceding_cycle_group_n11:
+          constant_cl: {mean: 350, sd: 29}
+          preceding_cycle_100_300ms_longer: {mean: 344, sd: 29}
+        short_preceding_cycle_group_n30:
+          constant_cl: {mean: 335, sd: 30}
+          preceding_cycle_100_300ms_shorter: {mean: 351, sd: 35}
+        ventricular_erp_ms:
+          long_group:
+            constant: {mean: 225, sd: 21}
+            changed: {mean: 233, sd: 20}
+          short_group:
+            constant: {mean: 223, sd: 23}
+            changed: {mean: 213, sd: 22}
+      range: {kind: +/- as printed (presumed SD)}
+      units: ms
+      population: 30 patients with normal intraventricular conduction; retrograde testing with ventricular extrastimuli
+      source:
+        citation: Denker S, Lehmann MH, Mahmud R, Gilbert C, Akhtar M. Divergence between refractoriness of His-Purkinje
+          system and ventricular muscle with abrupt changes in cycle length. Circulation 1983;68:1212-21 (abstract only)
+        url: https://pubmed.ncbi.nlm.nih.gov/6640874/
+        pmid: '6640874'
+        evidence: Retrograde HPS relative refractory period was 335-350 ms; a longer preceding cycle shortened it slightly
+          (350 to 344) and a shorter one lengthened it (335 to 351 ms).
+      confidence: medium
+      notes: Abstract only; reference CL not stated in abstract. HPS refractoriness varied inversely with the preceding
+        cycle while ventricular muscle varied directly. Retrograde values; anterograde HPS values may differ.
+    - name: hps_relative_rp_after_blockade
+      values:
+        basal: {mean: 420, sd: 20}
+        blockade: {mean: 463.3, sd: 15.2}
+        n: 3
+      range: {kind: +/- (presumed SD)}
+      units: ms
+      population: 3 subjects with normal AV nodal conduction; propranolol 0.2 mg/kg plus atropine 0.04 mg/kg
+      source:
+        citation: Paparella N, Alboni P, Pirani R, Tomasi AM, Masoni A. Effects of the autonomic nervous system on the refractory
+          periods of atrioventricular conduction in man [Italian]. G Ital Cardiol 1985;15:63-9 (English abstract only, truncated
+          at 250 words)
+        url: https://pubmed.ncbi.nlm.nih.gov/4007355/
+        pmid: '4007355'
+        evidence: In the 3 subjects tested, His-Purkinje relative refractory period rose from 420 to 463 ms after propranolol
+          plus atropine.
+      confidence: low
+      notes: English abstract only; n = 3.
+    - name: hps_and_bundle_branch_rp_ranges_secondary
+      values:
+        bundle_branch_rp_ms: [305, 520]
+        hps_relative_rp_ms: [330, 460]
+      range: {kind: range as quoted (secondary)}
+      units: ms
+      population: EP patients in Denes et al. 1974 (as quoted)
+      source:
+        citation: Karlsson M, Sandberg F, Ulimoen SR, Wallman M. Non-invasive characterization of human AV-nodal conduction
+          delay and refractory period during atrial fibrillation. Front Physiol 2021;12:728955 (full text read on PMC)
+        url: https://pmc.ncbi.nlm.nih.gov/articles/PMC8584495/
+        pmid: '34777001'
+        evidence: 'Discussion quotes Denes 1974 ranges: bundle-branch refractory period 305-520 ms and His-Purkinje relative
+          refractory period 330-460 ms.'
+      confidence: low
+      notes: Secondary. Denes et al., 'The effects of cycle length on cardiac refractory periods in man', Circulation 1974;49:32-41
+        (PMID 4271710) has no PubMed abstract and was not opened. Plappert 2022 cites the same paper for a minimum bundle-branch
+        refractory period near 300 ms (its reason to cap simulated heart rate at 200 bpm). Karlsson 2021 set its His-Purkinje
+        node refractory period to the mean of the ten shortest RR intervals, 292-655 ms across five patients.
+    - name: his_purkinje_delay_in_af_secondary
+      value: 60
+      range: {kind: SD, spread: 10}
+      units: ms
+      population: AF patients (as quoted from Deshmukh et al. 2000)
+      source:
+        citation: Karlsson M, Sandberg F, Ulimoen SR, Wallman M. Non-invasive characterization of human AV-nodal conduction
+          delay and refractory period during atrial fibrillation. Front Physiol 2021;12:728955 (full text read on PMC)
+        url: https://pmc.ncbi.nlm.nih.gov/articles/PMC8584495/
+        pmid: '34777001'
+        evidence: The model fixes His-to-Purkinje-end conduction delay at 60 ms, citing clinical data with mean 60 ms and
+          SD 10 ms in AF patients.
+      confidence: low
+      notes: Secondary (Deshmukh et al., Circulation 2000); primary not opened.
+    - name: prolonged_hv_bifascicular_block
+      values:
+        hv_cutoff_ms: 55
+        fraction_prolonged_hv: 0.39
+        cumulative_7y_trifascicular_block: {normal_hv: 0.03, prolonged_hv: 0.12}
+        spontaneous_trifascicular_block: {normal_hv: 0.006, prolonged_hv: 0.045}
+        cumulative_7y_cv_mortality: {normal_hv: 0.32, prolonged_hv: 0.57}
+      range: {kind: not reported}
+      units: fraction
+      population: 517 patients with chronic bifascicular block, mean follow-up 3.4 y (up to 9.8 y), age about 61-62 y, about
+        80% male
+      source:
+        citation: Dhingra RC, Palileo E, Strasberg B, Swiryn S, Bauernfeind RA, Wyndham CR, Rosen KM. Significance of the
+          HV interval in 517 patients with chronic bifascicular block. Circulation 1981;64:1265-71 (abstract only)
+        url: https://pubmed.ncbi.nlm.nih.gov/7296798/
+        pmid: '7296798'
+        evidence: HV exceeded 55 ms in 39% of 517 bifascicular-block patients; 7-year trifascicular block reached 12% with
+          prolonged versus 3% with normal HV.
+      confidence: high
+      notes: Abstract only. Prolonged HV also tracked more organic heart disease and higher mortality.
+    - name: hq_interval_block_risk
+      values:
+        hq_lt_55ms: {n: 97, progression_to_high_degree_block: 0.04}
+        hq_55_69ms: {n: 99, progression_to_high_degree_block: 0.02}
+        hq_ge_70ms: {n: 117, progression_to_high_degree_block: 0.12}
+        hq_ge_100ms: {n: 17, progression_to_high_degree_block: 0.24}
+      range: {kind: not reported}
+      units: fraction
+      population: 313 patients with chronic bundle branch block, mean follow-up almost 3 y
+      source:
+        citation: Scheinman MM, Peters RW, Suave MJ, Desai J, Abbott JA, Cogan J, Wohl B, Williams K. Value of the H-Q interval
+          in patients with bundle branch block and the role of prophylactic permanent pacing. Am J Cardiol 1982;50:1316-22
+          (abstract only)
+        url: https://pubmed.ncbi.nlm.nih.gov/7148708/
+        pmid: '7148708'
+        evidence: Progression to high-degree AV block was 4%, 2% and 12% for H-Q under 55, 55-69 and 70 ms or more; 24%
+          when H-Q reached 100 ms.
+      confidence: high
+      notes: Abstract only. H-Q (His to earliest ventricular activation) approximates HV.
+    - name: pacing_induced_infrahisian_block
+      values:
+        fraction_with_induced_infrahisian_second_degree_block: 0.09
+        later_spontaneous_av_block: {induced_group: 0.78, normal_response_group: 0.09}
+        follow_up_months:
+          induced_group: {mean: 68, plus_minus: 35}
+          normal_response_group: {mean: 65, plus_minus: 34}
+      range: {kind: not reported}
+      units: fraction or months as keyed
+      population: 192 patients with chronic bundle branch block and syncope
+      source:
+        citation: Petrac D, Radic B, Birtic K, Gjurovic J. Prospective evaluation of infrahisal second-degree AV block induced
+          by atrial pacing in the presence of chronic bundle branch block and syncope. Pacing Clin Electrophysiol 1996;19:784-92
+          (abstract only)
+        url: https://pubmed.ncbi.nlm.nih.gov/8734745/
+        pmid: '8734745'
+        evidence: Incremental atrial pacing provoked infrahisian second-degree block in 18 of 192 patients; 78% of them
+          later developed spontaneous AV block versus 9% of the rest.
+      confidence: medium
+      notes: 'Abstract only. Fractions: 18/192, 14/18 and 15/174. The later block was infrahisian in all induced-group patients
+        and in 10 of 15 in the other group.'
+    - name: infranodal_vs_nodal_wenckebach
+      values:
+        n: {infranodal: 12, av_nodal: 10}
+        median_hv_ms: {infranodal: 90, av_nodal: 49}
+        median_pr_increment_at_onset_ms: {infranodal: 20.5, av_nodal: 80}
+        two_to_one_onset_at_longer_cl_fraction: {infranodal: 0.917, av_nodal: 0.2}
+        rbbb_plus_lafb_fraction: {infranodal: 0.75, av_nodal: 0.1}
+        lvef_le_40_fraction: {infranodal: 0.417, av_nodal: 0.0}
+        isolated_first_degree_block_fraction: {infranodal: 0.083, av_nodal: 0.6}
+        infranodal_share_without_complete_block: 0.275
+      range: {kind: not reported}
+      units: as keyed
+      population: 163 consecutive pacing candidates (median age 68 y) studied before implantation; 22 with AV Wenckebach
+      source:
+        citation: 'Ghosh A, Raja DCC, Badhwar N, Sriram CS, Pandurangi UM. Clinical/electrophysiologic characteristics of
+          infranodal Wenckebach in patients with indication for permanent ventricular pacing: a prospective study. Heart
+          Rhythm 2024;21:2303-12 (abstract only)'
+        url: https://pubmed.ncbi.nlm.nih.gov/38750913/
+        pmid: '38750913'
+        evidence: Versus nodal Wenckebach, infrahisian Wenckebach had median HV 90 vs 49 ms, onset PR increment 20.5 vs
+          80 ms, and 2:1 block at longer cycle lengths (91.7% vs 20%).
+      confidence: medium
+      notes: Abstract only; medians and fractions as printed (0.275 = 11/40). Small PR increments mark His-Purkinje Wenckebach,
+        bridging towards apparent Mobitz II.
+    - name: second_degree_block_site_rules
+      values:
+        type_II_infranodal_fraction: 1.0
+        narrow_qrs_type_I_site: almost always AV nodal
+        type_I_with_bbb_infranodal_fraction: [0.6, 0.7]
+      range: {kind: not reported}
+      units: fraction
+      population: narrative review of second-degree AV block
+      source:
+        citation: 'Barold SS, Hayes DL. Second-degree atrioventricular block: a reappraisal. Mayo Clin Proc 2001;76:44-57
+          (abstract only; publisher full text returned HTTP 403)'
+        url: https://pubmed.ncbi.nlm.nih.gov/11155413/
+        pmid: '11155413'
+        evidence: 'Review: properly defined type II block is always infranodal; narrow-QRS type I is almost always nodal;
+          type I with bundle branch block is infranodal in 60-70% outside acute MI.'
+      confidence: medium
+      notes: Abstract only. 2:1 block cannot be typed and may be nodal or infranodal.
+    - name: mobitz_ii_pr_behaviour
+      value: PR constant before and after the blocked P; first post-block PR not shorter; no concurrent sinus slowing
+      range: {kind: not applicable (qualitative)}
+      units: n/a (definition)
+      population: narrative review of second-degree AV block
+      source:
+        citation: 'Barold SS, Hayes DL. Second-degree atrioventricular block: a reappraisal. Mayo Clin Proc 2001;76:44-57
+          (abstract only; publisher full text returned HTTP 403)'
+        url: https://pubmed.ncbi.nlm.nih.gov/11155413/
+        pmid: '11155413'
+        evidence: Type II requires unchanged PR before and after the dropped beat, no PR shortening after the pause, and
+          no simultaneous sinus slowing, which instead suggests vagal nodal block.
+      confidence: medium
+      notes: Abstract only. Ghosh 2024 measured a median 20.5 ms PR increment in infrahisian Wenckebach, so His-Purkinje
+        block can show small but non-zero increments.
+    - name: hps_block_small_increments
+      value: small or unmeasurable conduction increments precede His-Purkinje block
+      range: {kind: not applicable (qualitative)}
+      units: n/a
+      population: review
+      source:
+        citation: Zipes DP. Second-degree atrioventricular block. Circulation 1979;60:465-72 (abstract only)
+        url: https://pubmed.ncbi.nlm.nih.gov/378457/
+        pmid: '378457'
+        evidence: 'Review: infranodal His-Purkinje block shows little or no measurable lengthening before the dropped beat,
+          so the surface ECG classes it as type II.'
+      confidence: medium
+      notes: Abstract only; the review notes exceptions and recommends EP study when the site is uncertain.
+    - name: second_degree_block_type_mix
+      values:
+        n_total: 214
+        mobitz_I: {n: 77, mean_age_y: 69, five_year_survival: 0.57}
+        mobitz_II: {n: 86, mean_age_y: 74, five_year_survival: 0.61}
+        fixed_2to1_or_3to1: {n: 51, mean_age_y: 75, five_year_survival: 0.53}
+        five_year_survival_all_paced_vs_unpaced: {paced: 0.78, unpaced: 0.41}
+      range: {kind: not reported}
+      units: count or fraction as keyed
+      population: 214 patients with chronic second-degree AV block, Devon Heart Block and Bradycardia Survey 1968-1982
+      source:
+        citation: Shaw DB, Kekwick CA, Veale D, Gowers J, Whistance T. Survival in second degree atrioventricular block.
+          Br Heart J 1985;53:587-93 (abstract only)
+        url: https://pubmed.ncbi.nlm.nih.gov/4005079/
+        pmid: '4005079'
+        evidence: Of 214 chronic second-degree block patients, 77 had Mobitz I, 86 Mobitz II and 51 fixed 2:1 or 3:1 block;
+          five-year survival was 57%, 61% and 53%.
+      confidence: medium
+      notes: Abstract only. Shares 36% type I, 40% type II, 24% fixed 2:1 or 3:1 (own arithmetic). Older referral cohort;
+        ECG typing criteria not detailed in the abstract.
+    - name: chronic_nodal_second_degree_block
+      values:
+        n: 56
+        all_type_I: true
+        n_with_2to1_periods: 5
+        fraction_no_organic_heart_disease: 0.34
+        n_trained_athletes: 7
+        fraction_male: 0.82
+        age_range_y: [18, 87]
+      range: {kind: not reported}
+      units: count or fraction as keyed
+      population: 56 patients with chronic second-degree block proximal to the His bundle
+      source:
+        citation: Strasberg B, Amat-Y-Leon F, Dhingra RC, Palileo E, Swiryn S, Bauernfeind R, Wyndham C, Rosen KM. Natural
+          history of chronic second-degree atrioventricular nodal block. Circulation 1981;63:1043-9 (abstract only)
+        url: https://pubmed.ncbi.nlm.nih.gov/7471363/
+        pmid: '7471363'
+        evidence: All 56 patients with chronic block above the His bundle showed type I second-degree block, five also had
+          2:1 periods; a third had no organic heart disease.
+      confidence: medium
+      notes: Abstract only. Course was benign without organic heart disease.
+  af_conduction:
+    params:
+    - name: afr_persistent_af_tilt
+      values:
+        supine_hz: {mean: 6.78, sd: 0.64}
+        head_down_tilt_hz: {mean: 6.62, sd: 0.7}
+        head_up_tilt_hz: {mean: 6.84, sd: 0.63}
+      range: {kind: SD per cell}
+      units: Hz
+      population: 24 persistent AF patients (66 +/- 9 y, 63% men), no class I/III antiarrhythmics, no prior ablation; tilt
+        test 1-3 pm, about 5 min each supine, head-down (-30 degrees) and head-up (+60 degrees)
+      source:
+        citation: Plappert F, Wallman M, Abdollahpur M, Platonov PG, Ostenson S, Sandberg F. An atrioventricular node model
+          incorporating autonomic tone. Front Physiol 2022;13:976468 (full text read on PMC)
+        url: https://pmc.ncbi.nlm.nih.gov/articles/PMC9520409/
+        pmid: '36187793'
+        evidence: ECG-derived atrial fibrillatory rate was 6.78 Hz (SD 0.64) supine, fell slightly with head-down tilt and
+          rose slightly with head-up tilt.
+      confidence: medium
+      notes: Full text Table 3. Rate-control drug status not reported. AFR approximates the impulse rate reaching the node,
+        though not every f-wave reaches it.
+    - name: afr_permanent_af_untreated
+      value: 386
+      range: {kind: SD, spread: 47}
+      units: fibrillations per minute
+      population: 60 RATAF patients with permanent AF (71 +/- 9 y, 42 men), no heart failure or known ischaemic heart disease;
+        untreated baseline
+      source:
+        citation: 'Corino VD, Sandberg F, Platonov PG, Mainardi LT, Ulimoen SR, Enger S, Tveit A, Sornmo L. Non-invasive
+          evaluation of the effect of metoprolol on the atrioventricular node during permanent atrial fibrillation. Europace
+          2014;16 Suppl 4:iv129-34 (full text read on the OUP page: Methods, Table 3; abstract via PubMed)'
+        url: https://academic.oup.com/europace/article/16/suppl_4/iv129/2805426
+        pmid: '25362163'
+        evidence: In 60 untreated permanent AF patients, baseline AFR was 386 fpm (SD 47), dropping to 367 fpm on metoprolol.
+      confidence: medium
+      notes: Full text Table 3. 386 fpm = 6.43 Hz (own arithmetic). RATAF baseline was untreated (Ulimoen 2013; Horjen 2016
+        describes a 2-week washout).
+    - name: af_frequency_range_bollmann98
+      values:
+        peak_frequency_range_per_min: [228, 480]
+        af_present_lt_3_months_per_min: {mean: 336, plus_minus: 48}
+        af_present_gt_3_months_per_min: {mean: 408, plus_minus: 60}
+        episodes_ending_lt_5min_per_min: {mean: 324, plus_minus: 36}
+        episodes_lasting_gt_5min_per_min: {mean: 402, plus_minus: 78}
+        ecg_vs_intracardiac_r: [0.79, 0.98]
+      range: {kind: min-max and +/- (SD or SEM not stated)}
+      units: per min
+      population: 61 AF patients (35 with simultaneous intracardiac recordings; 26 referred for cardioversion)
+      source:
+        citation: Bollmann A, Kanuru NK, McTeague KK, Walter PF, DeLurgio DB, Langberg JJ. Frequency analysis of human atrial
+          fibrillation using the surface electrocardiogram and its response to ibutilide. Am J Cardiol 1998;81:1439-45 (abstract
+          only)
+        url: https://pubmed.ncbi.nlm.nih.gov/9645894/
+        pmid: '9645894'
+        evidence: ECG fibrillatory peak frequency spanned 228-480/min and matched intracardiac values (r 0.79-0.98); AF
+          under 3 months averaged 336/min versus 408/min beyond.
+      confidence: medium
+      notes: Abstract only. 228-480/min = 3.8-8.0 Hz (own arithmetic).
+    - name: af_frequency_paroxysmal_vs_persistent
+      values:
+        paroxysmal_initial_hz:
+          mean: 5.1
+          sd: 0.7
+          range: [3.9, 6.9]
+        paroxysmal_episodes_lt_15min_hz: {mean: 4.8, sd: 0.6}
+        paroxysmal_longer_episodes_hz: {mean: 5.3, sd: 0.7}
+        longer_episodes_after_5min_hz: {mean: 5.8, sd: 0.5}
+        persistent_baseline_hz: {mean: 6.9, sd: 0.4}
+      range: {kind: +/- as printed (presumed SD)}
+      units: Hz
+      population: 'Holter ECGs: 11 paroxysmal AF patients (31 episodes, 62 +/- 10 y) and 9 persistent AF patients (58 +/-
+        8 y)'
+      source:
+        citation: Bollmann A, Sonne K, Esperer HD, Toepffer I, Langberg JJ, Klein HU. Non-invasive assessment of fibrillatory
+          activity in patients with paroxysmal and persistent atrial fibrillation using the Holter ECG. Cardiovasc Res 1999;44:60-6
+          (abstract only)
+        url: https://pubmed.ncbi.nlm.nih.gov/10615390/
+        pmid: '10615390'
+        evidence: Paroxysmal AF began at 5.1 Hz (3.9-6.9) and, in longer episodes, rose to 5.8 Hz within 5 minutes; persistent
+          AF measured 6.9 Hz.
+      confidence: medium
+      notes: Abstract only. Antiarrhythmic drugs lowered persistent AF frequency to 5.8 Hz.
+    - name: dominant_atrial_cycle_length
+      values:
+        lead_v1_ms: [130, 185]
+        esophageal_ms: [140, 185]
+      range: {kind: min-max}
+      units: ms
+      population: paroxysmal AF patients with simultaneous intracardiac recordings (n not in abstract)
+      source:
+        citation: 'Holm M, Pehrson S, Ingemansson M, Sornmo L, Johansson R, Sandhall L, et al. Non-invasive assessment of
+          the atrial cycle length during atrial fibrillation in man: introducing, validating and illustrating a new ECG
+          method. Cardiovasc Res 1998;38:69-81 (abstract only)'
+        url: https://pubmed.ncbi.nlm.nih.gov/9683908/
+        pmid: '9683908'
+        evidence: Dominant atrial cycle length from lead V1 ranged 130-185 ms and tracked the spatial average of right atrial
+          AF cycle lengths.
+      confidence: medium
+      notes: Abstract only. 130-185 ms = 5.4-7.7 Hz (own arithmetic).
+    - name: arrival_rate_estimates
+      values: {patient_1: 8.45, patient_2: 9.13, patient_3: 6.73, patient_4: 9.03, patient_5: 10.04}
+      range: {kind: min-max, low: 6.73, high: 10.04}
+      units: Hz
+      population: 5 RATAF permanent AF patients (baseline, 15-min daytime ECG segments)
+      source:
+        citation: Karlsson M, Sandberg F, Ulimoen SR, Wallman M. Non-invasive characterization of human AV-nodal conduction
+          delay and refractory period during atrial fibrillation. Front Physiol 2021;12:728955 (full text read on PMC)
+        url: https://pmc.ncbi.nlm.nih.gov/articles/PMC8584495/
+        pmid: '34777001'
+        evidence: Estimated mean atrial impulse arrival rate, AFR corrected for atrial depolarisation time, was 6.73-10.04
+          Hz across five RATAF patients.
+      confidence: low
+      notes: Full text Table 1. Model input derived from AFR with a correction; not a direct measurement.
+    - name: avn_properties_predict_af_rr
+      values: {r_mean_rr_vs_avn_erp: 0.93, r_mean_rr_vs_shortest_1to1_pcl: 0.91, r_mean_rr_vs_avn_frp: 0.87, r_mean_rr_vs_sinus_ah: 0.74,
+        r_mean_rr_vs_ah_at_shortest_1to1_pcl: 0.52}
+      range: {kind: not reported}
+      units: Pearson r
+      population: 52 patients (33 with structural heart disease, none with accessory pathway); AF induced by rapid atrial
+        pacing; 36 at baseline, 8 on isoproterenol, 8 on propranolol
+      source:
+        citation: Toivonen L, Kadish A, Kou W, Morady F. Determinants of the ventricular rate during atrial fibrillation.
+          J Am Coll Cardiol 1990;16:1194-200 (abstract only)
+        url: https://pubmed.ncbi.nlm.nih.gov/2229766/
+        pmid: '2229766'
+        evidence: Mean RR in induced AF correlated with AV nodal ERP (r 0.93), shortest 1:1 pacing CL (0.91) and FRP (0.87);
+          concealed-conduction indices added nothing.
+      confidence: high
+      notes: Abstract only. Implies nodal ERP and Wenckebach CL should largely set the simulated mean ventricular rate in
+        AF.
+    - name: predominant_rr_multiples_of_atrial_cycle
+      value: 'qualitative: predominant RR intervals sit at multiples of the dominant atrial cycle length'
+      range: {kind: not applicable (qualitative)}
+      units: n/a
+      population: 55 persistent AF patients, Holter ECG
+      source:
+        citation: Climent AM, Guillem MS, Husser D, Castells F, Millet J, Bollmann A. Role of the atrial rate as a factor
+          modulating ventricular response during atrial fibrillation. Pacing Clin Electrophysiol 2010;33:1510-7 (abstract
+          only)
+        url: https://pubmed.ncbi.nlm.nih.gov/20636310/
+        pmid: '20636310'
+        evidence: Predominant RR peaks matched multiples of the dominant atrial cycle length; night and beta-blockers slowed
+          rate by changing peak occupancy, not peak positions.
+      confidence: medium
+      notes: Abstract only. Held in all patients with more than one RR peak and in 47% with a single peak; verapamil changed
+        atrial cycle length and moved the peaks.
+    - name: atrial_vs_ventricular_rate_inverse_rabbit
+      value: inverse relation between atrial and ventricular rate during irregular pacing and AF
+      range: {kind: not applicable (qualitative)}
+      units: n/a
+      population: isolated rabbit hearts
+      source:
+        citation: Chorro FJ, Kirchhof CJ, Brugada J, Allessie MA. Ventricular response during irregular atrial pacing and
+          atrial fibrillation. Am J Physiol 1990;259:H1015-21 (abstract only)
+        url: https://pubmed.ncbi.nlm.nih.gov/2171362/
+        pmid: '2171362'
+        evidence: In isolated rabbit hearts, irregular atrial input and AF produced an inverse atrial-ventricular rate relation
+          through concealed conduction; irregularity also shifted block thresholds.
+      confidence: low
+      notes: Abstract only; animal data. The rabbit regular-pacing Wenckebach CL (164 +/- 24 ms) is not a human value.
+    - name: drugs_change_vv_not_aa
+      values:
+        mean_vv_increase_ms_range: [37, 310]
+      range: {kind: not reported}
+      units: ms
+      population: 10 post-cardiac-surgery AF patients (3 untreated, 3 metoprolol, 3 amiodarone, 1 both)
+      source:
+        citation: Mangin L, Vinet A, Page P, Glass L. Effects of antiarrhythmic drug therapy on atrioventricular nodal function
+          during atrial fibrillation in humans. Europace 2005;7 Suppl 2:71-82 (abstract only)
+        url: https://pubmed.ncbi.nlm.nih.gov/16102505/
+        pmid: '16102505'
+        evidence: Metoprolol and/or amiodarone lengthened mean VV by 37-310 ms with much smaller AA changes; a model with
+          random concealment reproduced the VV histograms.
+      confidence: low
+      notes: Abstract only; small mixed group. Rate control acts at the node rather than through atrial rate.
+    - name: resting_ventricular_rate_untreated_permanent_af
+      value: 95
+      range: {kind: SD, spread: 15}
+      units: beats/min
+      population: 60 RATAF patients with permanent AF (71 +/- 9 y, 42 men), no heart failure or known ischaemic heart disease;
+        rate-reducing drugs washed out for 2 weeks (digitalis until undetectable)
+      source:
+        citation: 'Horjen AW, Ulimoen SR, Enger S, Norseth J, Seljeflot I, Arnesen H, Tveit A. Troponin I levels in permanent
+          atrial fibrillation - impact of rate control and exercise testing. BMC Cardiovasc Disord 2016;16:79 (full text
+          read on PMC: Methods, Tables 1-2)'
+        url: https://pmc.ncbi.nlm.nih.gov/articles/PMC4855853/
+        pmid: '27142292'
+        evidence: After a two-week drug washout and 30 minutes supine, resting ventricular rate in permanent AF was 95 bpm
+          (SD 15); each rate-control drug lowered it to 77-82 bpm.
+      confidence: high
+      notes: 'Full text Tables 1-2 and Methods. On treatment: diltiazem 77 +/- 13, verapamil 82 +/- 16, metoprolol 81 +/-
+        15, carvedilol 78 +/- 11 bpm.'
+    - name: holter_24h_hr_untreated_permanent_af
+      values:
+        baseline_untreated: {mean: 96, sd: 12}
+        diltiazem_360mg: {mean: 75, sd: 10}
+        verapamil_240mg: {mean: 81, sd: 11}
+        metoprolol_100mg: {mean: 82, sd: 11}
+        carvedilol_25mg: {mean: 84, sd: 11}
+      range: {kind: +/- as printed (presumed SD)}
+      units: beats/min
+      population: 60 RATAF patients with permanent AF (71 +/- 9 y, 42 men), no heart failure or known ischaemic heart disease
+      source:
+        citation: Ulimoen SR, Enger S, Carlson J, Platonov PG, Pripp AH, Abdelnoor M, et al. Comparison of four single-drug
+          regimens on ventricular rate and arrhythmia-related symptoms in patients with permanent atrial fibrillation. Am
+          J Cardiol 2013;111:225-30 (abstract only)
+        url: https://pubmed.ncbi.nlm.nih.gov/23111138/
+        pmid: '23111138'
+        evidence: Untreated 24-hour mean heart rate in 60 permanent AF patients was 96 bpm (SD 12); diltiazem 75, verapamil
+          81, metoprolol 82, carvedilol 84 bpm.
+      confidence: high
+      notes: Abstract only. 24-h Holter.
+    - name: daytime_hr_untreated_segments
+      values:
+        baseline: {mean: 110, sd: 22}
+        metoprolol: {mean: 88, sd: 15}
+      range: {kind: SD per cell}
+      units: beats/min
+      population: 60 RATAF patients with permanent AF (71 +/- 9 y, 42 men), no heart failure or known ischaemic heart disease;
+        15-min ECG segments starting at 2 pm (per the abstract)
+      source:
+        citation: 'Corino VD, Sandberg F, Platonov PG, Mainardi LT, Ulimoen SR, Enger S, Tveit A, Sornmo L. Non-invasive
+          evaluation of the effect of metoprolol on the atrioventricular node during permanent atrial fibrillation. Europace
+          2014;16 Suppl 4:iv129-34 (full text read on the OUP page: Methods, Table 3; abstract via PubMed)'
+        url: https://academic.oup.com/europace/article/16/suppl_4/iv129/2805426
+        pmid: '25362163'
+        evidence: In the same RATAF cohort, 15-minute daytime ECG segments averaged 110 bpm (SD 22) untreated and 88 bpm
+          on metoprolol.
+      confidence: medium
+      notes: Full text Table 3. Afternoon ambulatory segments, hence higher than the 24-h mean (96) and supine rest (95)
+        in the same cohort.
+    - name: hr_examples_rataf
+      values:
+        average_hr_bpm: [76.4, 62.7, 90.6, 111.9, 139.9]
+      range: {kind: not reported}
+      units: beats/min
+      population: 5 RATAF patients chosen to span the cohort's RR characteristics; untreated baseline, 15-min segments recorded
+        between 1 and 3 pm
+      source:
+        citation: Karlsson M, Sandberg F, Ulimoen SR, Wallman M. Non-invasive characterization of human AV-nodal conduction
+          delay and refractory period during atrial fibrillation. Front Physiol 2021;12:728955 (full text read on PMC)
+        url: https://pmc.ncbi.nlm.nih.gov/articles/PMC8584495/
+        pmid: '34777001'
+        evidence: Five RATAF patients chosen to span the cohort's RR characteristics had baseline 15-minute average heart
+          rates from about 63 to 140 bpm.
+      confidence: low
+      notes: Full text Table 1 (row unit misprinted as ms). Hand-picked to span the range, so not a distribution.
+    - name: pulse_newly_diagnosed_af
+      values:
+        rate_control_group:
+          n: 21524
+          median: 84
+          iqr: [71, 102]
+        rhythm_control_group:
+          n: 23858
+          median: 84
+          iqr: [70, 110]
+      range: {kind: IQR (P25-P75)}
+      units: beats/min
+      population: 45,382 GARFIELD-AF patients with newly diagnosed (<=6 weeks) non-permanent, non-valvular AF and at least
+        one stroke risk factor; 35 countries, 2010-2016
+      source:
+        citation: 'Pope MK, Hall TS, Virdone S, Atar D, Camm AJ, Pieper KS, et al.; GARFIELD-AF Investigators. Rhythm versus
+          rate control in patients with newly diagnosed atrial fibrillation - observations from the GARFIELD-AF registry.
+          Int J Cardiol Heart Vasc 2023; article 101302 (full text read on PMC: Methods, Table 1)'
+        url: https://pmc.ncbi.nlm.nih.gov/articles/PMC10656718/
+        pmid: '38020059'
+        evidence: At enrolment, median pulse was 84 bpm in both strategy groups, IQR 71-102 (rate control) and 70-110 (rhythm
+          control).
+      confidence: low
+      notes: Full text Table 1. Rhythm at the time of measurement and prior rate-control use are not reported, so this mixes
+        AF and sinus rhythm; it is not an untreated AF ventricular rate.
+    - name: exercise_peak_hr_chronic_af
+      values:
+        all: {n: 50, mean: 176, sd: 30}
+        lone_af: {n: 21, mean: 189, sd: 32}
+        af_with_heart_disease: {n: 29, mean: 166, sd: 24}
+      range: {kind: +/- as printed (presumed SD)}
+      units: beats/min
+      population: 50 men with chronic AF, 65 +/- 8 y, maximal treadmill test with gas exchange
+      source:
+        citation: Atwood JE, Myers J, Sullivan M, Forbes S, Friis R, Pewen W, et al. Maximal exercise testing and gas exchange
+          in patients with chronic atrial fibrillation. J Am Coll Cardiol 1988;11:508-13 (abstract only, truncated at 250
+          words)
+        url: https://pubmed.ncbi.nlm.nih.gov/3343453/
+        pmid: '3343453'
+        evidence: Peak heart rate in chronic AF averaged 176 bpm (SD 30), about 20 bpm above age-predicted; lone AF 189
+          versus 166 bpm with heart disease.
+      confidence: medium
+      notes: Abstract only (truncated); rate-control medication status not stated in the abstract.
+    - name: tilt_effect_on_rr_af
+      values:
+        mean_rr_ms:
+          supine: {mean: 656, sd: 126}
+          head_down: {mean: 642, sd: 111}
+          head_up: {mean: 613, sd: 115}
+        rmssd_ms:
+          supine: {mean: 192, sd: 54}
+          head_down: {mean: 182, sd: 45}
+          head_up: {mean: 176, sd: 51}
+        sample_entropy:
+          supine: {mean: 2.09, sd: 0.2}
+          head_down: {mean: 2.05, sd: 0.28}
+          head_up: {mean: 1.95, sd: 0.31}
+      range: {kind: SD per cell}
+      units: as keyed
+      population: 24 persistent AF patients (66 +/- 9 y, 63% men), no class I/III antiarrhythmics
+      source:
+        citation: Plappert F, Wallman M, Abdollahpur M, Platonov PG, Ostenson S, Sandberg F. An atrioventricular node model
+          incorporating autonomic tone. Front Physiol 2022;13:976468 (full text read on PMC)
+        url: https://pmc.ncbi.nlm.nih.gov/articles/PMC9520409/
+        pmid: '36187793'
+        evidence: Head-up tilt shortened mean RR in persistent AF from 656 to 613 ms and reduced RMSSD from 192 to 176 ms
+          in 24 patients.
+      confidence: medium
+      notes: Full text Table 3. Mean RR fell about 6.6% (own arithmetic) with AFR nearly constant, a modest orthostatic
+        effect at the node.
+    - name: tilt_model_scaling
+      values:
+        head_down_tilt: {refractory_scale: 1.0, delay_scale: 0.9}
+        head_up_tilt: {refractory_scale: 0.95, delay_scale: 0.9}
+      range: {kind: not reported}
+      units: multiplicative factor
+      population: model calibrated to 24 persistent AF patients
+      source:
+        citation: Plappert F, Wallman M, Abdollahpur M, Platonov PG, Ostenson S, Sandberg F. An atrioventricular node model
+          incorporating autonomic tone. Front Physiol 2022;13:976468 (full text read on PMC)
+        url: https://pmc.ncbi.nlm.nih.gov/articles/PMC9520409/
+        pmid: '36187793'
+        evidence: Simulations matched tilt data when head-down tilt scaled conduction delay by 0.9 and head-up tilt scaled
+          refractory period by 0.95 and delay by 0.9.
+      confidence: low
+      notes: Full text Results and Discussion. Calibrated model factors chosen to reproduce population-average tilt changes,
+        not measurements.
+    - name: tilt_beat_to_beat_estimates
+      values:
+        R_slow_pathway_ms:
+          supine: {mean: 349.4, sd: 68.8}
+          head_down: {mean: 338.7, sd: 64.8}
+          head_up: {mean: 327.8, sd: 63.4}
+        R_fast_pathway_ms:
+          supine: {mean: 926.2, sd: 26.2}
+          head_down: {mean: 925.5, sd: 24.1}
+          head_up: {mean: 921.5, sd: 25.3}
+        D_fast_pathway_ms:
+          supine: {mean: 203.5, sd: 13.7}
+          head_down: {mean: 202.0, sd: 12.4}
+          head_up: {mean: 199.4, sd: 14.2}
+        D_slow_pathway_ms:
+          supine: {mean: 523.8, sd: 11.3}
+          head_down: {mean: 528.8, sd: 12.8}
+          head_up: {mean: 525.8, sd: 11.7}
+      range: {kind: SD per cell}
+      units: ms
+      population: 21 persistent AF patients (67 +/- 7 y, 67% male) from the same tilt-test study
+      source:
+        citation: 'Karlsson M, Plappert F, Platonov PG, Ostenson S, Wallman M, Sandberg F. ECG-based beat-to-beat assessment
+          of AV node conduction properties during AF. Front Physiol 2025; article 1624403 (full text read on PMC: Section
+          2.1.2, Section 3.3, Table 3)'
+        url: https://pmc.ncbi.nlm.nih.gov/articles/PMC12354475/
+        pmid: '40821943'
+        evidence: Particle-filter estimates fell from supine to head-up tilt for slow-pathway refractory period (349.4 to
+          327.8 ms), fast-pathway refractoriness and fast-pathway delay; slow-pathway delay unchanged.
+      confidence: low
+      notes: Full text Table 3 and abstract. Model-derived; absolute fast-pathway refractory values (about 920 ms) and slow-pathway
+        delays (about 525 ms) depend on model definitions and are far from invasive values; use only relative changes (about
+        6% for slow-pathway refractoriness, own arithmetic). Against simulated ground truth the mean absolute errors were
+        169 ms (fast-pathway refractoriness), 131 ms (fast-pathway delay), 67 ms (slow-pathway refractoriness) and 178 ms
+        (slow-pathway delay).
+    - name: carotid_sinus_massage_af
+      values:
+        relative_afr_change_pct:
+          mean: 4.5
+          sd: 3.9
+          range: [0, 13]
+        ventricular_rate_change: not significant
+      range: {kind: not reported}
+      units: '% or qualitative'
+      population: 19 AF patients (61 +/- 11 y)
+      source:
+        citation: Bollmann A, Wodarz K, Esperer HD, Toepffer I, Klein HU. Response of atrial fibrillatory activity to carotid
+          sinus massage in patients with atrial fibrillation. Pacing Clin Electrophysiol 2001;24:1363-8 (abstract only)
+        url: https://pubmed.ncbi.nlm.nih.gov/11584458/
+        pmid: '11584458'
+        evidence: Carotid sinus massage changed fibrillatory frequency by 4.5% on average, upward in 8 and downward in 9
+          patients, without a significant change in ventricular rate.
+      confidence: low
+      notes: Abstract only. 30-s segments may miss a transient vagal nodal effect; some patients took calcium channel blockers
+        (78% of those whose frequency fell vs 25% of those whose frequency rose).
+    - name: sympathetic_tilt_model_estimates
+      value: both pathway refractory periods shorten during head-up tilt; more impulses take the shorter-refractory pathway
+      range: {kind: not applicable (qualitative)}
+      units: n/a
+      population: 36 AF patients, 30-min ECG segments
+      source:
+        citation: Corino VD, Sandberg F, Mainardi LT, Sornmo L. An atrioventricular node model for analysis of the ventricular
+          response during atrial fibrillation. IEEE Trans Biomed Eng 2011;58:3386-95 (abstract only)
+        url: https://pubmed.ncbi.nlm.nih.gov/21878405/
+        pmid: '21878405'
+        evidence: Fitting a dual-pathway node model to AF RR series, head-up tilt shortened both pathway refractory periods
+          and shifted impulses toward the shorter-refractory pathway.
+      confidence: low
+      notes: Abstract only; model-derived; no numbers in abstract.
+    - name: network_model_fits_per_patient
+      values:
+        model: R = Rmin + dR*(1 - exp(-t/tauR)); D = Dmin + dD*exp(-t/tauD); t = diastolic interval; 10 nodes per pathway
+        measured_average_hr_bpm: [76.4, 62.7, 90.6, 111.9, 139.9]
+        arrival_rate_hz: [8.45, 9.13, 6.73, 9.03, 10.04]
+        slow_pathway_share_pct: [54, 60, 85, 77, 92]
+        Rmin_fast_ms: [210, 390, 379, 465, 378]
+        dR_fast_ms: [516, 475, 594, 1.47, 383]
+        tauR_fast_ms: [168, 217, 222, 113, 145]
+        Rmin_slow_ms: [205, 313, 280, 257, 287]
+        dR_slow_ms: [469, 422, 233, 0.0, 103]
+        tauR_slow_ms: [220, 40, 204, 172, 227]
+        Dmin_fast_ms_per_node: [4.77, 1.13, 1.44, 9.05, 6.43]
+        dD_fast_ms_per_node: [11.2, 20.6, 16.0, 20.3, 34.4]
+        tauD_fast_ms: [155, 237, 40.0, 40.0, 145]
+        Dmin_slow_ms_per_node: [21.1, 25.4, 21.7, 16.0, 20.2]
+        dD_slow_ms_per_node: [51.9, 15.1, 4.62, 3.74, 2.47]
+        tauD_slow_ms: [89.9, 232, 166, 91.1, 165]
+        his_purkinje_node_delay_ms: 60
+      range: {kind: not reported}
+      units: as keyed
+      population: 5 RATAF permanent AF patients, untreated baseline, 15-min ECG segments
+      source:
+        citation: Karlsson M, Sandberg F, Ulimoen SR, Wallman M. Non-invasive characterization of human AV-nodal conduction
+          delay and refractory period during atrial fibrillation. Front Physiol 2021;12:728955 (full text read on PMC)
+        url: https://pmc.ncbi.nlm.nih.gov/articles/PMC8584495/
+        pmid: '34777001'
+        evidence: Per-patient fits of a dual-pathway network model gave minimum refractory periods 205-465 ms, recovery
+          time constants 40-227 ms and slow-pathway node delay minima 16-25 ms.
+      confidence: low
+      notes: 'Full text Table 1 (parameter sets derived from patient data and used as simulation ground truth). Delays are
+        per node; multiply by 10 for pathway totals. Search initialised in Rmin 250-600, dR 0-600, tauR 50-300, Dmin 0-30,
+        dD 0-75, tauD 50-300 ms. Discussion: maximum refractory periods (Rmin + dR) 466-973 ms (fast) and 257-735 ms (slow),
+        compared with invasive AVNRT ERPs 361 +/- 57 and 283 +/- 48 ms quoted from Natale 1994 (secondary).'
+    - name: network_model_parameter_distribution
+      values:
+        slow_pathway:
+          Rmin: {mean: 339, sd: 77}
+          dR: {mean: 232, sd: 112}
+          tauR: {mean: 160, sd: 77}
+          Dmin_per_node: {mean: 20, sd: 7}
+          dD_per_node: {mean: 39, sd: 20}
+          tauD: {mean: 171, sd: 71}
+        fast_pathway:
+          Rmin: {mean: 493, sd: 82}
+          dR: {mean: 369, sd: 161}
+          tauR: {mean: 162, sd: 72}
+          Dmin_per_node: {mean: 7, sd: 6}
+          dD_per_node: {mean: 23, sd: 16}
+          tauD: {mean: 163, sd: 70}
+        coupling_node: {R: 250, D: 0}
+      range: {kind: SD across 240 parameter sets}
+      units: ms
+      population: 240 parameter sets (10 per patient) fitted to supine RR series of 24 persistent AF patients
+      source:
+        citation: Plappert F, Wallman M, Abdollahpur M, Platonov PG, Ostenson S, Sandberg F. An atrioventricular node model
+          incorporating autonomic tone. Front Physiol 2022;13:976468 (full text read on PMC)
+        url: https://pmc.ncbi.nlm.nih.gov/articles/PMC9520409/
+        pmid: '36187793'
+        evidence: Parameter sets reproducing supine RR series gave slow-pathway Rmin 339 ms (SD 77) and fast-pathway Rmin
+          493 ms (SD 82); per-node delay minima 20 and 7 ms.
+      confidence: low
+      notes: Full text Table 2. Coupling node fixed (refractory 250 ms, no delay). Per-node delays; pathway totals are 10
+        times larger.
+    - name: invasive_model_delay_ranges_secondary
+      values:
+        Dmin_total_ms: [80, 300]
+        dD_total_ms: [15, 125]
+        tauD_ms: [80, 340]
+      range: {kind: range as quoted (secondary)}
+      units: ms
+      population: post-surgical AF patients with invasive recordings (Mangin 2005, as quoted)
+      source:
+        citation: Karlsson M, Sandberg F, Ulimoen SR, Wallman M. Non-invasive characterization of human AV-nodal conduction
+          delay and refractory period during atrial fibrillation. Front Physiol 2021;12:728955 (full text read on PMC)
+        url: https://pmc.ncbi.nlm.nih.gov/articles/PMC8584495/
+        pmid: '34777001'
+        evidence: 'Discussion quotes Mangin 2005 invasive-data model ranges: total minimum nodal delay 80-300 ms, maximum
+          prolongation 15-125 ms, delay time constant 80-340 ms.'
+      confidence: low
+      notes: Secondary; the Mangin 2005 abstract (opened) does not give these ranges.

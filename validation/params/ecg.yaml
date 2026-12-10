@@ -1,0 +1,4936 @@
+# Verified parameters merged from params_draft/ecg.yaml on 2026-12-10.
+# Do not edit numbers here to make the simulator pass (see CLAUDE.md rule 5).
+groups:
+  qt_rate:
+    params:
+    - name: qt_rr_loglog_exponent_individual
+      value: 0.344
+      range:
+      - 0.296
+      - 0.392
+      units: dimensionless (exponent b in QTc = QT / RR^b, RR in s; the paper calls it beta)
+      population: 523 healthy volunteers from two thorough-QT studies (254 women), mean age 33.5 y (IQR 26.6-40.1);
+        on average 1,263 drug-free daytime QT readings per subject (IQR 1,060-1,437), with a within-subject heart-rate
+        span averaging 60.7 bpm
+      source:
+        citation: 'Malik M, Garnett C, Hnatkova K, Vicente J, Johannesen L, Stockbridge N. Implications of individual
+          QT/RR profiles - Part 1: inaccuracies and problems of population-specific QT/heart rate corrections. Drug
+          Saf 2019;42(3):401-414 (full text read)'
+        url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC6426828/fullTextXML
+        pmid: '30255349'
+        evidence: Per-subject log-linear QT/RR slopes averaged 0.344 (SD 0.048) from full drug-free profiles, versus
+          0.306 (SD 0.078) using only selected supine baseline readings.
+      confidence: high
+      notes: range = mean +/- 1 SD between subjects. RR was hysteresis-corrected. Full-profile fits span a wide
+        heart-rate range (versus about 20 bpm across the 10 supine baseline time points, each of 5 replicate readings),
+        so they suit a simulator that covers wide rates; the paper puts the baseline-only slopes about 11% shallower.
+        By definition Fridericia fixes b at 1/3 and Bazett at 1/2. Read in the Results text.
+      verification:
+        verdict: ok
+        finding: The Results give the full-profile log-linear slope as 0.344 +/- 0.048 against 0.306 +/- 0.078 from
+          the 50 baseline readings, about 11% shallower, and Methods define QTc = QT/RR^beta and state mean +/-
+          SD. Cohort details (523, 254 women, age IQR, n = 1263 readings, 60.7 bpm span) match; the erratum (Drug
+          Saf 2019;42:473, PMC6426817) only changes the licence.
+        checked_url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC6426828/fullTextXML
+        date: '2026-12-10'
+        by: independent verifier agent
+    - name: qt_rr_linear_slope_individual
+      value: 0.159
+      range:
+      - 0.13
+      - 0.188
+      units: s per s (slope a in QT = a0 + a*RR, RR in s; the paper calls it alpha)
+      population: 523 healthy volunteers from two thorough-QT studies (254 women), mean age 33.5 y (IQR 26.6-40.1);
+        on average 1,263 drug-free daytime QT readings per subject (IQR 1,060-1,437), with a within-subject heart-rate
+        span averaging 60.7 bpm
+      source:
+        citation: 'Malik M, Garnett C, Hnatkova K, Vicente J, Johannesen L, Stockbridge N. Implications of individual
+          QT/RR profiles - Part 1: inaccuracies and problems of population-specific QT/heart rate corrections. Drug
+          Saf 2019;42(3):401-414 (full text read)'
+        url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC6426828/fullTextXML
+        pmid: '30255349'
+        evidence: Per-subject linear QT/RR slopes averaged 0.159 (SD 0.029) from full profiles and 0.127 (SD 0.037)
+          from baseline-only readings; the difference was significant.
+      confidence: high
+      notes: range = mean +/- 1 SD. Equivalent correction QTc = QT + a*(1 - RR). The paper puts the baseline-only
+        slopes about 20% shallower. Same data as the exponent entry.
+      verification:
+        verdict: ok
+        finding: Linear slopes 0.159 +/- 0.029 (full profiles) and 0.127 +/- 0.037 (baseline only), p < 0.00001,
+          about 20% shallower, with QT = alpha0 + alpha*RR and QTc = QT + alpha(1 - RR) as stated. Range is mean
+          +/- 1 SD and is computed correctly.
+        checked_url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC6426828/fullTextXML
+        date: '2026-12-10'
+        by: independent verifier agent
+    - name: qtc_residual_sd_after_individual_correction
+      value: 5.64
+      range:
+      - 4.52
+      - 6.76
+      units: ms (intra-subject regression residual of the individual curvilinear QT/RR model)
+      population: 523 healthy volunteers from two thorough-QT studies (254 women), mean age 33.5 y (IQR 26.6-40.1);
+        on average 1,263 drug-free daytime QT readings per subject (IQR 1,060-1,437), with a within-subject heart-rate
+        span averaging 60.7 bpm
+      source:
+        citation: 'Malik M, Garnett C, Hnatkova K, Vicente J, Johannesen L, Stockbridge N. Implications of individual
+          QT/RR profiles - Part 1: inaccuracies and problems of population-specific QT/heart rate corrections. Drug
+          Saf 2019;42(3):401-414 (full text read)'
+        url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC6426828/fullTextXML
+        pmid: '30255349'
+        evidence: After individual curvilinear heart-rate correction, within-subject QTc regression residuals averaged
+          5.64 ms (SD 1.12) across the 523 subjects.
+      confidence: high
+      notes: 'range = mean +/- 1 SD across subjects. My reading: usable as the QT scatter left after rate and hysteresis
+        correction (it includes measurement noise).'
+      verification:
+        verdict: ok
+        finding: The Results give intra-individual residuals of the curvilinear QTcI model as 5.64 +/- 1.12 ms across
+          the study population, with hysteresis-corrected RR. Value, range and the hedged interpretation are fine.
+        checked_url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC6426828/fullTextXML
+        date: '2026-12-10'
+        by: independent verifier agent
+    - name: qt_rr_curvature_gamma_by_sex
+      values:
+        female:
+          mean: 0.579
+          sd: 0.709
+        male:
+          mean: 0.742
+          sd: 0.733
+      units: dimensionless (curvature gamma)
+      population: 751 healthy volunteers (336 women), 34.3 +/- 9.5 y; 897,570 QT readings, each with its preceding
+        5-min RR history
+      source:
+        citation: Andršová I, Hnatkova K, Šišáková M, Toman O, Smetana P, Huster KM, Barthel P, Novotný T, Schmidt
+          G, Malik M. Sex and rate change differences in QT/RR hysteresis in healthy subjects. Front Physiol 2022;12:814542
+          (full text read)
+        url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC8859307/fullTextXML
+        pmid: '35197861'
+        evidence: With the curvature model plus time-based hysteresis, curvature averaged 0.579 (SD 0.709) in women
+          and 0.742 (SD 0.733) in men, a significant sex difference.
+      confidence: high
+      notes: 'Model (Methods): QT = chi + Psi*(RR_H^gamma - 1); slope at RR = 1 s is Psi*gamma; individual QTc =
+        QT + Psi*(1 - RR_H^gamma). gamma = 1 is linear. As gamma -> 0 with the slope held, the curve tends to QT
+        = chi + slope*ln(RR_H), a semi-log form that is not the log-log QT/RR^alpha model (own arithmetic; the papers
+        do not state this limit). gamma below 1 makes the relation steeper at short RR; gamma above 1 bends it the
+        other way (Malik 2013 reports such upward-bent patterns, lower 95% CI above 1, in 13.6% of women and 17.6%
+        of men; its sentence says slope, but the context is curvature). The between-subject SD exceeds the mean,
+        so draw gamma per virtual patient rather than fixing it. Malik 2013 (176 F / 176 M) reports 0.544 +/- 0.661
+        (F) and 0.797 +/- 0.706 (M), consistent.'
+      verification:
+        verdict: fix
+        finding: 'Values (0.579 +/- 0.709 F, 0.742 +/- 0.733 M, p = 0.0021), means +/- SD, cohort and the model
+          equations all match the paper, and Malik 2013 gives 0.544/0.797 as noted. The notes'' claim that gamma
+          -> 0 gives the log-linear model is wrong: with the slope held, the limit is QT linear in ln(RR), not the
+          log-log QT/RR^alpha model these papers call log-linear; also, gamma above 1 bends the curve the other
+          way, so ''smaller gamma = more curved'' holds only below 1. Neither paper states the limit.'
+        checked_url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC8859307/fullTextXML
+        date: '2026-12-10'
+        by: independent verifier agent
+    - name: qt_rr_curvature_slope_by_sex
+      values:
+        female:
+          mean: 0.158
+          sd: 0.03
+        male:
+          mean: 0.139
+          sd: 0.023
+      units: s per s (dQT/dRR at RR = 1 s; delta = Psi*gamma)
+      population: 176 healthy women and 176 healthy men, 32.7 +/- 9.1 y; four drug-free daytime 12-lead Holters
+        each, up to 1,440 QT readings per subject
+      source:
+        citation: 'Malik M, Hnatkova K, Kowalski D, Keirns JJ, van Gelderen EM. QT/RR curvatures in healthy subjects:
+          sex differences and covariates. Am J Physiol Heart Circ Physiol 2013;305(12):H1798-806 (abstract only)'
+        url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=24163079&rettype=abstract&retmode=text
+        pmid: '24163079'
+        evidence: Individual curvilinear fits gave QT/RR slopes of 0.158 (SD 0.030) in women and 0.139 (SD 0.023)
+          in men; women's profiles were steeper and more curved.
+      confidence: medium
+      notes: 'Abstract only. Model: QT = chi + (delta/gamma)*(RR^gamma - 1), so the slope at RR = 1 s is delta.
+        The PubMed abstract prints the bracket as (1 - RR^gamma), which would give a negative slope, so the form
+        above follows Malik 2019 (full text). RR was hysteresis-corrected. Curvature was related to slope but not
+        to mean QTc or to the hysteresis profile.'
+      verification:
+        verdict: ok
+        finding: Slopes 0.158 +/- 0.030 (F) and 0.139 +/- 0.023 (M), the cohort (176 + 176, 32.7 +/- 9.1 y, four
+          Holters, up to 1,440 readings) and the covariate statements match; the PMC full text confirms means +/-
+          SD. The full text's own Eq. 1 also carries the (1 - RR^gamma) sign slip, while Eq. 2 and its remark that
+          the slope at RR = 1 s is delta support the draft's corrected form.
+        checked_url: https://pmc.ncbi.nlm.nih.gov/articles/PMC3882544/
+        date: '2026-12-10'
+        by: independent verifier agent
+    - name: qtc_individual_by_sex
+      values:
+        female:
+          mean: 421
+          sd: 14
+        male:
+          mean: 401
+          sd: 13
+      units: ms
+      population: 751 healthy volunteers (336 women), 34.3 +/- 9.5 y; 897,570 QT readings, each with its preceding
+        5-min RR history
+      source:
+        citation: Andršová I, Hnatkova K, Šišáková M, Toman O, Smetana P, Huster KM, Barthel P, Novotný T, Schmidt
+          G, Malik M. Sex and rate change differences in QT/RR hysteresis in healthy subjects. Front Physiol 2022;12:814542
+          (full text read)
+        url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC8859307/fullTextXML
+        pmid: '35197861'
+        evidence: Mean individually corrected QTc was 421 ms (SD 14) in women and 401 ms (SD 13) in men; mean heart
+          rates were 73.3 and 68.3 bpm.
+      confidence: high
+      notes: Subject-specific correction (curvature model with time-based hysteresis), not Bazett or Fridericia.
+        Heart-rate SDs 6.8 (F) and 6.4 (M) bpm. The abstract states QTc lengthens with age.
+      verification:
+        verdict: ok
+        finding: Results give individually corrected QTc 421 +/- 14 (F) and 401 +/- 13 ms (M) and heart rates 73.3
+          +/- 6.8 and 68.3 +/- 6.4 bpm under the curvature model with time-based hysteresis; descriptive data are
+          means +/- SD. The abstract does say QTc rises with age.
+        checked_url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC8859307/fullTextXML
+        date: '2026-12-10'
+        by: independent verifier agent
+    - name: qt_hysteresis_95pct_time_by_sex
+      values:
+        female:
+          mean: 118
+          sd: 22
+        male:
+          mean: 125
+          sd: 22
+      units: s (time for 95% of the QT adjustment after an RR change)
+      population: 751 healthy volunteers (336 women), 34.3 +/- 9.5 y; 897,570 QT readings, each with its preceding
+        5-min RR history
+      source:
+        citation: Andršová I, Hnatkova K, Šišáková M, Toman O, Smetana P, Huster KM, Barthel P, Novotný T, Schmidt
+          G, Malik M. Sex and rate change differences in QT/RR hysteresis in healthy subjects. Front Physiol 2022;12:814542
+          (full text read)
+        url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC8859307/fullTextXML
+        pmid: '35197861'
+        evidence: Time needed for 95% of the QT adjustment averaged 118 s (SD 22) in women and 125 s (SD 22) in
+          men under the curvature model.
+      confidence: high
+      notes: 'Hysteresis model (Methods): RR_H is a weighted mean of the preceding 5 min of RR intervals, weights
+        decaying exponentially with elapsed time; the 95% constant is the look-back time holding 95% of the weight.
+        For an exponential kernel the time constant is about t95/ln(20), i.e. ~39 s (F) and ~42 s (M) (own arithmetic;
+        the 5-min truncation shifts this by well under 1 s). Beat-count version: 148 +/- 32 (F) and 155 +/- 27 (M)
+        cycles. The abstract concludes that adaptation follows elapsed time rather than beat count, and slows with
+        age.'
+      verification:
+        verdict: ok
+        finding: 118 +/- 22 (F) vs 125 +/- 22 s (M) and the beat-count 148 +/- 32 vs 155 +/- 27 match. The Methods
+          equations define the constant as the look-back time holding 95% of a truncated exponential weight over
+          the 5-min history, and my recomputation gives tau of about 39.4-39.5 s (F) and 41.7-41.9 s (M), so the
+          conversion and the truncation remark are right.
+        checked_url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC8859307/fullTextXML
+        date: '2026-12-10'
+        by: independent verifier agent
+    - name: qt_hysteresis_accel_minus_decel
+      values:
+        female:
+          mean: 35.5
+          sd: 56.8
+        male:
+          mean: 58.4
+          sd: 58.8
+      units: s (95% time after heart-rate acceleration minus after deceleration)
+      population: 751 healthy volunteers (336 women), 34.3 +/- 9.5 y; 897,570 QT readings, each with its preceding
+        5-min RR history
+      source:
+        citation: Andršová I, Hnatkova K, Šišáková M, Toman O, Smetana P, Huster KM, Barthel P, Novotný T, Schmidt
+          G, Malik M. Sex and rate change differences in QT/RR hysteresis in healthy subjects. Front Physiol 2022;12:814542
+          (full text read)
+        url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC8859307/fullTextXML
+        pmid: '35197861'
+        evidence: Adaptation took longer after heart-rate acceleration than after deceleration; the 95% time difference
+          averaged 35.5 s (SD 56.8) in women and 58.4 s (SD 58.8) in men.
+      confidence: high
+      notes: 'Both differences significantly above zero and different between sexes, but the abstract stresses that
+        the sign varied between subjects, so this is a population-level asymmetry only. In cycles: 15.6 +/- 47.8
+        (F), 27.2 +/- 54.5 (M). Direction is opposite to the paced data of Lau 1988 (qt_paced_step_time_constants).'
+      verification:
+        verdict: ok
+        finding: Acceleration-minus-deceleration differences of 35.5 +/- 56.8 (F) and 58.4 +/- 58.8 s (M), and 15.6
+          +/- 47.8 and 27.2 +/- 54.5 cycles, both positive and sex-different, match. The abstract does say the sign
+          varied between subjects, and the contrast with Lau 1988 (faster after paced rate increase) is right.
+        checked_url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC8859307/fullTextXML
+        date: '2026-12-10'
+        by: independent verifier agent
+    - name: qt_paced_step_time_constants
+      values:
+        rate_increase:
+          tau_s: 49.1
+          tau_sem: 2.2
+          t90_s: 136
+          t90_sem: 16
+        rate_decrease:
+          tau_s: 60.4
+          tau_sem: 2.0
+          t90_s: 189
+          t90_sem: 25
+      units: s
+      population: 7 patients with newly diagnosed complete heart block (escape rate < 40 bpm), median age 70 y (36-84),
+        no QT-active drugs; ventricular pacing steps from 50 or 110 bpm
+      source:
+        citation: Lau CP, Freedman AR, Fleming S, Malik M, Camm AJ, Ward DE. Hysteresis of the ventricular paced
+          QT interval in response to abrupt changes in pacing rate. Cardiovasc Res 1988;22(1):67-72 (abstract only)
+        url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=3167930&rettype=abstract&retmode=text
+        pmid: '3167930'
+        evidence: After abrupt pacing-rate steps, paced QT changed exponentially with time constants of 49.1 s (rate
+          increase) and 60.4 s (decrease); 90% completion took 136 s and 189 s.
+      confidence: medium
+      notes: Abstract only. Spread is SEM, not SD (n = 7). Time course was independent of step size and starting
+        rate. Elderly paced complete-heart-block patients, not sinus rhythm.
+      verification:
+        verdict: ok
+        finding: The abstract gives 90% times of 136 (16) and 189 (25) s and time constants of 49.1 (2.2) and 60.4
+          (2.0) s, declared as mean (SEM), in seven complete-heart-block patients, median 70 y, paced from 50 or
+          110 bpm. SEM labelling, population caveat and medium confidence are right.
+        checked_url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=3167930&rettype=abstract&retmode=text
+        date: '2026-12-10'
+        by: independent verifier agent
+    - name: apd_step_adaptation_fraction
+      values:
+        beat_1_fraction_of_final_change:
+          mean: 0.251
+          sd: 0.104
+        beat_8_fraction_of_final_change:
+          mean: 0.432
+          sd: 0.091
+        time_to_steady_state_min:
+          mean: 2.6
+          sd: 0.5
+          min: 1.8
+          max: 3.2
+      units: fraction of the final steady-state APD change; min
+      population: '17 patients at clinical EP or haemodynamic study (normal ECG and QT, antiarrhythmic drugs withdrawn);
+        monophasic action potentials (APD90) at one right-ventricular endocardial site (apex in 15) during right-atrial
+        (3) or right-ventricular (14) pacing (Table I: 10 sudden sustained cycle-length decrements in nine patients,
+        e.g. 800 to 400 ms)'
+      source:
+        citation: Franz MR, Swerdlow CD, Liem LB, Schaefer J. Cycle length dependence of human action potential
+          duration in vivo. Effects of single extrastimuli, sudden sustained rate acceleration and deceleration,
+          and different steady-state frequencies. J Clin Invest 1988;82(3):972-9 (full-text PDF read, Tables I-II)
+        url: https://www.jci.org/articles/view/113706/files/pdf
+        pmid: '3417875'
+        evidence: After sudden sustained cycle-length shortening, the first beat reached about 25% and the eighth
+          about 43% of the final APD shortening; steady state took 1.8-3.2 min.
+      confidence: high
+      notes: Table I, mean +/- SD. Final APD shortening ranged 44-120 ms. Fast first-beat step plus a slow phase
+        over minutes; the text says over 100 beats were needed to reach 75% of the steady-state change. After step
+        increases the first APD lengthened, the next two to five shortened again, then APD slowly lengthened (Fig.
+        4C). Endocardial APD, not surface QT.
+      verification:
+        verdict: ok
+        finding: Table I (page image) gives 25.1 +/- 10.4% and 43.2 +/- 9.1% for the 1st and 8th beats and 2.6 +/-
+          0.5 min to steady state (rows 1.8-3.2 min, final shortening 44-120 ms); the row means recompute exactly.
+          The 'nine patients' wording, the >100 beats to 75% remark, pacing sites and the Fig. 4C overshoot description
+          are all in the text.
+        checked_url: https://www.jci.org/articles/view/113706/files/pdf
+        date: '2026-12-10'
+        by: independent verifier agent
+    - name: apd_steady_state_cycle_length_slope
+      value: 0.229
+      range:
+      - 0.18
+      - 0.278
+      units: ms APD per ms cycle length
+      population: '17 patients at clinical EP or haemodynamic study (normal ECG and QT, antiarrhythmic drugs withdrawn);
+        monophasic action potentials (APD90) at one right-ventricular endocardial site (apex in 15) during right-atrial
+        (3) or right-ventricular (14) pacing (Table II: 7 patients, 3 min pacing per cycle length)'
+      source:
+        citation: Franz MR, Swerdlow CD, Liem LB, Schaefer J. Cycle length dependence of human action potential
+          duration in vivo. Effects of single extrastimuli, sudden sustained rate acceleration and deceleration,
+          and different steady-state frequencies. J Clin Invest 1988;82(3):972-9 (full-text PDF read, Tables I-II)
+        url: https://www.jci.org/articles/view/113706/files/pdf
+        pmid: '3417875'
+        evidence: Steady-state APD rose linearly with pacing cycle length between about 350 and 800 ms (mean slope
+          0.229, SD 0.049) and flattened beyond 800-1000 ms.
+      confidence: high
+      notes: range = mean +/- 1 SD; individual slopes 0.147-0.300, r about 0.995. The text gives about 23 ms per
+        100 ms. Endocardial APD90, not surface QT.
+      verification:
+        verdict: ok
+        finding: Table II (page image) prints slopes 0.147-0.300 with mean 0.229 +/- 0.049 and r 0.995 +/- 0.003
+          over about 350-800 ms, as transcribed. Note that the seven printed rows average 0.223 (SD 0.051), so the
+          paper's printed mean is slightly inconsistent with its own rows; the difference is far inside the SD.
+        checked_url: https://www.jci.org/articles/view/113706/files/pdf
+        date: '2026-12-10'
+        by: independent verifier agent
+    - name: qt_cycle_length_slope_autonomic_state
+      values:
+        baseline:
+          mean: 0.22
+          sd: 0.12
+        beta_blockade:
+          mean: 0.23
+          sd: 0.08
+        beta_plus_vagal_blockade:
+          mean: 0.1
+          sd: 0.04
+      units: ms QT per ms paced cycle length
+      population: healthy subjects with normal QT (28 studied; AV-nodal conduction limits left 10 with all three
+        states, 42 +/- 15 y); pacing at six cycle lengths from 600 to 400 ms; propranolol 0.2 mg/kg, then atropine
+        0.04 mg/kg added
+      source:
+        citation: Cappato R, Alboni P, Pedroni P, Gilli G, Antonioli GE. Sympathetic and vagal influences on rate-dependent
+          changes of QT interval in healthy subjects. Am J Cardiol 1991;68(11):1188-93 (abstract only)
+        url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=1951079&rettype=abstract&retmode=text
+        pmid: '1951079'
+        evidence: Pacing at cycle lengths of 600-400 ms gave QT versus cycle-length slopes of 0.22 at baseline,
+          0.23 after propranolol and 0.10 after added atropine.
+      confidence: medium
+      notes: Abstract only; n = 10 with paired data. The abstract does not define +/-; it is taken as SD because
+        reading it as SEM would put about 18-28% of subjects at negative QT/cycle-length slopes (own arithmetic,
+        normal approximation; inference, not stated). The authors read this as vagal tone steepening the intrinsic
+        QT rate dependence, with little sympathetic effect. Short cycle-length window only.
+      verification:
+        verdict: fix
+        finding: Slopes 0.22 +/- 0.12, 0.23 +/- 0.08 and 0.10 +/- 0.04, the 10 paired subjects (42 +/- 15 y), the
+          six paced cycle lengths and the doses match the abstract. The abstract never says whether +/- is SD or
+          SEM (with n = 10 they differ about threefold), so 'mean +/- SD' is an inference, not a reading; SD is
+          the likelier one, since SEM would imply that about 18-28% of subjects had negative slopes (own arithmetic,
+          normal approximation).
+        checked_url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=1951079&rettype=abstract&retmode=text
+        date: '2026-12-10'
+        by: independent verifier agent
+    - name: qt_rr_memory_length
+      value: 150
+      units: beats (about 2.5 min of RR history)
+      population: post-myocardial-infarction survivors treated with amiodarone (number of patients and recording
+        type not given in the abstract)
+      source:
+        citation: Pueyo E, Smetana P, Caminal P, de Luna AB, Malik M, Laguna P. Characterization of QT interval
+          adaptation to RR interval changes and its use as a risk-stratifier of arrhythmic mortality in amiodarone-treated
+          survivors of acute myocardial infarction. IEEE Trans Biomed Eng 2004;51(9):1511-20 (abstract only)
+        url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=15376499&rettype=abstract&retmode=text
+        pmid: '15376499'
+        evidence: Optimised RR-history weights showed that about the last 150 beats (roughly 2.5 min) are needed
+          to model QT; the first tens of seconds to one minute matter most.
+      confidence: medium
+      notes: Abstract only; post-MI patients on amiodarone. The paper's memory-lag index (L90) is not quantified
+        in the abstract. Consistent with the 5-min window and 2-min 95% times in Andršová 2022.
+      verification:
+        verdict: ok
+        finding: The abstract says on average about the past 150 beats (about 2.5 min) are needed, with the first
+          tens of seconds to a minute mattering most, and it mentions L90 without a number. Population caveat and
+          medium confidence are fair.
+        checked_url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=15376499&rettype=abstract&retmode=text
+        date: '2026-12-10'
+        by: independent verifier agent
+    - name: qt_qtc_normal_limits_overall
+      values:
+        qt_ms:
+          p2: 325
+          p98: 452
+        qtc_bazett_ms:
+          p2: 361
+          p98: 457
+        qtc_fridericia_ms:
+          p2: 359
+          p98: 445
+        heart_rate_bpm:
+          p2: 48
+          p98: 98
+      units: ms (heart rate in bpm); 2nd and 98th percentiles
+      population: 46,129 low-cardiovascular-risk subjects (subgroup of 79,743 pharmaceutical-trial baseline ECGs,
+        cardiologist-read on digital ECGs); sexes and ages pooled. The whole cohort spanned 3 months to 99 years
+        (56% aged 40-70) and the abstract does not give the subgroup's age span, so the pooled limits may include
+        children
+      source:
+        citation: Mason JW, Ramseth DJ, Chanter DO, Moon TE, Goodman DB, Mendzelevski B. Electrocardiographic reference
+          ranges derived from 79,743 ambulatory subjects. J Electrocardiol 2007;40(3):228-34 (abstract only)
+        url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=17276451&rettype=abstract&retmode=text
+        pmid: '17276451'
+        evidence: Reference limits (2nd-98th percentiles) in 46,129 low-risk subjects were QT 325-452 ms, Bazett
+          QTc 361-457 ms and Fridericia QTc 359-445 ms.
+      confidence: medium
+      notes: Abstract only; the paper reports marked age and sex effects that the abstract does not tabulate.
+      verification:
+        verdict: fix
+        finding: QT 325-452, QTcB 361-457, QTcF 359-445 ms and HR 48-98 bpm as 2nd-98th percentiles in the 46,129
+          low-risk subgroup all match. The abstract also says the whole cohort ran from 3 months to 99 years and
+          does not give the subgroup's age span, so 'ages pooled' should say the limits may include children.
+        checked_url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=17276451&rettype=abstract&retmode=text
+        date: '2026-12-10'
+        by: independent verifier agent
+    - name: qtc_fridericia_by_sex_age
+      values:
+        male:
+          16-19:
+          - 403
+          - 375
+          - 452
+          20-29:
+          - 404
+          - 366
+          - 440
+          30-39:
+          - 408
+          - 372
+          - 445
+          40-49:
+          - 408
+          - 374
+          - 446
+          50-59:
+          - 411
+          - 376
+          - 449
+          60-69:
+          - 412
+          - 380
+          - 451
+          70-79:
+          - 414
+          - 378
+          - 464
+          80-89:
+          - 417
+          - 375
+          - 487
+        female:
+          16-19:
+          - 415
+          - 377
+          - 452
+          20-29:
+          - 409
+          - 375
+          - 446
+          30-39:
+          - 413
+          - 378
+          - 452
+          40-49:
+          - 414
+          - 377
+          - 449
+          50-59:
+          - 417
+          - 385
+          - 456
+          60-69:
+          - 419
+          - 386
+          - 460
+          70-79:
+          - 419
+          - 387
+          - 464
+          80-89:
+          - 419
+          - 377
+          - 453
+      units: ms, [median, p2, p98] per age band (years)
+      population: 13,354 cardiologically healthy Dutch adults aged 16-90 y (55% men) from four population studies;
+        ECGs measured by a validated computer program (not named in the abstract)
+      source:
+        citation: Rijnbeek PR, van Herpen G, Bots ML, Man S, Verweij N, Hofman A, Hillege H, Numans ME, Swenne CA,
+          Witteman JC, Kors JA. Normal values of the electrocardiogram for ages 16-90 years. J Electrocardiol 2014;47(6):914-21
+          (abstract read on PubMed; values read from the authors' result tables on normalecg.org, which the abstract
+          names as the place where all results are published)
+        url: http://www.normalecg.org/images/normal/adult/tables/adult-intervals-large.png
+        pmid: '25194872'
+        evidence: The authors' tables list median and 2nd/98th percentile Fridericia QTc for each sex and age decade
+          from 16 to 89 years.
+      confidence: high
+      notes: Median and percentiles, not mean +/- SD. If an SD is needed, (P98 - P2)/4.11 at 30-39 y gives about
+        17.8 ms (M) and 18.0 ms (F) (own arithmetic, assumes normality).
+      verification:
+        verdict: ok
+        finding: All 16 [median, p2, p98] triplets match the QTc Fridericia rows of the table image, and the abstract
+          confirms the cohort, the computer measurement and that normalecg.org holds the result tables. The 30-39
+          y SD estimates (17.8 M, 18.0 F) recompute.
+        checked_url: http://www.normalecg.org/images/normal/adult/tables/adult-intervals-large.png
+        date: '2026-12-10'
+        by: independent verifier agent
+    - name: qtc_bazett_by_sex_age
+      values:
+        male:
+          16-19:
+          - 416
+          - 379
+          - 460
+          20-29:
+          - 409
+          - 364
+          - 453
+          30-39:
+          - 413
+          - 365
+          - 458
+          40-49:
+          - 416
+          - 372
+          - 462
+          50-59:
+          - 418
+          - 375
+          - 463
+          60-69:
+          - 419
+          - 379
+          - 463
+          70-79:
+          - 421
+          - 379
+          - 478
+          80-89:
+          - 430
+          - 388
+          - 500
+        female:
+          16-19:
+          - 429
+          - 382
+          - 473
+          20-29:
+          - 418
+          - 374
+          - 458
+          30-39:
+          - 419
+          - 377
+          - 464
+          40-49:
+          - 421
+          - 379
+          - 468
+          50-59:
+          - 427
+          - 391
+          - 472
+          60-69:
+          - 429
+          - 391
+          - 473
+          70-79:
+          - 432
+          - 396
+          - 476
+          80-89:
+          - 432
+          - 393
+          - 480
+      units: ms, [median, p2, p98] per age band (years)
+      population: 13,354 cardiologically healthy Dutch adults aged 16-90 y (55% men) from four population studies;
+        ECGs measured by a validated computer program (not named in the abstract)
+      source:
+        citation: Rijnbeek PR, van Herpen G, Bots ML, Man S, Verweij N, Hofman A, Hillege H, Numans ME, Swenne CA,
+          Witteman JC, Kors JA. Normal values of the electrocardiogram for ages 16-90 years. J Electrocardiol 2014;47(6):914-21
+          (abstract read on PubMed; values read from the authors' result tables on normalecg.org, which the abstract
+          names as the place where all results are published)
+        url: http://www.normalecg.org/images/normal/adult/tables/adult-intervals-large.png
+        pmid: '25194872'
+        evidence: The authors' tables list median and 2nd/98th percentile Bazett QTc for each sex and age decade
+          from 16 to 89 years.
+      confidence: high
+      notes: 'Approximate SD at 30-39 y by (P98 - P2)/4.11: 22.6 ms (M), 21.2 ms (F) (own arithmetic). Women''s
+        medians exceed men''s in every age band, by 2-13 ms.'
+      verification:
+        verdict: ok
+        finding: All 16 triplets match the QTc Bazett rows of the image; the SD estimates (22.6 M, 21.2 F) and the
+          2-13 ms female excess (13, 9, 6, 5, 9, 10, 11, 2 by decade) recompute.
+        checked_url: http://www.normalecg.org/images/normal/adult/tables/adult-intervals-large.png
+        date: '2026-12-10'
+        by: independent verifier agent
+    pd: []
+  pr_av_node:
+    params:
+    - name: pq_interval_by_sex_age
+      values:
+        male:
+          16-19:
+          - 148
+          - 118
+          - 200
+          20-29:
+          - 150
+          - 118
+          - 196
+          30-39:
+          - 152
+          - 118
+          - 198
+          40-49:
+          - 152
+          - 115
+          - 200
+          50-59:
+          - 160
+          - 124
+          - 206
+          60-69:
+          - 164
+          - 126
+          - 220
+          70-79:
+          - 164
+          - 129
+          - 228
+          80-89:
+          - 172
+          - 122
+          - 290
+        female:
+          16-19:
+          - 144
+          - 112
+          - 190
+          20-29:
+          - 144
+          - 110
+          - 190
+          30-39:
+          - 146
+          - 114
+          - 196
+          40-49:
+          - 148
+          - 112
+          - 200
+          50-59:
+          - 156
+          - 120
+          - 206
+          60-69:
+          - 158
+          - 120
+          - 206
+          70-79:
+          - 162
+          - 121
+          - 210
+          80-89:
+          - 170
+          - 125
+          - 235
+      units: ms, [median, p2, p98] per age band (years)
+      population: 13,354 cardiologically healthy Dutch adults aged 16-90 y (55% men) from four population studies;
+        ECGs measured by a validated computer program (not named in the abstract)
+      source:
+        citation: Rijnbeek PR, van Herpen G, Bots ML, Man S, Verweij N, Hofman A, Hillege H, Numans ME, Swenne CA,
+          Witteman JC, Kors JA. Normal values of the electrocardiogram for ages 16-90 years. J Electrocardiol 2014;47(6):914-21
+          (abstract read on PubMed; values read from the authors' result tables on normalecg.org, which the abstract
+          names as the place where all results are published)
+        url: http://www.normalecg.org/images/normal/adult/tables/adult-intervals-large.png
+        pmid: '25194872'
+        evidence: Tables give median and 2nd/98th percentile PQ duration per sex and decade; medians rise from about
+          144-152 ms below 50 years to 170-172 ms at 80-89.
+      confidence: high
+      notes: 'Approximate SD at 30-39 y by (P98 - P2)/4.11: 19.5 ms (M), 20.0 ms (F) (own arithmetic).'
+      verification:
+        verdict: ok
+        finding: All 16 PQ triplets match the table image (re-read on enlarged crops), and the evidence summary
+          of medians (144-152 ms under 50 y, 170-172 ms at 80-89 y) is right. The 30-39 y SD estimates (19.5 M,
+          20.0 F) recompute.
+        checked_url: http://www.normalecg.org/images/normal/adult/tables/adult-intervals-large.png
+        date: '2026-12-10'
+        by: independent verifier agent
+    - name: p_wave_duration_by_sex_age
+      values:
+        male:
+          16-19:
+          - 106
+          - 90
+          - 136
+          20-29:
+          - 110
+          - 90
+          - 128
+          30-39:
+          - 110
+          - 90
+          - 134
+          40-49:
+          - 110
+          - 90
+          - 134
+          50-59:
+          - 116
+          - 94
+          - 140
+          60-69:
+          - 120
+          - 94
+          - 146
+          70-79:
+          - 120
+          - 94
+          - 144
+          80-89:
+          - 121
+          - 92
+          - 152
+        female:
+          16-19:
+          - 104
+          - 89
+          - 124
+          20-29:
+          - 104
+          - 88
+          - 122
+          30-39:
+          - 106
+          - 89
+          - 128
+          40-49:
+          - 108
+          - 90
+          - 128
+          50-59:
+          - 112
+          - 92
+          - 134
+          60-69:
+          - 114
+          - 92
+          - 138
+          70-79:
+          - 116
+          - 90
+          - 144
+          80-89:
+          - 118
+          - 90
+          - 146
+      units: ms, [median, p2, p98] per age band (years)
+      population: 13,354 cardiologically healthy Dutch adults aged 16-90 y (55% men) from four population studies;
+        ECGs measured by a validated computer program (not named in the abstract)
+      source:
+        citation: Rijnbeek PR, van Herpen G, Bots ML, Man S, Verweij N, Hofman A, Hillege H, Numans ME, Swenne CA,
+          Witteman JC, Kors JA. Normal values of the electrocardiogram for ages 16-90 years. J Electrocardiol 2014;47(6):914-21
+          (abstract read on PubMed; values read from the authors' result tables on normalecg.org, which the abstract
+          names as the place where all results are published)
+        url: http://www.normalecg.org/images/normal/adult/tables/adult-intervals-large.png
+        pmid: '25194872'
+        evidence: Tables give median and 2nd/98th percentile P-wave duration per sex and decade; men exceed women
+          and both lengthen with age.
+      confidence: high
+      notes: Automated computer measurement; men exceed women in every age band.
+      verification:
+        verdict: ok
+        finding: All 16 P-duration triplets match the image; male medians exceed female ones in every decade and
+          both rise with age, as stated.
+        checked_url: http://www.normalecg.org/images/normal/adult/tables/adult-intervals-large.png
+        date: '2026-12-10'
+        by: independent verifier agent
+    - name: pr_normal_limits_overall
+      values:
+        p2: 113
+        p98: 212
+      units: ms
+      population: 46,129 low-cardiovascular-risk subjects (subgroup of 79,743 pharmaceutical-trial baseline ECGs,
+        cardiologist-read on digital ECGs); sexes and ages pooled. The whole cohort spanned 3 months to 99 years
+        (56% aged 40-70) and the abstract does not give the subgroup's age span, so the pooled limits may include
+        children
+      source:
+        citation: Mason JW, Ramseth DJ, Chanter DO, Moon TE, Goodman DB, Mendzelevski B. Electrocardiographic reference
+          ranges derived from 79,743 ambulatory subjects. J Electrocardiol 2007;40(3):228-34 (abstract only)
+        url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=17276451&rettype=abstract&retmode=text
+        pmid: '17276451'
+        evidence: Among 46,129 low-risk subjects, the 2nd to 98th percentile PR interval range was 113 to 212 ms.
+      confidence: medium
+      notes: Abstract only; no central value given.
+      verification:
+        verdict: fix
+        finding: PR 113-212 ms as 2nd-98th percentiles in the 46,129 low-risk subgroup matches the abstract. As
+          for the QT entry, the whole cohort spanned 3 months to 99 years and the subgroup's age span is not given,
+          so the pooled lower limit may be pulled down by children.
+        checked_url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=17276451&rettype=abstract&retmode=text
+        date: '2026-12-10'
+        by: independent verifier agent
+    - name: av_conduction_intervals_by_sex
+      values:
+        ah_ms:
+          male:
+            mean: 83
+            sd: 15
+          female:
+            mean: 78
+            sd: 14
+        hv_ms:
+          male:
+            mean: 42
+            sd: 6
+          female:
+            mean: 38
+            sd: 6
+        pr_ms:
+          male:
+            mean: 160
+            sd: 17
+          female:
+            mean: 152
+            sd: 13
+      units: ms
+      population: '96 patients at EP study (52 men, 44 women): atrial tachycardia 32, idiopathic VT 39, unexplained
+        palpitations or syncope 25'
+      source:
+        citation: Liu S, Yuan S, Kongstad O, Olsson SB. Gender differences in the electrophysiological characteristics
+          of atrioventricular conduction system and their clinical implications. Scand Cardiovasc J 2001;35(5):313-7
+          (abstract only)
+        url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=11771822&rettype=abstract&retmode=text
+        pmid: '11771822'
+        evidence: AH, HV and PR intervals were longer in men (83, 42, 160 ms) than in women (78, 38, 152 ms) among
+          96 patients undergoing EP study.
+      confidence: medium
+      notes: Abstract only; mean +/- SD. PR minus AH minus HV leaves about 35 ms (M) and 36 ms (F) for intra-atrial
+        conduction (own arithmetic), a usable split of PR into atrial, AV-nodal and His-Purkinje parts.
+      verification:
+        verdict: ok
+        finding: AH 83 +/- 15 vs 78 +/- 14, HV 42 +/- 6 vs 38 +/- 6 and PR 160 +/- 17 vs 152 +/- 13 ms (men vs women),
+          and the 96-patient mix, match. The abstract does not define +/-, but with about 50 per sex only SD is
+          plausible (as SEM the HV SD would be about 43 ms); the PR - AH - HV residue of 35/36 ms recomputes.
+        checked_url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=11771822&rettype=abstract&retmode=text
+        date: '2026-12-10'
+        by: independent verifier agent
+    - name: hv_interval_and_sinus_cycle_by_sex
+      values:
+        hv_ms:
+          male:
+            mean: 48
+            sd: 9
+          female:
+            mean: 45
+            sd: 8
+        sinus_cycle_length_ms:
+          male:
+            mean: 864
+            sd: 186
+          female:
+            mean: 824
+            sd: 172
+        sinus_node_recovery_time_ms:
+          male:
+            mean: 1215
+            sd: 297
+          female:
+            mean: 1135
+            sd: 214
+      units: ms
+      population: 354 consecutive drug-free patients at EP study without structural heart disease or pre-excitation
+        (124 men, 45 +/- 19 y; 230 women, 47 +/- 18 y)
+      source:
+        citation: Taneja T, Mahnert BW, Passman R, Goldberger J, Kadish A. Effects of sex and age on electrocardiographic
+          and cardiac electrophysiological properties in adults. Pacing Clin Electrophysiol 2001;24(1):16-21 (abstract
+          only)
+        url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=11227963&rettype=abstract&retmode=text
+        pmid: '11227963'
+        evidence: In 354 drug-free patients without structural disease, HV was 48 ms (SD 9) in men and 45 ms (SD
+          8) in women; sinus cycle length 864 versus 824 ms.
+      confidence: medium
+      notes: Abstract only. Age independently lengthened PR, AH, HV, AV-node ERP and AV Wenckebach cycle length
+        (no slopes in the abstract). Refractory periods were measured with a 500 ms drive train.
+      verification:
+        verdict: ok
+        finding: HV 48 +/- 9 vs 45 +/- 8, sinus cycle 864 +/- 186 vs 824 +/- 172 and SNRT 1215 +/- 297 vs 1135 +/-
+          214 ms (men vs women), the 354-patient cohort (124 M, 45 +/- 19 y; 230 F, 47 +/- 18 y), the 500 ms drive
+          train and the age effects all match. +/- is undefined in the abstract but can only be SD at these sample
+          sizes.
+        checked_url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=11227963&rettype=abstract&retmode=text
+        date: '2026-12-10'
+        by: independent verifier agent
+    - name: av_node_erp_by_sex
+      values:
+        male:
+          mean: 349
+          sd: 75
+        female:
+          mean: 297
+          sd: 45
+      units: ms
+      population: '96 patients at EP study (52 men, 44 women): atrial tachycardia 32, idiopathic VT 39, unexplained
+        palpitations or syncope 25'
+      source:
+        citation: Liu S, Yuan S, Kongstad O, Olsson SB. Gender differences in the electrophysiological characteristics
+          of atrioventricular conduction system and their clinical implications. Scand Cardiovasc J 2001;35(5):313-7
+          (abstract only)
+        url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=11771822&rettype=abstract&retmode=text
+        pmid: '11771822'
+        evidence: Anterograde AV-node effective refractory period averaged 349 ms (SD 75) in men and 297 ms (SD
+          45) in women.
+      confidence: medium
+      notes: Abstract only; the drive cycle length is not stated in the abstract. Dual-pathway incidence and the
+        maximum AH reached did not differ by sex.
+      verification:
+        verdict: ok
+        finding: AV-node ERP 349 +/- 75 (M) vs 297 +/- 45 ms (F), p = 0.03, and the null findings for dual pathways
+          and maximum AH match; the abstract indeed gives no drive cycle length.
+        checked_url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=11771822&rettype=abstract&retmode=text
+        date: '2026-12-10'
+        by: independent verifier agent
+    - name: av_wenckebach_cycle_length_by_sex
+      values:
+        male:
+          mean: 371
+          sd: 76
+        female:
+          mean: 330
+          sd: 52
+      units: ms (pacing cycle length at which AV block appeared)
+      population: '96 patients at EP study (52 men, 44 women): atrial tachycardia 32, idiopathic VT 39, unexplained
+        palpitations or syncope 25'
+      source:
+        citation: Liu S, Yuan S, Kongstad O, Olsson SB. Gender differences in the electrophysiological characteristics
+          of atrioventricular conduction system and their clinical implications. Scand Cardiovasc J 2001;35(5):313-7
+          (abstract only)
+        url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=11771822&rettype=abstract&retmode=text
+        pmid: '11771822'
+        evidence: The AV block cycle length averaged 371 ms (SD 76) in men and 330 ms (SD 52) in women, a significant
+          sex difference.
+      confidence: medium
+      notes: Abstract only. The abstract does not name the paced chamber; reading this as the anterograde Wenckebach
+        point under incremental atrial pacing is mine. About 162 (M) and 182 (F) paced beats/min (own arithmetic,
+        60000/CL). Ventriculoatrial block cycle length 436 +/- 107 (M) vs 384 +/- 90 ms (F), not significant.
+      verification:
+        verdict: ok
+        finding: AV block cycle length 371 +/- 76 (M) vs 330 +/- 52 ms (F), p = 0.02, and VA block 436 +/- 107 vs
+          384 +/- 90 ms (p = 0.08) match; 60000/CL gives 162 and 182 /min. The atrial-pacing reading is correctly
+          flagged as the author's own.
+        checked_url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=11771822&rettype=abstract&retmode=text
+        date: '2026-12-10'
+        by: independent verifier agent
+    - name: pr_heart_rate_relation
+      values:
+        exercise:
+          intercept_ms: 176.7
+          slope_ms_per_bpm: -0.351
+          hr_range_bpm: 60-160
+        isoprenaline:
+          intercept_ms: 186.5
+          slope_ms_per_bpm: -0.582
+          hr_range_bpm: 60-110
+      units: PR (ms) = intercept + slope * HR (bpm)
+      population: '12 healthy young subjects: rest, standing and treadmill exercise to HR 160-170; isoprenaline
+        infusion to HR 100-110'
+      source:
+        citation: Carruthers SG, McCall B, Cordell BA, Wu R. Relationships between heart rate and PR interval during
+          physiological and pharmacological interventions. Br J Clin Pharmacol 1987;23(3):259-65 (abstract only)
+        url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=2882775&rettype=abstract&retmode=text
+        pmid: '2882775'
+        evidence: 'Composite regressions: during treadmill exercise PR = 176.7 - 0.351*HR (HR 60-160); during isoprenaline
+          PR = 186.5 - 0.582*HR (HR 60-110).'
+      confidence: medium
+      notes: 'Abstract only (PubMed truncates it). Exercise line gives about 156 ms at 60 bpm and 124 ms at 150
+        bpm (own arithmetic). Beta-blockers lengthened PR beyond what the reached heart rate predicted, more during
+        exercise than standing or rest; the authors infer stronger beta-blockade in AV-nodal than sinoatrial tissue.
+        My reading for a model: sympathetic tone shortens AV conduction beyond its rate effect. Composite, not per-subject,
+        regressions; 11 of 12 subjects fitted the isoprenaline line.'
+      verification:
+        verdict: ok
+        finding: Composite lines PR = 176.7 - 0.351*HR (exercise, HR 60-160, all 12) and PR = 186.5 - 0.582*HR (isoprenaline,
+          HR 60-110, 11 of 12), the 12 healthy young subjects and the beta-blocker finding match the truncated abstract.
+          The 156 and 124 ms values recompute, and the model reading is labelled as the author's.
+        checked_url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=2882775&rettype=abstract&retmode=text
+        date: '2026-12-10'
+        by: independent verifier agent
+    - name: av_node_normal_limits_and_recovery_form
+      values:
+        ah_upper_ms: 130
+        avn_erp_upper_ms: 380
+        avn_frp_upper_ms: 500
+        recovery_curve_form: delta_AH = A * exp(-B * x), x = atrial extrastimulus coupling interval
+      units: ms
+      population: 50 patients with normal AV conduction and no dual AV nodal pathways; atrial extrastimulus testing
+      source:
+        citation: Teague S, Collins S, Wu D, Denes P, Rosen K, Arzbaecher R. A quantitative description of normal
+          AV nodal conduction curve in man. J Appl Physiol 1976;40(1):74-8 (abstract only)
+        url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=1248986&rettype=abstract&retmode=text
+        pmid: '1248986'
+        evidence: In 50 patients with normal AV conduction (AH below 130 ms, AV-node ERP below 380 ms, FRP below
+          500 ms), extra nodal delay fell exponentially with extrastimulus interval.
+      confidence: medium
+      notes: Abstract only. The limits are the study's entry criteria for normal conduction, not measured distributions.
+        delta_AH = extra AV nodal conduction time of the premature beat over a basic beat. Values of A and B are
+        in the full text, which was not opened.
+      verification:
+        verdict: ok
+        finding: The abstract defines normal conduction as AH < 130 ms, AV-node ERP < 380 and FRP < 500 ms with
+          no dual pathways in 50 patients, and fits delta = A*exp(-B*x) with x the extrastimulus interval. The notes
+          rightly call the limits entry criteria rather than measured distributions.
+        checked_url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=1248986&rettype=abstract&retmode=text
+        date: '2026-12-10'
+        by: independent verifier agent
+    - name: av_node_recovery_model_ranges_secondary
+      values:
+        model: R(t) = Rmin + dR*(1 - exp(-t/tauR)); D(t) = Dmin + dD*exp(-t/tauD); t = nodal diastolic interval
+          (Karlsson Eqs 1-3)
+        d_min_total_ms:
+        - 80
+        - 300
+        delta_d_total_ms:
+        - 15
+        - 125
+        tau_d_ms:
+        - 80
+        - 340
+        fast_pathway_erp_ms:
+          mean: 361
+          sd: 57
+        slow_pathway_erp_ms:
+          mean: 283
+          sd: 48
+      units: ms
+      population: AF patients (Mangin 2005 invasive model fits) and patients with re-entrant tachycardia (Natale
+        1994), as cited by Karlsson 2021
+      source:
+        citation: Karlsson M, Sandberg F, Ulimoen SR, Wallman M. Non-invasive characterization of human AV-nodal
+          conduction delay and refractory period during atrial fibrillation. Front Physiol 2021;12:728955 (full
+          text read; numbers below are its citations of Mangin et al. Europace 2005;7 Suppl 2:71-82 and Natale et
+          al. Circulation 1994;89:1103-8)
+        url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC8584495/fullTextXML
+        pmid: '34777001'
+        evidence: The discussion cites invasive AF model fits with minimum delay 80-300 ms, maximum delay prolongation
+          15-125 ms and delay time constant 80-340 ms; pathway ERPs 361 and 283 ms.
+      confidence: low
+      notes: Secondary citations; primary papers not opened (Mangin abstract, PMID 16102505, has no numbers). Karlsson's
+        own Table 2 values are means of repeated fits to five simulated data sets and were not used. The same discussion
+        cites Denes 1974 for a bundle-branch refractory period of 305-520 ms and a His-Purkinje relative refractory
+        period of 330-460 ms. Not healthy sinus rhythm; use only as order-of-magnitude bounds.
+      verification:
+        verdict: ok
+        finding: Karlsson's Discussion cites Mangin 2005 ranges [80,300], [15,125] and [80,340] for Dmin,tot, dD,tot
+          and tauD, Natale 1994 ERPs 361 +/- 57 (fast) and 283 +/- 48 ms (slow; +/- undefined), and Denes 1974 refractory
+          ranges 305-520 and 330-460 ms; Eqs 1-3 match the stated model. The Mangin abstract indeed has no numbers
+          (its 10 patients were post-surgical, some on metoprolol or amiodarone), so low confidence is right.
+        checked_url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC8584495/fullTextXML
+        date: '2026-12-10'
+        by: independent verifier agent
+    pd: []
+  qrs:
+    params:
+    - name: qrs_duration_by_sex
+      values:
+        male:
+          mean: 90
+          sd: 12
+        female:
+          mean: 86
+          sd: 13
+      units: ms
+      population: 354 consecutive drug-free patients at EP study without structural heart disease or pre-excitation
+        (124 men, 45 +/- 19 y; 230 women, 47 +/- 18 y)
+      source:
+        citation: Taneja T, Mahnert BW, Passman R, Goldberger J, Kadish A. Effects of sex and age on electrocardiographic
+          and cardiac electrophysiological properties in adults. Pacing Clin Electrophysiol 2001;24(1):16-21 (abstract
+          only)
+        url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=11227963&rettype=abstract&retmode=text
+        pmid: '11227963'
+        evidence: QRS duration was 90 ms (SD 12) in men and 86 ms (SD 13) in women among 354 drug-free EP patients
+          without structural heart disease.
+      confidence: medium
+      notes: Abstract only; measurement method not stated. EP-lab patients, not a population sample.
+      verification:
+        verdict: ok
+        finding: QRS 90 +/- 12 (M) vs 86 +/- 13 ms (F), P < 0.005, in the 354 drug-free EP patients without structural
+          disease matches the abstract; +/- is undefined there but can only be SD at these sample sizes. The EP-lab
+          caveat is apt.
+        checked_url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=11227963&rettype=abstract&retmode=text
+        date: '2026-12-10'
+        by: independent verifier agent
+    - name: qrs_duration_by_sex_age
+      values:
+        male:
+          16-19:
+          - 100
+          - 82
+          - 126
+          20-29:
+          - 100
+          - 80
+          - 126
+          30-39:
+          - 100
+          - 78
+          - 124
+          40-49:
+          - 100
+          - 78
+          - 122
+          50-59:
+          - 100
+          - 80
+          - 124
+          60-69:
+          - 100
+          - 80
+          - 124
+          70-79:
+          - 101
+          - 80
+          - 131
+          80-89:
+          - 98
+          - 70
+          - 136
+        female:
+          16-19:
+          - 92
+          - 74
+          - 112
+          20-29:
+          - 90
+          - 76
+          - 110
+          30-39:
+          - 92
+          - 74
+          - 114
+          40-49:
+          - 90
+          - 76
+          - 114
+          50-59:
+          - 92
+          - 76
+          - 114
+          60-69:
+          - 92
+          - 76
+          - 115
+          70-79:
+          - 92
+          - 74
+          - 114
+          80-89:
+          - 92
+          - 72
+          - 118
+      units: ms, [median, p2, p98] per age band (years)
+      population: 13,354 cardiologically healthy Dutch adults aged 16-90 y (55% men) from four population studies;
+        ECGs measured by a validated computer program (not named in the abstract)
+      source:
+        citation: Rijnbeek PR, van Herpen G, Bots ML, Man S, Verweij N, Hofman A, Hillege H, Numans ME, Swenne CA,
+          Witteman JC, Kors JA. Normal values of the electrocardiogram for ages 16-90 years. J Electrocardiol 2014;47(6):914-21
+          (abstract read on PubMed; values read from the authors' result tables on normalecg.org, which the abstract
+          names as the place where all results are published)
+        url: http://www.normalecg.org/images/normal/adult/tables/adult-intervals-large.png
+        pmid: '25194872'
+        evidence: Tables give median QRS of 98-101 ms in men and 90-92 ms in women across decades, with sex- and
+          age-specific 2nd and 98th percentiles.
+      confidence: high
+      notes: 'These medians exceed the means of Taneja 2001 (90/86 ms) and sit high within Mason''s 69-109 ms limits;
+        computer-program durations differ by method, so match the measurement method the simulator is scored against.
+        Approximate SD at 30-39 y by (P98 - P2)/4.11: 11.2 ms (M), 9.7 ms (F) (own arithmetic).'
+      verification:
+        verdict: ok
+        finding: All 16 QRS triplets match the image (men 98-101 ms, women 90-92 ms medians), and the 30-39 y SD
+          estimates (11.2 M, 9.7 F) recompute. The cross-source remarks on Taneja and Mason are accurate.
+        checked_url: http://www.normalecg.org/images/normal/adult/tables/adult-intervals-large.png
+        date: '2026-12-10'
+        by: independent verifier agent
+    - name: qrs_normal_limits_overall
+      values:
+        p2: 69
+        p98: 109
+      units: ms
+      population: 46,129 low-cardiovascular-risk subjects (subgroup of 79,743 pharmaceutical-trial baseline ECGs,
+        cardiologist-read on digital ECGs); sexes and ages pooled. The whole cohort spanned 3 months to 99 years
+        (56% aged 40-70) and the abstract does not give the subgroup's age span, so the pooled limits may include
+        children
+      source:
+        citation: Mason JW, Ramseth DJ, Chanter DO, Moon TE, Goodman DB, Mendzelevski B. Electrocardiographic reference
+          ranges derived from 79,743 ambulatory subjects. J Electrocardiol 2007;40(3):228-34 (abstract only)
+        url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=17276451&rettype=abstract&retmode=text
+        pmid: '17276451'
+        evidence: In 46,129 low-risk subjects, the 2nd to 98th percentile range of QRS duration was 69 to 109 ms.
+      confidence: medium
+      notes: Abstract only; sexes pooled.
+      verification:
+        verdict: fix
+        finding: 'QRS 69-109 ms as 2nd-98th percentiles in the 46,129 low-risk subgroup matches the abstract. Same
+          population caveat as the other Mason entries: the cohort spanned 3 months to 99 years and the subgroup''s
+          ages are not given.'
+        checked_url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=17276451&rettype=abstract&retmode=text
+        date: '2026-12-10'
+        by: independent verifier agent
+    pd: []
+  escape_rates:
+    params:
+    - name: junctional_rhythm_rate_classes
+      values:
+        junctional_bradycardia_below_bpm: 40
+        junctional_escape_bpm:
+        - 40
+        - 60
+        accelerated_junctional_bpm:
+        - 60
+        - 100
+        junctional_tachycardia_above_bpm: 100
+      units: beats/min
+      population: clinical classification (review)
+      source:
+        citation: 'Hafeez Y, Wollard K, Grossman SA. Junctional Rhythm. StatPearls [Internet]. Treasure Island (FL):
+          StatPearls Publishing; updated 2026 Jan 13 (PubMed record text read)'
+        url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=29939537&rettype=abstract&retmode=text
+        pmid: '29939537'
+        evidence: 'The review classes junctional rhythms by ventricular rate: below 40 bradycardia, 40-60 escape,
+          60-100 accelerated, above 100 tachycardia.'
+      confidence: medium
+      notes: Convention, not a measured distribution; the full Bookshelf page was behind a bot check and was not
+        opened. The same record says the faster SA node keeps subsidiary pacemakers suppressed (overdrive inhibition)
+        until sinus rate falls below theirs. The 40-60 bpm escape band matches Tse 2016 and Ashkanani 2026.
+      verification:
+        verdict: ok
+        finding: The PubMed record of the StatPearls chapter (Hafeez, Wollard, Grossman, updated 2026 Jan 13) gives
+          the four rate classes (< 40, 40-60, 60-100, > 100 bpm) and the overdrive-inhibition statement as drafted.
+          The entry correctly calls the bands a convention, and the 40-60 bpm escape band does match Tse 2016 and
+          Ashkanani 2026.
+        checked_url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=29939537&rettype=abstract&retmode=text
+        date: '2026-12-10'
+        by: independent verifier agent
+    - name: ventricular_escape_rate_classes
+      values:
+        idioventricular_escape_bpm:
+        - 20
+        - 40
+        accelerated_idioventricular_bpm:
+        - 40
+        - 100
+        ventricular_tachycardia_above_bpm: 100
+        narrow_qrs_junctional_escape_bpm:
+        - 40
+        - 60
+      units: beats/min
+      population: ECG interpretation criteria (Methods of an algorithm study)
+      source:
+        citation: Ashkanani AA, Ashkanani AH, Alkandari MF, Ashkanani MA, Alkhalidi MM. An accessible algorithm
+          for the quick and precise interpretation of atrioventricular blocks in electrocardiograms. Ann Noninvasive
+          Electrocardiol 2026;31(4):e70207, doi 10.1111/anec.70207 (full text read)
+        url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC13241702/fullTextXML
+        pmid: ''
+        evidence: Their criteria call wide-QRS rhythms at 20-40 bpm idioventricular escape, 40-100 accelerated idioventricular,
+          above 100 ventricular tachycardia; narrow-QRS 40-60 junctional escape.
+      confidence: medium
+      notes: Convention, not measured. No PMID was available for this 2026 article. In complete AV block the paper
+        classes the escape rhythm first by QRS duration in lead V1 (narrow < 100 ms = junctional, wide > 100 ms
+        = idioventricular, the same cut-off it uses to separate type I from type II block) and then by rate. StatPearls
+        (Gangwani & Nagalli, Idioventricular Rhythm, 2023, PMID 32119407, PubMed text read) instead says idioventricular
+        rhythm is usually < 50 bpm and accelerated idioventricular rhythm about 50-110 bpm, so the AIVR band edges
+        are not settled.
+      verification:
+        verdict: fix
+        finding: 'Bands (wide QRS: 20-40 idioventricular escape, 40-100 accelerated idioventricular, > 100 VT; narrow
+          QRS: 40-60 junctional escape), citation details and the missing PMID check out, and the Gangwani StatPearls
+          bands are quoted correctly. But the notes are wrong that the < 100 / > 100 ms V1 cut-off is only stated
+          for type I versus type II block: the Methods also apply it explicitly to escape rhythms in complete block
+          (narrow = junctional, wide = idioventricular).'
+        checked_url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC13241702/fullTextXML
+        date: '2026-12-10'
+        by: independent verifier agent
+    - name: intrinsic_pacemaker_rates
+      values:
+        sa_node_bpm:
+        - 60
+        - 100
+        av_node_bpm:
+        - 40
+        - 60
+        purkinje_bpm:
+        - 20
+        - 40
+      units: beats/min
+      population: review (textbook physiology)
+      source:
+        citation: Tse G. Mechanisms of cardiac arrhythmias. J Arrhythm 2016;32(2):75-81 (full text read)
+        url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC4823581/fullTextXML
+        pmid: '27092186'
+        evidence: The review says the SA node fires at 60-100 bpm, while usually latent AV-node and Purkinje pacemakers
+          discharge at 40-60 and 20-40 bpm and are reset by the SA node.
+      confidence: medium
+      notes: Conventional ranges stated without a cited measurement. Tse gives the SA band as the normal rate of
+        SA discharge in the human heart, i.e. with autonomic tone intact (verifier's reading), not an intrinsic
+        rate after autonomic blockade, which this source does not give; the AV-node and Purkinje bands are the discharge
+        rates of these latent pacemakers when the SA node no longer resets them. Tse describes resetting by the
+        dominant SA node; the term overdrive inhibition comes from StatPearls (junctional_rhythm_rate_classes),
+        not Tse.
+      verification:
+        verdict: fix
+        finding: Tse (section 4.1) gives SA 60-100, AV node 40-60 and Purkinje 20-40 bpm with no supporting reference,
+          describes resetting by the SA node and never uses 'overdrive', so values, citation and the convention
+          label are right. However, Tse calls the SA band the normal rate of SA discharge in the human heart, which
+          (my reading) is the sinus rate with autonomic tone intact, while the entry name says intrinsic; the notes
+          should say so, so that the band is not used as an autonomically blocked SA rate.
+        checked_url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC4823581/fullTextXML
+        date: '2026-12-10'
+        by: independent verifier agent
+    - name: chb_idioventricular_rate_by_qrs_width
+      values:
+        narrow_qrs:
+          mean: 40.0
+          n: 10
+        wide_qrs:
+          mean: 35.5
+          n: 19
+      units: beats/min
+      population: 29 patients with chronic complete heart block (10 narrow-QRS, 19 wide-QRS escape rhythms)
+      source:
+        citation: Lane GK, Kennelly BM. Ventricular overdrive suppression of idioventricular rhythm in patients
+          with complete heart block. Cardiovasc Res 1978;12(12):712-9 (abstract only)
+        url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=751723&rettype=abstract&retmode=text
+        pmid: '751723'
+        evidence: In 29 chronic complete heart block patients, mean idioventricular rate was 40.0/min with narrow
+          QRS and 35.5/min with wide QRS, a significant difference.
+      confidence: medium
+      notes: Abstract only; no SD given. Of the 29, 10 were asymptomatic, 5 presyncopal and 14 syncopal; rate did
+        not distinguish symptomatic patients in either QRS group, nor did His-bundle site of block. Overdrive escape
+        results appear only as products of maximum escape time and overdrive cycle length (units not stated); in
+        narrow-QRS patients these rose with 30, 60 and 120 s of right-ventricular overdrive and were larger in symptomatic
+        patients.
+      verification:
+        verdict: ok
+        finding: Mean idioventricular rates of 40.0/min (10 narrow-QRS) and 35.5/min (19 wide-QRS), P < 0.02, the
+          symptom split (10/5/14), the null findings for rate and His site, and the escape-time x cycle-length products
+          rising with 30, 60 and 120 s overdrive in narrow-QRS patients all match the abstract, which gives no SD.
+        checked_url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=751723&rettype=abstract&retmode=text
+        date: '2026-12-10'
+        by: independent verifier agent
+    pd: []
+  potassium_ecg:
+    params:
+    - name: k_low_range_ecg_slopes
+      values:
+        qtcf_ms: 12.8
+        t_amplitude_uV: -43.1
+        pr_ms: 4.6
+        p_duration_ms: 2.7
+        p_amplitude_uV: 3.5
+        morphology_combination_score: 0.13
+      units: change per 1 mmol/L DECREASE in serum K, for K between 2.0 and 4.1 mmol/L
+      population: '163,547 primary-care individuals aged >= 16 y (Copenhagen General Practitioners'' Laboratory,
+        2001-2011): first ECG with a concurrent serum potassium'
+      source:
+        citation: Krogager ML, Kragholm K, Skals RK, Mortensen RN, Polcwiartek C, Graff C, Nielsen JB, Kanters JK,
+          Holst AG, Søgaard P, Pietersen A, Torp-Pedersen C, Hansen SM. The relationship between serum potassium
+          concentrations and electrocardiographic characteristics in 163,547 individuals from primary care. J Electrocardiol
+          2019;57:104-111 (abstract only)
+        url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=31629993&rettype=abstract&retmode=text
+        pmid: '31629993'
+        evidence: Below 4.1 mmol/L, each 1 mmol/L fall in potassium went with QTcF 12.8 ms longer, T wave 43.1 uV
+          lower, PR 4.6 ms and P duration 2.7 ms longer.
+      confidence: medium
+      notes: Abstract only. Relations were non-linear (restricted cubic splines); between 4.2 and 6.0 mmol/L the
+        associations were much weaker (no slopes in the abstract). The abstract does not name the T-wave lead; the
+        companion ESC abstract figure plots lead V5. That ESC 2019 abstract printed different slopes for the same
+        cohort (QTcF 12.5 ms, T -55.1 uV, MCS 0.09, P duration 3.1 ms, PR 3.3 ms, P amplitude 10.7 uV); the journal
+        values are preferred. Cross-sectional associations, not within-person effects.
+      verification:
+        verdict: ok
+        finding: 'Within K 2.0-4.1 mmol/L the abstract gives, per 1 mmol/L fall, QTcF +12.8 ms, T -43.1 uV, MCS
+          +0.13, P duration +2.7 ms, PR +4.6 ms and P amplitude +3.5 uV, with much weaker relations at 4.2-6.0;
+          signs, units and cohort match. I also opened the ESC abstract PDF: its printed slopes (12.5, -55.1, 0.09,
+          3.1, 3.3, 10.7) and the V5 axis label are as the notes say.'
+        checked_url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=31629993&rettype=abstract&retmode=text
+        date: '2026-12-10'
+        by: independent verifier agent
+    - name: k_qtcf_t_amplitude_curve_digitised
+      values:
+        k_mmol_L:
+        - 2.0
+        - 2.5
+        - 3.0
+        - 3.5
+        - 3.8
+        - 4.0
+        - 4.1
+        - 4.2
+        - 4.5
+        - 4.6
+        - 5.0
+        - 5.5
+        - 6.0
+        qtcf_ms:
+        - 458.5
+        - 450.7
+        - 442.5
+        - 434.2
+        - 429.8
+        - 427.1
+        - 425.7
+        - 425.5
+        - 424.0
+        - 423.3
+        - 422.0
+        - 420.6
+        - 419.1
+        t_amplitude_v5_uV:
+        - 228.2
+        - 262.1
+        - 296.6
+        - 332.3
+        - 352.5
+        - 366.8
+        - 372.1
+        - 377.5
+        - 390.0
+        - 394.7
+        - 400.1
+        - 407.2
+        - 413.7
+      units: ms; uV (lead V5)
+      population: '163,547 primary-care individuals aged >= 16 y (Copenhagen General Practitioners'' Laboratory,
+        2001-2011): first ECG with a concurrent serum potassium'
+      source:
+        citation: 'Krogager ML, Kragholm K, Skals RK, et al. The relationship between serum potassium concentrations
+          and electrocardiographic characteristics in 163,547 individuals from primary care. ESC Congress 2019,
+          abstract P6562 (Aalborg University repository PDF: abstract text and the spline figure on page 4 read)'
+        url: https://vbn.aau.dk/ws/files/321879501/P6562.pdf
+        pmid: ''
+        evidence: Spline plots in the congress abstract show QTcF falling and V5 T amplitude rising with serum potassium
+          from 2 to 6 mmol/L, steeply below about 4.1, then flattening.
+      confidence: low
+      notes: 'Digitised by me from the page-4 figure (fitted line, axes calibrated on tick marks); reading error
+        roughly 1 ms and 3-5 uV. Chord slopes from these points (own arithmetic): QTcF 15.6 ms and T 68.5 uV per
+        mmol/L over 2.0-4.1; 3.6 ms and 20.1 uV per mmol/L over 4.2-6.0. They exceed the printed linear estimates,
+        so take magnitudes from k_low_range_ecg_slopes and only the shape from this curve. Model adjustment for
+        the plotted spline is not stated on the figure.'
+      verification:
+        verdict: ok
+        finding: 'I digitised the page-4 spline figure myself (tick-calibrated, darkness-weighted line centroid):
+          all 13 QTcF and 13 V5 T-amplitude points agree with the draft within 0.6 ms and 0.6 uV, and the chord
+          slopes recompute (15.6 and 3.5 ms, 68.6 and 20.2 uV per mmol/L). Low confidence, the shape-only advice
+          and the unstated adjustment are all appropriate.'
+        checked_url: https://vbn.aau.dk/ws/files/321879501/P6562.pdf
+        date: '2026-12-10'
+        by: independent verifier agent
+    - name: k_infusion_effect_on_prolonged_repolarisation
+      values:
+        serum_k_mEq_L:
+          before: 4.0-4.2
+          after: 4.7-5.2
+        qtuc_quinidine:
+          before: 590
+          before_sd: 79
+          after: 479
+          after_sd: 35
+        qtuc_heart_failure:
+          before: 521
+          before_sd: 110
+          after: 431
+          after_sd: 47
+        qtuc_dispersion_quinidine:
+          before: 210
+          before_sd: 62
+          after: 130
+          after_sd: 75
+        qtuc_dispersion_heart_failure:
+          before: 132
+          before_sd: 68
+          after: 84
+          after_sd: 35
+      units: QTUc and its dispersion in ms^0.5 as printed (Bazett-type correction); K in mEq/L
+      population: 12 healthy subjects on quinidine or placebo, plus 8 heart-failure patients and age-matched controls;
+        IV KCl up to 40 mEq
+      source:
+        citation: Choy AM, Lang CC, Chomsky DM, Rayos GH, Wilson JR, Roden DM. Normalization of acquired QT prolongation
+          in humans by intravenous potassium. Circulation 1997;96(7):2149-54 (abstract only)
+        url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=9337183&rettype=abstract&retmode=text
+        pmid: '9337183'
+        evidence: Raising potassium from about 4.1 to about 5 mEq/L shortened prolonged QTUc on quinidine (590 to
+          479) and in heart failure (521 to 431); controls did not change.
+      confidence: medium
+      notes: Abstract only; mean +/- SD. Largest effect in precordial leads; U waves and bifid T waves regressed.
+        No change in either control group, so a high-normal K rise acts mainly on drug- or disease-prolonged repolarisation
+        (my reading).
+      verification:
+        verdict: ok
+        finding: The abstract (which declares +/- as SD) gives K rising from 4-4.2 to 4.7-5.2 mEq/L, QTUc 590 +/-
+          79 to 479 +/- 35 (quinidine) and 521 +/- 110 to 431 +/- 47 (CHF) in ms^(1/2), dispersion 210 +/- 62 to
+          130 +/- 75 and 132 +/- 68 to 84 +/- 35, no change in controls, and regression of U waves and bifid T waves.
+          The CHF dispersion fall was not significant (P = 0.07), which the entry does not claim otherwise.
+        checked_url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=9337183&rettype=abstract&retmode=text
+        date: '2026-12-10'
+        by: independent verifier agent
+    pd: []
+  vcg_lead_projection:
+    params:
+    - name: dower_matrix
+      values:
+        columns:
+        - X
+        - Y
+        - Z
+        rows:
+          I:
+          - 0.632
+          - -0.235
+          - 0.059
+          II:
+          - 0.235
+          - 1.066
+          - -0.132
+          V1:
+          - -0.515
+          - 0.157
+          - -0.917
+          V2:
+          - 0.044
+          - 0.164
+          - -1.387
+          V3:
+          - 0.882
+          - 0.098
+          - -1.277
+          V4:
+          - 1.213
+          - 0.127
+          - -0.601
+          V5:
+          - 1.125
+          - 0.127
+          - -0.086
+          V6:
+          - 0.831
+          - 0.076
+          - 0.23
+      units: dimensionless; lead = cX*X + cY*Y + cZ*Z
+      population: 'not applicable: fixed linear lead transform'
+      source:
+        citation: Dower GE. Signal processing apparatus and method for adding additional chest leads to the 12-lead
+          electrocardiogram without additional electrodes. US Patent 5,711,304, granted 1998-01-27 (filed 1996-07-29;
+          priority 1995-02-09 as listed by Google Patents); the description restates the published Dower matrix
+          (Google Patents text read)
+        url: https://patents.google.com/patent/US5711304A/en
+        pmid: ''
+        evidence: The patent restates the published Dower coefficients giving leads I, II and V1-V6 as linear combinations
+          of the Frank X, Y and Z signals.
+      confidence: high
+      notes: I and II are referenced to the right arm, V1-V6 to Wilson's central terminal (patent text). The original
+        Dower publication was not opened. Vondrak & Penhaker 2022 Table 3 has the same values except two misprints
+        (V5 X printed 2.125, V4 Z printed -0.604); the pseudo-inverse check in inverse_dower_matrix confirms the
+        patent values.
+      verification:
+        verdict: ok
+        finding: All 24 coefficients, their signs and the row/column order match the published Dower matrix as the
+          patent restates it (I and II referred to RA, V1-V6 to WCT); title, inventor and the 1995/1996/1998 dates
+          match Google Patents. Vondrak 2022 Table 3 agrees except its two misprints (V5 X 2.125, V4 Z -0.604) and
+          my pseudo-inverse of these rows reproduces the published inverse Dower matrix within 0.0005, so high confidence
+          is fair for a patent restatement that is labelled as such.
+        checked_url: https://patents.google.com/patent/US5711304A/en
+        date: '2026-12-10'
+        by: independent verifier agent
+    - name: dower_derived_limb_leads
+      values:
+        identities: III = II - I; aVR = -(I + II)/2; aVL = I - II/2; aVF = II - I/2
+        columns:
+        - X
+        - Y
+        - Z
+        rows:
+          III:
+          - -0.397
+          - 1.301
+          - -0.191
+          aVR:
+          - -0.4335
+          - -0.4155
+          - 0.0365
+          aVL:
+          - 0.5145
+          - -0.768
+          - 0.125
+          aVF:
+          - -0.081
+          - 1.1835
+          - -0.1615
+      units: dimensionless
+      population: 'not applicable: fixed linear lead transform'
+      source:
+        citation: Vondrak J, Penhaker M. Review of processing pathological vectorcardiographic records for the detection
+          of heart disease. Front Physiol 2022;13:856590 (full text read, Tables 2-3)
+        url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC9536877/fullTextXML
+        pmid: '36213240'
+        evidence: The review tabulates Dower coefficients for all twelve leads; its III, aVR, aVL and aVF rows equal
+          the standard combinations of the I and II rows.
+      confidence: high
+      notes: Rows computed exactly by me from the patent I and II rows (own arithmetic); Vondrak Table 3 shows the
+        same rows rounded to 3 dp.
+      verification:
+        verdict: ok
+        finding: Recomputing III, aVR, aVL and aVF from the patent I and II rows with the Einthoven/Goldberger identities
+          gives exactly the listed 4-decimal values. Vondrak & Penhaker (Front Physiol 2022;13:856590, PMID 36213240)
+          Table 3 prints the same four rows rounded to 3 dp.
+        checked_url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC9536877/fullTextXML
+        date: '2026-12-10'
+        by: independent verifier agent
+    - name: inverse_dower_matrix
+      values:
+        inputs: &id001
+        - V1
+        - V2
+        - V3
+        - V4
+        - V5
+        - V6
+        - I
+        - II
+        rows:
+          X:
+          - -0.172
+          - -0.074
+          - 0.122
+          - 0.231
+          - 0.239
+          - 0.194
+          - 0.156
+          - -0.01
+          Y:
+          - 0.057
+          - -0.019
+          - -0.106
+          - -0.022
+          - 0.041
+          - 0.048
+          - -0.227
+          - 0.887
+          Z:
+          - -0.229
+          - -0.31
+          - -0.246
+          - -0.063
+          - 0.055
+          - 0.108
+          - 0.022
+          - 0.102
+      units: dimensionless; X = sum(coefficient * lead) over the inputs
+      population: 'not applicable: fixed linear lead transform'
+      source:
+        citation: Jaros R, Martinek R, Danys L. Comparison of different electrocardiography with vectorcardiography
+          transformations. Sensors (Basel) 2019;19(14):3072 (full text read, Eqs 5-7 and Tables 1-2)
+        url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC6678609/fullTextXML
+        pmid: '31336798'
+        evidence: Table 1 lists the inverse Dower coefficients that give X, Y and Z as weighted sums of V1-V6, I
+          and II.
+      confidence: high
+      notes: 'Original: Edenbrandt L, Pahlm O. J Electrocardiol 1988;21:361-7 (PMID 3241148 from the Jaros reference
+        list; not opened). Checks: the Moore-Penrose pseudo-inverse of dower_matrix reproduces every coefficient
+        within 0.0005 (own numpy check); Guillem MS, Sahakian AV, Swiryn S, Computers in Cardiology 2006;33:249-52
+        (PDF read) prints the same matrix within 0.001. The normalecg.org ''model-based VCG'' tables use this transform.
+        For P waves Guillem''s P-optimised transform had lower error than Dower''s (12.2 +/- 7.96 vs 14.4 +/- 9.5
+        uV RMS, 123 recordings).'
+      verification:
+        verdict: ok
+        finding: Jaros 2019 Table 1 has exactly these 24 values in the stated input order (V1-V6, I, II), and my
+          numpy pseudo-inverse of the patent Dower matrix matches each within 0.0005; Vondrak Table 4 is identical.
+          Guillem 2006 (CinC 33:249-52, PDF opened) prints the matrix within 0.001 and the P-wave loop errors 12.2
+          +/- 7.96 vs 14.4 +/- 9.5 uV RMS on a 123-recording test set, Edenbrandt & Pahlm 1988 is Jaros ref 21 (PMID
+          3241148), and the normalecg.org model-based tables footnote it.
+        checked_url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC6678609/fullTextXML
+        date: '2026-12-10'
+        by: independent verifier agent
+    - name: kors_regression_matrix
+      values:
+        inputs: *id001
+        rows:
+          X:
+          - -0.13
+          - 0.05
+          - -0.01
+          - 0.14
+          - 0.06
+          - 0.54
+          - 0.38
+          - -0.07
+          Y:
+          - 0.06
+          - -0.02
+          - -0.05
+          - 0.06
+          - -0.17
+          - 0.13
+          - -0.07
+          - 0.93
+          Z:
+          - -0.43
+          - -0.06
+          - -0.14
+          - -0.2
+          - -0.11
+          - 0.31
+          - 0.11
+          - -0.23
+      units: dimensionless; X = sum(coefficient * lead) over the inputs
+      population: 'not applicable: fixed linear lead transform'
+      source:
+        citation: Jaros R, Martinek R, Danys L. Comparison of different electrocardiography with vectorcardiography
+          transformations. Sensors (Basel) 2019;19(14):3072 (full text read, Eqs 5-7 and Tables 1-2)
+        url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC6678609/fullTextXML
+        pmid: '31336798'
+        evidence: Table 2 lists the Kors regression coefficients mapping V1-V6, I and II onto X, Y and Z.
+      confidence: high
+      notes: 'Original: Kors JA, van Herpen G, Sittig AC, van Bemmel JH. Eur Heart J 1990;11:1083-92 (PMID 2292255
+        from the Jaros reference list; not opened). Jaros reports that Kors compared the methods on 90 recordings
+        and found the regression method best and the quasi-orthogonal one worst. Vondrak & Penhaker 2022 Table 2
+        prints identical coefficients (own check). normalecg.org ''regression-based VCG'' tables use this transform.'
+      verification:
+        verdict: ok
+        finding: All 24 coefficients and signs match Jaros 2019 Table 2 in the stated input order, and Vondrak 2022
+          Table 2 prints the same values. Kors 1990 is Jaros ref 18 (PMID 2292255), Jaros does report the 90-recording
+          comparison with regression best and quasi-orthogonal worst, and the normalecg.org regression-based tables
+          footnote Kors 1990.
+        checked_url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC6678609/fullTextXML
+        date: '2026-12-10'
+        by: independent verifier agent
+    - name: kors_quasi_orthogonal_leads
+      values:
+        X: V6
+        Y: II
+        Z: -0.5 * V2
+      units: dimensionless
+      population: 'not applicable: fixed linear lead transform'
+      source:
+        citation: Jaros R, Martinek R, Danys L. Comparison of different electrocardiography with vectorcardiography
+          transformations. Sensors (Basel) 2019;19(14):3072 (full text read, Eqs 5-7 and Tables 1-2)
+        url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC6678609/fullTextXML
+        pmid: '31336798'
+        evidence: The quasi-orthogonal method takes X as V6, Y as lead II and Z as minus one half of V2, all other
+          coefficients zero.
+      confidence: high
+      notes: Eqs 5-7. Crude; useful only as a quick sanity check of simulated leads.
+      verification:
+        verdict: ok
+        finding: Jaros Eqs 5-7 set X = V6, Y = II and Z = -0.5 V2 with all other weights zero; matches. Jaros ranks
+          this method least accurate, which supports the note.
+        checked_url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC6678609/fullTextXML
+        date: '2026-12-10'
+        by: independent verifier agent
+    - name: vcg_axis_and_reference_conventions
+      values:
+        plus_x: toward the subject's left
+        plus_y: inferior (toward the feet)
+        plus_z: posterior (toward the back)
+        frontal_axis_deg: atan2(Y, X); 0 = leftward, +90 = inferior (hexaxial convention)
+        lead_references: I and II bipolar (right-arm reference); V1-V6 versus Wilson's central terminal
+      units: convention
+      population: 'not applicable: fixed linear lead transform'
+      source:
+        citation: Dower GE. Signal processing apparatus and method for adding additional chest leads to the 12-lead
+          electrocardiogram without additional electrodes. US Patent 5,711,304, granted 1998-01-27 (filed 1996-07-29;
+          priority 1995-02-09 as listed by Google Patents); the description restates the published Dower matrix
+          (Google Patents text read)
+        url: https://patents.google.com/patent/US5711304A/en
+        pmid: ''
+        evidence: The patent says the published Dower and inverse Dower matrices take I and II referred to the right
+          arm and V1-V6 referred to Wilson's central terminal.
+      confidence: medium
+      notes: 'Lead references are from the patent. Axis polarities are stated by Jaros 2019 (Sensors 19:3072, PMC6678609,
+        Introduction, citing Winsor 1972): X positive toward the subject''s left, Y positive toward the feet, Z
+        positive toward the back; the coefficient signs here agree (V6 and I load positively on X, II on Y, V1-V3
+        negatively on Z). The frontal-axis formula is my own, following the hexaxial convention. normalecg.org median
+        horizontal QRS axes differ by 114-151 degrees between its two transforms, so horizontal and sagittal angles
+        were not extracted.'
+      verification:
+        verdict: fix
+        finding: 'The patent supports the lead references (inverse-Dower inputs I and II referred to RA, V1-V6 to
+          WCT) but says nothing on axis polarity. The polarities need not be inferred: Jaros 2019 (PMC6678609, Introduction,
+          citing Winsor 1972) states X positive to the left, Y positive toward the foot and Z positive toward the
+          back, and its Frank lead equations agree; the frontal-axis formula stays an own (hexaxial) convention,
+          and the 114-151 degree gap in normalecg.org horizontal QRS axes recomputes correctly.'
+        checked_url: https://patents.google.com/patent/US5711304A/en
+        date: '2026-12-10'
+        by: independent verifier agent
+    pd: []
+  vcg_normal:
+    params:
+    - name: vcg_max_spatial_amplitudes_inverse_dower
+      values:
+        p_mV:
+          male:
+            16-19:
+            - 0.11
+            - 0.05
+            - 0.21
+            20-29:
+            - 0.1
+            - 0.05
+            - 0.2
+            30-39:
+            - 0.1
+            - 0.05
+            - 0.2
+            40-49:
+            - 0.12
+            - 0.05
+            - 0.22
+            50-59:
+            - 0.11
+            - 0.06
+            - 0.2
+            60-69:
+            - 0.1
+            - 0.05
+            - 0.19
+            70-79:
+            - 0.1
+            - 0.05
+            - 0.19
+            80-89:
+            - 0.1
+            - 0.06
+            - 0.16
+          female:
+            16-19:
+            - 0.1
+            - 0.05
+            - 0.17
+            20-29:
+            - 0.09
+            - 0.04
+            - 0.17
+            30-39:
+            - 0.1
+            - 0.04
+            - 0.18
+            40-49:
+            - 0.1
+            - 0.05
+            - 0.19
+            50-59:
+            - 0.1
+            - 0.05
+            - 0.18
+            60-69:
+            - 0.1
+            - 0.05
+            - 0.17
+            70-79:
+            - 0.1
+            - 0.05
+            - 0.16
+            80-89:
+            - 0.09
+            - 0.05
+            - 0.18
+        qrs_mV:
+          male:
+            16-19:
+            - 2.15
+            - 1.06
+            - 3.32
+            20-29:
+            - 1.89
+            - 1.03
+            - 3.06
+            30-39:
+            - 1.68
+            - 0.88
+            - 2.88
+            40-49:
+            - 1.61
+            - 0.84
+            - 2.71
+            50-59:
+            - 1.53
+            - 0.8
+            - 2.68
+            60-69:
+            - 1.44
+            - 0.76
+            - 2.58
+            70-79:
+            - 1.4
+            - 0.69
+            - 2.43
+            80-89:
+            - 1.3
+            - 0.65
+            - 2.23
+          female:
+            16-19:
+            - 1.66
+            - 0.95
+            - 2.75
+            20-29:
+            - 1.4
+            - 0.76
+            - 2.3
+            30-39:
+            - 1.38
+            - 0.73
+            - 2.34
+            40-49:
+            - 1.35
+            - 0.67
+            - 2.46
+            50-59:
+            - 1.39
+            - 0.72
+            - 2.41
+            60-69:
+            - 1.32
+            - 0.73
+            - 2.35
+            70-79:
+            - 1.3
+            - 0.73
+            - 2.4
+            80-89:
+            - 1.35
+            - 0.62
+            - 2.66
+        j_mV:
+          male:
+            16-19:
+            - 0.1
+            - 0.02
+            - 0.17
+            20-29:
+            - 0.07
+            - 0.01
+            - 0.17
+            30-39:
+            - 0.06
+            - 0.01
+            - 0.14
+            40-49:
+            - 0.05
+            - 0.01
+            - 0.14
+            50-59:
+            - 0.05
+            - 0.01
+            - 0.13
+            60-69:
+            - 0.05
+            - 0.01
+            - 0.12
+            70-79:
+            - 0.04
+            - 0.01
+            - 0.12
+            80-89:
+            - 0.04
+            - 0.01
+            - 0.1
+          female:
+            16-19:
+            - 0.05
+            - 0.01
+            - 0.12
+            20-29:
+            - 0.04
+            - 0.01
+            - 0.11
+            30-39:
+            - 0.04
+            - 0.01
+            - 0.11
+            40-49:
+            - 0.04
+            - 0.01
+            - 0.11
+            50-59:
+            - 0.04
+            - 0.01
+            - 0.1
+            60-69:
+            - 0.04
+            - 0.01
+            - 0.1
+            70-79:
+            - 0.04
+            - 0.01
+            - 0.1
+            80-89:
+            - 0.04
+            - 0.01
+            - 0.15
+        t_mV:
+          male:
+            16-19:
+            - 0.62
+            - 0.29
+            - 1.11
+            20-29:
+            - 0.54
+            - 0.21
+            - 1.0
+            30-39:
+            - 0.51
+            - 0.2
+            - 0.95
+            40-49:
+            - 0.47
+            - 0.2
+            - 0.91
+            50-59:
+            - 0.43
+            - 0.18
+            - 0.8
+            60-69:
+            - 0.41
+            - 0.16
+            - 0.79
+            70-79:
+            - 0.38
+            - 0.16
+            - 0.71
+            80-89:
+            - 0.35
+            - 0.09
+            - 0.87
+          female:
+            16-19:
+            - 0.45
+            - 0.2
+            - 0.77
+            20-29:
+            - 0.39
+            - 0.18
+            - 0.72
+            30-39:
+            - 0.37
+            - 0.16
+            - 0.72
+            40-49:
+            - 0.36
+            - 0.15
+            - 0.68
+            50-59:
+            - 0.33
+            - 0.13
+            - 0.63
+            60-69:
+            - 0.31
+            - 0.13
+            - 0.6
+            70-79:
+            - 0.3
+            - 0.1
+            - 0.61
+            80-89:
+            - 0.33
+            - 0.11
+            - 0.77
+        ventricular_gradient_mV_ms:
+          male:
+            16-19:
+            - 53.1
+            - 30.2
+            - 95.5
+            20-29:
+            - 47.6
+            - 21.3
+            - 88.5
+            30-39:
+            - 42.3
+            - 18.2
+            - 83.9
+            40-49:
+            - 38.5
+            - 15.6
+            - 74.9
+            50-59:
+            - 35.7
+            - 13.8
+            - 70.3
+            60-69:
+            - 33.4
+            - 12.0
+            - 64.0
+            70-79:
+            - 30.8
+            - 12.7
+            - 62.3
+            80-89:
+            - 27.4
+            - 6.1
+            - 67.5
+          female:
+            16-19:
+            - 39.7
+            - 19.1
+            - 73.2
+            20-29:
+            - 32.2
+            - 14.9
+            - 58.6
+            30-39:
+            - 30.4
+            - 12.9
+            - 59.0
+            40-49:
+            - 29.4
+            - 12.3
+            - 58.0
+            50-59:
+            - 28.7
+            - 11.5
+            - 55.0
+            60-69:
+            - 26.6
+            - 9.5
+            - 51.3
+            70-79:
+            - 24.7
+            - 6.8
+            - 50.4
+            80-89:
+            - 25.2
+            - 6.6
+            - 56.1
+      units: mV (ventricular gradient mV*ms), [median, p2, p98]
+      population: 13,354 cardiologically healthy Dutch adults aged 16-90 y (55% men) from four population studies;
+        ECGs measured by a validated computer program (not named in the abstract)
+      source:
+        citation: Rijnbeek PR, van Herpen G, Bots ML, Man S, Verweij N, Hofman A, Hillege H, Numans ME, Swenne CA,
+          Witteman JC, Kors JA. Normal values of the electrocardiogram for ages 16-90 years. J Electrocardiol 2014;47(6):914-21
+          (abstract read on PubMed; values read from the authors' result tables on normalecg.org, which the abstract
+          names as the place where all results are published)
+        url: http://www.normalecg.org/images/normal/adult/tables/adult-modspat-large.png
+        pmid: '25194872'
+        evidence: The table gives median and 2nd/98th percentile maximum spatial P, QRS, J and T vector magnitudes
+          and ventricular gradient per sex and decade from inverse-Dower VCG.
+      confidence: high
+      notes: 'Values per sex and age band (years). ''Model-based'' VCG on normalecg.org is the Edenbrandt-Pahlm
+        inverse Dower (table footnote). Preferred target set if the simulator projects its VCG to the leads with
+        dower_matrix, because the inverse Dower then recovers that VCG. Men 30-39: QRS 1.68 (0.88-2.88), T 0.51
+        (0.20-0.95), P 0.10 (0.05-0.20) mV.'
+      verification:
+        verdict: ok
+        finding: 'I read every cell (P, QRS, J, T and ventricular gradient, both sexes, all eight bands: 80 median/P2/P98
+          triples) from 2x crops and all match; the title confirms mV, mV*ms and median (P2, P98), and the footnote
+          names Edenbrandt & Pahlm 1988. The PubMed abstract confirms the 13,354 healthy Dutch adults aged 16-90
+          (55% men), P2/P98 limits and the website as the results venue; normalecg.org''s processing page names
+          the program (MEANS).'
+        checked_url: http://www.normalecg.org/images/normal/adult/tables/adult-modspat-large.png
+        date: '2026-12-10'
+        by: independent verifier agent
+    - name: vcg_max_spatial_amplitudes_kors
+      values:
+        p_mV:
+          male:
+            16-19:
+            - 0.13
+            - 0.05
+            - 0.23
+            20-29:
+            - 0.12
+            - 0.06
+            - 0.22
+            30-39:
+            - 0.12
+            - 0.06
+            - 0.22
+            40-49:
+            - 0.13
+            - 0.06
+            - 0.23
+            50-59:
+            - 0.12
+            - 0.07
+            - 0.22
+            60-69:
+            - 0.12
+            - 0.06
+            - 0.21
+            70-79:
+            - 0.11
+            - 0.06
+            - 0.21
+            80-89:
+            - 0.11
+            - 0.07
+            - 0.17
+          female:
+            16-19:
+            - 0.12
+            - 0.06
+            - 0.2
+            20-29:
+            - 0.11
+            - 0.05
+            - 0.19
+            30-39:
+            - 0.11
+            - 0.05
+            - 0.21
+            40-49:
+            - 0.12
+            - 0.05
+            - 0.21
+            50-59:
+            - 0.12
+            - 0.06
+            - 0.2
+            60-69:
+            - 0.12
+            - 0.06
+            - 0.19
+            70-79:
+            - 0.12
+            - 0.06
+            - 0.18
+            80-89:
+            - 0.11
+            - 0.05
+            - 0.22
+        qrs_mV:
+          male:
+            16-19:
+            - 1.79
+            - 1.04
+            - 2.75
+            20-29:
+            - 1.64
+            - 0.91
+            - 2.56
+            30-39:
+            - 1.5
+            - 0.84
+            - 2.45
+            40-49:
+            - 1.45
+            - 0.79
+            - 2.39
+            50-59:
+            - 1.46
+            - 0.82
+            - 2.45
+            60-69:
+            - 1.4
+            - 0.75
+            - 2.37
+            70-79:
+            - 1.35
+            - 0.66
+            - 2.23
+            80-89:
+            - 1.22
+            - 0.7
+            - 2.16
+          female:
+            16-19:
+            - 1.47
+            - 0.81
+            - 2.33
+            20-29:
+            - 1.32
+            - 0.7
+            - 2.03
+            30-39:
+            - 1.28
+            - 0.68
+            - 2.1
+            40-49:
+            - 1.27
+            - 0.7
+            - 2.11
+            50-59:
+            - 1.35
+            - 0.73
+            - 2.28
+            60-69:
+            - 1.35
+            - 0.77
+            - 2.25
+            70-79:
+            - 1.32
+            - 0.7
+            - 2.39
+            80-89:
+            - 1.4
+            - 0.61
+            - 2.62
+        j_mV:
+          male:
+            16-19:
+            - 0.09
+            - 0.02
+            - 0.15
+            20-29:
+            - 0.06
+            - 0.01
+            - 0.15
+            30-39:
+            - 0.05
+            - 0.01
+            - 0.13
+            40-49:
+            - 0.04
+            - 0.01
+            - 0.12
+            50-59:
+            - 0.04
+            - 0.01
+            - 0.11
+            60-69:
+            - 0.04
+            - 0.01
+            - 0.1
+            70-79:
+            - 0.04
+            - 0.01
+            - 0.1
+            80-89:
+            - 0.04
+            - 0.01
+            - 0.1
+          female:
+            16-19:
+            - 0.04
+            - 0.01
+            - 0.11
+            20-29:
+            - 0.03
+            - 0.01
+            - 0.11
+            30-39:
+            - 0.03
+            - 0.01
+            - 0.1
+            40-49:
+            - 0.03
+            - 0.01
+            - 0.09
+            50-59:
+            - 0.03
+            - 0.01
+            - 0.09
+            60-69:
+            - 0.03
+            - 0.01
+            - 0.09
+            70-79:
+            - 0.04
+            - 0.01
+            - 0.09
+            80-89:
+            - 0.04
+            - 0.01
+            - 0.14
+        t_mV:
+          male:
+            16-19:
+            - 0.63
+            - 0.32
+            - 1.08
+            20-29:
+            - 0.55
+            - 0.21
+            - 1.0
+            30-39:
+            - 0.52
+            - 0.21
+            - 0.93
+            40-49:
+            - 0.48
+            - 0.21
+            - 0.9
+            50-59:
+            - 0.44
+            - 0.18
+            - 0.81
+            60-69:
+            - 0.41
+            - 0.17
+            - 0.78
+            70-79:
+            - 0.38
+            - 0.16
+            - 0.69
+            80-89:
+            - 0.35
+            - 0.1
+            - 0.7
+          female:
+            16-19:
+            - 0.47
+            - 0.23
+            - 0.8
+            20-29:
+            - 0.42
+            - 0.2
+            - 0.76
+            30-39:
+            - 0.4
+            - 0.18
+            - 0.76
+            40-49:
+            - 0.39
+            - 0.18
+            - 0.72
+            50-59:
+            - 0.36
+            - 0.14
+            - 0.67
+            60-69:
+            - 0.34
+            - 0.13
+            - 0.64
+            70-79:
+            - 0.32
+            - 0.11
+            - 0.62
+            80-89:
+            - 0.34
+            - 0.13
+            - 0.66
+        ventricular_gradient_mV_ms:
+          male:
+            16-19:
+            - 54.6
+            - 30.6
+            - 97.3
+            20-29:
+            - 49.1
+            - 24.1
+            - 92.1
+            30-39:
+            - 44.7
+            - 20.6
+            - 83.6
+            40-49:
+            - 41.2
+            - 17.0
+            - 78.3
+            50-59:
+            - 38.5
+            - 16.0
+            - 72.3
+            60-69:
+            - 35.6
+            - 14.1
+            - 66.6
+            70-79:
+            - 32.6
+            - 13.6
+            - 64.8
+            80-89:
+            - 29.7
+            - 7.7
+            - 54.6
+          female:
+            16-19:
+            - 41.5
+            - 20.5
+            - 74.0
+            20-29:
+            - 35.3
+            - 16.2
+            - 62.4
+            30-39:
+            - 33.2
+            - 15.8
+            - 61.8
+            40-49:
+            - 32.5
+            - 14.3
+            - 60.9
+            50-59:
+            - 32.2
+            - 14.0
+            - 59.3
+            60-69:
+            - 30.6
+            - 12.2
+            - 56.1
+            70-79:
+            - 28.7
+            - 10.5
+            - 52.3
+            80-89:
+            - 28.8
+            - 7.4
+            - 54.9
+      units: mV (ventricular gradient mV*ms), [median, p2, p98]
+      population: 13,354 cardiologically healthy Dutch adults aged 16-90 y (55% men) from four population studies;
+        ECGs measured by a validated computer program (not named in the abstract)
+      source:
+        citation: Rijnbeek PR, van Herpen G, Bots ML, Man S, Verweij N, Hofman A, Hillege H, Numans ME, Swenne CA,
+          Witteman JC, Kors JA. Normal values of the electrocardiogram for ages 16-90 years. J Electrocardiol 2014;47(6):914-21
+          (abstract read on PubMed; values read from the authors' result tables on normalecg.org, which the abstract
+          names as the place where all results are published)
+        url: http://www.normalecg.org/images/normal/adult/tables/adult-regspat-large.png
+        pmid: '25194872'
+        evidence: The table gives median and 2nd/98th percentile maximum spatial P, QRS, J and T magnitudes and
+          ventricular gradient per sex and decade from Kors regression VCG.
+      confidence: high
+      notes: 'Values per sex and age band (years). Kors regression VCG (table footnote cites Kors 1990). Against
+        the inverse-Dower table (own comparison of medians): QRS magnitudes are lower in every male band and in
+        women below 60 y (by up to 0.36 mV) but slightly higher in women aged 60 and over; P magnitudes are 0.01-0.02
+        mV higher; T magnitudes differ by at most 0.03 mV.'
+      verification:
+        verdict: ok
+        finding: 'All 80 triples match the regression-based table (footnote Kors 1990), with the stated units and
+          statistic. The note''s comparison recomputes correctly: male QRS medians 0.04-0.36 mV lower, female lower
+          below 60 y and 0.02-0.05 mV higher from 60 y, P 0.01-0.02 mV higher, T within 0.03 mV.'
+        checked_url: http://www.normalecg.org/images/normal/adult/tables/adult-regspat-large.png
+        date: '2026-12-10'
+        by: independent verifier agent
+    - name: vcg_frontal_axes_qrs_t_angle_inverse_dower
+      values:
+        p_frontal_deg:
+          male:
+            16-19:
+            - 61
+            - -16
+            - 77
+            20-29:
+            - 57
+            - 2
+            - 73
+            30-39:
+            - 57
+            - -4
+            - 73
+            40-49:
+            - 58
+            - 16
+            - 72
+            50-59:
+            - 57
+            - 17
+            - 71
+            60-69:
+            - 58
+            - 10
+            - 73
+            70-79:
+            - 58
+            - 4
+            - 75
+            80-89:
+            - 57
+            - -103
+            - 79
+          female:
+            16-19:
+            - 55
+            - 0
+            - 72
+            20-29:
+            - 55
+            - -24
+            - 72
+            30-39:
+            - 56
+            - -21
+            - 72
+            40-49:
+            - 58
+            - 8
+            - 71
+            50-59:
+            - 56
+            - 13
+            - 70
+            60-69:
+            - 56
+            - 15
+            - 70
+            70-79:
+            - 55
+            - 10
+            - 70
+            80-89:
+            - 54
+            - -46
+            - 78
+        qrs_frontal_deg:
+          male:
+            16-19:
+            - 40
+            - 1
+            - 90
+            20-29:
+            - 37
+            - -2
+            - 79
+            30-39:
+            - 40
+            - -10
+            - 83
+            40-49:
+            - 45
+            - -13
+            - 88
+            50-59:
+            - 37
+            - -33
+            - 85
+            60-69:
+            - 31
+            - -82
+            - 87
+            70-79:
+            - 24
+            - -87
+            - 78
+            80-89:
+            - 14
+            - -95
+            - 108
+          female:
+            16-19:
+            - 39
+            - 6
+            - 96
+            20-29:
+            - 34
+            - -4
+            - 67
+            30-39:
+            - 35
+            - -8
+            - 72
+            40-49:
+            - 38
+            - 1
+            - 74
+            50-59:
+            - 33
+            - -28
+            - 70
+            60-69:
+            - 28
+            - -48
+            - 66
+            70-79:
+            - 19
+            - -81
+            - 62
+            80-89:
+            - 20
+            - -98
+            - 80
+        t_frontal_deg:
+          male:
+            16-19:
+            - 24
+            - -3
+            - 49
+            20-29:
+            - 27
+            - 3
+            - 52
+            30-39:
+            - 30
+            - 2
+            - 53
+            40-49:
+            - 32
+            - 2
+            - 56
+            50-59:
+            - 29
+            - -3
+            - 61
+            60-69:
+            - 29
+            - -7
+            - 60
+            70-79:
+            - 29
+            - -10
+            - 73
+            80-89:
+            - 28
+            - -148
+            - 174
+          female:
+            16-19:
+            - 26
+            - 5
+            - 43
+            20-29:
+            - 30
+            - 5
+            - 51
+            30-39:
+            - 32
+            - 7
+            - 54
+            40-49:
+            - 36
+            - 8
+            - 61
+            50-59:
+            - 33
+            - 4
+            - 63
+            60-69:
+            - 34
+            - 0
+            - 72
+            70-79:
+            - 37
+            - 5
+            - 100
+            80-89:
+            - 33
+            - -149
+            - 158
+        qrs_t_angle_deg:
+          male:
+            16-19:
+            - 78
+            - 21
+            - 127
+            20-29:
+            - 70
+            - 18
+            - 117
+            30-39:
+            - 67
+            - 18
+            - 118
+            40-49:
+            - 70
+            - 21
+            - 123
+            50-59:
+            - 70
+            - 20
+            - 134
+            60-69:
+            - 74
+            - 22
+            - 136
+            70-79:
+            - 75
+            - 19
+            - 140
+            80-89:
+            - 74
+            - 24
+            - 142
+          female:
+            16-19:
+            - 65
+            - 22
+            - 114
+            20-29:
+            - 57
+            - 19
+            - 110
+            30-39:
+            - 59
+            - 18
+            - 112
+            40-49:
+            - 62
+            - 19
+            - 110
+            50-59:
+            - 64
+            - 21
+            - 123
+            60-69:
+            - 68
+            - 19
+            - 126
+            70-79:
+            - 72
+            - 18
+            - 142
+            80-89:
+            - 82
+            - 17
+            - 162
+      units: degrees, [median, p2, p98]
+      population: 13,354 cardiologically healthy Dutch adults aged 16-90 y (55% men) from four population studies;
+        ECGs measured by a validated computer program (not named in the abstract)
+      source:
+        citation: Rijnbeek PR, van Herpen G, Bots ML, Man S, Verweij N, Hofman A, Hillege H, Numans ME, Swenne CA,
+          Witteman JC, Kors JA. Normal values of the electrocardiogram for ages 16-90 years. J Electrocardiol 2014;47(6):914-21
+          (abstract read on PubMed; values read from the authors' result tables on normalecg.org, which the abstract
+          names as the place where all results are published)
+        url: http://www.normalecg.org/images/normal/adult/tables/adult-modvcg-large.png
+        pmid: '25194872'
+        evidence: The table lists median and 2nd/98th percentile frontal P, QRS and T axes and the QRS-T angle from
+          inverse-Dower VCG, per sex and decade.
+      confidence: high
+      notes: Values per sex and age band (years). The QRS-T angle is listed without a definition on the table; presumably
+        the 3-D angle between the QRS and T vectors (median 57-82 degrees). Horizontal and sagittal axes in the
+        same table were not extracted.
+      verification:
+        verdict: ok
+        finding: 'All 64 triples (frontal P, QRS, T axes and QRS-T angle, both sexes, every band) match the model-based
+          axes table (degrees, median (P2, P98)), which footnotes Edenbrandt & Pahlm; QRS-T medians span 57-82 degrees
+          as noted. Not mentioned: normalecg.org''s ECG-processing page says every axis is computed from net wave
+          areas, so these are mean-vector (area) axes and the QRS-T angle most likely joins the QRS and T area vectors.'
+        checked_url: http://www.normalecg.org/images/normal/adult/tables/adult-modvcg-large.png
+        date: '2026-12-10'
+        by: independent verifier agent
+    - name: vcg_frontal_axes_qrs_t_angle_kors
+      values:
+        p_frontal_deg:
+          male:
+            16-19:
+            - 61
+            - -11
+            - 77
+            20-29:
+            - 58
+            - 17
+            - 75
+            30-39:
+            - 59
+            - 10
+            - 75
+            40-49:
+            - 60
+            - 22
+            - 76
+            50-59:
+            - 59
+            - 21
+            - 76
+            60-69:
+            - 60
+            - 18
+            - 77
+            70-79:
+            - 61
+            - 16
+            - 77
+            80-89:
+            - 59
+            - -90
+            - 85
+          female:
+            16-19:
+            - 56
+            - 14
+            - 74
+            20-29:
+            - 55
+            - 4
+            - 75
+            30-39:
+            - 57
+            - 3
+            - 74
+            40-49:
+            - 60
+            - 18
+            - 74
+            50-59:
+            - 58
+            - 21
+            - 75
+            60-69:
+            - 57
+            - 22
+            - 73
+            70-79:
+            - 57
+            - 14
+            - 73
+            80-89:
+            - 57
+            - -9
+            - 76
+        qrs_frontal_deg:
+          male:
+            16-19:
+            - 46
+            - 4
+            - 91
+            20-29:
+            - 41
+            - 0
+            - 75
+            30-39:
+            - 45
+            - -4
+            - 77
+            40-49:
+            - 45
+            - -12
+            - 81
+            50-59:
+            - 37
+            - -25
+            - 77
+            60-69:
+            - 31
+            - -53
+            - 79
+            70-79:
+            - 26
+            - -66
+            - 68
+            80-89:
+            - 19
+            - -45
+            - 67
+          female:
+            16-19:
+            - 44
+            - 9
+            - 90
+            20-29:
+            - 40
+            - -3
+            - 69
+            30-39:
+            - 40
+            - -2
+            - 72
+            40-49:
+            - 41
+            - 4
+            - 74
+            50-59:
+            - 34
+            - -14
+            - 69
+            60-69:
+            - 29
+            - -31
+            - 62
+            70-79:
+            - 23
+            - -56
+            - 55
+            80-89:
+            - 21
+            - -79
+            - 74
+        t_frontal_deg:
+          male:
+            16-19:
+            - 35
+            - 14
+            - 53
+            20-29:
+            - 35
+            - 17
+            - 58
+            30-39:
+            - 39
+            - 15
+            - 58
+            40-49:
+            - 41
+            - 16
+            - 61
+            50-59:
+            - 37
+            - 12
+            - 65
+            60-69:
+            - 39
+            - 10
+            - 67
+            70-79:
+            - 38
+            - 7
+            - 74
+            80-89:
+            - 40
+            - -64
+            - 100
+          female:
+            16-19:
+            - 34
+            - 14
+            - 50
+            20-29:
+            - 36
+            - 15
+            - 53
+            30-39:
+            - 37
+            - 17
+            - 58
+            40-49:
+            - 42
+            - 19
+            - 66
+            50-59:
+            - 39
+            - 17
+            - 64
+            60-69:
+            - 40
+            - 14
+            - 72
+            70-79:
+            - 42
+            - 16
+            - 111
+            80-89:
+            - 39
+            - -166
+            - 169
+        qrs_t_angle_deg:
+          male:
+            16-19:
+            - 51
+            - 9
+            - 111
+            20-29:
+            - 46
+            - 9
+            - 97
+            30-39:
+            - 44
+            - 9
+            - 101
+            40-49:
+            - 49
+            - 11
+            - 107
+            50-59:
+            - 50
+            - 13
+            - 117
+            60-69:
+            - 57
+            - 16
+            - 125
+            70-79:
+            - 61
+            - 10
+            - 129
+            80-89:
+            - 60
+            - 13
+            - 142
+          female:
+            16-19:
+            - 43
+            - 11
+            - 107
+            20-29:
+            - 34
+            - 7
+            - 87
+            30-39:
+            - 37
+            - 9
+            - 95
+            40-49:
+            - 43
+            - 11
+            - 96
+            50-59:
+            - 44
+            - 10
+            - 105
+            60-69:
+            - 52
+            - 13
+            - 114
+            70-79:
+            - 60
+            - 11
+            - 128
+            80-89:
+            - 71
+            - 20
+            - 154
+      units: degrees, [median, p2, p98]
+      population: 13,354 cardiologically healthy Dutch adults aged 16-90 y (55% men) from four population studies;
+        ECGs measured by a validated computer program (not named in the abstract)
+      source:
+        citation: Rijnbeek PR, van Herpen G, Bots ML, Man S, Verweij N, Hofman A, Hillege H, Numans ME, Swenne CA,
+          Witteman JC, Kors JA. Normal values of the electrocardiogram for ages 16-90 years. J Electrocardiol 2014;47(6):914-21
+          (abstract read on PubMed; values read from the authors' result tables on normalecg.org, which the abstract
+          names as the place where all results are published)
+        url: http://www.normalecg.org/images/normal/adult/tables/adult-regvcg-large.png
+        pmid: '25194872'
+        evidence: The table lists median and 2nd/98th percentile frontal P, QRS and T axes and the QRS-T angle from
+          Kors regression VCG, per sex and decade.
+      confidence: high
+      notes: Values per sex and age band (years). Median QRS-T angles run 11-27 degrees smaller than with inverse
+        Dower (own comparison), so the target depends on the transform used.
+      verification:
+        verdict: ok
+        finding: 'All 64 triples match the regression-based axes table (degrees, median (P2, P98); footnote Kors
+          1990). The note holds: Kors median QRS-T angles are 11-27 degrees smaller than the inverse-Dower ones
+          in every band (axes again from net wave areas per the site''s processing page).'
+        checked_url: http://www.normalecg.org/images/normal/adult/tables/adult-regvcg-large.png
+        date: '2026-12-10'
+        by: independent verifier agent
+    - name: frontal_axes_limb_leads
+      values:
+        p_deg:
+          male:
+            16-19:
+            - 59
+            - -22
+            - 81
+            20-29:
+            - 53
+            - -8
+            - 79
+            30-39:
+            - 57
+            - -13
+            - 81
+            40-49:
+            - 61
+            - -1
+            - 82
+            50-59:
+            - 61
+            - 3
+            - 81
+            60-69:
+            - 61
+            - -1
+            - 82
+            70-79:
+            - 63
+            - -4
+            - 82
+            80-89:
+            - 63
+            - -79
+            - 105
+          female:
+            16-19:
+            - 51
+            - -7
+            - 78
+            20-29:
+            - 46
+            - -21
+            - 75
+            30-39:
+            - 50
+            - -20
+            - 79
+            40-49:
+            - 58
+            - -8
+            - 80
+            50-59:
+            - 56
+            - -1
+            - 80
+            60-69:
+            - 56
+            - -2
+            - 81
+            70-79:
+            - 57
+            - -9
+            - 80
+            80-89:
+            - 56
+            - -19
+            - 80
+        qrs_deg:
+          male:
+            16-19:
+            - 74
+            - -15
+            - 111
+            20-29:
+            - 66
+            - -25
+            - 98
+            30-39:
+            - 69
+            - -29
+            - 100
+            40-49:
+            - 69
+            - -40
+            - 97
+            50-59:
+            - 56
+            - -49
+            - 92
+            60-69:
+            - 42
+            - -62
+            - 90
+            70-79:
+            - 33
+            - -66
+            - 83
+            80-89:
+            - 15
+            - -60
+            - 83
+          female:
+            16-19:
+            - 65
+            - -11
+            - 103
+            20-29:
+            - 57
+            - -18
+            - 93
+            30-39:
+            - 57
+            - -25
+            - 95
+            40-49:
+            - 58
+            - -20
+            - 94
+            50-59:
+            - 40
+            - -36
+            - 88
+            60-69:
+            - 28
+            - -46
+            - 81
+            70-79:
+            - 13
+            - -54
+            - 77
+            80-89:
+            - 6
+            - -52
+            - 82
+        t_deg:
+          male:
+            16-19:
+            - 51
+            - -3
+            - 73
+            20-29:
+            - 45
+            - 0
+            - 77
+            30-39:
+            - 50
+            - 0
+            - 78
+            40-49:
+            - 54
+            - -2
+            - 81
+            50-59:
+            - 51
+            - -4
+            - 84
+            60-69:
+            - 54
+            - -14
+            - 86
+            70-79:
+            - 56
+            - 0
+            - 90
+            80-89:
+            - 57
+            - -142
+            - 93
+          female:
+            16-19:
+            - 43
+            - 4
+            - 68
+            20-29:
+            - 38
+            - -10
+            - 66
+            30-39:
+            - 40
+            - -5
+            - 74
+            40-49:
+            - 48
+            - -4
+            - 80
+            50-59:
+            - 44
+            - 0
+            - 81
+            60-69:
+            - 48
+            - -13
+            - 88
+            70-79:
+            - 54
+            - -2
+            - 104
+            80-89:
+            - 56
+            - -52
+            - 159
+      units: degrees, [median, p2, p98]
+      population: 13,354 cardiologically healthy Dutch adults aged 16-90 y (55% men) from four population studies;
+        ECGs measured by a validated computer program (not named in the abstract)
+      source:
+        citation: Rijnbeek PR, van Herpen G, Bots ML, Man S, Verweij N, Hofman A, Hillege H, Numans ME, Swenne CA,
+          Witteman JC, Kors JA. Normal values of the electrocardiogram for ages 16-90 years. J Electrocardiol 2014;47(6):914-21
+          (abstract read on PubMed; values read from the authors' result tables on normalecg.org, which the abstract
+          names as the place where all results are published)
+        url: http://www.normalecg.org/images/normal/adult/tables/adult-axesorth-large.png
+        pmid: '25194872'
+        evidence: The table lists median and 2nd/98th percentile frontal P, QRS and T axes computed from leads I
+          and aVF, per sex and decade.
+      confidence: high
+      notes: 'Values per sex and age band (years). Axes are computed from net wave areas in leads I and aVF (normalecg.org
+        ECG-processing page). QRS axis turns leftward with age (men: 66-74 degrees below 50 y, 15 at 80-89). Own
+        comparison of medians with both VCG tables: below 50 y, lead-based QRS axes run 17-34 degrees more vertical
+        than VCG-derived ones; the gap shrinks with age and reverses in women from 70 y against inverse Dower (from
+        60 y against Kors, by 1 degree) and in men aged 80-89 against Kors (by 4 degrees). T axes run 2-29 degrees
+        more vertical at every age; P axes agree within 10 degrees.'
+      verification:
+        verdict: fix
+        finding: 'All 48 triples match the table of axes from leads I and aVF (degrees, median (P2, P98)), and the
+          17-34 degree QRS gap below 50 y, the 2-29 degree T gap and P agreement within 10 degrees recompute correctly.
+          But the reversal is not confined to women from 70 y: against the Kors table the lead-based QRS axis is
+          already more leftward in women at 60-69 (by 1 degree) and in men at 80-89 (by 4); the site also states
+          that axes come from net wave areas.'
+        checked_url: http://www.normalecg.org/images/normal/adult/tables/adult-axesorth-large.png
+        date: '2026-12-10'
+        by: independent verifier agent
+    - name: qrs_frontal_axis_normal_limits_overall
+      values:
+        p2: -40
+        p98: 91
+      units: degrees
+      population: 46,129 low-cardiovascular-risk subjects (subgroup of 79,743 pharmaceutical-trial baseline ECGs,
+        cardiologist-read on digital ECGs); sexes and ages pooled
+      source:
+        citation: Mason JW, Ramseth DJ, Chanter DO, Moon TE, Goodman DB, Mendzelevski B. Electrocardiographic reference
+          ranges derived from 79,743 ambulatory subjects. J Electrocardiol 2007;40(3):228-34 (abstract only)
+        url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=17276451&rettype=abstract&retmode=text
+        pmid: '17276451'
+        evidence: Frontal-plane QRS axis limits (2nd-98th percentile) in 46,129 low-risk subjects were -40 to 91
+          degrees.
+      confidence: medium
+      notes: Abstract only; ages and sexes pooled.
+      verification:
+        verdict: ok
+        finding: 'The abstract gives -40 to 91 degrees as the P2-P98 frontal QRS axis for the 46,129 low-risk subgroup
+          of 79,743 trial ECGs; authors, journal, pages and the abstract-only, medium-confidence labels are right.
+          Worth knowing: the whole cohort spans 3 months to 99 years, so the pooled limits may include children.'
+        checked_url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=17276451&rettype=abstract&retmode=text
+        date: '2026-12-10'
+        by: independent verifier agent
+    - name: r_amplitude_precordial
+      values:
+        V1:
+          male:
+            16-19:
+            - 0.32
+            - 0.85
+            20-29:
+            - 0.25
+            - 0.84
+            30-39:
+            - 0.21
+            - 0.63
+            40-49:
+            - 0.17
+            - 0.53
+            50-59:
+            - 0.17
+            - 0.57
+            60-69:
+            - 0.17
+            - 0.52
+            70-79:
+            - 0.17
+            - 0.59
+            80-89:
+            - 0.13
+            - 0.49
+          female:
+            16-19:
+            - 0.23
+            - 0.64
+            20-29:
+            - 0.19
+            - 0.55
+            30-39:
+            - 0.17
+            - 0.54
+            40-49:
+            - 0.16
+            - 0.48
+            50-59:
+            - 0.17
+            - 0.5
+            60-69:
+            - 0.18
+            - 0.55
+            70-79:
+            - 0.18
+            - 0.77
+            80-89:
+            - 0.15
+            - 0.65
+        V2:
+          male:
+            16-19:
+            - 0.85
+            - 1.95
+            20-29:
+            - 0.65
+            - 1.61
+            30-39:
+            - 0.51
+            - 1.39
+            40-49:
+            - 0.4
+            - 1.38
+            50-59:
+            - 0.46
+            - 1.4
+            60-69:
+            - 0.47
+            - 1.41
+            70-79:
+            - 0.46
+            - 1.56
+            80-89:
+            - 0.53
+            - 1.59
+          female:
+            16-19:
+            - 0.63
+            - 1.45
+            20-29:
+            - 0.5
+            - 1.2
+            30-39:
+            - 0.43
+            - 1.17
+            40-49:
+            - 0.35
+            - 1.0
+            50-59:
+            - 0.4
+            - 1.2
+            60-69:
+            - 0.46
+            - 1.26
+            70-79:
+            - 0.52
+            - 1.79
+            80-89:
+            - 0.45
+            - 1.35
+        V3:
+          male:
+            16-19:
+            - 1.15
+            - 2.88
+            20-29:
+            - 1.04
+            - 2.46
+            30-39:
+            - 0.87
+            - 2.16
+            40-49:
+            - 0.73
+            - 2.04
+            50-59:
+            - 0.83
+            - 2.03
+            60-69:
+            - 0.9
+            - 2.17
+            70-79:
+            - 0.98
+            - 2.62
+            80-89:
+            - 1.07
+            - 2.68
+          female:
+            16-19:
+            - 0.82
+            - 1.97
+            20-29:
+            - 0.85
+            - 1.98
+            30-39:
+            - 0.76
+            - 1.81
+            40-49:
+            - 0.64
+            - 1.66
+            50-59:
+            - 0.71
+            - 1.76
+            60-69:
+            - 0.79
+            - 2.05
+            70-79:
+            - 0.91
+            - 2.38
+            80-89:
+            - 0.9
+            - 2.89
+        V4:
+          male:
+            16-19:
+            - 1.79
+            - 3.93
+            20-29:
+            - 1.74
+            - 2.99
+            30-39:
+            - 1.48
+            - 2.7
+            40-49:
+            - 1.33
+            - 2.61
+            50-59:
+            - 1.42
+            - 2.69
+            60-69:
+            - 1.43
+            - 2.66
+            70-79:
+            - 1.5
+            - 2.81
+            80-89:
+            - 1.46
+            - 2.93
+          female:
+            16-19:
+            - 1.32
+            - 2.36
+            20-29:
+            - 1.21
+            - 2.18
+            30-39:
+            - 1.18
+            - 2.18
+            40-49:
+            - 1.11
+            - 2.08
+            50-59:
+            - 1.22
+            - 2.34
+            60-69:
+            - 1.24
+            - 2.45
+            70-79:
+            - 1.3
+            - 2.68
+            80-89:
+            - 1.25
+            - 2.72
+        V5:
+          male:
+            16-19:
+            - 1.89
+            - 2.97
+            20-29:
+            - 1.63
+            - 2.83
+            30-39:
+            - 1.43
+            - 2.57
+            40-49:
+            - 1.37
+            - 2.59
+            50-59:
+            - 1.46
+            - 2.76
+            60-69:
+            - 1.44
+            - 2.69
+            70-79:
+            - 1.45
+            - 2.7
+            80-89:
+            - 1.3
+            - 2.32
+          female:
+            16-19:
+            - 1.31
+            - 2.49
+            20-29:
+            - 1.16
+            - 2.0
+            30-39:
+            - 1.12
+            - 1.97
+            40-49:
+            - 1.09
+            - 1.98
+            50-59:
+            - 1.25
+            - 2.26
+            60-69:
+            - 1.26
+            - 2.3
+            70-79:
+            - 1.29
+            - 2.66
+            80-89:
+            - 1.39
+            - 2.67
+        V6:
+          male:
+            16-19:
+            - 1.32
+            - 2.37
+            20-29:
+            - 1.24
+            - 2.26
+            30-39:
+            - 1.11
+            - 2.07
+            40-49:
+            - 1.1
+            - 2.12
+            50-59:
+            - 1.15
+            - 2.27
+            60-69:
+            - 1.13
+            - 2.3
+            70-79:
+            - 1.09
+            - 2.18
+            80-89:
+            - 0.96
+            - 2.05
+          female:
+            16-19:
+            - 1.09
+            - 1.96
+            20-29:
+            - 0.97
+            - 1.68
+            30-39:
+            - 0.94
+            - 1.64
+            40-49:
+            - 0.91
+            - 1.6
+            50-59:
+            - 1.06
+            - 1.99
+            60-69:
+            - 1.07
+            - 1.99
+            70-79:
+            - 1.06
+            - 2.19
+            80-89:
+            - 1.08
+            - 2.23
+      units: mV, [median, p98]
+      population: 13,354 cardiologically healthy Dutch adults aged 16-90 y (55% men) from four population studies;
+        ECGs measured by a validated computer program (not named in the abstract)
+      source:
+        citation: Rijnbeek PR, van Herpen G, Bots ML, Man S, Verweij N, Hofman A, Hillege H, Numans ME, Swenne CA,
+          Witteman JC, Kors JA. Normal values of the electrocardiogram for ages 16-90 years. J Electrocardiol 2014;47(6):914-21
+          (abstract read on PubMed; values read from the authors' result tables on normalecg.org, which the abstract
+          names as the place where all results are published)
+        url: http://www.normalecg.org/images/normal/adult/tables/adult-ramp-large.png
+        pmid: '25194872'
+        evidence: The table gives median and 98th percentile R-wave amplitude in each precordial lead per sex and
+          decade.
+      confidence: high
+      notes: 'Values per sex and age band (years). Only median and 98th percentile are published. Men 30-39: R V5
+        1.43 (P98 2.57) mV; women 1.12 (1.97). Read from zoomed crops of the table image.'
+      verification:
+        verdict: ok
+        finding: All 96 precordial median/P98 pairs (V1-V6, both sexes, every band) match; the table publishes only
+          median (98th percentile) in mV. I re-zoomed the outlying male 16-19 V4 P98 and it does read 3.93; the
+          30-39 y examples in the note are right.
+        checked_url: http://www.normalecg.org/images/normal/adult/tables/adult-ramp-large.png
+        date: '2026-12-10'
+        by: independent verifier agent
+    - name: s_amplitude_precordial
+      values:
+        V1:
+          male:
+            16-19:
+            - 1.01
+            - 2.47
+            20-29:
+            - 0.98
+            - 2.13
+            30-39:
+            - 0.88
+            - 1.86
+            40-49:
+            - 0.82
+            - 1.63
+            50-59:
+            - 0.76
+            - 1.67
+            60-69:
+            - 0.73
+            - 1.56
+            70-79:
+            - 0.69
+            - 1.6
+            80-89:
+            - 0.54
+            - 1.16
+          female:
+            16-19:
+            - 0.86
+            - 1.75
+            20-29:
+            - 0.85
+            - 1.69
+            30-39:
+            - 0.83
+            - 1.53
+            40-49:
+            - 0.82
+            - 1.56
+            50-59:
+            - 0.79
+            - 1.53
+            60-69:
+            - 0.77
+            - 1.57
+            70-79:
+            - 0.74
+            - 1.59
+            80-89:
+            - 0.77
+            - 2.02
+        V2:
+          male:
+            16-19:
+            - 2.01
+            - 3.54
+            20-29:
+            - 1.56
+            - 3.02
+            30-39:
+            - 1.27
+            - 2.62
+            40-49:
+            - 1.11
+            - 2.26
+            50-59:
+            - 1.01
+            - 2.21
+            60-69:
+            - 0.97
+            - 2.07
+            70-79:
+            - 0.97
+            - 1.94
+            80-89:
+            - 0.73
+            - 1.91
+          female:
+            16-19:
+            - 1.43
+            - 2.66
+            20-29:
+            - 1.16
+            - 2.3
+            30-39:
+            - 1.09
+            - 2.15
+            40-49:
+            - 0.95
+            - 2.0
+            50-59:
+            - 0.95
+            - 1.86
+            60-69:
+            - 0.94
+            - 1.96
+            70-79:
+            - 0.94
+            - 2.05
+            80-89:
+            - 0.93
+            - 2.48
+        V3:
+          male:
+            16-19:
+            - 1.27
+            - 2.77
+            20-29:
+            - 0.92
+            - 2.46
+            30-39:
+            - 0.81
+            - 2.09
+            40-49:
+            - 0.88
+            - 2.09
+            50-59:
+            - 0.89
+            - 1.97
+            60-69:
+            - 0.88
+            - 1.98
+            70-79:
+            - 0.9
+            - 1.76
+            80-89:
+            - 0.81
+            - 1.62
+          female:
+            16-19:
+            - 0.76
+            - 1.86
+            20-29:
+            - 0.52
+            - 1.43
+            30-39:
+            - 0.53
+            - 1.54
+            40-49:
+            - 0.59
+            - 1.48
+            50-59:
+            - 0.67
+            - 1.59
+            60-69:
+            - 0.71
+            - 1.62
+            70-79:
+            - 0.75
+            - 1.71
+            80-89:
+            - 0.84
+            - 2.27
+        V4:
+          male:
+            16-19:
+            - 0.68
+            - 1.97
+            20-29:
+            - 0.44
+            - 1.58
+            30-39:
+            - 0.39
+            - 1.33
+            40-49:
+            - 0.47
+            - 1.46
+            50-59:
+            - 0.52
+            - 1.45
+            60-69:
+            - 0.55
+            - 1.41
+            70-79:
+            - 0.57
+            - 1.4
+            80-89:
+            - 0.52
+            - 1.29
+          female:
+            16-19:
+            - 0.47
+            - 1.4
+            20-29:
+            - 0.26
+            - 0.95
+            30-39:
+            - 0.25
+            - 0.84
+            40-49:
+            - 0.29
+            - 0.92
+            50-59:
+            - 0.35
+            - 1.06
+            60-69:
+            - 0.41
+            - 1.17
+            70-79:
+            - 0.46
+            - 1.2
+            80-89:
+            - 0.59
+            - 1.77
+        V5:
+          male:
+            16-19:
+            - 0.25
+            - 0.9
+            20-29:
+            - 0.17
+            - 0.75
+            30-39:
+            - 0.16
+            - 0.69
+            40-49:
+            - 0.19
+            - 0.76
+            50-59:
+            - 0.23
+            - 0.88
+            60-69:
+            - 0.24
+            - 0.93
+            70-79:
+            - 0.24
+            - 0.94
+            80-89:
+            - 0.17
+            - 0.74
+          female:
+            16-19:
+            - 0.23
+            - 0.9
+            20-29:
+            - 0.1
+            - 0.51
+            30-39:
+            - 0.09
+            - 0.44
+            40-49:
+            - 0.11
+            - 0.51
+            50-59:
+            - 0.17
+            - 0.66
+            60-69:
+            - 0.2
+            - 0.73
+            70-79:
+            - 0.21
+            - 0.82
+            80-89:
+            - 0.27
+            - 1.0
+        V6:
+          male:
+            16-19:
+            - 0.11
+            - 0.51
+            20-29:
+            - 0.05
+            - 0.42
+            30-39:
+            - 0.0
+            - 0.38
+            40-49:
+            - 0.0
+            - 0.39
+            50-59:
+            - 0.06
+            - 0.49
+            60-69:
+            - 0.06
+            - 0.58
+            70-79:
+            - 0.06
+            - 0.58
+            80-89:
+            - 0.0
+            - 0.45
+          female:
+            16-19:
+            - 0.05
+            - 0.45
+            20-29:
+            - 0.0
+            - 0.29
+            30-39:
+            - 0.0
+            - 0.28
+            40-49:
+            - 0.0
+            - 0.27
+            50-59:
+            - 0.0
+            - 0.45
+            60-69:
+            - 0.0
+            - 0.47
+            70-79:
+            - 0.05
+            - 0.57
+            80-89:
+            - 0.06
+            - 0.72
+      units: mV (depth, positive number), [median, p98]
+      population: 13,354 cardiologically healthy Dutch adults aged 16-90 y (55% men) from four population studies;
+        ECGs measured by a validated computer program (not named in the abstract)
+      source:
+        citation: Rijnbeek PR, van Herpen G, Bots ML, Man S, Verweij N, Hofman A, Hillege H, Numans ME, Swenne CA,
+          Witteman JC, Kors JA. Normal values of the electrocardiogram for ages 16-90 years. J Electrocardiol 2014;47(6):914-21
+          (abstract read on PubMed; values read from the authors' result tables on normalecg.org, which the abstract
+          names as the place where all results are published)
+        url: http://www.normalecg.org/images/normal/adult/tables/adult-samp-large.png
+        pmid: '25194872'
+        evidence: The table gives median and 98th percentile S-wave amplitude in each precordial lead per sex and
+          decade.
+      confidence: high
+      notes: 'Values per sex and age band (years). Men 30-39: S V1 0.88 (P98 1.86) mV; women 0.83 (1.53). Read from
+        zoomed crops.'
+      verification:
+        verdict: ok
+        finding: All 96 precordial median/P98 pairs match the S-wave table, which prints depths as positive mV with
+          0.00 medians where most have no S (V6). The 30-39 y V1 examples in the note are right.
+        checked_url: http://www.normalecg.org/images/normal/adult/tables/adult-samp-large.png
+        date: '2026-12-10'
+        by: independent verifier agent
+    - name: lvh_voltage_indices
+      values:
+        sokolow_lyon_voltage_mV:
+          male:
+            16-19:
+            - 2.99
+            - 4.63
+            20-29:
+            - 2.68
+            - 4.28
+            30-39:
+            - 2.35
+            - 3.92
+            40-49:
+            - 2.25
+            - 3.77
+            50-59:
+            - 2.27
+            - 3.93
+            60-69:
+            - 2.2
+            - 3.82
+            70-79:
+            - 2.16
+            - 3.85
+            80-89:
+            - 1.91
+            - 3.48
+          female:
+            16-19:
+            - 2.25
+            - 3.78
+            20-29:
+            - 2.05
+            - 3.28
+            30-39:
+            - 1.98
+            - 3.19
+            40-49:
+            - 1.94
+            - 3.39
+            50-59:
+            - 2.09
+            - 3.49
+            60-69:
+            - 2.09
+            - 3.6
+            70-79:
+            - 2.14
+            - 3.8
+            80-89:
+            - 2.27
+            - 4.46
+        cornell_voltage_mV:
+          male:
+            16-19:
+            - 1.4
+            - 2.85
+            20-29:
+            - 1.21
+            - 2.78
+            30-39:
+            - 1.05
+            - 2.28
+            40-49:
+            - 1.09
+            - 2.29
+            50-59:
+            - 1.17
+            - 2.39
+            60-69:
+            - 1.24
+            - 2.47
+            70-79:
+            - 1.29
+            - 2.54
+            80-89:
+            - 1.27
+            - 2.87
+          female:
+            16-19:
+            - 0.98
+            - 2.22
+            20-29:
+            - 0.73
+            - 1.73
+            30-39:
+            - 0.76
+            - 1.78
+            40-49:
+            - 0.82
+            - 1.64
+            50-59:
+            - 1.04
+            - 1.98
+            60-69:
+            - 1.18
+            - 2.22
+            70-79:
+            - 1.32
+            - 2.46
+            80-89:
+            - 1.6
+            - 3.14
+        sokolow_lyon_product_mV_ms:
+          male:
+            16-19:
+            - 299
+            - 459
+            20-29:
+            - 267
+            - 439
+            30-39:
+            - 230
+            - 412
+            40-49:
+            - 220
+            - 373
+            50-59:
+            - 225
+            - 399
+            60-69:
+            - 219
+            - 389
+            70-79:
+            - 216
+            - 398
+            80-89:
+            - 191
+            - 315
+          female:
+            16-19:
+            - 206
+            - 361
+            20-29:
+            - 184
+            - 307
+            30-39:
+            - 182
+            - 305
+            40-49:
+            - 176
+            - 319
+            50-59:
+            - 194
+            - 332
+            60-69:
+            - 192
+            - 328
+            70-79:
+            - 196
+            - 362
+            80-89:
+            - 205
+            - 434
+        cornell_product_mV_ms:
+          male:
+            16-19:
+            - 139
+            - 321
+            20-29:
+            - 121
+            - 273
+            30-39:
+            - 103
+            - 237
+            40-49:
+            - 108
+            - 248
+            50-59:
+            - 117
+            - 256
+            60-69:
+            - 123
+            - 256
+            70-79:
+            - 128
+            - 273
+            80-89:
+            - 120
+            - 294
+          female:
+            16-19:
+            - 90
+            - 216
+            20-29:
+            - 67
+            - 162
+            30-39:
+            - 70
+            - 174
+            40-49:
+            - 74
+            - 165
+            50-59:
+            - 97
+            - 198
+            60-69:
+            - 108
+            - 218
+            70-79:
+            - 121
+            - 249
+            80-89:
+            - 144
+            - 309
+      units: mV for voltages, mV*ms for products; [median, p98]
+      population: 13,354 cardiologically healthy Dutch adults aged 16-90 y (55% men) from four population studies;
+        ECGs measured by a validated computer program (not named in the abstract)
+      source:
+        citation: Rijnbeek PR, van Herpen G, Bots ML, Man S, Verweij N, Hofman A, Hillege H, Numans ME, Swenne CA,
+          Witteman JC, Kors JA. Normal values of the electrocardiogram for ages 16-90 years. J Electrocardiol 2014;47(6):914-21
+          (abstract read on PubMed; values read from the authors' result tables on normalecg.org, which the abstract
+          names as the place where all results are published)
+        url: http://www.normalecg.org/images/normal/adult/tables/adult-lvh-large.png
+        pmid: '25194872'
+        evidence: The table lists median and 98th percentile Sokolow-Lyon (SV1 plus larger of RV5/RV6) and Cornell
+          (RaVL plus SV3) voltages and products per sex and decade.
+      confidence: high
+      notes: Values per sex and age band (years). Products are voltage times QRS duration. Women's median Cornell
+        voltage rises with every decade from 0.73 mV at 20-29 y to 1.60 mV at 80-89 y.
+      verification:
+        verdict: ok
+        finding: All 64 median/P98 pairs match; the row labels define Sokolow-Lyon as SV1 + max(RV5, RV6), Cornell
+          as RaVL + SV3 and the products as voltage times QRS in mV*ms. The women's Cornell median does rise every
+          decade from 0.73 mV (20-29) to 1.60 mV (80-89).
+        checked_url: http://www.normalecg.org/images/normal/adult/tables/adult-lvh-large.png
+        date: '2026-12-10'
+        by: independent verifier agent
+    - name: t_amplitude_positive_by_lead
+      values:
+        I:
+          male:
+            16-19:
+            - 0.26
+            - 0.55
+            20-29:
+            - 0.25
+            - 0.52
+            30-39:
+            - 0.22
+            - 0.49
+            40-49:
+            - 0.19
+            - 0.41
+            50-59:
+            - 0.17
+            - 0.38
+            60-69:
+            - 0.15
+            - 0.36
+            70-79:
+            - 0.14
+            - 0.33
+            80-89:
+            - 0.12
+            - 0.38
+          female:
+            16-19:
+            - 0.25
+            - 0.46
+            20-29:
+            - 0.24
+            - 0.46
+            30-39:
+            - 0.21
+            - 0.43
+            40-49:
+            - 0.18
+            - 0.38
+            50-59:
+            - 0.18
+            - 0.38
+            60-69:
+            - 0.17
+            - 0.36
+            70-79:
+            - 0.15
+            - 0.34
+            80-89:
+            - 0.14
+            - 0.3
+        II:
+          male:
+            16-19:
+            - 0.41
+            - 0.77
+            20-29:
+            - 0.37
+            - 0.71
+            30-39:
+            - 0.36
+            - 0.71
+            40-49:
+            - 0.34
+            - 0.69
+            50-59:
+            - 0.28
+            - 0.59
+            60-69:
+            - 0.26
+            - 0.56
+            70-79:
+            - 0.24
+            - 0.5
+            80-89:
+            - 0.2
+            - 0.39
+          female:
+            16-19:
+            - 0.34
+            - 0.6
+            20-29:
+            - 0.29
+            - 0.56
+            30-39:
+            - 0.28
+            - 0.59
+            40-49:
+            - 0.28
+            - 0.58
+            50-59:
+            - 0.25
+            - 0.51
+            60-69:
+            - 0.23
+            - 0.48
+            70-79:
+            - 0.22
+            - 0.44
+            80-89:
+            - 0.21
+            - 0.38
+        III:
+          male:
+            16-19:
+            - 0.14
+            - 0.42
+            20-29:
+            - 0.12
+            - 0.49
+            30-39:
+            - 0.14
+            - 0.49
+            40-49:
+            - 0.16
+            - 0.48
+            50-59:
+            - 0.11
+            - 0.42
+            60-69:
+            - 0.11
+            - 0.39
+            70-79:
+            - 0.11
+            - 0.34
+            80-89:
+            - 0.08
+            - 0.24
+          female:
+            16-19:
+            - 0.09
+            - 0.29
+            20-29:
+            - 0.07
+            - 0.28
+            30-39:
+            - 0.08
+            - 0.38
+            40-49:
+            - 0.09
+            - 0.38
+            50-59:
+            - 0.07
+            - 0.32
+            60-69:
+            - 0.07
+            - 0.3
+            70-79:
+            - 0.08
+            - 0.32
+            80-89:
+            - 0.08
+            - 0.32
+        aVR:
+          male:
+            16-19:
+            - 0.0
+            - 0.0
+            20-29:
+            - 0.0
+            - 0.0
+            30-39:
+            - 0.0
+            - 0.0
+            40-49:
+            - 0.0
+            - 0.0
+            50-59:
+            - 0.0
+            - 0.0
+            60-69:
+            - 0.0
+            - 0.0
+            70-79:
+            - 0.0
+            - 0.0
+            80-89:
+            - 0.0
+            - 0.03
+          female:
+            16-19:
+            - 0.0
+            - 0.0
+            20-29:
+            - 0.0
+            - 0.0
+            30-39:
+            - 0.0
+            - 0.0
+            40-49:
+            - 0.0
+            - 0.0
+            50-59:
+            - 0.0
+            - 0.0
+            60-69:
+            - 0.0
+            - 0.02
+            70-79:
+            - 0.0
+            - 0.03
+            80-89:
+            - 0.0
+            - 0.13
+        aVL:
+          male:
+            16-19:
+            - 0.08
+            - 0.28
+            20-29:
+            - 0.08
+            - 0.31
+            30-39:
+            - 0.06
+            - 0.28
+            40-49:
+            - 0.03
+            - 0.24
+            50-59:
+            - 0.04
+            - 0.22
+            60-69:
+            - 0.03
+            - 0.2
+            70-79:
+            - 0.03
+            - 0.19
+            80-89:
+            - 0.01
+            - 0.22
+          female:
+            16-19:
+            - 0.09
+            - 0.26
+            20-29:
+            - 0.1
+            - 0.28
+            30-39:
+            - 0.08
+            - 0.26
+            40-49:
+            - 0.05
+            - 0.21
+            50-59:
+            - 0.06
+            - 0.23
+            60-69:
+            - 0.05
+            - 0.21
+            70-79:
+            - 0.04
+            - 0.19
+            80-89:
+            - 0.04
+            - 0.19
+        aVF:
+          male:
+            16-19:
+            - 0.27
+            - 0.57
+            20-29:
+            - 0.24
+            - 0.59
+            30-39:
+            - 0.24
+            - 0.59
+            40-49:
+            - 0.24
+            - 0.58
+            50-59:
+            - 0.19
+            - 0.49
+            60-69:
+            - 0.18
+            - 0.47
+            70-79:
+            - 0.17
+            - 0.4
+            80-89:
+            - 0.14
+            - 0.29
+          female:
+            16-19:
+            - 0.2
+            - 0.41
+            20-29:
+            - 0.18
+            - 0.4
+            30-39:
+            - 0.17
+            - 0.47
+            40-49:
+            - 0.18
+            - 0.47
+            50-59:
+            - 0.15
+            - 0.41
+            60-69:
+            - 0.15
+            - 0.38
+            70-79:
+            - 0.14
+            - 0.35
+            80-89:
+            - 0.14
+            - 0.33
+        V1:
+          male:
+            16-19:
+            - 0.1
+            - 0.47
+            20-29:
+            - 0.07
+            - 0.43
+            30-39:
+            - 0.07
+            - 0.43
+            40-49:
+            - 0.08
+            - 0.41
+            50-59:
+            - 0.1
+            - 0.4
+            60-69:
+            - 0.11
+            - 0.44
+            70-79:
+            - 0.11
+            - 0.46
+            80-89:
+            - 0.11
+            - 0.36
+          female:
+            16-19:
+            - 0.03
+            - 0.19
+            20-29:
+            - 0.02
+            - 0.2
+            30-39:
+            - 0.03
+            - 0.21
+            40-49:
+            - 0.04
+            - 0.31
+            50-59:
+            - 0.06
+            - 0.28
+            60-69:
+            - 0.07
+            - 0.29
+            70-79:
+            - 0.08
+            - 0.37
+            80-89:
+            - 0.08
+            - 0.42
+        V2:
+          male:
+            16-19:
+            - 0.86
+            - 1.64
+            20-29:
+            - 0.67
+            - 1.36
+            30-39:
+            - 0.58
+            - 1.28
+            40-49:
+            - 0.49
+            - 1.19
+            50-59:
+            - 0.49
+            - 1.07
+            60-69:
+            - 0.45
+            - 1.06
+            70-79:
+            - 0.43
+            - 0.99
+            80-89:
+            - 0.36
+            - 1.1
+          female:
+            16-19:
+            - 0.48
+            - 0.95
+            20-29:
+            - 0.42
+            - 0.93
+            30-39:
+            - 0.4
+            - 0.88
+            40-49:
+            - 0.37
+            - 0.92
+            50-59:
+            - 0.34
+            - 0.75
+            60-69:
+            - 0.33
+            - 0.76
+            70-79:
+            - 0.31
+            - 0.84
+            80-89:
+            - 0.36
+            - 0.94
+        V3:
+          male:
+            16-19:
+            - 0.86
+            - 1.77
+            20-29:
+            - 0.7
+            - 1.44
+            30-39:
+            - 0.62
+            - 1.35
+            40-49:
+            - 0.58
+            - 1.29
+            50-59:
+            - 0.55
+            - 1.15
+            60-69:
+            - 0.53
+            - 1.07
+            70-79:
+            - 0.49
+            - 1.02
+            80-89:
+            - 0.47
+            - 1.37
+          female:
+            16-19:
+            - 0.53
+            - 1.02
+            20-29:
+            - 0.42
+            - 0.93
+            30-39:
+            - 0.41
+            - 0.89
+            40-49:
+            - 0.39
+            - 0.88
+            50-59:
+            - 0.37
+            - 0.79
+            60-69:
+            - 0.35
+            - 0.79
+            70-79:
+            - 0.33
+            - 0.83
+            80-89:
+            - 0.38
+            - 1.05
+        V4:
+          male:
+            16-19:
+            - 0.76
+            - 1.5
+            20-29:
+            - 0.59
+            - 1.36
+            30-39:
+            - 0.53
+            - 1.23
+            40-49:
+            - 0.49
+            - 1.19
+            50-59:
+            - 0.45
+            - 1.06
+            60-69:
+            - 0.43
+            - 0.99
+            70-79:
+            - 0.4
+            - 0.89
+            80-89:
+            - 0.38
+            - 1.2
+          female:
+            16-19:
+            - 0.51
+            - 0.99
+            20-29:
+            - 0.39
+            - 0.87
+            30-39:
+            - 0.37
+            - 0.84
+            40-49:
+            - 0.35
+            - 0.81
+            50-59:
+            - 0.32
+            - 0.73
+            60-69:
+            - 0.3
+            - 0.69
+            70-79:
+            - 0.28
+            - 0.72
+            80-89:
+            - 0.31
+            - 1.0
+        V5:
+          male:
+            16-19:
+            - 0.54
+            - 1.12
+            20-29:
+            - 0.46
+            - 1.09
+            30-39:
+            - 0.41
+            - 0.94
+            40-49:
+            - 0.38
+            - 0.88
+            50-59:
+            - 0.34
+            - 0.81
+            60-69:
+            - 0.31
+            - 0.77
+            70-79:
+            - 0.29
+            - 0.68
+            80-89:
+            - 0.26
+            - 0.6
+          female:
+            16-19:
+            - 0.45
+            - 0.83
+            20-29:
+            - 0.34
+            - 0.73
+            30-39:
+            - 0.32
+            - 0.67
+            40-49:
+            - 0.29
+            - 0.63
+            50-59:
+            - 0.28
+            - 0.63
+            60-69:
+            - 0.26
+            - 0.61
+            70-79:
+            - 0.24
+            - 0.59
+            80-89:
+            - 0.24
+            - 0.62
+        V6:
+          male:
+            16-19:
+            - 0.35
+            - 0.73
+            20-29:
+            - 0.34
+            - 0.78
+            30-39:
+            - 0.31
+            - 0.69
+            40-49:
+            - 0.28
+            - 0.64
+            50-59:
+            - 0.26
+            - 0.61
+            60-69:
+            - 0.23
+            - 0.59
+            70-79:
+            - 0.21
+            - 0.51
+            80-89:
+            - 0.18
+            - 0.47
+          female:
+            16-19:
+            - 0.31
+            - 0.63
+            20-29:
+            - 0.27
+            - 0.53
+            30-39:
+            - 0.25
+            - 0.51
+            40-49:
+            - 0.23
+            - 0.48
+            50-59:
+            - 0.23
+            - 0.52
+            60-69:
+            - 0.22
+            - 0.51
+            70-79:
+            - 0.2
+            - 0.46
+            80-89:
+            - 0.2
+            - 0.51
+      units: mV, [median, p98]
+      population: 13,354 cardiologically healthy Dutch adults aged 16-90 y (55% men) from four population studies;
+        ECGs measured by a validated computer program (not named in the abstract)
+      source:
+        citation: Rijnbeek PR, van Herpen G, Bots ML, Man S, Verweij N, Hofman A, Hillege H, Numans ME, Swenne CA,
+          Witteman JC, Kors JA. Normal values of the electrocardiogram for ages 16-90 years. J Electrocardiol 2014;47(6):914-21
+          (abstract read on PubMed; values read from the authors' result tables on normalecg.org, which the abstract
+          names as the place where all results are published)
+        url: http://www.normalecg.org/images/normal/adult/tables/adult-ptamp-large.png
+        pmid: '25194872'
+        evidence: The table gives median and 98th percentile positive T-wave amplitude per lead, sex and decade.
+      confidence: high
+      notes: 'Values per sex and age band (years). Baseline for the potassium T-wave model: V5 median 0.41 mV (men)
+        and 0.32 mV (women) at 30-39 y; the Krogager spline sits near 0.37 mV at K 4.1-4.2 (lead V5). aVR medians
+        are 0.00 in every band (P98 at most 0.13 mV), as expected if inverted T waves count as zero positive amplitude
+        (my reading; the table does not define this). Read from zoomed crops of the table image.'
+      verification:
+        verdict: ok
+        finding: All 192 median/P98 pairs in mV (12 leads, both sexes, every band) match, including V5 at 30-39
+          y (0.41 men, 0.32 women) and the all-zero aVR medians. The zero-for-inverted reading fits the site's normal-value-estimation
+          page, which counts absent wave components as zero; the 0.37 mV Krogager cross-reference matches the draft's
+          own potassium entry, which I did not re-verify.
+        checked_url: http://www.normalecg.org/images/normal/adult/tables/adult-ptamp-large.png
+        date: '2026-12-10'
+        by: independent verifier agent
+    pd: []

@@ -1,0 +1,109 @@
+# Independent verification B of validation/params_draft/ecg.yaml, groups vcg_lead_projection (6 entries) and
+# vcg_normal (10 entries). Every source below was opened by the verifier: the Google Patents text of US 5,711,304;
+# the Europe PMC full-text XML of Jaros 2019 (PMC6678609) and Vondrak & Penhaker 2022 (PMC9536877); the Guillem 2006
+# CinC PDF (text streams decoded); PubMed abstracts via NCBI E-utilities; and the nine normalecg.org adult table images,
+# re-read from 2x zoomed crops and transcribed independently, then compared cell by cell with the draft by script.
+# Own checks: numpy pseudo-inverse of the patent Dower matrix; recomputation of the derived limb-lead rows and of every
+# 'own comparison' claim in the notes. Fixes use dotted paths relative to the entry.
+
+# ---------------------------------------------------------------- vcg_lead_projection
+- group: vcg_lead_projection
+  name: dower_matrix
+  verdict: ok
+  checked_url: https://patents.google.com/patent/US5711304A/en
+  finding: "All 24 coefficients, their signs and the row/column order match the published Dower matrix as the patent restates it (I and II referred to RA, V1-V6 to WCT); title, inventor and the 1995/1996/1998 dates match Google Patents. Vondrak 2022 Table 3 agrees except its two misprints (V5 X 2.125, V4 Z -0.604) and my pseudo-inverse of these rows reproduces the published inverse Dower matrix within 0.0005, so high confidence is fair for a patent restatement that is labelled as such."
+
+- group: vcg_lead_projection
+  name: dower_derived_limb_leads
+  verdict: ok
+  checked_url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC9536877/fullTextXML
+  finding: "Recomputing III, aVR, aVL and aVF from the patent I and II rows with the Einthoven/Goldberger identities gives exactly the listed 4-decimal values. Vondrak & Penhaker (Front Physiol 2022;13:856590, PMID 36213240) Table 3 prints the same four rows rounded to 3 dp."
+
+- group: vcg_lead_projection
+  name: inverse_dower_matrix
+  verdict: ok
+  checked_url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC6678609/fullTextXML
+  finding: "Jaros 2019 Table 1 has exactly these 24 values in the stated input order (V1-V6, I, II), and my numpy pseudo-inverse of the patent Dower matrix matches each within 0.0005; Vondrak Table 4 is identical. Guillem 2006 (CinC 33:249-52, PDF opened) prints the matrix within 0.001 and the P-wave loop errors 12.2 +/- 7.96 vs 14.4 +/- 9.5 uV RMS on a 123-recording test set, Edenbrandt & Pahlm 1988 is Jaros ref 21 (PMID 3241148), and the normalecg.org model-based tables footnote it."
+
+- group: vcg_lead_projection
+  name: kors_regression_matrix
+  verdict: ok
+  checked_url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC6678609/fullTextXML
+  finding: "All 24 coefficients and signs match Jaros 2019 Table 2 in the stated input order, and Vondrak 2022 Table 2 prints the same values. Kors 1990 is Jaros ref 18 (PMID 2292255), Jaros does report the 90-recording comparison with regression best and quasi-orthogonal worst, and the normalecg.org regression-based tables footnote Kors 1990."
+
+- group: vcg_lead_projection
+  name: kors_quasi_orthogonal_leads
+  verdict: ok
+  checked_url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC6678609/fullTextXML
+  finding: "Jaros Eqs 5-7 set X = V6, Y = II and Z = -0.5 V2 with all other weights zero; matches. Jaros ranks this method least accurate, which supports the note."
+
+- group: vcg_lead_projection
+  name: vcg_axis_and_reference_conventions
+  verdict: fix
+  checked_url: https://patents.google.com/patent/US5711304A/en
+  finding: "The patent supports the lead references (inverse-Dower inputs I and II referred to RA, V1-V6 to WCT) but says nothing on axis polarity. The polarities need not be inferred: Jaros 2019 (PMC6678609, Introduction, citing Winsor 1972) states X positive to the left, Y positive toward the foot and Z positive toward the back, and its Frank lead equations agree; the frontal-axis formula stays an own (hexaxial) convention, and the 114-151 degree gap in normalecg.org horizontal QRS axes recomputes correctly."
+  fixes:
+    notes: "Lead references are from the patent. Axis polarities are stated by Jaros 2019 (Sensors 19:3072, PMC6678609, Introduction, citing Winsor 1972): X positive toward the subject's left, Y positive toward the feet, Z positive toward the back; the coefficient signs here agree (V6 and I load positively on X, II on Y, V1-V3 negatively on Z). The frontal-axis formula is my own, following the hexaxial convention. normalecg.org median horizontal QRS axes differ by 114-151 degrees between its two transforms, so horizontal and sagittal angles were not extracted."
+
+# ---------------------------------------------------------------- vcg_normal
+- group: vcg_normal
+  name: vcg_max_spatial_amplitudes_inverse_dower
+  verdict: ok
+  checked_url: http://www.normalecg.org/images/normal/adult/tables/adult-modspat-large.png
+  finding: "I read every cell (P, QRS, J, T and ventricular gradient, both sexes, all eight bands: 80 median/P2/P98 triples) from 2x crops and all match; the title confirms mV, mV*ms and median (P2, P98), and the footnote names Edenbrandt & Pahlm 1988. The PubMed abstract confirms the 13,354 healthy Dutch adults aged 16-90 (55% men), P2/P98 limits and the website as the results venue; normalecg.org's processing page names the program (MEANS)."
+
+- group: vcg_normal
+  name: vcg_max_spatial_amplitudes_kors
+  verdict: ok
+  checked_url: http://www.normalecg.org/images/normal/adult/tables/adult-regspat-large.png
+  finding: "All 80 triples match the regression-based table (footnote Kors 1990), with the stated units and statistic. The note's comparison recomputes correctly: male QRS medians 0.04-0.36 mV lower, female lower below 60 y and 0.02-0.05 mV higher from 60 y, P 0.01-0.02 mV higher, T within 0.03 mV."
+
+- group: vcg_normal
+  name: vcg_frontal_axes_qrs_t_angle_inverse_dower
+  verdict: ok
+  checked_url: http://www.normalecg.org/images/normal/adult/tables/adult-modvcg-large.png
+  finding: "All 64 triples (frontal P, QRS, T axes and QRS-T angle, both sexes, every band) match the model-based axes table (degrees, median (P2, P98)), which footnotes Edenbrandt & Pahlm; QRS-T medians span 57-82 degrees as noted. Not mentioned: normalecg.org's ECG-processing page says every axis is computed from net wave areas, so these are mean-vector (area) axes and the QRS-T angle most likely joins the QRS and T area vectors."
+
+- group: vcg_normal
+  name: vcg_frontal_axes_qrs_t_angle_kors
+  verdict: ok
+  checked_url: http://www.normalecg.org/images/normal/adult/tables/adult-regvcg-large.png
+  finding: "All 64 triples match the regression-based axes table (degrees, median (P2, P98); footnote Kors 1990). The note holds: Kors median QRS-T angles are 11-27 degrees smaller than the inverse-Dower ones in every band (axes again from net wave areas per the site's processing page)."
+
+- group: vcg_normal
+  name: frontal_axes_limb_leads
+  verdict: fix
+  checked_url: http://www.normalecg.org/images/normal/adult/tables/adult-axesorth-large.png
+  finding: "All 48 triples match the table of axes from leads I and aVF (degrees, median (P2, P98)), and the 17-34 degree QRS gap below 50 y, the 2-29 degree T gap and P agreement within 10 degrees recompute correctly. But the reversal is not confined to women from 70 y: against the Kors table the lead-based QRS axis is already more leftward in women at 60-69 (by 1 degree) and in men at 80-89 (by 4); the site also states that axes come from net wave areas."
+  fixes:
+    notes: "Values per sex and age band (years). Axes are computed from net wave areas in leads I and aVF (normalecg.org ECG-processing page). QRS axis turns leftward with age (men: 66-74 degrees below 50 y, 15 at 80-89). Own comparison of medians with both VCG tables: below 50 y, lead-based QRS axes run 17-34 degrees more vertical than VCG-derived ones; the gap shrinks with age and reverses in women from 70 y against inverse Dower (from 60 y against Kors, by 1 degree) and in men aged 80-89 against Kors (by 4 degrees). T axes run 2-29 degrees more vertical at every age; P axes agree within 10 degrees."
+
+- group: vcg_normal
+  name: qrs_frontal_axis_normal_limits_overall
+  verdict: ok
+  checked_url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=17276451&rettype=abstract&retmode=text
+  finding: "The abstract gives -40 to 91 degrees as the P2-P98 frontal QRS axis for the 46,129 low-risk subgroup of 79,743 trial ECGs; authors, journal, pages and the abstract-only, medium-confidence labels are right. Worth knowing: the whole cohort spans 3 months to 99 years, so the pooled limits may include children."
+
+- group: vcg_normal
+  name: r_amplitude_precordial
+  verdict: ok
+  checked_url: http://www.normalecg.org/images/normal/adult/tables/adult-ramp-large.png
+  finding: "All 96 precordial median/P98 pairs (V1-V6, both sexes, every band) match; the table publishes only median (98th percentile) in mV. I re-zoomed the outlying male 16-19 V4 P98 and it does read 3.93; the 30-39 y examples in the note are right."
+
+- group: vcg_normal
+  name: s_amplitude_precordial
+  verdict: ok
+  checked_url: http://www.normalecg.org/images/normal/adult/tables/adult-samp-large.png
+  finding: "All 96 precordial median/P98 pairs match the S-wave table, which prints depths as positive mV with 0.00 medians where most have no S (V6). The 30-39 y V1 examples in the note are right."
+
+- group: vcg_normal
+  name: lvh_voltage_indices
+  verdict: ok
+  checked_url: http://www.normalecg.org/images/normal/adult/tables/adult-lvh-large.png
+  finding: "All 64 median/P98 pairs match; the row labels define Sokolow-Lyon as SV1 + max(RV5, RV6), Cornell as RaVL + SV3 and the products as voltage times QRS in mV*ms. The women's Cornell median does rise every decade from 0.73 mV (20-29) to 1.60 mV (80-89)."
+
+- group: vcg_normal
+  name: t_amplitude_positive_by_lead
+  verdict: ok
+  checked_url: http://www.normalecg.org/images/normal/adult/tables/adult-ptamp-large.png
+  finding: "All 192 median/P98 pairs in mV (12 leads, both sexes, every band) match, including V5 at 30-39 y (0.41 men, 0.32 women) and the all-zero aVR medians. The zero-for-inverted reading fits the site's normal-value-estimation page, which counts absent wave components as zero; the 0.37 mV Krogager cross-reference matches the draft's own potassium entry, which I did not re-verify."
