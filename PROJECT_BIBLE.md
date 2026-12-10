@@ -86,10 +86,10 @@
      - creatinine kinetics timing
      - urine concentration after 12 h without water
   3. Bind the autonomic targets; refit the baroreflex (L5, L8).
-  4. Drug formulary: blocked, see Blockers.
-  5. Rhythm/ECG, labs, disease modules for the case ladder.
+  4. Rhythm/ECG, labs, disease modules for the case ladder.
+  5. Drug formulary: parked by the user (see Blockers).
 - **Blockers:**
-  - **Drug-response calibration is paused.** On 2026-12-10 the Opus 5.5 safeguard (`[bio]`) cut off two main-session replies: one during a kidney salt-loading analysis, one during diuretic dose-response calibration. A cut-off reply is discarded with its unfinished tool calls; the session itself continues. The user decides how the drug layer proceeds (see §14). Work that has not triggered it so far: circulation, reflexes, documentation.
+  - **Drug-response calibration is paused.** On 2026-12-10 the Opus 5.5 safeguard (`[bio]`) cut off two main-session replies: one during a kidney salt-loading analysis, one during diuretic dose-response calibration. A cut-off reply is discarded with its unfinished tool calls; the session itself continues. **User decision (2026-12-10): keep the drug layer parked.** Work continues on the circulation, reflexes, rhythm/ECG and labs. Do not resume drug-response calibration (or the kidney salt-loading analysis) unless the user reopens it. Work that has not triggered the safeguard so far: circulation, reflexes, documentation.
 - **How to resume:**
   1. Read this section and `validation/STATUS.md`.
   2. Run `uv run pytest` (31 tests, about 2 min on an idle machine).
@@ -703,3 +703,4 @@ blueberry/
     - C (electrolytes, insulin, salbutamol, K binders): 41 entries (`params` and `pd`), all kept (3 corrected; therapeutic ranges only).
   - Safeguard cut-off of a main-session reply during diuretic dose-response work; drug-response calibration paused (§1 Blockers, §14).
   - The Mac was suspended for about 3 hours mid-run; long jobs resumed without loss.
+  - User decision: drug layer parked; continue with circulation, reflexes, rhythm/ECG and labs.
