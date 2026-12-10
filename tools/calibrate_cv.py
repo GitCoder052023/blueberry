@@ -135,10 +135,13 @@ def _v0_eff(s: CVSim, comp: str) -> float:
 
 def evaluate(overrides: dict, pacing: bool = True, starling: bool = True) -> dict:
     """All calibration metrics for one parameter set (nan on failure)."""
+    # same preparation and measurement windows as the scorecard (validation/experiments/cv.py
+    # reference_sim + measure), so the fitted values are the scored values
     s = CVSim(params=default_params(**overrides), seed=0)
-    calibrate_reflex_reference(s, rounds=3, seconds=30.0)
-    s.settle(20.0)
-    o, res = _measure(s, 20.0)
+    calibrate_reflex_reference(s)
+    s.settle(60.0)
+    ref = s.snapshot()
+    o, res = _measure(s, 60.0)              # cv.rest: 60-s window
     m = dict(o)
     _, wres = _measure(s, 8.0, waves=True)
     m.update(_filling(s, wres))
@@ -164,17 +167,19 @@ def evaluate(overrides: dict, pacing: bool = True, starling: bool = True) -> dic
         (r1, c1), (r2, c2) = pts
         m["starling_slope"] = (c2 - c1) / (r2 - r1) if abs(r2 - r1) > 1e-6 else float("nan")
     if pacing:
-        s.restore(snap)
-        hr0 = o["hr_bpm"]
+        s.restore(ref)
+        base, _ = _measure(s, 30.0)          # cv.pacing baseline: 30-s window from the settled state
+        hr0 = base["hr_bpm"]
+        # cv.pacing protocol: +31 then +51 bpm in 3-min steps; the 30-s sample ending at 5.5 min
         s.set_param("pace_rate", hr0 + 31.0)
         s.settle(180.0)
         s.set_param("pace_rate", hr0 + 51.0)
-        s.settle(140.0)
-        op, _ = _measure(s, 20.0)
+        s.settle(120.0)
+        op, _ = _measure(s, 30.0)
         s.set_param("pace_rate", 0.0)
-        m["pace_co_pct"] = 100.0 * (op["co_lpm"] / o["co_lpm"] - 1.0)
-        m["pace_sv_pct"] = 100.0 * (op["sv_ml"] / o["sv_ml"] - 1.0)
-        m["pace_map"] = op["map_mmhg"] - o["map_mmhg"]
+        m["pace_co_pct"] = 100.0 * (op["co_lpm"] / base["co_lpm"] - 1.0)
+        m["pace_sv_pct"] = 100.0 * (op["sv_ml"] / base["sv_ml"] - 1.0)
+        m["pace_map"] = op["map_mmhg"] - base["map_mmhg"]
     return {k: float(v) for k, v in m.items() if isinstance(v, (int, float, np.floating))}
 
 
@@ -231,6 +236,8 @@ def main() -> None:
     ap.add_argument("--popsize", type=int, default=6)
     ap.add_argument("-j", "--jobs", type=int, default=8)
     ap.add_argument("--start", default=None, help="JSON file of parameter values to start from")
+    ap.add_argument("--radius", type=float, default=1.0,
+                    help="search only within this distance of the start in each unit-scaled parameter")
     ap.add_argument("--out", default=str(ROOT / "tools" / "out" / "cv_calib.json"))
     a = ap.parse_args()
     base = {n: DEFAULTS[n][0] for n, *_ in PARAMS}
@@ -251,7 +258,8 @@ def main() -> None:
         Path(a.out).parent.mkdir(parents=True, exist_ok=True)
         Path(a.out).write_text(json.dumps({"loss": f, "params": to_params(xk)}, indent=1))
 
-    r = differential_evolution(objective, [(0.0, 1.0)] * len(PARAMS), x0=x0, maxiter=a.maxiter,
+    box = [(max(0.0, u - a.radius), min(1.0, u + a.radius)) for u in x0]
+    r = differential_evolution(objective, box, x0=x0, maxiter=a.maxiter,
                                popsize=a.popsize, seed=1, workers=a.jobs, updating="deferred",
                                polish=False, tol=1e-6, callback=cb, init="latinhypercube")
     best = to_params(r.x)

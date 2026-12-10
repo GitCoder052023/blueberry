@@ -1,9 +1,10 @@
-"""Write a circulation fit (tools/out/cv_calib.json from tools/calibrate_cv.py) into physio/params.py.
+"""Write a circulation fit (tools/calibrate_cv.py) or a baroreflex fit (tools/calibrate_reflex.py) into
+physio/params.py.
 
 Each fitted parameter gets its new value and a provenance label naming what it was tuned against
 (the calibrate_cv.py GOALS). The free-text note of each entry is kept.
 
-    uv run python tools/apply_cv_calib.py [--fit tools/out/cv_calib.json] [--tag r1] [--dry-run]
+    uv run python tools/apply_cv_calib.py [--kind cv|reflex] [--fit tools/out/cv_calib.json] [--tag r1] [--dry-run]
 """
 from __future__ import annotations
 
@@ -16,23 +17,30 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from tools.calibrate_cv import PARAMS  # noqa: E402
-
-ANCHORS = ("cv.rest.*, cv.cmr.lvedv_male, cv.cmr.lvef_male, cv.volume.stressed_fraction, cv.volume.msfp, "
+ANCHORS_CV = ("cv.rest.*, cv.cmr.lvedv_male, cv.cmr.lvef_male, cv.volume.stressed_fraction, cv.volume.msfp, "
            "cv.flow.*, cv.pv.ees, cv.pv.ea_ees_ratio, cv.pv.cardiac_function_curve, cv.shock.cpo_normal, "
            "cv.rate.atrial_pacing, nagueh2009 E/A and DT")
+ANCHORS_REFLEX = ("auto.baro.young_men_cardiac_gain, auto.valsalva.ratio_young_men, "
+                  "auto.valsalva.strain_duration_response, auto.valsalva.phases")
 
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--fit", default=str(ROOT / "tools" / "out" / "cv_calib.json"))
+    ap.add_argument("--kind", choices=("cv", "reflex"), default="cv")
+    ap.add_argument("--fit", default=None)
     ap.add_argument("--tag", default="r1")
     ap.add_argument("--dry-run", action="store_true")
     a = ap.parse_args()
-    fit = json.loads(Path(a.fit).read_text())["params"]
+    if a.kind == "cv":
+        from tools.calibrate_cv import PARAMS
+        anchors, what, default_fit = ANCHORS_CV, "cv fit", "cv_calib.json"
+    else:
+        from tools.calibrate_reflex import PARAMS
+        anchors, what, default_fit = ANCHORS_REFLEX, "baroreflex fit", "reflex_calib.json"
+    fit = json.loads(Path(a.fit or ROOT / "tools" / "out" / default_fit).read_text())["params"]
     path = ROOT / "physio" / "params.py"
     src = path.read_text()
-    label = f"calibrated:cv fit {a.tag} (tools/calibrate_cv.py) to {ANCHORS}"
+    label = f"calibrated:{what} {a.tag} (tools/calibrate_{a.kind}.py) to {anchors}"
     bounds = {n: (lo, hi) for n, lo, hi, _ in PARAMS}
     for name, val in fit.items():
         pat = re.compile(r'^(\s*"' + re.escape(name) + r'":\s*\()([^,]+),\s*"([^"]*)"', re.M)

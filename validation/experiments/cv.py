@@ -220,7 +220,11 @@ def beats_rest(ctx, seconds: float = 300.0) -> dict:
 def pressor_ramp(ctx, mult: float = 1.6, ramp_s: float = 30.0, hold_s: float = 30.0) -> dict:
     """Modified-Oxford-style pressor test: splanchnic and 'other' arteriolar resistance ramped from 1x to
     `mult` over `ramp_s` (a vasoconstrictor bolus), beats recorded from 20 s before the ramp."""
-    s = reference_sim(ctx.seed)
+    return pressor_ramp_on(reference_sim(ctx.seed), mult, ramp_s, hold_s)
+
+
+def pressor_ramp_on(s: CVSim, mult: float = 1.6, ramp_s: float = 30.0, hold_s: float = 30.0) -> dict:
+    """The cv.pressor_ramp protocol on a given (settled) circulation; also used by tools/calibrate_reflex.py."""
     rec = [_beats(s, 20.0)]
     n = int(ramp_s)
     for i in range(1, n + 1):
@@ -240,7 +244,11 @@ def valsalva(ctx, strain_mmhg: float = 40.0, strain_s: float = 15.0) -> dict:
     then release. At constant lung volume the change in pleural pressure equals the change in airway
     pressure, and the abdominal wall contracts with the relaxed diaphragm transmitting it, so pleural and
     intra-abdominal pressures both rise by the strain. Beats from 20 s before strain to 45 s after release."""
-    s = reference_sim(ctx.seed)
+    return valsalva_on(reference_sim(ctx.seed), strain_mmhg, strain_s)
+
+
+def valsalva_on(s: CVSim, strain_mmhg: float = 40.0, strain_s: float = 15.0) -> dict:
+    """The cv.valsalva protocol on a given (settled) circulation; also used by tools/calibrate_reflex.py."""
     pit0 = s.get_param("pit0")
     pre = _beats(s, 20.0)
     s.set_param("pit0", pit0 + strain_mmhg)

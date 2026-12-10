@@ -49,7 +49,12 @@ def spontaneous_brs(ctx) -> float:
       note="pressor ramp (arteriolar resistance x1.6 over 30 s); slope of R-R on SBP over the rising limb, lag 0 or 1 "
            "beat (best r). Reference patient is 40 y; the circulation has no age effect on the reflex")
 def _(ctx, t):
-    r = ctx.get("cv.pressor_ramp", mult=1.6, ramp_s=30.0)
+    return ramp_brs(ctx.get("cv.pressor_ramp", mult=1.6, ramp_s=30.0))
+
+
+def ramp_brs(r: dict) -> float:
+    """Slope of R-R on SBP over the rising limb of a pressor ramp (lag 0 or 1 beat, the better-correlated);
+    nan if fewer than 4 beats qualify. Also used by tools/calibrate_reflex.py."""
     tt, rr, sbp = r["t"], r["rr_ms"], r["sbp"]
     base = sbp[tt < r["ramp_t0"]].mean()
     best = (0.0, float("nan"))
@@ -88,7 +93,7 @@ for _tid in ("auto.hrv.intrinsic_hr_age_regression", "auto.hrv.intrinsic_hr_jose
 
 
 # ------------------------------------------------------------------ Valsalva
-def _valsalva_metrics(r) -> dict:
+def valsalva_metrics(r) -> dict:
     tt, rr, sbp, dbp = r["t"], r["rr_ms"], r["sbp"], r["dbp"]
     ts, tr = r["t_strain"], r["t_release"]
     pre = tt < ts
@@ -116,7 +121,7 @@ def _valsalva_metrics(r) -> dict:
 
 @bind("auto.valsalva.phases", note="40 mmHg intrathoracic strain for 15 s; each phase checked against the pre-strain mean")
 def _(ctx, t):
-    m = _valsalva_metrics(ctx.get("cv.valsalva", strain_mmhg=40.0, strain_s=15.0))
+    m = valsalva_metrics(ctx.get("cv.valsalva", strain_mmhg=40.0, strain_s=15.0))
     ok = (m["phase1_rise"] > 5 and m["phase2e_fall"] > 5 and m["strain_tachy"] > 5 and m["phase2l_recovery"] > 3
           and m["phase3_drop"] > 3 and m["phase4_overshoot"] > 5 and m["phase4_brady"] > 3)
     return ok, ", ".join(f"{k} {v:.1f}" for k, v in m.items())
@@ -124,7 +129,7 @@ def _(ctx, t):
 
 @bind("auto.valsalva.ratio_young_men", note="40 mmHg for 15 s; max HR in strain / min HR in 30 s after release")
 def _(ctx, t):
-    return _valsalva_metrics(ctx.get("cv.valsalva", strain_mmhg=40.0, strain_s=15.0))["ratio"]
+    return valsalva_metrics(ctx.get("cv.valsalva", strain_mmhg=40.0, strain_s=15.0))["ratio"]
 
 
 bind("auto.valsalva.ratio_old_men")(not_modelled(_AGE))
@@ -132,7 +137,7 @@ bind("auto.valsalva.ratio_old_men")(not_modelled(_AGE))
 
 @bind("auto.valsalva.ratio_cutoff", note="normal reference patient must have a ratio >= 1.21")
 def _(ctx, t):
-    v = _valsalva_metrics(ctx.get("cv.valsalva", strain_mmhg=40.0, strain_s=15.0))["ratio"]
+    v = valsalva_metrics(ctx.get("cv.valsalva", strain_mmhg=40.0, strain_s=15.0))["ratio"]
     return v >= 1.21, f"Valsalva ratio {v:.2f}"
 
 
@@ -140,7 +145,7 @@ def _(ctx, t):
 def _(ctx, t):
     out = {}
     for d in (10.0, 15.0):
-        out[d] = _valsalva_metrics(ctx.get("cv.valsalva", strain_mmhg=40.0, strain_s=d))
+        out[d] = valsalva_metrics(ctx.get("cv.valsalva", strain_mmhg=40.0, strain_s=d))
     return [out[10.0]["ratio"], out[15.0]["ratio"], out[10.0]["late2_dbp_rise"], out[15.0]["late2_dbp_rise"]]
 
 
