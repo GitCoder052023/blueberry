@@ -223,7 +223,10 @@ WAVE_FIELDS = ["t", "p_sa", "p_ao", "p_lv", "p_la", "p_ra", "p_rv", "p_pa", "v_l
                # venous return into the thoracic great veins, split into the superior (head and the upper
                # share of the 'other' bed) and inferior (kidney, splanchnic, lower 'other') caval inflows;
                # great veins to right atrium; tricuspid forward flow (all mL/s)
-               "q_svc", "q_ivc", "q_vc_ra", "q_tv", "q_pv"]
+               "q_svc", "q_ivc", "q_vc_ra", "q_tv", "q_pv",
+               # splanchnic (hepatic-vein) outflow; IVC below the hepatic veins (renal plus the lower share
+               # of the 'other' bed); pulmonary veins to left atrium (all mL/s)
+               "q_hv", "q_ivc_infra", "q_pvein"]
 N_WAVE = len(WAVE_FIELDS)
 
 MMHG_V2 = 3.98e-4  # Bernoulli coefficient (see module docstring)
@@ -459,6 +462,9 @@ def _derivs(y, p, eff, e_lv, e_rv, e_la, e_ra, pit, dy, pr, fl, vs_ws, v_eff):
     fl[11] = q_pvreg
     fl[12] = q_cer_v + (1.0 - f_ivc) * q_oth_v
     fl[13] = q_ren_v + q_spl_v + f_ivc * q_oth_v
+    fl[14] = q_spl_v
+    fl[15] = q_ren_v + f_ivc * q_oth_v
+    fl[16] = q_pv_la
 
 
 @njit(cache=True)
@@ -532,7 +538,7 @@ def integrate_chunk(y, p, hist, u, dt, nsteps, acc, beats, wave, wave_every, bt,
     k4 = np.zeros(N_DYN)
     ytmp = np.zeros(N_DYN)
     pr = np.zeros(18)
-    fl = np.zeros(14)
+    fl = np.zeros(17)
     eff = np.zeros(8)
 
     nb = 0
@@ -957,6 +963,9 @@ def integrate_chunk(y, p, hist, u, dt, nsteps, acc, beats, wave, wave_every, bt,
             wave[nw, 18] = fl[6]
             wave[nw, 19] = y[S_Q_TV]
             wave[nw, 20] = y[S_Q_PV]
+            wave[nw, 21] = fl[14]
+            wave[nw, 22] = fl[15]
+            wave[nw, 23] = fl[16]
             nw += 1
 
         # ---------------- baroreflex (explicit Euler) ---------------------------

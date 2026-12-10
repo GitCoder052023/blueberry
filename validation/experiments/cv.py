@@ -234,48 +234,97 @@ def _harmonic(phi: np.ndarray, y: np.ndarray) -> tuple[float, float, float]:
     return float(a), float(200.0 * np.hypot(b, c) / a), float((np.arctan2(c, b) / (2.0 * np.pi)) % 1.0)
 
 
-def resp_variation(s: CVSim, seconds: float = 120.0) -> dict:
-    """Beat-by-beat effect of spontaneous breathing over `seconds`. Breathing phase phi: pleural pressure falls
-    from phi 0 to its lowest at 0.5 (inspiration) and rises back to 1 (expiration). For each quantity: the mean,
-    the harmonic peak-to-peak swing (% of mean), the phase of its maximum, and the inspiratory change (mean of
-    beats taken in inspiration vs expiration, % of the expiratory mean). Stroke volumes and systolic pressure
-    are taken at beat onset; tricuspid and mitral E (peak early-diastolic inflow) at the time of the peak; caval
-    flows as the mean over the beat, at mid-beat."""
+RESP_QUANTITIES = (
+    # name, phase reference: "on" = beat onset (end-diastole), "e" = time of the E peak, "mid" = mid-beat
+    ("rv_edv", "on"), ("lv_edv", "on"), ("rv_sv", "on"), ("lv_sv", "on"), ("sbp", "on"), ("mpa_net", "on"),
+    ("tv_e", "tv"), ("mv_e", "mv"), ("tv_vti", "mid"), ("mv_vti", "mid"),
+    ("svc", "mid"), ("ivc", "mid"), ("svc_fwd", "mid"), ("hv", "mid"), ("ivc_infra", "mid"), ("pvein", "mid"),
+)
+
+
+def resp_windows(ti: float) -> dict[str, tuple[float, float]]:
+    """Breathing-phase windows (start, end) as fractions of the breath; inspiration runs from 0 to ti."""
+    return {"insp": (0.0, ti), "exp": (ti, 1.0),
+            "early_insp": (0.0, 0.5 * ti), "early_exp": (ti, ti + (1.0 - ti) / 3.0),
+            "end_insp": (ti - 0.08, ti + 0.08), "end_exp": (0.84, 1.0)}
+
+
+def resp_variation(s: CVSim, seconds: float = 240.0) -> dict:
+    """Beat-by-beat effect of spontaneous breathing over `seconds`.
+
+    Breathing phase phi runs from 0 to 1 over each breath. Inspiration is phi < ti, where ti is the
+    inspiratory fraction (`resp_ti`, or 0.5 for the legacy symmetric breath), so end-inspiration is phi = ti.
+
+    Each beat gets a phase:
+    - at beat onset (end-diastole): volumes, stroke volumes, systolic pressure and pulmonary-artery net flow
+      per beat;
+    - at the time of the E peak: tricuspid and mitral E;
+    - at mid-beat: per-beat valve inflow volumes (VTI x area) and caval, hepatic-vein and pulmonary-vein flows.
+
+    For each quantity it returns:
+    - the mean;
+    - the harmonic peak-to-peak swing (% of the mean) and the phase of its maximum;
+    - the mean in each window of `resp_windows`;
+    - `insp_change_pct`: whole inspiration vs whole expiration, % of the expiratory mean.
+    """
     rate = s.get_param("resp_rate")
+    ti = s.get_param("resp_ti")
+    ti = ti if ti > 0.0 else 0.5
     t0, ph0 = s.time, float(s.y[cv.S_RESP_PHASE])
     r = s.run(seconds, wave_every=5)
     w, b = r.wave, r.beats
     F = {n: i for i, n in enumerate(cv.WAVE_FIELDS)}
     tw = w[:, F["t"]]
+    dtw = float(np.median(np.diff(tw)))
     on = b[:, cv.B_T_ONSET]
     phase = lambda t: (ph0 + (np.asarray(t) - t0) * rate / 60.0) % 1.0  # noqa: E731
-    rows: dict[str, list] = {k: [] for k in ("phi", "rv_sv", "lv_sv", "sbp", "phi_tv", "tv_e", "phi_mv", "mv_e",
-                                              "phi_mid", "svc", "ivc")}
+    rows: dict[str, list] = {k: [] for k, _ in RESP_QUANTITIES}
+    ph: dict[str, list] = {"on": [], "tv": [], "mv": [], "mid": []}
     for i in range(1, len(on) - 1):
         m = (tw >= on[i]) & (tw < on[i + 1])
         if m.sum() < 10:
             continue
-        rows["phi"].append(phase(on[i]))
+        ph["on"].append(phase(on[i]))
+        ph["mid"].append(phase(0.5 * (on[i] + on[i + 1])))
+        rows["rv_edv"].append(b[i, cv.B_EDV_RV])
+        rows["lv_edv"].append(b[i, cv.B_EDV_LV])
         rows["rv_sv"].append(b[i, cv.B_EDV_RV] - b[i, cv.B_ESV_RV])
         rows["lv_sv"].append(b[i, cv.B_EDV_LV] - b[i, cv.B_ESV_LV])
         rows["sbp"].append(b[i, cv.B_SBP])
+        rows["mpa_net"].append(w[m, F["q_pv"]].sum() * dtw)
         for valve in ("tv", "mv"):
-            j = int(np.argmax(w[m, F["q_" + valve]]))
-            rows["phi_" + valve].append(phase(tw[m][j]))
-            rows[valve + "_e"].append(w[m, F["q_" + valve]][j])
-        rows["phi_mid"].append(phase(0.5 * (on[i] + on[i + 1])))
+            q = w[m, F["q_" + valve]]
+            j = int(np.argmax(q))
+            ph[valve].append(phase(tw[m][j]))
+            rows[valve + "_e"].append(q[j])
+            rows[valve + "_vti"].append(np.clip(q, 0.0, None).sum() * dtw)
         rows["svc"].append(w[m, F["q_svc"]].mean())
         rows["ivc"].append(w[m, F["q_ivc"]].mean())
-    R = {k: np.asarray(v) for k, v in rows.items()}
-    out = {"resp_rate": rate, "pit_amp": s.get_param("pit_amp"), "pulsus_paradoxus_mmhg": resp_pulsus(r, rate)}
-    for k, ph in (("rv_sv", "phi"), ("lv_sv", "phi"), ("sbp", "phi"), ("tv_e", "phi_tv"), ("mv_e", "phi_mv"),
-                  ("svc", "phi_mid"), ("ivc", "phi_mid")):
-        phi, y = R[ph], R[k]
+        rows["svc_fwd"].append(np.clip(w[m, F["q_svc"]], 0.0, None).sum() * dtw)
+        rows["hv"].append(w[m, F["q_hv"]].mean())
+        rows["ivc_infra"].append(w[m, F["q_ivc_infra"]].mean())
+        rows["pvein"].append(w[m, F["q_pvein"]].mean())
+    P = {k: np.asarray(v) for k, v in ph.items()}
+    win = resp_windows(ti)
+    out = {"resp_rate": rate, "pit_amp": s.get_param("pit_amp"), "resp_ti": ti, "windows": win,
+           "pulsus_paradoxus_mmhg": resp_pulsus(r, rate), "beats": {}}
+    for k, ref in RESP_QUANTITIES:
+        phi, y = P[ref], np.asarray(rows[k])
         mean, pp, pmax = _harmonic(phi, y)
-        ins = phi < 0.5
-        out[k] = {"mean": mean, "pp_pct": pp, "phase_max": pmax,
-                  "insp_change_pct": float(100.0 * (y[ins].mean() / y[~ins].mean() - 1.0))}
+        wm = {}
+        for name, (lo, hi) in win.items():
+            sel = (phi >= lo) & (phi < hi)
+            wm[name] = float(y[sel].mean()) if sel.any() else float("nan")
+        out[k] = {"mean": mean, "pp_pct": pp, "phase_max": pmax, "win": wm,
+                  "insp_change_pct": float(100.0 * (wm["insp"] / wm["exp"] - 1.0))}
+        out["beats"][k] = (phi, y)
     return out
+
+
+def resp_change(o: dict, quantity: str, a: str, b: str) -> float:
+    """% change of `quantity` from window b to window a (100 x (a/b - 1)) in a resp_variation result."""
+    w = o[quantity]["win"]
+    return 100.0 * (w[a] / w[b] - 1.0)
 
 
 @experiment("cv.respiration")
@@ -289,7 +338,7 @@ def respiration(ctx, amp_mult: float = 1.0, effusion_ml: float = 0.0) -> dict:
         s.set_param("peri_veff", effusion_ml)
     if amp_mult != 1.0 or effusion_ml:
         s.settle(60.0)
-    return resp_variation(s, 120.0)
+    return resp_variation(s, 240.0)
 
 
 # ---------------------------------------------------------------------------- autonomic protocols
