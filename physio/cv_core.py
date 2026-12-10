@@ -119,6 +119,9 @@ PARAM_NAMES = [
     "pa_c", "pa_v0", "r_pa_pc", "pc_c", "pc_v0", "r_pc_pv", "pv_c", "pv_v0", "r_pv_la",
     # thorax / respiration mechanics; abdominal pressure rises when the diaphragm descends
     "pit0", "pit_amp", "resp_rate", "k_abd",
+    # breath shape: inspiratory fraction of the breath (0 = legacy symmetric cosine breath) and the time
+    # constant of passive expiration (s)
+    "resp_ti", "resp_tau_e",
     # baroreflex (Ursino 1998 structure)
     "br_on", "br_pn", "br_ka", "br_fmin", "br_fmax", "br_tauz", "br_taup",
     "br_fes0", "br_fesinf", "br_kes", "br_fev0", "br_fevinf", "br_fcs0", "br_kev", "br_fesmin",
@@ -239,6 +242,30 @@ def _act(t, tc, tr):
     if t < tc + tr:
         return 0.5 * (1.0 + math.cos(math.pi * (t - tc) / tr))
     return 0.0
+
+
+@njit(cache=True)
+def _inflation(ph, ti, taur):
+    """Lung inflation over one breath, 0 at end-expiration and 1 at end-inspiration; pleural pressure is
+    pit0 - pit_amp * inflation. ti <= 0: legacy symmetric raised-cosine breath. Otherwise inspiration
+    (phase 0..ti) is a half-cosine rise and expiration a passive exponential emptying with time constant
+    taur (fraction of the breath period), rescaled to reach 0 at the end of the breath, so the pressure
+    returns to its end-expiratory level and stays there through the expiratory pause."""
+    if ti <= 0.0:
+        return 0.5 * (1.0 - math.cos(2.0 * math.pi * ph))
+    if ph < ti:
+        return 0.5 * (1.0 - math.cos(math.pi * ph / ti))
+    e_end = math.exp(-(1.0 - ti) / taur)
+    return (math.exp(-(ph - ti) / taur) - e_end) / (1.0 - e_end)
+
+
+@njit(cache=True)
+def _inflation_mean(ti, taur):
+    """Mean of _inflation over a breath."""
+    if ti <= 0.0:
+        return 0.5
+    e_end = math.exp(-(1.0 - ti) / taur)
+    return 0.5 * ti + taur - (1.0 - ti) * e_end / (1.0 - e_end)
 
 
 @njit(cache=True)
@@ -786,6 +813,10 @@ def integrate_chunk(y, p, hist, u, dt, nsteps, acc, beats, wave, wave_every, bt,
         vm1, vm2 = p[P_V_M1], p[P_V_M2]
         ph = y[S_RESP_PHASE]
         rr_dt = dt * p[P_RESP_RATE] / 60.0
+        r_ti = p[P_RESP_TI]
+        r_taur = p[P_RESP_TAU_E] * p[P_RESP_RATE] / 60.0
+        if r_taur < 1e-3:
+            r_taur = 1e-3
         for stage in range(4):
             if stage == 0:
                 h = 0.0
@@ -796,7 +827,8 @@ def integrate_chunk(y, p, hist, u, dt, nsteps, acc, beats, wave, wave_every, bt,
             e_v = _vact(tv + h, tcv, trv, ash, dh1, dh2, vm1, vm2, dhk) * vt_scale
             e_a = _act(ta + h, p[P_TC_A], p[P_TR_A])
             php = ph + (h / dt) * rr_dt
-            pit = p[P_PIT0] - p[P_PIT_AMP] * 0.5 * (1.0 - math.cos(2.0 * math.pi * php))
+            php = php - 1.0 if php >= 1.0 else php
+            pit = p[P_PIT0] - p[P_PIT_AMP] * _inflation(php, r_ti, r_taur)
             if stage == 0:
                 for i in range(N_DYN):
                     ytmp[i] = y[i]
@@ -826,7 +858,7 @@ def integrate_chunk(y, p, hist, u, dt, nsteps, acc, beats, wave, wave_every, bt,
         # ---------------- outputs at end of step --------------------------------
         e_v = _vact(y[S_T_V], tcv, trv, ash, dh1, dh2, vm1, vm2, dhk) * vt_scale
         e_a = _act(y[S_T_A], p[P_TC_A], p[P_TR_A])
-        pit = p[P_PIT0] - p[P_PIT_AMP] * 0.5 * (1.0 - math.cos(2.0 * math.pi * y[S_RESP_PHASE]))
+        pit = p[P_PIT0] - p[P_PIT_AMP] * _inflation(y[S_RESP_PHASE], r_ti, r_taur)
         _derivs(y, p, eff, e_v, e_v, e_a, e_a, pit, k1, pr, fl, vs_ws, v_eff)
         y[S_V_SPT] = pr[17]
         p_la, p_lv, p_ra, p_rv = pr[0], pr[1], pr[2], pr[3]
@@ -960,7 +992,8 @@ def integrate_chunk(y, p, hist, u, dt, nsteps, acc, beats, wave, wave_every, bt,
             # respiratory gating of cardiac vagal outflow (respiratory sinus arrhythmia): vagal firing falls
             # in proportion to lung inflation; zero-mean over a breath, so resting heart rate is unchanged
             if p[P_RSA_K] > 0.0:
-                infl = 0.5 * math.cos(2.0 * math.pi * y[S_RESP_PHASE]) * p[P_PIT_AMP] / p[P_RSA_REF]
+                infl = ((_inflation_mean(r_ti, r_taur) - _inflation(y[S_RESP_PHASE], r_ti, r_taur))
+                        * p[P_PIT_AMP] / p[P_RSA_REF])
                 g_rsa = 1.0 + p[P_RSA_K] * infl
                 fev = fev * max(0.0, g_rsa)
             acc[A_F_ES] += fes * dt

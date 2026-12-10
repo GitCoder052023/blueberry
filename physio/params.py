@@ -119,6 +119,8 @@ DEFAULTS: dict[str, tuple[float, str, str]] = {
     "pit0": (-3.7, "calibrated:end-expiratory pleural pressure ~-5 cmH2O", "mmHg"),
     "pit_amp": (2.2, "calibrated:quiet-breathing pleural swing", "mmHg"),
     "resp_rate": (14.0, "calibrated:normal respiratory rate", "breaths/min"),
+    "resp_ti": (0.0, "structural", "inspiratory fraction of the breath; 0 = legacy symmetric cosine breath"),
+    "resp_tau_e": (0.5, "structural", "s, passive expiratory time constant (used only when resp_ti > 0)"),
     "k_abd": (0.0, "structural", "abdominal pressure rise per mmHg inspiratory fall in pleural pressure "
                                  "(splanchnic venous pump). Mechanism switch: 0 until calibrated against "
                                  "a cited abdominal-pressure-swing target"),
