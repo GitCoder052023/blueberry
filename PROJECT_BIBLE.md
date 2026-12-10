@@ -26,7 +26,7 @@
 - **Phase:** A, building the world. No Claude agent is connected to the world yet (that is Phase B).
 - **Code:**
   - `feat/world-core` head is af721df: circulation fit round 3, rhythm plumbing, cool-compute defaults and `validation/provenance.py`.
-  - af721df is **not yet merged into `main`**: its full test run was still going when the session stopped. `main` has the earlier merge at 04475aa (merge 3d9af8c).
+  - af721df passed its full test run (32 tests, `uv run pytest`) and is merged into `main` (merge 3ec3682).
   - **Uncommitted on disk (main checkout): the rhythm/ECG and labs modules.** Files: `physio/ecg.py`, `physio/labs.py`, `validation/experiments/{ecg,labs}.py`, `validation/bindings/{rhythm_ecg,labs_measurement}.py`, `tests/test_{ecg,labs}.py`, `tools/ecg_plot.py`.
     - They still hold `pending:` provenance values, so they can be committed only after verified values replace them.
     - `validation/experiments/ecg.py` already expects the new AV-node parameters (`m_avn`, `hp_erp`), so `rhythm_ecg.av_block.mobitz_i/ii` error until the AV-node patch is applied.
@@ -69,7 +69,7 @@
   - **AF rate target.** `rhythm_ecg.af.rapid_ventricular_rate` (140-160 bpm) is a textbook range for symptomatic patients selected for fast rates, but the binding tests a resting patient. Once the AV-node draft passes, untreated resting AF is about 95 +/- 15 bpm (Horjen 2016). Rebind to that, and say so in the commit.
   - **Blood-pressure cuff model.** Pending verification of `bedside.yaml`: Wax 2011 gives a cuff-minus-arterial systolic slope of -0.32 per mmHg (pivot 111) with SD 16. Ours uses -0.15 and SD 6.
 - **Next action:**
-  1. Re-run `uv run pytest` on af721df. If it passes, merge `feat/world-core` into `main` and push.
+  1. Done: af721df passed `uv run pytest` and was merged into `main` (3ec3682).
   2. When the reflex fit ends, apply it with `uv run python tools/apply_cv_calib.py --kind reflex --fit <reflex_calib_r1.json> --tag r1`. Rescore autonomic and cardiovascular, check the held-out haemorrhage, ATLS and blood-donation targets, then commit.
   3. **Tamponade:**
      - Measure the model's inspiratory rise in caval flow against Shabetai.
