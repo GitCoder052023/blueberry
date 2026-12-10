@@ -119,9 +119,9 @@ PARAM_NAMES = [
     "pa_c", "pa_v0", "r_pa_pc", "pc_c", "pc_v0", "r_pc_pv", "pv_c", "pv_v0", "r_pv_la",
     # thorax / respiration mechanics; abdominal pressure rises when the diaphragm descends
     "pit0", "pit_amp", "resp_rate", "k_abd",
-    # breath shape: inspiratory fraction of the breath (0 = legacy symmetric cosine breath) and the time
-    # constant of passive expiration (s)
-    "resp_ti", "resp_tau_e",
+    # breath shape: inspiratory fraction of the breath (0 = legacy symmetric cosine breath) and the point of
+    # expiration (fraction of expiratory time) where expiratory flow peaks
+    "resp_ti", "resp_te_peak",
     # baroreflex (Ursino 1998 structure)
     "br_on", "br_pn", "br_ka", "br_fmin", "br_fmax", "br_tauz", "br_taup",
     "br_fes0", "br_fesinf", "br_kes", "br_fev0", "br_fevinf", "br_fcs0", "br_kev", "br_fesmin",
@@ -248,27 +248,32 @@ def _act(t, tc, tr):
 
 
 @njit(cache=True)
-def _inflation(ph, ti, taur):
+def _inflation(ph, ti, th):
     """Lung inflation over one breath, 0 at end-expiration and 1 at end-inspiration; pleural pressure is
     pit0 - pit_amp * inflation. ti <= 0: legacy symmetric raised-cosine breath. Otherwise inspiration
-    (phase 0..ti) is a half-cosine rise and expiration a passive exponential emptying with time constant
-    taur (fraction of the breath period), rescaled to reach 0 at the end of the breath, so the pressure
-    returns to its end-expiratory level and stays there through the expiratory pause."""
+    (phase 0..ti) is a half-cosine rise (half-sine flow) and expiration a braked emptying: with s the
+    fraction of expiratory time, the exhaled fraction is 1 - (1 + s/th) exp(-s/th), rescaled to 1 at s = 1.
+    Expiratory flow is then zero at the start of expiration (inspiratory muscles still brake it), peaks at
+    s = th and decays, and the pressure is back at its end-expiratory level when the next breath starts."""
     if ti <= 0.0:
         return 0.5 * (1.0 - math.cos(2.0 * math.pi * ph))
     if ph < ti:
         return 0.5 * (1.0 - math.cos(math.pi * ph / ti))
-    e_end = math.exp(-(1.0 - ti) / taur)
-    return (math.exp(-(ph - ti) / taur) - e_end) / (1.0 - e_end)
+    u = (ph - ti) / ((1.0 - ti) * th)
+    big_u = 1.0 / th
+    return 1.0 - (1.0 - (1.0 + u) * math.exp(-u)) / (1.0 - (1.0 + big_u) * math.exp(-big_u))
 
 
 @njit(cache=True)
-def _inflation_mean(ti, taur):
-    """Mean of _inflation over a breath."""
+def _inflation_mean(ti, th):
+    """Mean of _inflation over a breath (closed form of the expiratory integral)."""
     if ti <= 0.0:
         return 0.5
-    e_end = math.exp(-(1.0 - ti) / taur)
-    return 0.5 * ti + taur - (1.0 - ti) * e_end / (1.0 - e_end)
+    big_u = 1.0 / th
+    e = math.exp(-big_u)
+    f1 = 1.0 - (1.0 + big_u) * e
+    mean_f = 1.0 - th * (2.0 - (2.0 + big_u) * e)
+    return 0.5 * ti + (1.0 - ti) * (1.0 - mean_f / f1)
 
 
 @njit(cache=True)
@@ -422,7 +427,11 @@ def _derivs(y, p, eff, e_lv, e_rv, e_la, e_ra, pit, dy, pr, fl, vs_ws, v_eff):
     q_cer_v = (p_cer - p_vc) / p[P_CER_RV]
     q_ren_v = (p_ren - p_ivc) / p[P_REN_RV]
     q_spl_v = (p_spl - p_ivc) / p[P_SPL_RV]
-    q_oth_v = (p_oth - (f_ivc * p_ivc + (1.0 - f_ivc) * p_vc)) / p[P_OTH_RV]
+    # 'other' bed drains through two parallel paths with the same total resistance: share f_ivc into the
+    # abdominal IVC (behind the waterfall), the rest straight into the thoracic great veins
+    q_oth_ivc = f_ivc * (p_oth - p_ivc) / p[P_OTH_RV]
+    q_oth_svc = (1.0 - f_ivc) * (p_oth - p_vc) / p[P_OTH_RV]
+    q_oth_v = q_oth_ivc + q_oth_svc
     q_cor = (p_ao - p_ra) / (p[P_COR_R] * (1.0 + p[P_COR_K] * e_lv))
     q_vc_ra = (p_vc - p_ra) / p[P_R_VC_RA]
     q_pa_pc = (p_pa - p_pc) / p[P_R_PA_PC]
@@ -460,10 +469,10 @@ def _derivs(y, p, eff, e_lv, e_rv, e_la, e_ra, pit, dy, pr, fl, vs_ws, v_eff):
     fl[9] = q_avreg
     fl[10] = q_tvreg
     fl[11] = q_pvreg
-    fl[12] = q_cer_v + (1.0 - f_ivc) * q_oth_v
-    fl[13] = q_ren_v + q_spl_v + f_ivc * q_oth_v
+    fl[12] = q_cer_v + q_oth_svc
+    fl[13] = q_ren_v + q_spl_v + q_oth_ivc
     fl[14] = q_spl_v
-    fl[15] = q_ren_v + f_ivc * q_oth_v
+    fl[15] = q_ren_v + q_oth_ivc
     fl[16] = q_pv_la
 
 
@@ -820,9 +829,9 @@ def integrate_chunk(y, p, hist, u, dt, nsteps, acc, beats, wave, wave_every, bt,
         ph = y[S_RESP_PHASE]
         rr_dt = dt * p[P_RESP_RATE] / 60.0
         r_ti = p[P_RESP_TI]
-        r_taur = p[P_RESP_TAU_E] * p[P_RESP_RATE] / 60.0
-        if r_taur < 1e-3:
-            r_taur = 1e-3
+        r_taur = p[P_RESP_TE_PEAK]          # expiratory peak-flow point, fraction of expiratory time
+        if r_taur < 0.02:
+            r_taur = 0.02
         for stage in range(4):
             if stage == 0:
                 h = 0.0

@@ -321,9 +321,16 @@ def resp_variation(s: CVSim, seconds: float = 240.0) -> dict:
     return out
 
 
-def resp_change(o: dict, quantity: str, a: str, b: str) -> float:
-    """% change of `quantity` from window b to window a (100 x (a/b - 1)) in a resp_variation result."""
+def resp_change(o: dict, quantity: str, a: str, b: str, relative_to: str = "b") -> float:
+    """% change of `quantity` from window b to window a in a resp_variation result.
+
+    relative_to "b": 100 x (a - b) / b. relative_to "mean": 100 x (a - b) / ((a + b) / 2), i.e. relative to
+    the mean of the two windows, as papers that report changes against the breathing-cycle mean do."""
     w = o[quantity]["win"]
+    if relative_to == "mean":
+        return 200.0 * (w[a] - w[b]) / (w[a] + w[b])
+    if relative_to != "b":
+        raise ValueError(f"relative_to must be 'b' or 'mean', not {relative_to!r}")
     return 100.0 * (w[a] / w[b] - 1.0)
 
 
