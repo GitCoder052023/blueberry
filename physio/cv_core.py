@@ -489,8 +489,11 @@ def _pressures_eff(y, p, eff, e_lv, e_rv, e_la, e_ra, pit, out, vs_ws, v_eff):
     out[4] = (y[4] - p[P_AO_V0]) / p[P_AO_C] + pit
     out[5] = (y[5] - p[P_SA_V0]) / p[P_SA_C]
     out[6] = (y[6] - p[P_CER_V0]) / p[P_CER_C]
-    out[7] = (y[7] - p[P_REN_V0]) / p[P_REN_C] + p[P_IAP_EXT]
-    out[8] = (y[8] - eff[6]) / p[P_SPL_C] + p[P_K_ABD] * (p[P_PIT0] - pit) + p[P_IAP_EXT]
+    # kidneys (retroperitoneal) and splanchnic bed both sit inside the abdomen: each feels the respiratory
+    # swing of abdominal pressure and any external intra-abdominal pressure
+    p_abd_swing = p[P_K_ABD] * (p[P_PIT0] - pit)
+    out[7] = (y[7] - p[P_REN_V0]) / p[P_REN_C] + p_abd_swing + p[P_IAP_EXT]
+    out[8] = (y[8] - eff[6]) / p[P_SPL_C] + p_abd_swing + p[P_IAP_EXT]
     out[9] = (y[9] - eff[7]) / p[P_OTH_C]
     out[10] = (y[10] - p[P_VC_V0]) / p[P_VC_C] + pit
     out[11] = (y[11] - p[P_PA_V0]) / p[P_PA_C] + pit

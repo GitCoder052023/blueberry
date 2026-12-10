@@ -334,6 +334,36 @@ def resp_change(o: dict, quantity: str, a: str, b: str, relative_to: str = "b") 
     return 100.0 * (w[a] / w[b] - 1.0)
 
 
+def resp_target_metrics(o: dict) -> dict:
+    """The breathing targets (validation/targets/cv_respiration.yaml), each with its own paper's comparison,
+    from a resp_variation result. Shared by the bindings and the circulation calibrator.
+
+    - Claessen 2014 (CMR): end-inspiration vs end-expiration beats, beats placed at end-diastole, change
+      relative to the mean of the two values. RV keys are inspiration minus expiration; LV keys
+      (`*_exp`) are expiration minus inspiration, as the paper reports them.
+    - Weiss 2024 (4D flow): pulmonary-artery net flow per beat over the whole of inspiration, and IVC
+      flow above the hepatic veins at end-inspiration, each relative to end-expiration.
+    - Appleton 1987: SVC forward volume per beat (velocity integral x a constant area), inspiration mean
+      over expiration mean.
+    - Zoghbi 1990: valve E peaks (at the time of the peak) and inflow volume per beat (at mid-beat), early
+      inspiration vs early expiration, relative to early expiration.
+    """
+    svc = o["svc_fwd"]["win"]
+    return {
+        "rvedv_insp_change_pct": resp_change(o, "rv_edv", "end_insp", "end_exp", "mean"),
+        "rvsv_insp_change_pct": resp_change(o, "rv_sv", "end_insp", "end_exp", "mean"),
+        "lvedv_exp_change_pct": resp_change(o, "lv_edv", "end_exp", "end_insp", "mean"),
+        "lvsv_exp_change_pct": resp_change(o, "lv_sv", "end_exp", "end_insp", "mean"),
+        "mpa_flow_insp_change_pct": resp_change(o, "mpa_net", "insp", "end_exp"),
+        "ivc_flow_endinsp_change_pct": resp_change(o, "ivc", "end_insp", "end_exp"),
+        "svc_vti_insp_exp_ratio": svc["insp"] / svc["exp"],
+        "tricuspid_e_insp_change_pct": resp_change(o, "tv_e", "early_insp", "early_exp"),
+        "tricuspid_vti_insp_change_pct": resp_change(o, "tv_vti", "early_insp", "early_exp"),
+        "mitral_e_insp_change_pct": resp_change(o, "mv_e", "early_insp", "early_exp"),
+        "mitral_vti_insp_change_pct": resp_change(o, "mv_vti", "early_insp", "early_exp"),
+    }
+
+
 @experiment("cv.respiration")
 def respiration(ctx, amp_mult: float = 1.0, effusion_ml: float = 0.0) -> dict:
     """Quiet spontaneous breathing at rest (optionally a larger pleural swing or an effusion): respiratory

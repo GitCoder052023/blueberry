@@ -1,8 +1,10 @@
 """Calibrate the circulation (heart + vessels) against resting and dynamic targets.
 
-The loss uses resting haemodynamics and volumes (validation/targets/cardiovascular.yaml), the normal
-mitral inflow pattern, the left ventricular ejection time (Weissler index), the open-loop Frank-Starling
-slope and the response to atrial pacing.
+The loss uses resting haemodynamics and volumes (validation/targets/cardiovascular.yaml), right-ventricular
+CMR volumes and the respiratory variation of filling and caval flow (validation/targets/cv_respiration.yaml,
+each with its paper's own comparison: validation/experiments/cv.py resp_target_metrics), the normal mitral
+inflow pattern, the left ventricular ejection time (Weissler index), the open-loop Frank-Starling slope and
+the response to atrial pacing. --no-breathing leaves out the 240-s breathing run (round-3 goals only).
 Held out of the loss and used as independent checks afterwards: haemorrhage (cv.hemorrhage.*),
 AF atrial kick, valve disease, tamponade and pulsus paradoxus.
 
@@ -29,7 +31,7 @@ from validation.cool import DEFAULT_JOBS, background_self  # noqa: E402
 import physio.cv_core as cv  # noqa: E402
 from physio.cvsim import CVSim, calibrate_reflex_reference, observables  # noqa: E402
 from physio.params import DEFAULTS, default_params  # noqa: E402
-from validation.experiments.cv import systolic_intervals  # noqa: E402
+from validation.experiments.cv import resp_target_metrics, resp_variation, systolic_intervals  # noqa: E402
 
 # (name, low, high, log-scale)
 PARAMS = [
@@ -50,7 +52,12 @@ PARAMS = [
     ("iap0", 0.0, 5.0, False),
     ("r_pa_pc", 0.02, 0.08, False), ("r_pc_pv", 0.01, 0.05, False),
     ("pa_c", 2.0, 6.0, False), ("pv_c", 6.0, 16.0, False),
+    # round 4: right-ventricular volumes and the central (thoracic great-vein) pool that sits between the
+    # venous return and the right heart
+    ("rv_vd", 0.0, 60.0, False), ("rv_v0", 20.0, 90.0, False),
+    ("vc_c", 3.0, 20.0, True), ("vc_v0", 40.0, 200.0, False), ("r_vc_ra", 0.003, 0.03, True),
 ]
+ROUND3 = 34          # PARAMS[:ROUND3] are the round-3 parameters
 
 # goal: (metric, centre, scale, kind) ; kind "c" = (m - centre)/scale, "lo" = penalise only below centre,
 # "band" = penalise only outside [centre, scale] (here centre=lo, scale=hi)
@@ -83,7 +90,24 @@ GOALS = [
     ("pace_co_pct", 0.0, 6.0, "c"),          # cv.rate.atrial_pacing
     ("pace_sv_pct", -43.0, 5.0, "c"),        # cv.rate.atrial_pacing
     ("pace_map", 4.0, 3.0, "c"),             # cv.rate.atrial_pacing
+    # round 4. Right ventricle (Petersen 2017, men; scale = 1 SD) and RV/LV ratio (Altmayer 2016)
+    ("rvedv_ml", 182.0, 36.0, "c"),          # cv.cmr.rvedv_male
+    ("rvef_pct", 54.0, 6.0, "c"),            # cv.cmr.rvef_male
+    ("rv_lv_edv_ratio", 1.1, 0.09, "c"),     # cv.cmr.rv_lv_edv_ratio_male
+    # breathing (cv.resp.*): centre = reported mean, scale = 1 SD where reported, else a quarter of the band
+    ("rvedv_insp_change_pct", 18.0, 8.0, "c"),
+    ("rvsv_insp_change_pct", 21.0, 10.0, "c"),
+    ("lvedv_exp_change_pct", 5.0, 7.0, "c"),
+    ("lvsv_exp_change_pct", 4.0, 10.0, "c"),
+    ("mpa_flow_insp_change_pct", 6.5, 2.5, "c"),
+    ("ivc_flow_endinsp_change_pct", -17.2, 4.75, "c"),
+    ("svc_vti_insp_exp_ratio", 1.34, 0.085, "c"),
+    ("tricuspid_e_insp_change_pct", 15.0, 5.0, "c"),
+    ("tricuspid_vti_insp_change_pct", 27.0, 6.5, "c"),
+    ("mitral_e_insp_change_pct", -5.0, 3.75, "c"),
+    ("mitral_vti_insp_change_pct", -16.0, 4.0, "c"),
 ]
+BREATHING_GOALS = {g[0] for g in GOALS[-11:]}
 
 BSA = 1.849   # reference man, 70 kg / 175 cm (Mosteller)
 SYSTEMIC = ("ao", "sa", "cer", "ren", "spl", "oth", "vc")
@@ -138,7 +162,7 @@ def _v0_eff(s: CVSim, comp: str) -> float:
     return s.get_param(f"{comp}_v0")
 
 
-def evaluate(overrides: dict, pacing: bool = True, starling: bool = True) -> dict:
+def evaluate(overrides: dict, pacing: bool = True, starling: bool = True, breathing: bool = True) -> dict:
     """All calibration metrics for one parameter set (nan on failure)."""
     # same preparation and measurement windows as the scorecard (validation/experiments/cv.py
     # reference_sim + measure), so the fitted values are the scored values
@@ -160,6 +184,7 @@ def evaluate(overrides: dict, pacing: bool = True, starling: bool = True) -> dic
     m["stressed_fraction"] = st_all / s.blood_volume()
     m["msfp_mmhg"] = st_sys / sum(s.get_param(f"{c}_c") for c in SYSTEMIC)
     m["ees"] = s.get_param("lv_ees") * s.get_param("m_elv") * (1.0 + s.y[SI["x_elv"]])
+    m["rv_lv_edv_ratio"] = o["rvedv_ml"] / o["lvedv_ml"]
     m["ea_ees"] = 0.9 * o["sbp_mmhg"] / o["sv_ml"] / m["ees"]
     snap = s.snapshot()
     if starling:
@@ -174,6 +199,9 @@ def evaluate(overrides: dict, pacing: bool = True, starling: bool = True) -> dic
         s.set_param("br_on", 1.0)
         (r1, c1), (r2, c2) = pts
         m["starling_slope"] = (c2 - c1) / (r2 - r1) if abs(r2 - r1) > 1e-6 else float("nan")
+    if breathing:
+        s.restore(ref)
+        m.update(resp_target_metrics(resp_variation(s, 240.0)))   # the cv.respiration run (240 s)
     if pacing:
         s.restore(ref)
         base, _ = _measure(s, 30.0)          # cv.pacing baseline: 30-s window from the settled state
@@ -191,9 +219,22 @@ def evaluate(overrides: dict, pacing: bool = True, starling: bool = True) -> dic
     return {k: float(v) for k, v in m.items() if isinstance(v, (int, float, np.floating))}
 
 
+# run settings shared with the worker processes (set through _worker_init: macOS starts workers by spawning)
+CFG = {"breathing": True}
+
+
+def _worker_init(cfg: dict) -> None:
+    background_self()
+    CFG.update(cfg)
+
+
+def active_goals() -> list:
+    return [g for g in GOALS if CFG["breathing"] or g[0] not in BREATHING_GOALS]
+
+
 def loss_terms(m: dict) -> dict:
     out = {}
-    for k, c, sc, kind in GOALS:
+    for k, c, sc, kind in active_goals():
         x = m.get(k, float("nan"))
         if not np.isfinite(x):
             out[k] = 100.0
@@ -221,17 +262,17 @@ def to_unit(d: dict) -> np.ndarray:
 
 def objective(z: np.ndarray) -> float:
     try:
-        m = evaluate(to_params(z))
+        m = evaluate(to_params(z), breathing=CFG["breathing"])
     except Exception:  # noqa: BLE001 - numerical failure of a candidate
         return 1e6
     return float(sum(loss_terms(m).values()))
 
 
 def report(d: dict, title: str) -> None:
-    m = evaluate(d)
+    m = evaluate(d, breathing=CFG["breathing"])
     terms = loss_terms(m)
     print(f"== {title}: loss {sum(terms.values()):.2f}")
-    for k, c, sc, kind in GOALS:
+    for k, c, sc, kind in active_goals():
         print(f"  {k:24s} {m.get(k, float('nan')):9.3f}   goal {c:g} ({kind}, scale {sc:g})   term {terms[k]:.2f}")
     for k in ("co_lpm", "sv_ml", "map_mmhg", "lvesv_ml", "e_ms", "a_ms"):
         print(f"  {k:24s} {m.get(k, float('nan')):9.3f}")
@@ -248,7 +289,10 @@ def main() -> None:
     ap.add_argument("--radius", type=float, default=1.0,
                     help="search only within this distance of the start in each unit-scaled parameter")
     ap.add_argument("--out", default=str(ROOT / "tools" / "out" / "cv_calib.json"))
+    ap.add_argument("--no-breathing", action="store_true",
+                    help="leave out the 240-s breathing run and its goals (round-3 goal set plus RV volumes)")
     a = ap.parse_args()
+    CFG["breathing"] = not a.no_breathing
     base = {n: DEFAULTS[n][0] for n, *_ in PARAMS}
     if a.start:
         base.update(json.loads(Path(a.start).read_text())["params"])
@@ -269,7 +313,8 @@ def main() -> None:
 
     box = [(max(0.0, u - a.radius), min(1.0, u + a.radius)) for u in x0]
     from multiprocessing import Pool
-    pool = Pool(a.jobs, initializer=background_self) if a.jobs > 1 else None   # workers on the efficiency cores
+    pool = (Pool(a.jobs, initializer=_worker_init, initargs=(dict(CFG),))   # workers on the efficiency cores
+            if a.jobs > 1 else None)
     try:
         r = differential_evolution(objective, box, x0=x0, maxiter=a.maxiter,
                                    popsize=a.popsize, seed=1, workers=pool.map if pool else 1, updating="deferred",

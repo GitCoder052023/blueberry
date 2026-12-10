@@ -3,13 +3,13 @@
 RV volumes are read from the settled full patient, like the LV CMR targets (cardiovascular.rest).
 
 Breathing effects come from cv.respiration: quiet spontaneous breathing for 240 s on the reference
-circulation. Each beat is placed at its phase in the breath (validation/experiments/cv.py, resp_variation),
-and each binding uses its paper's own comparison: which breath-phase windows are compared, and against
-which reference the change is expressed.
+circulation. Each beat is placed at its phase in the breath (validation/experiments/cv.py, resp_variation).
+Each target uses its own paper's comparison, as set out in resp_target_metrics: which breath-phase
+windows are compared, and against which reference the change is expressed.
 """
 from __future__ import annotations
 
-from ..experiments.cv import resp_change
+from ..experiments.cv import resp_target_metrics
 from ..registry import bind
 from .cardiovascular import _SIZE, not_modelled, rest
 
@@ -42,37 +42,22 @@ for _tid in ("cv.cmr.rvedv_female", "cv.cmr.rvesv_female", "cv.cmr.rvsv_female",
     bind(_tid)(not_modelled(_SIZE))
 
 
-# ------------------------------------------------------------------ ventricular volumes over the breath (Claessen 2014)
-# Beat at peak inspiration vs beat at peak expiration (end_insp / end_exp windows, beats placed at their
-# end-diastole), each change relative to the mean of the two values, as the paper's statistics define it.
-_CLAESSEN = "end-inspiration vs end-expiration beats (end-diastole phase), relative to the mean of the two"
-for _tid, _q, _a, _b in (("cv.resp.rvedv_insp_change_pct", "rv_edv", "end_insp", "end_exp"),
-                         ("cv.resp.rvsv_insp_change_pct", "rv_sv", "end_insp", "end_exp"),
-                         ("cv.resp.lvedv_exp_change_pct", "lv_edv", "end_exp", "end_insp"),
-                         ("cv.resp.lvsv_exp_change_pct", "lv_sv", "end_exp", "end_insp")):
-    bind(_tid, note=f"{_q}: {_CLAESSEN}")(
-        lambda ctx, t, _q=_q, _a=_a, _b=_b: resp_change(resp(ctx), _q, _a, _b, relative_to="mean"))
-
-
-# ------------------------------------------------------------------ pulmonary-artery and caval flow (Weiss 2024, Appleton 1987)
-@bind("cv.resp.mpa_flow_insp_change_pct",
-      note="net pulmonary-artery flow per beat, whole inspiration vs end-expiration, relative to end-expiration")
-def _(ctx, t):
-    return resp_change(resp(ctx), "mpa_net", "insp", "end_exp")
-
-
-@bind("cv.resp.ivc_flow_endinsp_change_pct",
-      note="IVC flow entering the thorax above the hepatic veins (mean per beat), end-inspiration vs "
-           "end-expiration, relative to end-expiration")
-def _(ctx, t):
-    return resp_change(resp(ctx), "ivc", "end_insp", "end_exp")
-
-
-@bind("cv.resp.svc_vti_insp_exp_ratio",
-      note="SVC forward volume per beat (velocity integral x a constant area), inspiration / expiration means")
-def _(ctx, t):
-    w = resp(ctx)["svc_fwd"]["win"]
-    return w["insp"] / w["exp"]
+# ------------------------------------------------------------------ respiratory variation (one comparison per paper)
+_NOTES = {
+    "rvedv_insp_change_pct": "Claessen: end-inspiration vs end-expiration beats, relative to their mean",
+    "rvsv_insp_change_pct": "Claessen: end-inspiration vs end-expiration beats, relative to their mean",
+    "lvedv_exp_change_pct": "Claessen: end-expiration vs end-inspiration beats, relative to their mean",
+    "lvsv_exp_change_pct": "Claessen: end-expiration vs end-inspiration beats, relative to their mean",
+    "mpa_flow_insp_change_pct": "Weiss: net pulmonary-artery flow per beat, inspiration vs end-expiration",
+    "ivc_flow_endinsp_change_pct": "Weiss: IVC flow above the hepatic veins, end-inspiration vs end-expiration",
+    "svc_vti_insp_exp_ratio": "Appleton: SVC forward volume per beat, inspiration / expiration",
+    "tricuspid_e_insp_change_pct": "Zoghbi: tricuspid E, early inspiration vs early expiration",
+    "tricuspid_vti_insp_change_pct": "Zoghbi: tricuspid inflow volume per beat, early inspiration vs early expiration",
+    "mitral_e_insp_change_pct": "Zoghbi: mitral E, early inspiration vs early expiration",
+    "mitral_vti_insp_change_pct": "Zoghbi: mitral inflow volume per beat, early inspiration vs early expiration",
+}
+for _key, _note in _NOTES.items():
+    bind(f"cv.resp.{_key}", note=_note)(lambda ctx, t, _k=_key: resp_target_metrics(resp(ctx))[_k])
 
 
 @bind("cv.resp.thoracic_ivc_expiratory_dominance",
@@ -89,12 +74,3 @@ def _(ctx, t):
 bind("cv.resp.ivc_infrarenal_deep_insp_reversal")(not_modelled(
     "no abdominal IVC compartment: the abdominal IVC is a volume-less waterfall node, so it cannot briefly "
     "empty backwards toward the legs when the diaphragm descends, and leg venous valves are not modelled"))
-
-
-# ------------------------------------------------------------------ valve inflow (Zoghbi 1990)
-# First beats after the onset of inspiration vs after the onset of expiration (early_insp / early_exp windows;
-# E placed at the time of its peak, VTI at mid-beat), relative to early expiration.
-for _tid, _q in (("cv.resp.tricuspid_e_insp_change_pct", "tv_e"), ("cv.resp.tricuspid_vti_insp_change_pct", "tv_vti"),
-                 ("cv.resp.mitral_e_insp_change_pct", "mv_e"), ("cv.resp.mitral_vti_insp_change_pct", "mv_vti")):
-    bind(_tid, note=f"{_q}: early inspiration vs early expiration, relative to early expiration")(
-        lambda ctx, t, _q=_q: resp_change(resp(ctx), _q, "early_insp", "early_exp"))
