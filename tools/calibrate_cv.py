@@ -37,7 +37,7 @@ from validation.experiments.cv import resp_target_metrics, resp_variation, systo
 PARAMS = [
     ("lv_ees", 1.2, 3.5, False), ("lv_vd", -10.0, 25.0, False), ("lv_p0", 0.1, 3.0, True),
     ("lv_lam", 0.010, 0.035, False), ("lv_v0", 20.0, 70.0, False),
-    ("rv_ees", 0.35, 1.2, False), ("rv_p0", 0.1, 3.0, True), ("rv_lam", 0.010, 0.035, False),
+    ("rv_ees", 0.35, 1.2, False), ("rv_p0", 0.1, 3.0, True), ("rv_lam", 0.005, 0.035, False),
     ("la_ees", 0.15, 0.7, False), ("la_p0", 0.1, 2.0, True), ("la_lam", 0.03, 0.10, False),
     ("ra_lam", 0.03, 0.10, False),
     ("mv_l", 5e-5, 6e-4, True), ("tv_l", 4e-5, 5e-4, True),
@@ -49,7 +49,7 @@ PARAMS = [
     ("spl_c", 30.0, 90.0, False), ("oth_c", 25.0, 80.0, False),
     ("spl_v0", 500.0, 1100.0, False), ("oth_v0", 900.0, 1500.0, False),
     ("spl_rv", 0.08, 0.5, True), ("oth_rv", 0.06, 0.4, True),
-    ("iap0", 0.0, 5.0, False),
+    ("iap0", 2.0, 5.5, False),
     ("r_pa_pc", 0.02, 0.08, False), ("r_pc_pv", 0.01, 0.05, False),
     ("pa_c", 2.0, 6.0, False), ("pv_c", 6.0, 16.0, False),
     # round 4: right-ventricular volumes and the central (thoracic great-vein) pool that sits between the

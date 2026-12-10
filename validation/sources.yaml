@@ -150,3 +150,23 @@ steindel2001:
   citation: "Steindel SJ, Howanitz PJ. Physician satisfaction and emergency department laboratory test turnaround time. Arch Pathol Lab Med. 2001;125:863"
   url: https://doi.org/10.5858/2001-125-0863-psaedl
   used_for: "stat potassium and haemoglobin order-to-report, 90th percentile at the median of about 690 laboratories (CAP Q-Probes 1998): 69 and 55 min (tat_chem_p90, tat_haem_p90)"
+mendes2020:
+  citation: "Mendes LPS, Vieira DSR, Gabriel LS, et al. Influence of posture, sex, and age on breathing pattern and chest wall motion in healthy subjects. Braz J Phys Ther. 2020;24:240-248"
+  url: https://pmc.ncbi.nlm.nih.gov/articles/PMC7253877/
+  pmid: "30967355"
+  used_for: "inspiratory fraction of the breath (Ti/Ttot) 0.42 lying supine in healthy men and women, n = 83 (resp_ti); verified entry in validation/params/breathing.yaml"
+nierat2017:
+  citation: "Nierat MC, Dube BP, Llontop C, et al. Measuring ventilatory activity with structured light plethysmography (SLP) reduces instrumental observer effect and preserves tidal breathing variability in healthy and COPD. Front Physiol. 2017;8:316"
+  url: https://pmc.ncbi.nlm.nih.gov/articles/PMC5435806/
+  pmid: "28572773"
+  used_for: "time to peak expiratory flow as a fraction of expiratory time, median 0.29 in seated healthy adults without a mouthpiece (resp_te_peak; no supine value found); verified entry in validation/params/breathing.yaml"
+mase2018:
+  citation: "Mase K, Yamamoto K, Murakami S, et al. Changes in ventilation mechanics during expiratory rib cage compression in healthy males. J Phys Ther Sci. 2018;30:820-824"
+  url: https://pmc.ncbi.nlm.nih.gov/articles/PMC6016301/
+  pmid: "29950772"
+  used_for: "supine resting lung resistance 1.43 cmH2O/L/s and dynamic lung compliance 242 mL/cmH2O, so a lung time constant of about 0.35 s (lung_tau; inspiratory resistance only, so a lower-side value); elastic gastric/oesophageal swing ratio 1.58 and end-expiratory gastric pressure 3.1 cmH2O supine (cross-checks for k_abd and iap0); verified entries in validation/params/breathing.yaml"
+boyle2026:
+  citation: "Boyle KGPJM, Beglinger AA, Stahel A, Schwarz EI, Spengler CM. The effect of body position on responses to rapid bilateral anterolateral magnetic phrenic nerve stimulation in healthy humans (PosiStim). Respiration. 2026 (online ahead of print)"
+  url: https://pmc.ncbi.nlm.nih.gov/articles/PMC13268612/
+  pmid: "41838814"
+  used_for: "quiet supine breathing: oesophageal peak swing 3.8 cmH2O and gastric peak swing 4.1 cmH2O, n = 17 (pit_amp sized so the total pleural swing with lung_tau is 3.8 cmH2O; k_abd = gastric swing / elastic pleural swing); verified entry in validation/params/breathing.yaml"
