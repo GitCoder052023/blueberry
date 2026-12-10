@@ -36,6 +36,9 @@ def _initial_state(p: np.ndarray) -> np.ndarray:
     s = np.sqrt(0.9)
     y[cv.S_TC_V_CUR] = g("tc_v") * s
     y[cv.S_TR_V_CUR] = g("tr_v") * s
+    y[cv.S_DH_T1] = g("v_tau1") * s
+    y[cv.S_DH_T2] = g("v_tau2") * s
+    y[cv.S_DH_K] = float(cv._dhill_norm(y[cv.S_DH_T1], y[cv.S_DH_T2], g("v_m1"), g("v_m2")))
     y[cv.S_SINUS_PHASE] = 0.99
     y[cv.S_V_SPT] = g("spt_v0")
     return y
@@ -48,6 +51,7 @@ class ChunkResult:
     acc: np.ndarray
     beats: np.ndarray
     wave: np.ndarray | None = None
+    atrial: np.ndarray | None = None      # absolute times of atrial depolarisations (P waves)
 
 
 @dataclass
@@ -59,6 +63,7 @@ class CVSim:
     def __post_init__(self) -> None:
         self.y = _initial_state(self.params)
         self.hist = np.zeros(2 * cv.HIST_N)
+        self.bt = np.zeros(cv.N_BT)  # beat in progress, carried across chunks
         self._fill_hist()
         self.rng = np.random.default_rng(self.seed)
 
@@ -91,6 +96,7 @@ class CVSim:
             "params": self.params.copy(),
             "y": self.y.copy(),
             "hist": self.hist.copy(),
+            "bt": self.bt.copy(),
             "rng": copy.deepcopy(self.rng.bit_generator.state),
             "seed": self.seed,
         }
@@ -99,6 +105,7 @@ class CVSim:
         self.params = snap["params"].copy()
         self.y = snap["y"].copy()
         self.hist = snap["hist"].copy()
+        self.bt = snap["bt"].copy() if "bt" in snap else np.zeros(cv.N_BT)
         self.rng = np.random.default_rng(snap["seed"])
         self.rng.bit_generator.state = copy.deepcopy(snap["rng"])
 
@@ -107,21 +114,29 @@ class CVSim:
         """Advance the model by `seconds`; return accumulators and beats."""
         nsteps = int(round(seconds / self.dt))
         acc = np.zeros(cv.N_ACC)
-        beats = np.zeros((cv.MAX_BEATS, cv.N_BEAT))
+        nmax = max(cv.MAX_BEATS, int(seconds * 5.0) + 16)      # room for 300 events/min
+        beats = np.zeros((nmax, cv.N_BEAT))
+        aev = np.zeros(nmax)
         nw = (nsteps // wave_every + 1) if wave_every > 0 else 1
         wave = np.zeros((nw, cv.N_WAVE))
         # stochastic rhythm events consume uniforms; give each chunk a fresh supply
         n_u = int(seconds * 40) + 64
+        if self.get_param("n_sd_sym") > 0.0 or self.get_param("n_sd_vag") > 0.0:
+            n_u += 2 * int(seconds / cv.NOISE_DT) + 8     # central autonomic fluctuations
         u = self.rng.random(n_u)
         self.y[cv.S_RNG_PTR] = 0.0
         t0 = self.time
-        nb, nwr = cv.integrate_chunk(self.y, self.params, self.hist, u, self.dt, nsteps,
-                                     acc, beats, wave, wave_every)
+        whole = self.bt[cv.BT_VALID] > 0.5
+        nb, nwr, na = cv.integrate_chunk(self.y, self.params, self.hist, u, self.dt, nsteps,
+                                         acc, beats, wave, wave_every, self.bt, aev)
+        # Every record is a whole beat once a beat is in progress across chunks; only the first chunk
+        # after construction starts mid-beat, and its first record is dropped.
+        first = 0 if whole else min(1, nb)
         if not np.all(np.isfinite(self.y)):
             bad = [cv.STATE_NAMES[i] for i in np.where(~np.isfinite(self.y))[0]]
             raise FloatingPointError(f"CV core diverged at t={self.time:.3f}s; non-finite: {bad[:6]}")
-        return ChunkResult(t0, self.time, acc, beats[:nb].copy(),
-                           wave[:nwr].copy() if wave_every > 0 else None)
+        return ChunkResult(t0, self.time, acc, beats[first:nb].copy(),
+                           wave[:nwr].copy() if wave_every > 0 else None, aev[:na].copy())
 
     def settle(self, seconds: float = 60.0) -> None:
         """Run to (quasi) steady state, discarding outputs."""
@@ -181,8 +196,8 @@ def observables(res: ChunkResult) -> dict[str, float]:
     o["p_vc_mmhg"] = mean("p_vc")
     o["f_es"] = mean("f_es")
     o["f_ev"] = mean("f_ev")
-    if len(b) >= 2:
-        bb = b[1:]  # first record may be partial
+    if len(b) >= 1:
+        bb = b
         o["hr_bpm"] = 60.0 / bb[:, cv.B_RR].mean()
         o["sbp_mmhg"] = bb[:, cv.B_SBP].mean()
         o["dbp_mmhg"] = bb[:, cv.B_DBP].mean()

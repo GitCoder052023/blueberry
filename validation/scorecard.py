@@ -26,6 +26,7 @@ from dataclasses import asdict, dataclass, field
 import numpy as np
 
 from .loader import ROOT, Target, load_targets
+from .cool import DEFAULT_JOBS, background_self
 from .registry import BINDINGS, Ctx, code_version
 
 REPORT_DIR = os.path.join(ROOT, "report")
@@ -46,6 +47,7 @@ class Result:
     message: str = ""
     citation: str = ""
     binding_note: str = ""
+    same_source: bool = False       # parameter taken from the target's own source (see registry.Binding)
 
 
 def norm_err(v: float, band: tuple[float, float], central: float | None) -> float:
@@ -77,6 +79,7 @@ def score_target(t: Target, ctx: Ctx) -> Result:
         r.message = "no binding yet (mechanism or protocol not implemented)"
         return r
     r.binding_note = b.note
+    r.same_source = b.same_source
     try:
         out = b.fn(ctx, t)
     except NotImplementedError as e:
@@ -122,6 +125,7 @@ def summarise(results: list[Result]) -> dict:
             "n": len(rs),
             "bound": sum(r.status != "unbound" for r in rs),
             "pass": sum(r.status == "pass" for r in rs),
+            "pass_same_source": sum(r.status == "pass" and r.same_source for r in rs),
             "fail": sum(r.status == "fail" for r in rs),
             "error": sum(r.status == "error" for r in rs),
             "weighted_pass": sum(r.importance * (r.status == "pass") for r in rs) / w,
@@ -158,7 +162,8 @@ def write_report(results: list[Result], summary: dict, problems: list[str], meta
         f"{meta['wall_s']:.0f} s wall · drafts included: {meta['drafts']}",
         "",
         f"**{a['pass']}/{a['n']} targets pass** ({a['bound']} bound, {a['n'] - a['bound']} unbound, "
-        f"{a['error']} errors). Importance-weighted pass rate **{100 * a['weighted_pass']:.1f}%**, "
+        f"{a['error']} errors; {a['pass_same_source']} of the passes only confirm a parameter taken from the "
+        f"target's own source). Importance-weighted pass rate **{100 * a['weighted_pass']:.1f}%**, "
         f"weighted error {a['weighted_err']:.3f} (0 = all inside their bands).",
         "",
         "| Layer | Targets | Bound | Pass | Fail | Error | Weighted pass |",
@@ -181,7 +186,8 @@ def write_report(results: list[Result], summary: dict, problems: list[str], meta
     lines += ["", f"## Passing targets ({len(good)})", ""]
     for r in good:
         lines.append(f"- `{r.id}`: {', '.join(_fmt(m) for m in r.measured)[:60]} "
-                     f"(band {r.expected[0][3] if r.expected else ''})")
+                     f"(band {r.expected[0][3] if r.expected else ''})"
+                     + (" — same source as the parameter (implementation check only)" if r.same_source else ""))
     unb = [r for r in results if r.status == "unbound"]
     lines += ["", f"## Unbound targets ({len(unb)}): mechanism or protocol not yet built", ""]
     for L in sorted({r.layer for r in unb}):
@@ -211,6 +217,7 @@ _WCTX: Ctx | None = None
 
 def _worker_init(seed: int, cache_dir: str, version: str) -> None:
     global _WCTX
+    background_self()
     from . import bindings  # noqa: F401
     from . import registry
     registry._CODE_VERSION = version      # the parent's hash: source edits during a run can't mislabel results
@@ -275,20 +282,21 @@ def run(drafts: bool = False, layer: str | None = None, only: str | None = None,
         write_report(results, summary, problems, meta)
     if verbose:
         a = summary["all"]
-        print(f"{a['pass']}/{a['n']} pass ({a['bound']} bound); weighted pass "
+        print(f"{a['pass']}/{a['n']} pass ({a['bound']} bound, {a['pass_same_source']} same-source); weighted pass "
               f"{100 * a['weighted_pass']:.1f}%; weighted err {a['weighted_err']:.3f}; "
               f"{len(problems)} file problems; {meta['wall_s']:.0f} s")
     return results, summary
 
 
 def main() -> None:
+    background_self()
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--drafts", action="store_true", help="include validation/targets_draft")
     ap.add_argument("--layer")
     ap.add_argument("--only", help="target id prefix")
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--no-write", action="store_true")
-    ap.add_argument("--jobs", "-j", type=int, default=max(1, (os.cpu_count() or 2) - 2),
+    ap.add_argument("--jobs", "-j", type=int, default=DEFAULT_JOBS,
                     help="parallel worker processes (default: cores - 2)")
     ap.add_argument("--no-cache", action="store_true", help="do not reuse cached experiment results")
     a = ap.parse_args()

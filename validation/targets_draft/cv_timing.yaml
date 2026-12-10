@@ -1,0 +1,28 @@
+# Draft targets: systolic time intervals (added 2026-12-10 after the model's ejection time was found
+# to be about 40% too short). Needs an independent verifier's verdicts in cv_timing.verify.yaml before
+# tools/merge_verified.py cv_timing moves it to validation/targets/.
+- id: cv.sti.lvet_index_male
+  layer: cardiovascular
+  kind: steady_state
+  description: Heart-rate-corrected left ventricular ejection time (LVET index) at rest in healthy men
+  population: healthy adult men at rest; ejection time from aortic valve opening to closure
+  importance: 2
+  variable: new:lvet_index_ms
+  expected:
+    value: 413
+    band:
+    - 393
+    - 433
+    units: ms
+  source:
+    citation: 'Yan I, et al. Lower left ventricular ejection time in MYBPC3 variant carriers with overt or subclinical
+      hypertrophic cardiomyopathy. ESC Heart Fail. 2025;12(5):3416-3425'
+    url: https://pmc.ncbi.nlm.nih.gov/articles/PMC12450816/
+    evidence: 'Methods: LVET index = LVET + 1.7 x HR in men (1.6 x HR in women); normal values 413 +/- 10 ms in men
+      and 418 +/- 10 ms in women, citing Weissler 1968.'
+    confidence: high
+  notes: 'The regression originates in Weissler AM, Harris WS, Schoenfeld CD. Systolic time intervals in heart failure
+    in man. Circulation 1968;37:149-159 (LVET = 413 - 1.7 x HR in men). Band = mean +/- 2 SD. The same paper''s 44
+    age- and sex-matched healthy controls (echocardiography) had LVET index 411 +/- 15 ms, agreeing with the
+    original norm. At HR 72 the male equation gives LVET about 291 ms. Simulated as LVET averaged over resting
+    beats plus 1.7 x the mean heart rate.'

@@ -27,7 +27,7 @@ def reference_sim(seed: int = 0) -> CVSim:
 def resp_pulsus(res, resp_rate: float) -> float:
     """Mean over complete breaths of (max - min) beat systolic pressure: the clinical
     paradoxical-pulse measurement (Korotkoff onset in expiration vs inspiration)."""
-    b = res.beats[1:]
+    b = res.beats
     if len(b) < 4:
         return float("nan")
     period = 60.0 / resp_rate
@@ -168,16 +168,19 @@ def valve(ctx, param: str, value: float, settle_s: float = 90.0, **extra) -> dic
     grad = w[ej, F["p_lv"]] - w[ej, F["p_ao"]]
     o["av_mean_gradient_mmhg"] = float(grad.mean()) if ej.any() else float("nan")
     o["av_vmax_ms"] = float(q.max() / s.get_param("av_eoa") / 100.0)
-    b = res.beats[1:]
+    b = res.beats
     o["la_vwave_mmhg"] = float(np.mean(b[:, cv.B_LA_MAX])) if len(b) else float("nan")
     return o
 
 
 @experiment("cv.volume_step")
-def volume_step(ctx, frac: float, settle_s: float = 120.0, **params) -> dict:
+def volume_step(ctx, frac: float, settle_s: float = 120.0, open_loop: bool = False, **params) -> dict:
     """Add (frac > 0) or remove blood volume in proportion to every compartment, optionally change
-    parameters, settle, measure (cardiac function curve)."""
+    parameters, settle, measure (cardiac function curve). open_loop=True freezes the baroreflex
+    effectors at their resting values first (the heart's own function curve at fixed autonomic state)."""
     s = reference_sim(ctx.seed)
+    if open_loop:
+        s.set_param("br_on", 0.0)
     for k, v in params.items():
         s.set_param(k, v)
     s.y[:14] *= (1.0 + frac)
@@ -199,3 +202,131 @@ def tamponade(ctx, co_fall: float = 0.35) -> dict:
             o["base"] = base
             return o
     raise RuntimeError("no effusion volume reached the cardiac-output fall")
+
+
+# ---------------------------------------------------------------------------- autonomic protocols
+def _beats(s: CVSim, seconds: float):
+    return s.run(seconds).beats
+
+
+@experiment("cv.beats_rest")
+def beats_rest(ctx, seconds: float = 300.0) -> dict:
+    """Beat-by-beat record at rest (onset time, R-R interval, systolic and diastolic pressure)."""
+    b = _beats(reference_sim(ctx.seed), seconds)
+    return {"t": b[:, cv.B_T_ONSET], "rr_ms": 1000.0 * b[:, cv.B_RR], "sbp": b[:, cv.B_SBP], "dbp": b[:, cv.B_DBP]}
+
+
+@experiment("cv.pressor_ramp")
+def pressor_ramp(ctx, mult: float = 1.6, ramp_s: float = 30.0, hold_s: float = 30.0) -> dict:
+    """Modified-Oxford-style pressor test: splanchnic and 'other' arteriolar resistance ramped from 1x to
+    `mult` over `ramp_s` (a vasoconstrictor bolus), beats recorded from 20 s before the ramp."""
+    return pressor_ramp_on(reference_sim(ctx.seed), mult, ramp_s, hold_s)
+
+
+def pressor_ramp_on(s: CVSim, mult: float = 1.6, ramp_s: float = 30.0, hold_s: float = 30.0) -> dict:
+    """The cv.pressor_ramp protocol on a given (settled) circulation; also used by tools/calibrate_reflex.py."""
+    rec = [_beats(s, 20.0)]
+    n = int(ramp_s)
+    for i in range(1, n + 1):
+        f = 1.0 + (mult - 1.0) * i / n
+        s.set_param("m_rspl", f)
+        s.set_param("m_roth", f)
+        rec.append(_beats(s, 1.0))
+    rec.append(_beats(s, hold_s))
+    b = np.vstack([r for r in rec if len(r)])
+    return {"t": b[:, cv.B_T_ONSET], "rr_ms": 1000.0 * b[:, cv.B_RR], "sbp": b[:, cv.B_SBP], "dbp": b[:, cv.B_DBP],
+            "ramp_t0": float(b[0, cv.B_T_ONSET] + 20.0)}
+
+
+@experiment("cv.valsalva")
+def valsalva(ctx, strain_mmhg: float = 40.0, strain_s: float = 15.0) -> dict:
+    """Valsalva manoeuvre: expiratory strain of `strain_mmhg` against a closed manometer for `strain_s`,
+    then release. At constant lung volume the change in pleural pressure equals the change in airway
+    pressure, and the abdominal wall contracts with the relaxed diaphragm transmitting it, so pleural and
+    intra-abdominal pressures both rise by the strain. Beats from 20 s before strain to 45 s after release."""
+    return valsalva_on(reference_sim(ctx.seed), strain_mmhg, strain_s)
+
+
+def valsalva_on(s: CVSim, strain_mmhg: float = 40.0, strain_s: float = 15.0) -> dict:
+    """The cv.valsalva protocol on a given (settled) circulation; also used by tools/calibrate_reflex.py."""
+    pit0 = s.get_param("pit0")
+    pre = _beats(s, 20.0)
+    s.set_param("pit0", pit0 + strain_mmhg)
+    s.set_param("iap_ext", strain_mmhg)
+    during = _beats(s, strain_s)
+    s.set_param("pit0", pit0)
+    s.set_param("iap_ext", 0.0)
+    post = _beats(s, 45.0)
+    b = np.vstack([pre, during, post])
+    t_on = float(pre[-1, cv.B_T_ONSET] + pre[-1, cv.B_RR]) if len(pre) else 20.0
+    return {"t": b[:, cv.B_T_ONSET], "rr_ms": 1000.0 * b[:, cv.B_RR], "sbp": b[:, cv.B_SBP], "dbp": b[:, cv.B_DBP],
+            "t_strain": float(during[0, cv.B_T_ONSET]) if len(during) else t_on,
+            "t_release": float(post[0, cv.B_T_ONSET]) if len(post) else t_on + strain_s}
+
+
+def systolic_intervals(res) -> dict:
+    """Systolic time intervals from a waveform record (needs wave sampling) and its beat records: per complete
+    beat, ventricular activation onset to aortic valve opening (mechanical pre-ejection; no electromechanical
+    delay is modelled), LV ejection time (forward aortic flow > 5 mL/s) and peak aortic flow; means over the
+    beats, with the heart rate over the same beats."""
+    W = {n: i for i, n in enumerate(cv.WAVE_FIELDS)}
+    t, q = res.wave[:, W["t"]], res.wave[:, W["q_av"]]
+    onset = res.beats[:, cv.B_T_ONSET]
+    ej = q > 5.0
+    up = np.where(ej[1:] & ~ej[:-1])[0] + 1
+    down = np.where(~ej[1:] & ej[:-1])[0] + 1
+    pep, lvet, qpk = [], [], []
+    for a, b in zip(onset[:-1], onset[1:]):
+        o = up[(t[up] > a) & (t[up] < b)]
+        if not len(o):
+            continue
+        f = down[(down > o[0]) & (t[down] <= b)]
+        if not len(f):
+            continue
+        pep.append(t[o[0]] - a)
+        lvet.append(t[f[0]] - t[o[0]])
+        qpk.append(float(q[o[0]:f[0]].max()))
+    if not lvet:
+        nan = float("nan")
+        return dict(pep_mech_ms=nan, lvet_ms=nan, q_av_peak_mls=nan, hr_sti_bpm=nan)
+    return dict(pep_mech_ms=1000.0 * float(np.mean(pep)), lvet_ms=1000.0 * float(np.mean(lvet)),
+                q_av_peak_mls=float(np.mean(qpk)), hr_sti_bpm=60.0 / float(np.mean(np.diff(onset))))
+
+
+@experiment("cv.systolic_intervals")
+def systolic_intervals_rest(ctx, seconds: float = 20.0) -> dict:
+    """Resting systolic time intervals (1-ms waveform sampling)."""
+    s = reference_sim(ctx.seed)
+    return systolic_intervals(s.run(seconds, wave_every=2))
+
+
+@experiment("cv.deep_breathing")
+def deep_breathing(ctx, rate: float = 6.0, vt_ratio: float = 1200.0 / 500.0, minutes: float = 1.0) -> dict:
+    """Deep-breathing heart-rate test: paced breathing at `rate` breaths/min with a tidal volume of about
+    1.2 L (shields2009) against 0.5 L at rest (respiratory.vent.tidal_volume), so the pleural-pressure swing
+    is scaled by `vt_ratio` (lung compliance taken as linear over this range). 30 s of paced breathing
+    first, then beats over `minutes`, with each beat's respiratory phase (0 = end-expiration)."""
+    return deep_breathing_on(reference_sim(ctx.seed), rate, vt_ratio, minutes)
+
+
+def deep_breathing_on(s: CVSim, rate: float = 6.0, vt_ratio: float = 1200.0 / 500.0, minutes: float = 1.0) -> dict:
+    """The cv.deep_breathing protocol on a given (settled) circulation; also used by the HRV calibrator."""
+    s.set_param("resp_rate", rate)
+    s.set_param("pit_amp", s.get_param("pit_amp") * vt_ratio)
+    s.settle(30.0)
+    t0, ph0 = s.time, float(s.y[cv.S_RESP_PHASE])
+    b = s.run(minutes * 60.0).beats
+    t = b[:, cv.B_T_ONSET]
+    return {"t": t, "rr_ms": 1000.0 * b[:, cv.B_RR], "cycle": np.floor(ph0 + (t - t0) * rate / 60.0)}
+
+
+@experiment("cv.blockade")
+def blockade(ctx) -> dict:
+    """Complete autonomic blockade (beta-adrenergic and muscarinic): both cardiac chronotropic effector
+    states held at zero, reflex off; heart rate settles at the intrinsic rate."""
+    s = reference_sim(ctx.seed)
+    s.set_param("br_on", 0.0)
+    s.y[cv.STATE_NAMES.index("x_ts")] = 0.0
+    s.y[cv.STATE_NAMES.index("x_tv")] = 0.0
+    s.settle(30.0)
+    return measure(s, 30.0)

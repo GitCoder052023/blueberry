@@ -26,17 +26,26 @@ _SNAPS: dict = {}
 
 
 def make_patient(ctx, sex: str = "M", age: float | None = None, nephron_frac: float = 1.0,
-                 overrides: tuple = ()) -> Patient:
+                 overrides: tuple = (), drugs: bool = False) -> Patient:
     """A settled reference patient (cached snapshot per seed/spec). `overrides` = ((param, value), ...)
-    for FluidRenal parameters, to match a published protocol's patient."""
+    for FluidRenal parameters, to match a published protocol's patient. drugs=True adds the drug layer
+    (physio/drugs, formulary in physio/drugs/formulary.py)."""
     spec = SPECS[sex] if age is None else dataclasses.replace(SPECS[sex], age=age)
-    key = (ctx.seed, repr(spec), nephron_frac, overrides)
+    key = (ctx.seed, repr(spec), nephron_frac, overrides, drugs)
+
+    def build() -> Patient:
+        pt = Patient(spec=spec, seed=ctx.seed).add(FluidRenal(nephron_frac=nephron_frac, overrides=dict(overrides)))
+        if drugs:
+            from physio.drugs import Drugs
+            from physio.drugs.formulary import FORMULARY, TARGETS
+            pt.add(Drugs(FORMULARY, TARGETS))
+        return pt
+
     if key not in _SNAPS:
-        pt = Patient(spec=spec, seed=ctx.seed).add(
-            FluidRenal(nephron_frac=nephron_frac, overrides=dict(overrides))).initialise()
+        pt = build().initialise()
         pt.advance(1800, mode="fast")
         _SNAPS[key] = pt.snapshot()
-    pt = Patient(spec=spec, seed=ctx.seed).add(FluidRenal(nephron_frac=nephron_frac, overrides=dict(overrides)))
+    pt = build()
     pt.restore(_SNAPS[key])
     return pt
 
@@ -288,3 +297,50 @@ def lv_failure(ctx, m_elv: float = 0.35, hours: float = 6.0) -> list[dict]:
     pt = make_patient(ctx)
     pt.set_effect("m_elv", "experiment", m_elv)
     return run(pt, hours * 60.0, every=60.0)
+
+
+# ---------------------------------------------------------------------------------------------- drugs
+@experiment("drug.furosemide")
+def furosemide(ctx, dose_mg: float = 40.0, route: str = "iv", infusion_mg_h: float = 0.0, load_mg: float = 0.0,
+               hours: float = 8.0, replace: str = "", fasting: bool = False, every: float = 10.0) -> list[dict]:
+    """Furosemide on the full patient. Either a bolus (`dose_mg` by `route`) or a loading bolus `load_mg` IV
+    followed by a constant infusion `infusion_mg_h` for the whole run. replace="ns" replaces urine losses
+    volume-for-volume with IV 0.9% saline (servo, updated each minute; the cited protocols replaced losses
+    with 'an equal volume of fluid' without giving its composition), replace="water" with oral water.
+    Samples every `every` min include the urinary furosemide excretion rate (ug/min) and the sodium
+    excretion rate (mmol/min) over the preceding interval."""
+    pt = make_patient(ctx, drugs=True)
+    dr = pt.module("drugs")
+    if fasting:
+        pt.signals.update(FASTING)
+    if infusion_mg_h > 0:
+        if load_mg > 0:
+            dr.give(pt, "furosemide", load_mg, "iv")
+        dr.infuse(pt, "furosemide", infusion_mg_h)
+    elif dose_mg > 0:
+        dr.give(pt, "furosemide", dose_mg, route)
+    out = []
+    prev = None
+    t = 0.0
+    while True:
+        o = pt.observe()
+        cum_f = o.get("drug_furosemide_urine_cum", 0.0)
+        smp = dict(o, t_min=t)
+        if prev is not None:
+            dt = t - prev["t_min"]
+            smp["furosemide_er_ugmin"] = 1000.0 * (cum_f - prev["_cum_f"]) / dt
+            smp["una_mmol_min"] = (o["urine_na_mmol_cumulative"] - prev["urine_na_mmol_cumulative"]) / dt
+            smp["uflow_ml_min"] = (o["urine_output_ml_cumulative"] - prev["urine_output_ml_cumulative"]) / dt
+        smp["_cum_f"] = cum_f
+        if abs(t / every - round(t / every)) < 1e-6 or t == 0.0:
+            out.append(smp)
+            prev = smp
+        if t >= hours * 60.0 - 1e-9:
+            break
+        if replace:
+            rate = max(o.get("urine_output_mlh", 0.0), 0.0) / 60.0
+            key = "iv_ns_ml_min" if replace == "ns" else "po_water_ml_min"
+            pt.signals[key] = rate
+        pt.advance(60.0, mode="fast")
+        t += 1.0
+    return out

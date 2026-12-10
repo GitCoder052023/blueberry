@@ -27,3 +27,37 @@ waikar2009:
   url: https://pmc.ncbi.nlm.nih.gov/articles/PMC2653692/
   doi: 10.1681/ASN.2008070669
   used_for: two-compartment creatinine kinetics (generated in cells, cleared from extracellular fluid; intercompartmental clearance 275 mL/min) in physio/fluid_renal.py
+nagueh2009:
+  citation: "Nagueh SF, Appleton CP, Gillebert TC, et al. Recommendations for the evaluation of left ventricular diastolic function by echocardiography. J Am Soc Echocardiogr. 2009;22(2):107-133"
+  url: https://pubmed.ncbi.nlm.nih.gov/19187853/
+  doi: 10.1016/j.echo.2008.11.023
+  used_for: normal mitral inflow by age (Table 1; E/A 1.53 +/- 0.40 at 21-40 y and 1.28 +/- 0.25 at 41-60 y; deceleration time 166 +/- 14 and 181 +/- 19 ms) used as calibration goals in tools/calibrate_cv.py
+takata1990:
+  citation: "Takata M, Wise RA, Robotham JL. Effects of abdominal pressure on venous return: abdominal vascular zone conditions. J Appl Physiol. 1990;69(6):1961-1972"
+  url: https://pubmed.ncbi.nlm.nih.gov/2076989/
+  doi: 10.1152/jappl.1990.69.6.1961
+  used_for: structure of the abdominal venous waterfall in physio/cv_core.py (the abdominal vena cava behaves as a Starling resistor when great-vein pressure falls below intra-abdominal pressure; parameters iap0, ivc_oth_frac, iap_ext)
+heldt2002:
+  citation: "Heldt T, Shim EB, Kamm RD, Mark RG. Computational modeling of cardiovascular response to orthostatic stress. J Appl Physiol. 2002;92(3):1239-1254"
+  url: https://pubmed.ncbi.nlm.nih.gov/11842064/
+  doi: 10.1152/japplphysiol.00241.2001
+  used_for: planned structure for posture (hydrostatic columns per vascular bed, dependent venous pooling, cardiopulmonary reflex) and lower-body negative pressure
+wakelkamp1997:
+  citation: "Wakelkamp M, Alvan G, Paintaud G. Natriuretic efficiency of frusemide as a consequence of drug input rate. Br J Clin Pharmacol. 1997;43(5):481-491"
+  url: https://pmc.ncbi.nlm.nih.gov/articles/PMC2042772/
+  doi: 10.1046/j.1365-2125.1997.00592.x
+  used_for: "loop-diuretic pharmacodynamics: sigmoid Emax of natriuresis on urinary furosemide excretion rate in 7 healthy men (Table 3; slow infusion EC50 68 +/- 12 ug/min, slope 4.1 +/- 1.2, Emax 2.7 +/- 0.6 mmol/min; 30 mg bolus EC50 137 +/- 72 ug/min, slope 2.1 +/- 0.5, Emax 3.9 +/- 1.2 mmol/min, the bolus curve shifted right by acute tolerance); Table 1 totals over 10 h after 30 mg IV bolus (natriuresis 192 +/- 24 mmol, diuresis 5.5 +/- 1.0 L above basal, 21.6 mg excreted unchanged)"
+shields2009:
+  citation: "Shields RW Jr. Heart rate variability with deep breathing as a clinical test of cardiovagal function. Cleve Clin J Med. 2009;76 Suppl 2:S37-S40"
+  url: https://pubmed.ncbi.nlm.nih.gov/19376980/
+  doi: 10.3949/ccjm.76.s2.08
+  used_for: "deep-breathing test protocol: about 6 breaths/min, and a tidal volume of about 1.2 L in an average adult for a maximal heart-rate response (sets the depth of the simulated cv.deep_breathing protocol relative to the 0.5 L resting tidal volume)"
+kondiboyina2022:
+  citation: "Kondiboyina A, Harrington HA, Smolich JJ, Cheung MMH, Mynard JP. Optimized design of an arterial network model reproduces characteristic central and peripheral haemodynamic waveform features of young adults. J Physiol. 2022;600(16):3725-3747"
+  url: https://pmc.ncbi.nlm.nih.gov/articles/PMC9544402/
+  doi: 10.1113/JP282942
+  used_for: "double-Hill time-varying elastance of the left ventricle (Table B1, heart rate 75/min): systolic time constant 0.269 s, diastolic time constant 0.452 s, contraction exponent 1.32, relaxation exponent 21.9 (the Stergiopulos 1996 shape); converted to RR 1 s with our sqrt(RR) activation scaling"
+msd_avblock:
+  citation: "MSD Manual Professional Edition. Atrioventricular block. Merck & Co., Inc. Online edition, accessed 2026-12-10"
+  url: https://www.msdmanuals.com/professional/cardiovascular-disorders/specific-cardiac-arrhythmias/atrioventricular-block
+  used_for: "escape rates in complete heart block: junctional (AV-nodal block) about 35-50/min, ventricular (block in or below the His bundle) about 20-40/min; esc_j_rate and esc_v_rate are the midpoints. Checked through the target pipeline (independent verifier, 2026-12-10). The rhythm_ecg.av_block escape-rate targets cite the same page, so they only check that the parameter is honoured, not independent realism"

@@ -1,0 +1,26 @@
+- id: cv.sti.lvet_index_male
+  verdict: fix
+  checked_url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC12450816/ (scraped full text); independent checks:
+    https://pmc.ncbi.nlm.nih.gov/articles/PMC3299973/, https://pmc.ncbi.nlm.nih.gov/articles/PMC11946970/ and
+    https://pmc.ncbi.nlm.nih.gov/articles/PMC1861240/ (full texts), https://www.ahajournals.org/doi/10.1161/01.CIR.37.2.149
+    (abstract only, full text paywalled)'
+  finding: 'Cited paper (Yan I et al., ESC Heart Fail 2025;12(5):3416-3425; all citation fields match) Methods: men LVETI
+    = 1.7 x HR + LVET, women 1.6 x HR + LVET; normals 413 +/- 10 ms (men) and 418 +/- 10 ms (women), citing ref 19 =
+    Weissler, Harris, Schoenfeld, Circulation 1968;37:149-159. Results: 44 healthy controls (age 44 +/- 12) had LVETI
+    411 +/- 15 ms, but Table 2 shows 22 of the 44 were women, so it is a mixed-sex value; notes now say so. Band 413
+    +/- 2 x 10 = 393-433 is right; 413 - 1.7 x 72 = 290.6, so about 291 ms is right; evidence is a 34-word paraphrase.
+    Weissler 1968 full text is paywalled (abstract read: 211 normal subjects, carotid pulse with ECG and phonocardiogram).
+    Male slope 1.7 is restated in Krzeminski 2011 (Eur J Appl Physiol, PMC3299973) and the male norm 413 +/- 10 in Alhakak
+    2023 (Clin Res Cardiol 114:430, PMC11946970); search excerpts only (not full text) of Weissler 1969 and 1970 and Lewis
+    1977 also give LVET(M) = -1.7 HR + 413. Weber 2006 (Heart, PMC1861240) prints the male norm as 419 (10), an apparent
+    typo; its normal controls had 414.3 (13.6). Context, not a defect: tissue-Doppler M-mode norms run lower (Copenhagen
+    City Heart Study, 758 men, raw LVET 286 +/- 23 ms; adding 1.7 x HR at the inferred mean HR of about 62 gives about
+    392 ms, at the band floor), so this band fits aortic-flow or pulse-based ejection timing.'
+  fixes:
+    notes: 'The regression originates in Weissler AM, Harris WS, Schoenfeld CD. Systolic time intervals in heart failure
+      in man. Circulation 1968;37:149-159 (LVET = 413 - 1.7 x HR in men; ejection timed from the carotid pulse with ECG
+      and phonocardiogram in 211 normal subjects). Band = mean +/- 2 SD. The same paper''s 44 age- and sex-matched healthy
+      controls (echocardiography; mean age 44, 22 of the 44 women) had LVET index 411 +/- 15 ms. That is a mixed-sex value,
+      not a male-only one; it sits 2 ms below the male norm (413) and 7 ms below the female norm (418), so it broadly agrees
+      with the original norms. At HR 72 the male equation gives LVET about 291 ms. Simulated as LVET averaged over resting
+      beats plus 1.7 x the mean heart rate.'
