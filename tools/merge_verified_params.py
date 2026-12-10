@@ -1,10 +1,10 @@
-"""Merge a verified drug-parameter draft into validation/params/.
+"""Merge a verified parameter draft (drugs or other parameter groups) into validation/params/.
 
     uv run python tools/merge_verified_params.py <name>      # e.g. drugs_renal
 
-Reads  validation/params_draft/<name>.yaml             (author agent's draft: {drugs: {drug: {params: [...]}}})
+Reads  validation/params_draft/<name>.yaml             (author agent's draft: {drugs|groups: {key: {params: [...]}}})
        validation/params_draft/<name>.verify*.yaml     (independent verifiers' verdicts; one or more files,
-                                                        each a list of {drug, name, verdict, finding, fixes})
+                                                        each a list of {drug|group, name, verdict, finding, fixes})
 Writes validation/params/<name>.yaml
 
 Rules (mechanical; the builder does not re-judge the verifier):
@@ -47,12 +47,14 @@ def main(name: str) -> None:
     out_dir = os.path.join(ROOT, "validation", "params")
     os.makedirs(out_dir, exist_ok=True)
     out_p = os.path.join(out_dir, f"{name}.yaml")
-    draft = yaml.safe_load(open(draft_p))["drugs"]
+    raw = yaml.safe_load(open(draft_p))
+    top = "drugs" if "drugs" in raw else "groups"
+    draft = raw[top]
     verdicts: dict[tuple[str, str], dict] = {}
     dup = []
     for vp in ver_ps:
         for v in yaml.safe_load(open(vp)) or []:
-            key = (v.get("drug"), v.get("name"))
+            key = (v.get("drug") or v.get("group"), v.get("name"))
             if key in verdicts:
                 dup.append(key)
             verdicts[key] = v
@@ -103,9 +105,9 @@ def main(name: str) -> None:
     orphan = [k for k in verdicts if k[0] not in draft or
               k[1] not in {p.get("name") for lst in LISTS for p in draft[k[0]].get(lst) or []}]
     with open(out_p, "w") as f:
-        f.write(f"# Verified drug parameters merged from params_draft/{name}.yaml on {today}.\n"
+        f.write(f"# Verified parameters merged from params_draft/{name}.yaml on {today}.\n"
                 f"# Do not edit numbers here to make the simulator pass (see CLAUDE.md rule 5).\n")
-        yaml.safe_dump({"drugs": out}, f, sort_keys=False, allow_unicode=True, width=110)
+        yaml.safe_dump({top: out}, f, sort_keys=False, allow_unicode=True, width=110)
     print(f"{name}: kept {kept}, dropped {dropped} -> {os.path.relpath(out_p, ROOT)}")
     for line in report:
         print(line)

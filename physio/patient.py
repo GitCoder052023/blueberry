@@ -172,6 +172,8 @@ class Patient:
             r = self.cv.run(run_s)
             o = observables(r)
             o["_beats"] = r.beats
+            o["_atrial"] = r.atrial
+            o["_t1"] = r.t1
             self.last_obs = o
             # slow layers see an exponentially smoothed view of the circulation (beat-to-beat and
             # respiratory variation in a short window would otherwise alias into renal signals)

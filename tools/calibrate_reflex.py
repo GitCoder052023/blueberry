@@ -35,6 +35,7 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
+from validation.cool import DEFAULT_JOBS, background_self  # noqa: E402
 import physio.cv_core as cv  # noqa: E402
 from physio.cvsim import CVSim, calibrate_reflex_reference  # noqa: E402
 from physio.params import DEFAULTS, default_params  # noqa: E402
@@ -157,11 +158,12 @@ def report(d: dict, title: str) -> None:
 
 
 def main() -> None:
+    background_self()
     ap = argparse.ArgumentParser()
     ap.add_argument("--report", action="store_true")
     ap.add_argument("--maxiter", type=int, default=40)
     ap.add_argument("--popsize", type=int, default=8)
-    ap.add_argument("-j", "--jobs", type=int, default=8)
+    ap.add_argument("-j", "--jobs", type=int, default=DEFAULT_JOBS)
     ap.add_argument("--start", default=None, help="JSON file of parameter values to start from")
     ap.add_argument("--out", default=str(ROOT / "tools" / "out" / "reflex_calib.json"))
     a = ap.parse_args()
@@ -182,9 +184,16 @@ def main() -> None:
         Path(a.out).parent.mkdir(parents=True, exist_ok=True)
         Path(a.out).write_text(json.dumps({"loss": f, "params": to_params(xk)}, indent=1))
 
-    r = differential_evolution(objective, [(0.0, 1.0)] * len(PARAMS), x0=to_unit(base), maxiter=a.maxiter,
-                               popsize=a.popsize, seed=1, workers=a.jobs, updating="deferred",
-                               polish=False, tol=1e-6, callback=cb, init="latinhypercube")
+    from multiprocessing import Pool
+    pool = Pool(a.jobs, initializer=background_self) if a.jobs > 1 else None   # workers on the efficiency cores
+    try:
+        r = differential_evolution(objective, [(0.0, 1.0)] * len(PARAMS), x0=to_unit(base), maxiter=a.maxiter,
+                                   popsize=a.popsize, seed=1, workers=pool.map if pool else 1, updating="deferred",
+                                   polish=False, tol=1e-6, callback=cb, init="latinhypercube")
+    finally:
+        if pool:
+            pool.close()
+            pool.join()
     best = to_params(r.x)
     Path(a.out).write_text(json.dumps({"loss": float(r.fun), "params": best}, indent=1))
     report(best, "best")

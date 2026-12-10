@@ -32,6 +32,9 @@ BINDINGS: dict[str, "Binding"] = {}
 class Binding:
     fn: Callable[["Ctx", Any], Any]
     note: str = ""
+    # True when the model parameter behind this quantity was taken from the target's own source: passing then
+    # only shows the parameter is honoured, not independent realism. The scorecard counts these separately.
+    same_source: bool = False
 
 
 def experiment(name: str):
@@ -43,24 +46,24 @@ def experiment(name: str):
     return deco
 
 
-def bind(*ids: str, note: str = ""):
+def bind(*ids: str, note: str = "", same_source: bool = False):
     def deco(fn):
         for i in ids:
             if i in BINDINGS:
                 raise ValueError(f"duplicate binding {i}")
-            BINDINGS[i] = Binding(fn, note)
+            BINDINGS[i] = Binding(fn, note, same_source)
         return fn
     return deco
 
 
-def bind_values(table: dict[str, tuple[str, str]], note: str = "") -> None:
+def bind_values(table: dict[str, tuple[str, str]], note: str = "", same_source: bool = False) -> None:
     """Bind many scalar targets at once: {target_id: (experiment_name, observable_key)}."""
     for tid, (exp, key) in table.items():
         def fn(ctx, t, _exp=exp, _key=key):
             return ctx.get(_exp)[_key]
         if tid in BINDINGS:
             raise ValueError(f"duplicate binding {tid}")
-        BINDINGS[tid] = Binding(fn, note or f"{exp}:{key}")
+        BINDINGS[tid] = Binding(fn, note or f"{exp}:{key}", same_source)
 
 
 _ROOT = Path(__file__).resolve().parents[1]
@@ -68,11 +71,12 @@ _CODE_VERSION: str | None = None
 
 
 def code_version() -> str:
-    """Hash of everything an experiment result depends on (simulator + protocols)."""
+    """Hash of everything an experiment result depends on (simulator, protocols, verified parameter files)."""
     global _CODE_VERSION
     if _CODE_VERSION is None:
         h = hashlib.sha1()
-        files = sorted([*(_ROOT / "physio").rglob("*.py"), *(_ROOT / "validation" / "experiments").rglob("*.py")])
+        files = sorted([*(_ROOT / "physio").rglob("*.py"), *(_ROOT / "validation" / "experiments").rglob("*.py"),
+                        *(_ROOT / "validation" / "params").rglob("*.yaml")])
         for p in files:
             h.update(p.relative_to(_ROOT).as_posix().encode())
             h.update(p.read_bytes())

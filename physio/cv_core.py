@@ -75,6 +75,8 @@ STATE_NAMES = [
     "n_sym", "n_vag", "n_acc",
     # this beat's double-Hill ventricular activation time constants (s) and normalising factor
     "dh_t1", "dh_t2", "dh_k",
+    # absolute time of the atrial depolarisation now crossing the AV junction (for the PR record)
+    "t_a_cond",
 ]
 N_DYN = 18
 for _i, _n in enumerate(STATE_NAMES):
@@ -133,7 +135,7 @@ PARAM_NAMES = [
     "m_vu", "m_hp",
     # rhythm
     "rhythm", "af_rate", "avn_erp", "avn_pcond", "avn_delay", "avn_conceal",
-    "esc_rate", "vt_rate", "vt_eff",
+    "esc_j_rate", "esc_v_rate", "esc_site", "vt_rate", "vt_eff",
     # hydrostatics: tilt angle factor (0 supine, 1 upright) and column heights (cm)
     "tilt",
     # atrial pacing: fixed atrial rate (bpm) overriding the sinus node; 0 = off
@@ -170,17 +172,20 @@ BEAT_FIELDS = [
     "t_onset", "rr", "edv_lv", "esv_lv", "sv_fwd", "regurg_mv", "regurg_av",
     "sbp", "dbp", "lv_sp", "lvedp", "edv_rv", "esv_rv", "pa_sys", "pa_dia",
     "la_max", "ra_max", "ao_sys", "ao_dia", "map_beat", "pit_mean",
+    # electrical origin of the beat (ORIGIN_*) and its PR interval in s (-1 if not conducted from a P wave)
+    "origin", "pr",
 ]
 for _i, _n in enumerate(BEAT_FIELDS):
     globals()["B_" + _n.upper()] = _i
 N_BEAT = len(BEAT_FIELDS)
-MAX_BEATS = 512
+MAX_BEATS = 512          # minimum rows of the per-chunk beat array (the caller sizes it to the chunk)
+ORIGIN_SINUS, ORIGIN_AF, ORIGIN_ESCAPE, ORIGIN_VT, ORIGIN_VESC = 0, 1, 2, 3, 4   # ESCAPE = junctional
 
 # Running per-beat trackers carried across chunks (so a beat that spans a chunk boundary, e.g. at a
 # parameter change, is recorded whole). Slot 0 marks the array as holding a beat in progress.
 BT_FIELDS = [
     "valid", "t0", "sbp", "dbp", "lvsp", "esv", "esv_rv", "pas", "pad", "lamax", "ramax", "aos", "aod",
-    "sv", "mreg", "areg", "psum", "pit", "tsum", "edv", "edv_rv", "lvedp",
+    "sv", "mreg", "areg", "psum", "pit", "tsum", "edv", "edv_rv", "lvedp", "origin", "pr",
 ]
 for _i, _n in enumerate(BT_FIELDS):
     globals()["BT_" + _n.upper()] = _i
@@ -463,7 +468,7 @@ def _next_u(y, u):
 
 
 @njit(cache=True)
-def integrate_chunk(y, p, hist, u, dt, nsteps, acc, beats, wave, wave_every, bt):
+def integrate_chunk(y, p, hist, u, dt, nsteps, acc, beats, wave, wave_every, bt, aev):
     """Advance the cardiovascular core by nsteps * dt seconds.
 
     y      : state vector (N_STATE), modified in place
@@ -471,9 +476,11 @@ def integrate_chunk(y, p, hist, u, dt, nsteps, acc, beats, wave, wave_every, bt)
     hist   : reflex history ring buffer (2 * HIST_N), modified in place
     u      : pre-generated uniform random numbers for stochastic rhythm events
     acc    : accumulator array (N_ACC), zeroed by caller; integrals over the chunk
-    beats  : (MAX_BEATS, N_BEAT) per-beat records; returns number of completed beats
+    beats  : (n, N_BEAT) per-beat records; returns number of completed beats
     wave   : (nw, N_WAVE) waveform samples if wave_every > 0
-    Returns (n_beats, n_wave).
+    bt     : beat-in-progress trackers carried across chunks
+    aev    : (m,) absolute times of atrial depolarisations (P waves) in this chunk
+    Returns (n_beats, n_wave, n_atrial_events).
     """
     k1 = np.zeros(N_DYN)
     k2 = np.zeros(N_DYN)
@@ -486,6 +493,7 @@ def integrate_chunk(y, p, hist, u, dt, nsteps, acc, beats, wave, wave_every, bt)
 
     nb = 0
     nw = 0
+    na = 0
     acc[A_P_SA_MAX] = -1e9
     acc[A_P_SA_MIN] = 1e9
 
@@ -510,6 +518,8 @@ def integrate_chunk(y, p, hist, u, dt, nsteps, acc, beats, wave, wave_every, bt)
     b_edv = y[S_V_LV]
     b_edv_rv = y[S_V_RV]
     b_lvedp = 0.0
+    b_origin = 0.0
+    b_pr = -1.0
     b_t0 = y[S_TIME]
     if bt[BT_VALID] > 0.5:
         b_t0 = bt[BT_T0]
@@ -533,6 +543,8 @@ def integrate_chunk(y, p, hist, u, dt, nsteps, acc, beats, wave, wave_every, bt)
         b_edv = bt[BT_EDV]
         b_edv_rv = bt[BT_EDV_RV]
         b_lvedp = bt[BT_LVEDP]
+        b_origin = bt[BT_ORIGIN]
+        b_pr = bt[BT_PR]
     b_rr = y[S_RR_PREV]
 
     rhythm = int(p[P_RHYTHM] + 0.5)
@@ -569,8 +581,12 @@ def integrate_chunk(y, p, hist, u, dt, nsteps, acc, beats, wave, wave_every, bt)
             if y[S_SINUS_PHASE] >= 1.0:
                 y[S_SINUS_PHASE] -= 1.0
                 y[S_T_A] = 0.0
+                if na < aev.shape[0]:
+                    aev[na] = y[S_TIME]
+                    na += 1
                 if rhythm == RHYTHM_SINUS:
                     y[S_AV_TIMER] = p[P_PR]
+                    y[S_T_A_COND] = y[S_TIME]
         if rhythm == RHYTHM_SINUS:
             if y[S_AV_TIMER] >= 0.0:
                 y[S_AV_TIMER] -= dt
@@ -601,7 +617,11 @@ def integrate_chunk(y, p, hist, u, dt, nsteps, acc, beats, wave, wave_every, bt)
                     v_onset = True
                     y[S_AV_TIMER] = -1.0
         elif rhythm == RHYTHM_CHB or rhythm == RHYTHM_VT:
-            rate = p[P_ESC_RATE] if rhythm == RHYTHM_CHB else p[P_VT_RATE]
+            if rhythm == RHYTHM_CHB:
+                # escape pacemaker below the block: junctional (block in the AV node) or ventricular
+                rate = p[P_ESC_J_RATE] if p[P_ESC_SITE] < 0.5 else p[P_ESC_V_RATE]
+            else:
+                rate = p[P_VT_RATE]
             y[S_ESC_PHASE] += dt * rate / 60.0
             if y[S_ESC_PHASE] >= 1.0:
                 y[S_ESC_PHASE] -= 1.0
@@ -612,7 +632,7 @@ def integrate_chunk(y, p, hist, u, dt, nsteps, acc, beats, wave, wave_every, bt)
 
         if v_onset:
             # close the previous beat record
-            if nb < MAX_BEATS and y[S_TIME] > b_t0:
+            if nb < beats.shape[0] and y[S_TIME] > b_t0:
                 beats[nb, B_T_ONSET] = b_t0
                 beats[nb, B_RR] = y[S_TIME] - b_t0
                 beats[nb, B_EDV_LV] = b_edv
@@ -634,7 +654,20 @@ def integrate_chunk(y, p, hist, u, dt, nsteps, acc, beats, wave, wave_every, bt)
                 beats[nb, B_AO_DIA] = b_aod
                 beats[nb, B_MAP_BEAT] = b_psum / b_tsum if b_tsum > 0 else 0.0
                 beats[nb, B_PIT_MEAN] = b_pit / b_tsum if b_tsum > 0 else 0.0
+                beats[nb, B_ORIGIN] = b_origin
+                beats[nb, B_PR] = b_pr
                 nb += 1
+            # electrical origin of the beat now starting
+            b_pr = -1.0
+            if rhythm == RHYTHM_SINUS:
+                b_origin = ORIGIN_SINUS
+                b_pr = y[S_TIME] - y[S_T_A_COND]
+            elif rhythm == RHYTHM_AF:
+                b_origin = ORIGIN_AF
+            elif rhythm == RHYTHM_CHB:
+                b_origin = ORIGIN_ESCAPE if p[P_ESC_SITE] < 0.5 else ORIGIN_VESC
+            else:
+                b_origin = ORIGIN_VT
             rr = y[S_TIME] - b_t0
             if rr > 0.15:
                 y[S_RR_PREV] = rr
@@ -918,4 +951,6 @@ def integrate_chunk(y, p, hist, u, dt, nsteps, acc, beats, wave, wave_every, bt)
     bt[BT_EDV] = b_edv
     bt[BT_EDV_RV] = b_edv_rv
     bt[BT_LVEDP] = b_lvedp
-    return nb, nw
+    bt[BT_ORIGIN] = b_origin
+    bt[BT_PR] = b_pr
+    return nb, nw, na

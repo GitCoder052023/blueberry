@@ -51,6 +51,7 @@ class ChunkResult:
     acc: np.ndarray
     beats: np.ndarray
     wave: np.ndarray | None = None
+    atrial: np.ndarray | None = None      # absolute times of atrial depolarisations (P waves)
 
 
 @dataclass
@@ -113,7 +114,9 @@ class CVSim:
         """Advance the model by `seconds`; return accumulators and beats."""
         nsteps = int(round(seconds / self.dt))
         acc = np.zeros(cv.N_ACC)
-        beats = np.zeros((cv.MAX_BEATS, cv.N_BEAT))
+        nmax = max(cv.MAX_BEATS, int(seconds * 5.0) + 16)      # room for 300 events/min
+        beats = np.zeros((nmax, cv.N_BEAT))
+        aev = np.zeros(nmax)
         nw = (nsteps // wave_every + 1) if wave_every > 0 else 1
         wave = np.zeros((nw, cv.N_WAVE))
         # stochastic rhythm events consume uniforms; give each chunk a fresh supply
@@ -124,8 +127,8 @@ class CVSim:
         self.y[cv.S_RNG_PTR] = 0.0
         t0 = self.time
         whole = self.bt[cv.BT_VALID] > 0.5
-        nb, nwr = cv.integrate_chunk(self.y, self.params, self.hist, u, self.dt, nsteps,
-                                     acc, beats, wave, wave_every, self.bt)
+        nb, nwr, na = cv.integrate_chunk(self.y, self.params, self.hist, u, self.dt, nsteps,
+                                         acc, beats, wave, wave_every, self.bt, aev)
         # Every record is a whole beat once a beat is in progress across chunks; only the first chunk
         # after construction starts mid-beat, and its first record is dropped.
         first = 0 if whole else min(1, nb)
@@ -133,7 +136,7 @@ class CVSim:
             bad = [cv.STATE_NAMES[i] for i in np.where(~np.isfinite(self.y))[0]]
             raise FloatingPointError(f"CV core diverged at t={self.time:.3f}s; non-finite: {bad[:6]}")
         return ChunkResult(t0, self.time, acc, beats[first:nb].copy(),
-                           wave[:nwr].copy() if wave_every > 0 else None)
+                           wave[:nwr].copy() if wave_every > 0 else None, aev[:na].copy())
 
     def settle(self, seconds: float = 60.0) -> None:
         """Run to (quasi) steady state, discarding outputs."""

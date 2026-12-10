@@ -31,3 +31,4 @@ validation/report/plots/*.png
 .claude/settings.local.json
 validation/.expcache/
 tools/out/
+validation/.cache/
