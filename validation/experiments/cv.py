@@ -249,6 +249,100 @@ def la_pv(ctx, settle_s: float = 90.0, volume_frac: float = 0.0, **params) -> di
     return o
 
 
+def as_jet_features(res, eoa_cm2: float, on_mls: float = 1.0) -> dict:
+    """Beat-level transaortic jet and pressure features from one waveform record, read the way continuous-wave
+    Doppler and a catheter would read them.
+
+    Jet velocity v = forward valve flow / effective orifice area (the vena-contracta velocity of the Bernoulli
+    valve), in m/s. Per complete ejection (forward flow above `on_mls` mL/s):
+      Vmax; peak instantaneous gradient 4 Vmax^2; Doppler mean gradient = mean of 4 v^2 over ejection; catheter
+      mean gradient = mean LV minus aortic-root pressure over ejection; acceleration time (ejection onset to peak
+      velocity) and ejection time in ms; velocity-time integral in cm and the share of it in the first third of
+      ejection; peak flow / forward stroke volume (1/s); mean systolic flow = forward stroke volume / ejection
+      time (mL/s).
+    Per beat (one ejection onset to the next): peak LV pressure, peak aortic-root pressure, the catheter
+    peak-to-peak gradient (difference of the two peaks) and the maximal instantaneous LV - aortic gradient.
+    Values are means over beats."""
+    F = {n: i for i, n in enumerate(cv.WAVE_FIELDS)}
+    w = res.wave
+    t, q = w[:, F["t"]], w[:, F["q_av"]]
+    plv, pao = w[:, F["p_lv"]], w[:, F["p_ao"]]
+    dt = float(np.median(np.diff(t))) if len(t) > 1 else float("nan")
+    runs = _runs(q > on_mls)
+    keys = ("vmax", "pig", "mg_dop", "mg_cath", "at", "et", "vti", "vti13", "qpk_sv", "qmean", "sv")
+    rows = {k: [] for k in keys}
+    for a, b in runs:
+        qq = q[a:b]
+        v = qq / eoa_cm2 / 100.0
+        ip = int(np.argmax(qq))
+        sv = float(qq.sum() * dt)
+        et = (b - a) * dt
+        n3 = max(1, int(round((b - a) / 3.0)))
+        rows["vmax"].append(v[ip])
+        rows["pig"].append(4.0 * v[ip] ** 2)
+        rows["mg_dop"].append(float(np.mean(4.0 * v ** 2)))
+        rows["mg_cath"].append(float(np.mean(plv[a:b] - pao[a:b])))
+        rows["at"].append(ip * dt * 1000.0)
+        rows["et"].append(et * 1000.0)
+        rows["vti"].append(sv / eoa_cm2)
+        rows["vti13"].append(float(qq[:n3].sum() * dt) / sv if sv > 0 else float("nan"))
+        rows["qpk_sv"].append(qq[ip] / sv if sv > 0 else float("nan"))
+        rows["qmean"].append(sv / et if et > 0 else float("nan"))
+        rows["sv"].append(sv)
+    lvsp, aosp, p2p, maxig = [], [], [], []
+    for (a, _), (a2, _) in zip(runs[:-1], runs[1:]):
+        lv, ao = plv[a:a2], pao[a:a2]
+        lvsp.append(lv.max())
+        aosp.append(ao.max())
+        p2p.append(lv.max() - ao.max())
+        maxig.append(float(np.max(lv - ao)))
+
+    def m(vals):
+        return float(np.mean(vals)) if len(vals) else float("nan")
+
+    o = {f"av_{k}": m(rows[k]) for k in keys}
+    o.update(av_lvsp_mmhg=m(lvsp), av_ao_sbp_mmhg=m(aosp), av_peak_to_peak_mmhg=m(p2p),
+             av_max_inst_gradient_mmhg=m(maxig), n_ejections=len(runs))
+    o["av_mg_pig_ratio"] = o["av_mg_dop"] / o["av_pig"] if o["av_pig"] > 0 else float("nan")
+    o["av_at_et_ratio"] = o["av_at"] / o["av_et"] if o["av_et"] > 0 else float("nan")
+    return o
+
+
+@experiment("cv.as_jet")
+def as_jet(ctx, av_eoa: float, settle_s: float = 90.0, **params) -> dict:
+    """Set the aortic valve's effective orifice area (cm2) and any other parameters, settle with reflexes active,
+    then read 20 s of 1 ms waveforms as a Doppler/catheter study would (as_jet_features)."""
+    s = reference_sim(ctx.seed)
+    s.set_param("av_eoa", av_eoa)
+    for k, v in params.items():
+        s.set_param(k, v)
+    s.settle(settle_s)
+    res = s.run(20.0, wave_every=2)
+    o = observables(res)
+    o.update(as_jet_features(res, av_eoa))
+    return o
+
+
+@experiment("cv.av_change")
+def av_change(ctx, eoa_before: float, eoa_after: float, after_s: float, settle_s: float = 90.0, **params) -> dict:
+    """Valve intervention: settle with orifice `eoa_before`, measure 20 s, change the orifice to `eoa_after` (reflexes
+    active, nothing else changed) and measure the 20 s centred `after_s` seconds after the change."""
+    s = reference_sim(ctx.seed)
+    s.set_param("av_eoa", eoa_before)
+    for k, v in params.items():
+        s.set_param(k, v)
+    s.settle(settle_s)
+    r0 = s.run(20.0, wave_every=2)
+    before = observables(r0)
+    before.update(as_jet_features(r0, eoa_before))
+    s.set_param("av_eoa", eoa_after)
+    s.settle(max(after_s - 10.0, 0.0))
+    r1 = s.run(20.0, wave_every=2)
+    after = observables(r1)
+    after.update(as_jet_features(r1, eoa_after))
+    return {"before": before, "after": after}
+
+
 @experiment("cv.valve")
 def valve(ctx, param: str, value: float, settle_s: float = 90.0, **extra) -> dict:
     """Change one valve (or other) parameter, settle, and measure beat-level detail from waveforms:

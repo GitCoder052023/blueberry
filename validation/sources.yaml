@@ -235,3 +235,11 @@ niven2015:
   url: https://pubmed.ncbi.nlm.nih.gov/26571241/
   pmid: "26571241"
   used_for: "peripheral minus central temperature, pooled 95% limits -1.44 to 1.46 C in febrile adults (temp_sd_c in physio/bedside.py); verified on the abstract, validation/params/bedside.yaml"
+polaczek2019:
+  citation: "Polaczek M, Szaro P, Baranska I, Burakowska B, Ciszek B. Morphology and morphometry of pulmonary veins and the left atrium in multi-slice computed tomography. Surg Radiol Anat. 2019;41(7):721-730"
+  url: https://pmc.ncbi.nlm.nih.gov/articles/PMC6570701/
+  used_for: "total pulmonary-vein ostial area 6.03 cm2 (sum of the four main veins' mean ostial areas, Table 1; own arithmetic): pv_area, and the flow-to-velocity conversion of the vein-flow targets; verified entry in validation/params/pulm_venous.yaml"
+lickfett2005:
+  citation: "Lickfett L, Dickfeld T, Kato R, et al. Changes of pulmonary vein orifice size and location throughout the cardiac cycle: dynamic analysis using magnetic resonance cine imaging. J Cardiovasc Electrophysiol. 2005;16(6):582-588"
+  url: https://pubmed.ncbi.nlm.nih.gov/15946353/
+  used_for: "pulmonary-vein orifice diameter falls about 32.5% during atrial systole (healthy volunteers, cine MRI; abstract): structure of the ostial narrowing (pv_orif) and its range, 0.325 (one axis) to 0.544 (isotropic area fall); verified entry in validation/params/pulm_venous.yaml"

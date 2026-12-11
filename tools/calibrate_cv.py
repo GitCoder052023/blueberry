@@ -5,6 +5,8 @@ CMR volumes and the respiratory variation of filling and caval flow (validation/
 each with its paper's own comparison: validation/experiments/cv.py resp_target_metrics), the normal mitral
 inflow pattern, the left ventricular ejection time (Weissler index), the open-loop Frank-Starling slope and
 the response to atrial pacing. --no-breathing leaves out the 240-s breathing run (round-3 goals only).
+Round 5 adds the left-atrial a and v waves, pulmonary-vein S/D/Ar inflow and the normal aortic ejection pulse
+(acceleration time, peak flow per stroke volume, first-third share of the velocity-time integral, peak velocity).
 Held out of the loss and used as independent checks afterwards: haemorrhage (cv.hemorrhage.*),
 AF atrial kick, valve disease, tamponade and pulsus paradoxus.
 
@@ -31,7 +33,8 @@ from validation.cool import DEFAULT_JOBS, background_self  # noqa: E402
 import physio.cv_core as cv  # noqa: E402
 from physio.cvsim import CVSim, calibrate_reflex_reference, observables  # noqa: E402
 from physio.params import DEFAULTS, default_params  # noqa: E402
-from validation.experiments.cv import resp_target_metrics, resp_variation, systolic_intervals  # noqa: E402
+from validation.experiments.cv import (as_jet_features, la_pv_features, resp_target_metrics,  # noqa: E402
+                                      resp_variation, systolic_intervals)
 
 # (name, low, high, log-scale)
 PARAMS = [
@@ -43,7 +46,7 @@ PARAMS = [
     ("mv_l", 5e-5, 6e-4, True), ("tv_l", 4e-5, 5e-4, True),
     ("v_tau1", 0.20, 0.40, False), ("v_tau2", 0.38, 0.65, False),   # double-Hill activation (act_shape 1)
     ("t0_heart", 0.55, 0.80, False),
-    ("sa_c", 0.6, 2.0, False), ("ao_c", 0.2, 1.0, False),
+    ("sa_c", 0.4, 2.0, False), ("ao_c", 0.03, 1.0, True),
     ("cer_ra", 4.0, 10.0, False), ("ren_ra", 3.0, 7.0, False), ("spl_ra", 2.5, 6.0, False),
     ("oth_ra", 1.8, 5.0, False),
     ("spl_c", 30.0, 90.0, False), ("oth_c", 25.0, 80.0, False),
@@ -51,12 +54,23 @@ PARAMS = [
     ("spl_rv", 0.08, 0.5, True), ("oth_rv", 0.06, 0.4, True),
     ("iap0", 2.0, 5.5, False),
     ("r_pa_pc", 0.02, 0.08, False), ("r_pc_pv", 0.01, 0.05, False),
-    ("pa_c", 2.0, 6.0, False), ("pv_c", 6.0, 16.0, False),
+    ("pa_c", 2.0, 6.0, False),
     # round 4: right-ventricular volumes and the central (thoracic great-vein) pool that sits between the
     # venous return and the right heart
     ("rv_vd", 0.0, 60.0, False), ("rv_v0", 20.0, 90.0, False),
     ("vc_c", 3.0, 20.0, True), ("vc_v0", 40.0, 200.0, False), ("r_vc_ra", 0.003, 0.03, True),
+    # round 5: atrial electromechanical delay and contraction shape, atrioventricular-plane coupling, exponential
+    # pulmonary veins (replaces the linear pv_c), ostial narrowing in atrial systole (bounded by lickfett2005:
+    # 32.5% diameter fall read as one axis, 0.325, or isotropic, 0.544), and the proximal aorta (root resistance,
+    # small root compliance) that shapes the ejection pulse
+    ("a_emd", 0.0, 0.12, False), ("tc_a", 0.06, 0.14, False), ("tr_a", 0.06, 0.16, False),
+    ("k_avp", 0.0, 0.8, False), ("k_tvp", 0.0, 0.8, False),
+    ("pv_lam", 0.004, 0.03, True), ("pv_p0", 0.5, 8.0, True), ("pv_v0", 40.0, 110.0, False),
+    ("pv_orif", 0.325, 0.544, False),
+    ("r_ao_sa", 0.008, 0.15, True), ("av_l", 1e-4, 1.5e-3, True),
 ]
+# held at cited values during the fit (polaczek2019 total ostial area)
+FIXED = {"pv_area": 6.03}
 ROUND3 = 34          # PARAMS[:ROUND3] are the round-3 parameters
 
 # goal: (metric, centre, scale, kind) ; kind "c" = (m - centre)/scale, "lo" = penalise only below centre,
@@ -106,8 +120,21 @@ GOALS = [
     ("tricuspid_vti_insp_change_pct", 27.0, 6.5, "c"),
     ("mitral_e_insp_change_pct", -5.0, 3.75, "c"),
     ("mitral_vti_insp_change_pct", -16.0, 4.0, "c"),
+    # round 5: left-atrial waves (cv.la.*), pulmonary-vein inflow (cv.pv_flow.*; velocity = flow / pv_area) and the
+    # normal aortic ejection pulse (cv.flow.aortic_*); centre = reported mean, scale = a quarter of the band
+    ("lap_a_wave_mmhg", 10.0, 3.0, "c"),     # cv.la.a_wave_normal (4-16)
+    ("lap_v_wave_mmhg", 11.8, 3.7, "c"),     # cv.la.v_wave_normal (4.4-19.2)
+    ("pv_sd_ratio", 1.21, 0.2, "c"),         # cv.pv_flow.sd_ratio_normal (0.81-1.61)
+    ("pv_ar_cms", 23.0, 3.0, "c"),           # cv.pv_flow.ar_velocity_normal (17-29)
+    ("pv_ar_duration_ms", 112.0, 15.0, "c"),  # cv.pv_flow.ar_duration_normal (82-142)
+    ("pv_s_cms", 55.0, 16.0, "c"),           # cv.pv_flow.s_velocity_no_mr (23-87)
+    ("pv_d_cms", 43.0, 13.0, "c"),           # cv.pv_flow.d_velocity_no_mr (17-69)
+    ("av_at", 93.0, 18.0, "c"),              # cv.flow.aortic_acceleration_time_normal (57-129 ms)
+    ("av_qpk_sv", 4.64, 0.58, "c"),          # cv.flow.aortic_peak_flow_per_sv_normal (3.5-5.8 /s)
+    ("av_vti13", 0.362, 0.054, "c"),         # cv.flow.aortic_vti_first_third_normal (0.254-0.47)
+    ("av_vmax", 1.21, 0.19, "c"),            # cv.flow.aortic_peak_velocity_normal (0.83-1.59 m/s)
 ]
-BREATHING_GOALS = {g[0] for g in GOALS[-11:]}
+BREATHING_GOALS = {g[0] for g in GOALS[-22:-11]}
 
 BSA = 1.849   # reference man, 70 kg / 175 cm (Mosteller)
 SYSTEMIC = ("ao", "sa", "cer", "ren", "spl", "oth", "vc")
@@ -166,7 +193,7 @@ def evaluate(overrides: dict, pacing: bool = True, starling: bool = True, breath
     """All calibration metrics for one parameter set (nan on failure)."""
     # same preparation and measurement windows as the scorecard (validation/experiments/cv.py
     # reference_sim + measure), so the fitted values are the scored values
-    s = CVSim(params=default_params(**overrides), seed=0)
+    s = CVSim(params=default_params(**{**FIXED, **overrides}), seed=0)
     calibrate_reflex_reference(s)
     s.settle(60.0)
     ref = s.snapshot()
@@ -177,6 +204,13 @@ def evaluate(overrides: dict, pacing: bool = True, starling: bool = True, breath
     si = systolic_intervals(wres)               # cv.systolic_intervals (8 s here, 20 s in the scorecard)
     m.update(si)
     m["lvet_index"] = si["lvet_ms"] + 1.7 * si["hr_sti_bpm"]
+    la = la_pv_features(wres)                   # cv.la_pv (20 s after 90 s settling in the scorecard)
+    area = s.get_param("pv_area") or 6.03
+    m.update(lap_a_wave_mmhg=la["lap_a_wave_mmhg"], lap_v_wave_mmhg=la["lap_v_wave_mmhg"],
+             pv_sd_ratio=la["pv_s_peak_mls"] / la["pv_d_peak_mls"], pv_ar_cms=-la["pv_ar_peak_mls"] / area,
+             pv_ar_duration_ms=la["pv_ar_duration_ms"], pv_s_cms=la["pv_s_peak_mls"] / area,
+             pv_d_cms=la["pv_d_peak_mls"] / area)
+    m.update(as_jet_features(wres, s.get_param("av_eoa")))   # cv.as_jet at the normal valve area
     m["ci"] = o["co_lpm"] / BSA
     v = {c: s.y[SI["V_" + c]] for c in SYSTEMIC + ("pa", "pc", "pv")}
     st_sys = sum(v[c] - _v0_eff(s, c) for c in SYSTEMIC)

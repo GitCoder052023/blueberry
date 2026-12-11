@@ -1,0 +1,1192 @@
+# Verified targets merged from targets_draft/cv_aortic.yaml on 2026-12-11.
+# Do not edit numbers here to make the simulator pass (see CLAUDE.md rule 5).
+- id: cv.valve.as_ava_at_mg40_normal_ef
+  layer: cardiovascular
+  kind: relationship
+  description: Aortic valve area at which the Doppler mean gradient reaches 40 mmHg in AS with normal LV function
+  population: adults with AS, normal LV systolic function and calculated AVA <=2 cm2 (3483 echocardiograms in 2427
+    patients); stroke volume about 65-70 mL
+  importance: 3
+  variable: ava_cm2
+  expected:
+    value: 0.75
+    band:
+    - 0.7
+    - 0.94
+    units: cm2
+  source:
+    citation: Minners J, Allgeier M, Gohlke-Baerwolf C, et al. Inconsistencies of echocardiographic criteria for
+      the grading of aortic valve stenosis. Eur Heart J. 2008;29(8):1043-1048 (abstract only)
+    url: https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:18156619%20AND%20SRC:MED&resultType=core&format=json
+    evidence: 'Abstract: cohort curve fits (Gorlin-based for gradient) put a mean gradient of 40 mmHg at a valve
+      area of 0.75 cm2.'
+    confidence: medium
+  notes: 'Band is a judgement: it spans the published central estimates with a margin of about 0.05 cm2. Estimates:
+    Minners 2008, 0.75 cm2; the Gorlin-formula table attributed to Carabello at normal cardiac output, <=0.81 cm2
+    (Dumesnil JG, Pibarot P, Carabello B. Eur Heart J 2010;31:281-289, Table 1 and text, full text read, PMC2814220);
+    Kebed K, Sun D, Addetia K, et al. Eur Heart J Cardiovasc Imaging 2020;21:737-743 (abstract only, PMID 32335667;
+    916 patients, 2547 echocardiograms, all flow states), 0.89 cm2. The upper edge was widened during drafting,
+    from 0.85 to 0.94, once the Kebed abstract was read. ASE/EACVI 2017 (Baumgartner H, et al. J Am Soc Echocardiogr
+    2017;30:372-392, p. 384, full text read) says 40 mmHg at normal flow needs an area nearer 0.8 than 1.0 cm2.
+    Simulate at normal stroke volume (about 70-76 mL; mean systolic flow about 220-260 mL/s) and find the AVA where
+    the mean gradient crosses 40 mmHg. Mean gradient scales with the square of (mean flow / area), so the crossing
+    area moves in proportion to mean systolic flow (my derivation); report the simulated flow with the result.'
+  verification:
+    verdict: ok
+    finding: 'Abstract: 3483 studies in 2427 patients with normal LV systolic function and AVA <=2 cm2; the Gorlin-form
+      fit puts 40 mmHg at 0.75 cm2; SV 65 +/- 11 mL in inconsistently and 70 +/- 14 mL in consistently graded patients.
+      Kebed 0.89 cm2, the Carabello table (0.81 cm2; flow recomputed as 226-227 mL/s at every row) and ASE p. 384
+      confirmed. Band is a labelled judgement spanning published estimates. Caveat: at the reference SV of 76 mL,
+      flow scaling moves the Minners crossing to about 0.84 cm2 (my calculation), still inside. Minners and Kebed
+      judged on abstracts only.'
+    checked_url: https://pubmed.ncbi.nlm.nih.gov/18156619/ (abstract via NCBI efetch); Kebed PMID 32335667 abstract;
+      Dumesnil PMC2814220 JATS (Table 1 and text); ASE/EACVI 2017 PDF p. 384
+    date: '2026-12-11'
+    by: independent verifier agent
+- id: cv.valve.as_ava_at_vmax4_normal_ef
+  layer: cardiovascular
+  kind: relationship
+  description: Aortic valve area at which the peak aortic jet velocity reaches 4.0 m/s in AS with normal LV function
+  population: adults with AS, normal LV systolic function and calculated AVA <=2 cm2 (3483 echocardiograms in 2427
+    patients)
+  importance: 3
+  variable: ava_cm2
+  expected:
+    value: 0.82
+    band:
+    - 0.77
+    - 0.97
+    units: cm2
+  source:
+    citation: Minners J, Allgeier M, Gohlke-Baerwolf C, et al. Inconsistencies of echocardiographic criteria for
+      the grading of aortic valve stenosis. Eur Heart J. 2008;29(8):1043-1048 (abstract only)
+    url: https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:18156619%20AND%20SRC:MED&resultType=core&format=json
+    evidence: 'Abstract: the continuity-equation curve fit put a peak velocity of 4.0 m/s at a valve area of 0.82
+      cm2.'
+    confidence: medium
+  notes: 'Band is a judgement spanning the published central estimates with a margin of about 0.05 cm2: Minners
+    2008, 0.82 cm2; Kebed 2020 (abstract only, PMID 32335667), 0.92 cm2. Michelena HI, et al. (Heart 2013;99:921-931,
+    abstract only; 9488 patients, EF >=50%, mean gradient >=20 mmHg) found Vmax 3.5, 3.8 and 4.1 m/s at AVA 1.0
+    cm2 for small, average and large LVOT diameters; for an average LVOT that puts 4 m/s near 0.95 cm2 if Vmax varies
+    inversely with area (my calculation). Simulate at normal stroke volume and find the AVA where Vmax crosses 4.0
+    m/s.'
+  verification:
+    verdict: ok
+    finding: 'Abstracts: Vmax 4.0 m/s at 0.82 cm2 (Minners, continuity fit) and 0.92 cm2 (Kebed); Michelena (9488
+      patients, EF >=50%, MG >=20 mmHg) 3.5, 3.8 and 4.1 m/s at 1.0 cm2 for small, average and large LVOT, so 3.8/4.0
+      = 0.95 cm2 is right. Band = labelled judgement (0.82 - 0.05 to 0.92 + 0.05). Vmax scales with flow/area, so
+      at 76 mL rather than 65-70 mL the Minners crossing becomes about 0.92 cm2 (my calculation), near the top edge;
+      the binding should report simulated flow. Abstracts only.'
+    checked_url: https://pubmed.ncbi.nlm.nih.gov/18156619/ (abstract via NCBI efetch); Kebed PMID 32335667 and Michelena
+      PMID 23349350 abstracts
+    date: '2026-12-11'
+    by: independent verifier agent
+- id: cv.valve.as_mg_at_ava1_normal_ef
+  layer: cardiovascular
+  kind: relationship
+  description: Doppler mean aortic gradient at an aortic valve area of 1.0 cm2 in AS with normal LV function and
+    normal flow
+  population: adults with AS and normal LV systolic function (echocardiographic cohort, AVA <=2 cm2)
+  importance: 3
+  variable: av_mean_gradient_mmhg
+  expected:
+    value: 21
+    band:
+    - 18
+    - 38
+    units: mmHg
+  source:
+    citation: Minners J, Allgeier M, Gohlke-Baerwolf C, et al. Inconsistencies of echocardiographic criteria for
+      the grading of aortic valve stenosis. Eur Heart J. 2008;29(8):1043-1048 (abstract only)
+    url: https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:18156619%20AND%20SRC:MED&resultType=core&format=json
+    evidence: 'Abstract: on the cohort curve fits, an AVA of 1.0 cm2 matched a mean gradient of 21 mmHg and a peak
+      velocity of 3.3 m/s.'
+    confidence: medium
+  notes: 'Band is a judgement spanning the published central estimates at AVA 1.0 cm2 with a margin of about 3 mmHg.
+    Estimates: Minners 2008, 21 mmHg; the Gorlin table attributed to Carabello, 26 mmHg (Dumesnil 2010, Table 1,
+    full text read; it lists 26, 32, 41, 53 and 73 mmHg at 1.0, 0.9, 0.8, 0.7 and 0.6 cm2, implying a mean systolic
+    flow near 226 mL/s by my back-calculation; it is a calculation, and Gorlin areas are not identical to continuity
+    areas); Kebed 2020, 32 mmHg (abstract only); Michelena 2013, 29, 35 and 42 mmHg for small, average and large
+    LVOT (abstract only; the cohort required mean gradient >=20 mmHg, which biases upward). The upper edge uses
+    the average-LVOT value. Invasive: catheter AVA 0.94 +/- 0.19 cm2 with catheter mean gradient 28 +/- 10 mmHg
+    (Stanberry L, et al. Open Heart 2020;7(1):e001240, Table 3, full text read, PMC7213872; LVEF 51 +/- 17%). The
+    Merck/ACC classes place 1.0 cm2 at the moderate-severe border with 20-40 mmHg, so a normal-flow patient at 1.0
+    cm2 should sit in the lower half of that gradient class.'
+  verification:
+    verdict: ok
+    finding: 'Abstract: AVA 1.0 cm2 matched 21 mmHg and 3.3 m/s. Kebed 32 mmHg and Michelena 29/35/42 mmHg (cohort
+      required MG >=20) confirmed; Carabello 26 mmHg recomputed from Dumesnil Table 1; Stanberry Table 3 catheter
+      AVA 0.94 +/- 0.19 cm2 with MG 28 +/- 10 mmHg, LVEF 51 +/- 17%, n=66 confirmed. Band = labelled judgement (21
+      - 3 to 35 + 3). The two Minners pairs are not exactly inverse-square (21 mmHg at 1.0 cm2 would give 40 mmHg
+      at 0.72, not 0.75), but both are as published. At SV 76 mL the Minners value scales to about 27 mmHg (my calculation).'
+    checked_url: https://pubmed.ncbi.nlm.nih.gov/18156619/ (abstract via NCBI efetch); Kebed and Michelena abstracts;
+      Dumesnil PMC2814220 and Stanberry PMC7213872 JATS (Tables 1-3)
+    date: '2026-12-11'
+    by: independent verifier agent
+- id: cv.valve.as_vmax_at_ava1_normal_ef
+  layer: cardiovascular
+  kind: relationship
+  description: Peak aortic jet velocity at an aortic valve area of 1.0 cm2 in AS with normal LV function and normal
+    flow
+  population: adults with AS and normal LV systolic function (echocardiographic cohort, AVA <=2 cm2)
+  importance: 3
+  variable: av_peak_velocity_ms
+  expected:
+    value: 3.3
+    band:
+    - 3.1
+    - 4.0
+    units: m/s
+  source:
+    citation: Minners J, Allgeier M, Gohlke-Baerwolf C, et al. Inconsistencies of echocardiographic criteria for
+      the grading of aortic valve stenosis. Eur Heart J. 2008;29(8):1043-1048 (abstract only)
+    url: https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:18156619%20AND%20SRC:MED&resultType=core&format=json
+    evidence: 'Abstract: on the cohort curve fits, an AVA of 1.0 cm2 matched a peak velocity of 3.3 m/s and a mean
+      gradient of 21 mmHg.'
+    confidence: medium
+  notes: 'Band is a judgement spanning the published central estimates with a margin of about 0.2 m/s: Minners 2008,
+    3.3 m/s; Kebed 2020, 3.7 m/s (abstract only); Michelena 2013, 3.5, 3.8 and 4.1 m/s for small, average and large
+    LVOT (abstract only); the upper edge uses the average-LVOT value. At a fixed mean flow, a flatter velocity envelope
+    gives a lower Vmax for the same mean gradient (see cv.valve.as_mg_pig_ratio_severe).'
+  verification:
+    verdict: ok
+    finding: Abstract values 3.3 m/s (Minners), 3.7 m/s (Kebed) and 3.5/3.8/4.1 m/s (Michelena) confirmed. Band
+      3.1-4.0 = labelled judgement (3.3 - 0.2 to 3.8 + 0.2). At SV 76 mL the Minners value scales to about 3.7 m/s
+      (my calculation), inside. Abstracts only.
+    checked_url: https://pubmed.ncbi.nlm.nih.gov/18156619/ (abstract via NCBI efetch); Kebed and Michelena abstracts
+    date: '2026-12-11'
+    by: independent verifier agent
+- id: cv.valve.as_grading_inconsistency_rule
+  layer: cardiovascular
+  kind: qualitative
+  description: Valve-area and gradient/velocity cut-offs for severe AS disagree at normal flow
+  population: adults with AS and normal LV ejection fraction
+  importance: 3
+  rule: At normal transvalvular flow, a valve area of 0.8-1.0 cm2 commonly comes with a mean gradient below 40 mmHg
+    and a peak velocity below 4 m/s; a 40 mmHg mean gradient at normal flow needs an area near 0.8 cm2. An AVA below
+    1.0 cm2 with a low gradient and normal flow (SVi >=35 mL/m2) usually means moderate, not severe, AS. A realistic
+    simulated patient therefore need not meet all three severe criteria at an AVA just below 1.0 cm2.
+  source:
+    citation: 'Baumgartner H, Hung J, Bermejo J, et al. Recommendations on the echocardiographic assessment of aortic
+      valve stenosis: a focused update from the EACVI and the ASE. J Am Soc Echocardiogr. 2017;30(4):372-392 (full
+      text read)'
+    url: https://www.asecho.org/wp-content/uploads/2017/04/2017ValveStenosisGuideline.pdf
+    evidence: 'Pages 384-386: area and gradient cut-offs are inconsistent; at normal flow 40 mmHg needs an area
+      nearer 0.8 than 1.0 cm2; normal-flow low-gradient AS is likely moderate.'
+    confidence: high
+  notes: 'ASE/EACVI define normal flow as SVi >=35 mL/m2 and list the 0.8-1.0 cm2 inconsistency among explanations
+    for small-area, low-gradient findings with normal EF; they note it affects small LVOTs most. This is why cv.valve.severe_as_grading
+    (Merck: severe = >4 m/s, >40 mmHg and <1.0 cm2 together) cannot be met consistently at normal flow. Minners
+    J, et al. Heart 2010;96:1463-1468 (abstract only, PMID 20813727) found the same inconsistency by catheterisation:
+    26% of 333 patients had AVA <1 cm2 with mean gradient <=40 mmHg, and 48% of them had SVi >35 mL/m2.'
+  verification:
+    verdict: ok
+    finding: 'PDF p. 384: area and velocity/gradient cut-offs are not consistent; at normal flow 40 mmHg needs an
+      area closer to 0.8 than 1.0 cm2 (refs Carabello 2002 and Minners 2010); small LVOTs are most affected (Michelena).
+      Pp. 385-386 list the 0.8-1.0 cm2 inconsistency, define normal flow as SVi >=35 mL/m2 and call normal-flow
+      low-gradient AS most likely moderate. Minners 2010 abstract: 85 of 333 (26%) inconsistent at catheterisation,
+      41 of 85 (48%) with SVi >35. Rule matches and is checkable (normal flow, AVA 0.85-0.95 cm2: MG below 40 mmHg).'
+    checked_url: https://www.asecho.org/wp-content/uploads/2017/04/2017ValveStenosisGuideline.pdf (PDF downloaded,
+      text layer of pp. 378-386 and references extracted with PDFKit); Minners 2010 PMID 20813727 abstract
+    date: '2026-12-11'
+    by: independent verifier agent
+- id: cv.valve.as_gradient_flow_by_ava
+  layer: cardiovascular
+  kind: qualitative
+  description: Mean systolic flow needed for a 40 mmHg mean gradient at different valve areas
+  population: older adults with AS and AVA <1.0 cm2 (n=200, age 79 +/- 12 y, 60% women), sample deliberately enriched
+    with low-gradient patients with normal EF; 39 were low-gradient with LVEF <50%; mean LVOT diameter about 1.8
+    cm, LVOT stroke volume about 50 mL and mean systolic flow 129-171 mL/s by AVA stratum
+  importance: 3
+  rule: At AVA 0.80-0.99 cm2 the mean gradient reaches 40 mmHg only at a mean systolic flow of about 257 mL/s, and
+    exceeds 40 mmHg in only about one patient in five even when flow is preserved (>200 mL/s). At AVA 0.60-0.79
+    cm2 the crossing is near 183 mL/s, and with preserved flow the mean gradient is at least about 37 mmHg (>40
+    in 75%). Below 0.60 cm2 the crossing is near 120 mL/s, and every patient with preserved flow exceeds 40 mmHg.
+  source:
+    citation: Salahuddin A, Aronow WS, Spevack DM. At what flow rate does the aortic valve gradient become severely
+      elevated? Implications for guideline recommendations on aortic valve area cutoffs. Arch Med Sci. 2024;20(3):713-718
+      (full text read)
+    url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC11264064/fullTextXML
+    evidence: 'Results: by AVA stratum, the gradient-flow regression crossed 40 mmHg at 257, 183 and 120 mL/s; with
+      flow >200 mL/s, >40 mmHg in 21%, 75%, 100%.'
+    confidence: high
+  notes: 'Mean systolic flow = LVOT stroke volume / systolic ejection period. Table III (mean +/- SD): AVA 0.86
+    +/- 0.04 cm2: mean gradient 24 +/- 11, peak gradient 42 +/- 18 mmHg, flow 169 +/- 41 mL/s, ejection time 304
+    +/- 40 ms; AVA 0.69 +/- 0.05: 37 +/- 15, 61 +/- 22, 171 +/- 44, 319 +/- 30; AVA 0.46 +/- 0.08: 43 +/- 19, 71
+    +/- 30, 129 +/- 29, 322 +/- 30. Heart rate 73-75 in all strata. The crossings come from linear fits of mean
+    gradient on flow within each stratum. The authors note other studies take 250 mL/s as normal flow (only 6 of
+    their 200 patients reached it). Mean gradient depends on flow per unit valve area, so moving the 0.80-0.99 crossing
+    (257 mL/s at a mean AVA of 0.86 cm2) to AVA 0.80 gives about 239 mL/s; a simulated patient with AVA 0.8 cm2
+    at 220-260 mL/s should then show roughly 34-47 mmHg (my calculation, assuming gradient proportional to (flow/area)
+    squared), i.e. close to 40 mmHg on either side rather than clearly above it. The draft''s simulated normal valve
+    ejects at about 264 mL/s, the top of that range.'
+  verification:
+    verdict: fix
+    finding: 'Crossings 257, 183 and 120 mL/s; >40 mmHg with flow >200 mL/s in 21%, 75% and 100%; all >=37 mmHg
+      in the two smaller strata; Table III rows and the flow definition (LVOT SV / ejection period) confirmed. But
+      the cohort was low-flow (LVOT about 1.8 cm, LVOT SV about 50 mL) and included 39 low-gradient patients with
+      LVEF <50%, and the last inference is wrong at the top of its own flow range: scaling the 257 mL/s crossing
+      to AVA 0.80 gives about 34-47 mmHg at 220-260 mL/s, not mid-30s to 40.'
+    checked_url: https://pmc.ncbi.nlm.nih.gov/articles/PMC11264064/ (full text as JATS via NCBI efetch db=pmc; Methods,
+      Results, Tables I-III)
+    date: '2026-12-11'
+    by: independent verifier agent
+- id: cv.valve.as_moderate_mean_gradient
+  layer: cardiovascular
+  kind: population
+  description: Doppler mean aortic gradient in moderate AS (indexed AVA >=0.6 cm2/m2, AVA <1.5 cm2)
+  population: adults with moderate AS (n=254; AVA 1.31 +/- 0.13 cm2, SVi 39 +/- 9 mL/m2 by LVOT Doppler, LVEF 60
+    +/- 14%, HR 73 +/- 17), mean age 72 y
+  importance: 2
+  variable: av_mean_gradient_mmhg
+  expected:
+    value: 15
+    band:
+    - 3
+    - 27
+    units: mmHg
+  source:
+    citation: Kamimura D, Hans S, Suzuki T, Fox ER, et al. Delayed time to peak velocity is useful for detecting
+      severe aortic stenosis. J Am Heart Assoc. 2016;5(10):e003907 (full text read)
+    url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC5121493/fullTextXML
+    evidence: 'Table 1, moderate AS column: mean gradient 15 +/- 6 mmHg, peak gradient 29 +/- 12 mmHg, AVA 1.31
+      +/- 0.13 cm2.'
+    confidence: high
+  notes: Band = mean +/- 2 SD. Moderate AS was defined as indexed AVA >=0.6 cm2/m2 with mean gradient <40 mmHg among
+    patients with AVA <1.5 cm2 (includes some AF, LBBB and reduced EF). The Merck/ACC moderate class (20-40 mmHg
+    at 1.0-1.5 cm2) sits above this real-world mean; a simulated patient at AVA 1.25-1.35 cm2 with normal flow should
+    show a mean gradient around 10-25 mmHg.
+  verification:
+    verdict: ok
+    finding: 'Table 1 moderate column: n=254, age 72 +/- 12, MG 15 +/- 6, PG 29 +/- 12, AVA 1.31 +/- 0.13, SVi (Doppler)
+      39 +/- 9, LVEF 60 +/- 14, HR 73 +/- 17; definition (AVAi >=0.6, MG <40 among AVA <1.5 cm2) confirmed. Band
+      3-27 = mean +/- 2 SD. The 10-25 mmHg expectation at 1.25-1.35 cm2 is the drafter''s inference; Minners-type
+      scaling gives about 13-17 mmHg at 1.25 cm2 (my calculation), consistent.'
+    checked_url: https://pmc.ncbi.nlm.nih.gov/articles/PMC5121493/ (full text as JATS via NCBI efetch db=pmc; Methods,
+      Table 1)
+    date: '2026-12-11'
+    by: independent verifier agent
+- id: cv.valve.as_moderate_peak_gradient
+  layer: cardiovascular
+  kind: population
+  description: Doppler peak instantaneous aortic gradient (4 x Vmax squared) in moderate AS
+  population: adults with moderate AS (n=254; AVA 1.31 +/- 0.13 cm2, SVi 39 +/- 9 mL/m2, LVEF 60 +/- 14%)
+  importance: 2
+  variable: new:av_peak_gradient_mmhg
+  expected:
+    value: 29
+    band:
+    - 5
+    - 53
+    units: mmHg
+  source:
+    citation: Kamimura D, Hans S, Suzuki T, Fox ER, et al. Delayed time to peak velocity is useful for detecting
+      severe aortic stenosis. J Am Heart Assoc. 2016;5(10):e003907 (full text read)
+    url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC5121493/fullTextXML
+    evidence: 'Table 1, moderate AS column: peak pressure gradient 29 +/- 12 mmHg with mean gradient 15 +/- 6 mmHg.'
+    confidence: high
+  notes: 'Band = mean +/- 2 SD. A peak gradient of 29 mmHg corresponds to Vmax of about 2.7 m/s (sqrt(29/4)); the
+    variable is new because only Vmax is canonical. Same table, high-gradient severe AS: peak 90 +/- 23, mean 54
+    +/- 13 mmHg at AVA 0.64 +/- 0.20 cm2; controls without AS: 7 +/- 3 and 4 +/- 2 mmHg at AVA 2.52 +/- 0.58 cm2.'
+  verification:
+    verdict: ok
+    finding: 'Table 1: moderate PG 29 +/- 12 with MG 15 +/- 6; high-gradient severe 90 +/- 23 and 54 +/- 13 at AVA
+      0.64 +/- 0.20; controls 7 +/- 3 and 4 +/- 2 at 2.52 +/- 0.58; all confirmed. Band 5-53 = mean +/- 2 SD; it
+      is wide and its lower edge (Vmax about 1.1 m/s) reflects the skew of 4v2, but it is the declared basis. sqrt(29/4)
+      = 2.69 m/s recomputed.'
+    checked_url: https://pmc.ncbi.nlm.nih.gov/articles/PMC5121493/ (full text as JATS via NCBI efetch db=pmc; Table
+      1)
+    date: '2026-12-11'
+    by: independent verifier agent
+- id: cv.valve.as_mg_pig_ratio_severe
+  layer: cardiovascular
+  kind: relationship
+  description: Ratio of Doppler mean gradient to peak instantaneous gradient (4 x Vmax squared) in severe AS
+  population: adults with high-gradient severe AS (indexed AVA <0.6 cm2/m2, mean gradient >=40 mmHg; n=105, LVEF
+    58 +/- 14%, SVi 36 +/- 10 mL/m2)
+  importance: 3
+  variable: new:av_mean_to_peak_gradient_ratio
+  expected:
+    value: 0.6
+    band:
+    - 0.55
+    - 0.66
+    units: ratio
+  source:
+    citation: Kamimura D, Hans S, Suzuki T, Fox ER, et al. Delayed time to peak velocity is useful for detecting
+      severe aortic stenosis. J Am Heart Assoc. 2016;5(10):e003907 (full text read)
+    url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC5121493/fullTextXML
+    evidence: 'Table 1, high-gradient severe AS: peak gradient 90 +/- 23 and mean gradient 54 +/- 13 mmHg; ratio
+      of group means 0.60 (derived).'
+    confidence: medium
+  notes: 'Derived ratio of group means (not a per-patient statistic). Other cohorts agree: Michail 2020 TAVR cohort,
+    echo mean 47.8 / peak 79.0 mmHg = 0.61 (Hypertension 2020;75:1557-1564, Table 2, PMC7224985); Salahuddin 2024
+    high-gradient group 56/88 = 0.64, AVA 0.60-0.79 stratum 37/61 = 0.61, AVA <0.60 stratum 43/71 = 0.61 (PMC11264064);
+    Altes 2021 medians 49 mmHg and 4.40 m/s give 49/77.4 = 0.63 (J Am Heart Assoc 2021;10:e021873, PMC9075380).
+    Equivalent to mean gradient about 2.4-2.5 x Vmax squared. Band is a judgement around the 0.60-0.64 spread. A
+    half-sine velocity envelope gives 0.50 and a flat top gives 1.0; the simulator currently gives 0.70 at AVA 0.8
+    cm2, a flatter envelope than real severe AS.'
+  verification:
+    verdict: ok
+    finding: 'Recomputed: Kamimura 54/90 = 0.60; Michail echo 47.8/79.0 = 0.61; Salahuddin 56/88 = 0.64, 37/61 =
+      0.61, 43/71 = 0.61; Altes medians 49/(4 x 4.40^2) = 0.63. All are labelled as derived ratios of group statistics;
+      the band is a labelled judgement. Half-sine 0.50 and flat-top 1.0 are right. The simulator figure (0.70) was
+      not checked.'
+    checked_url: https://pmc.ncbi.nlm.nih.gov/articles/PMC5121493/ (Table 1); PMC7224985, PMC11264064 and PMC9075380
+      (full texts as JATS via NCBI efetch db=pmc; Tables)
+    date: '2026-12-11'
+    by: independent verifier agent
+- id: cv.valve.as_mg_pig_ratio_moderate
+  layer: cardiovascular
+  kind: relationship
+  description: Ratio of Doppler mean gradient to peak instantaneous gradient in moderate AS
+  population: adults with moderate AS (n=254; AVA 1.31 +/- 0.13 cm2, SVi 39 +/- 9 mL/m2)
+  importance: 2
+  variable: new:av_mean_to_peak_gradient_ratio
+  expected:
+    value: 0.52
+    band:
+    - 0.47
+    - 0.6
+    units: ratio
+  source:
+    citation: Kamimura D, Hans S, Suzuki T, Fox ER, et al. Delayed time to peak velocity is useful for detecting
+      severe aortic stenosis. J Am Heart Assoc. 2016;5(10):e003907 (full text read)
+    url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC5121493/fullTextXML
+    evidence: 'Table 1, moderate AS: mean gradient 15 +/- 6 versus peak gradient 29 +/- 12 mmHg; ratio of group
+      means 0.52 (derived).'
+    confidence: medium
+  notes: 'Derived ratio of group means. Same table: unclassified AS (AVA 0.98 cm2) 21/39 = 0.54; low-gradient severe
+    28/50 = 0.56. Salahuddin 2024 AVA 0.80-0.99 stratum: 24/42 = 0.57 (PMC11264064). Band is a judgement. The ratio
+    rises with severity as the envelope becomes more rounded (cv.valve.as_cw_envelope_shape).'
+  verification:
+    verdict: ok
+    finding: 'Recomputed: 15/29 = 0.52 (moderate), 21/39 = 0.54 (unclassified, AVA 0.98), 28/50 = 0.56 (low-gradient
+      severe); Salahuddin 0.80-0.99 stratum 24/42 = 0.57. Derived ratios labelled; band a labelled judgement.'
+    checked_url: https://pmc.ncbi.nlm.nih.gov/articles/PMC5121493/ (Table 1); PMC11264064 Table III (JATS via NCBI
+      efetch db=pmc)
+    date: '2026-12-11'
+    by: independent verifier agent
+- id: cv.valve.as_cw_envelope_shape
+  layer: cardiovascular
+  kind: qualitative
+  description: Shape of the transaortic CW Doppler velocity envelope changes with AS severity
+  population: adults with valvular AS of any grade
+  importance: 2
+  rule: With mild AS the jet velocity peaks early in systole and the envelope is triangular. As AS becomes severe
+    the peak moves later, toward mid-systole, and the envelope becomes rounded, so the gradient stays high through
+    most of ejection. The ratio of mean to peak gradient therefore depends on severity and flow.
+  source:
+    citation: 'Baumgartner H, Hung J, Bermejo J, et al. Recommendations on the echocardiographic assessment of aortic
+      valve stenosis: a focused update from the EACVI and the ASE. J Am Soc Echocardiogr. 2017;30(4):372-392 (full
+      text read)'
+    url: https://www.asecho.org/wp-content/uploads/2017/04/2017ValveStenosisGuideline.pdf
+    evidence: 'Page 378: in mild obstruction velocity peaks early with a triangular curve; in severe stenosis the
+      curve is rounded, peaking nearer mid-systole.'
+    confidence: high
+  notes: 'Quantified by cv.valve.as_mg_pig_ratio_severe and _moderate and by the AT/ET targets. Rounded is not flat:
+    real severe AS keeps mean/peak gradient near 0.6. The same page says the peak-to-mean gradient relation depends
+    on curve shape, severity and flow. In the simulator, check that peak transvalvular flow moves later and the
+    flow pulse rounds as AVA falls.'
+  verification:
+    verdict: ok
+    finding: 'PDF p. 378: with more severe obstruction the maximum velocity comes later and the curve is rounder;
+      mild obstruction peaks early with a triangular curve; the peak-to-mean gradient relation depends on curve
+      shape, which varies with severity and flow. Rule matches and is checkable through the AT/ET and mean/peak
+      targets.'
+    checked_url: https://www.asecho.org/wp-content/uploads/2017/04/2017ValveStenosisGuideline.pdf (PDF downloaded,
+      p. 378 text layer extracted with PDFKit)
+    date: '2026-12-11'
+    by: independent verifier agent
+- id: cv.valve.as_at_et_severe
+  layer: cardiovascular
+  kind: population
+  description: Ratio of acceleration time to ejection time of the transaortic CW Doppler jet in severe AS
+  population: adults with severe AS (n=109 of 262 AS patients; whole cohort mean age 75 +/- 8 y, 54% women)
+  importance: 3
+  variable: new:av_at_et_ratio
+  expected:
+    value: 0.37
+    band:
+    - 0.25
+    - 0.49
+    units: ratio
+  source:
+    citation: 'Gamaza-Chulian S, Diaz-Retamino E, Camacho-Freire S, et al. Acceleration time and ratio of acceleration
+      time to ejection time in aortic stenosis: new echocardiographic diagnostic parameters. J Am Soc Echocardiogr.
+      2017;30(10):947-955 (abstract only)'
+    url: https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:28781116%20AND%20SRC:MED&resultType=core&format=json
+    evidence: 'Abstract: AT/ET rose with AS severity, 0.22 +/- 0.05, 0.29 +/- 0.07 and 0.37 +/- 0.06; a 0.35 cut-off
+      identified severe AS.'
+    confidence: medium
+  notes: 'Band = mean +/- 2 SD. The abstract lists the three values in order of increasing severity; mapping them
+    to mild, moderate and severe is inferred from that wording. Corroboration: Altes A, et al. (J Am Heart Assoc
+    2021;10:e021873, Table 1, full text read, PMC9075380; 353 high-gradient severe AS, LVEF >=50%) median AT/ET
+    0.35 (IQR 0.32-0.39), AT 107 (93-122) ms, ET 305 (283-332) ms at HR 75; Ringle Griguer A, et al. (J Am Soc Echocardiogr
+    2018;31:551-560, abstract only; 456 AS patients, mean AVA 0.85 cm2) upper-tertile cut-offs AT/ET >0.36 and AT
+    >112 ms. AT = onset of ejection to peak jet velocity.'
+  verification:
+    verdict: ok
+    finding: 'Abstract: 262 patients (75 +/- 8 y, 54% women): severe 109, moderate 99, mild 22, plus 32 low-flow
+      low-gradient; AT 65/82/109 ms and AT/ET 0.22/0.29/0.37 listed in rising severity. The label mapping is inferred
+      but consistent: assuming normal distributions, the top group reproduces the reported sensitivities (AT >94
+      ms 74% vs 71%; AT/ET >0.35 63% vs 59%) and the other two the specificities (78% vs 81%; 84% vs 86%); the reverse
+      mapping fails (my calculation). Band = mean +/- 2 SD. Altes and Ringle Griguer figures confirmed. Abstract
+      only.'
+    checked_url: https://pubmed.ncbi.nlm.nih.gov/28781116/ (abstract via NCBI efetch; journal page returned 403);
+      Altes PMC9075380 JATS Table 1; Ringle Griguer PMID 29306545 abstract
+    date: '2026-12-11'
+    by: independent verifier agent
+- id: cv.valve.as_at_et_moderate
+  layer: cardiovascular
+  kind: population
+  description: Ratio of acceleration time to ejection time of the transaortic CW Doppler jet in moderate AS
+  population: adults with moderate AS (n=99 of 262 AS patients)
+  importance: 2
+  variable: new:av_at_et_ratio
+  expected:
+    value: 0.29
+    band:
+    - 0.15
+    - 0.43
+    units: ratio
+  source:
+    citation: 'Gamaza-Chulian S, Diaz-Retamino E, Camacho-Freire S, et al. Acceleration time and ratio of acceleration
+      time to ejection time in aortic stenosis: new echocardiographic diagnostic parameters. J Am Soc Echocardiogr.
+      2017;30(10):947-955 (abstract only)'
+    url: https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:28781116%20AND%20SRC:MED&resultType=core&format=json
+    evidence: 'Abstract: middle severity group had AT/ET 0.29 +/- 0.07 and AT 82 +/- 19 ms.'
+    confidence: medium
+  notes: Band = mean +/- 2 SD. Mapping of the middle value to moderate AS is inferred from the abstract wording.
+  verification:
+    verdict: ok
+    finding: 'Abstract: middle group (moderate, n=99) AT 82 +/- 19 ms, AT/ET 0.29 +/- 0.07; band 0.15-0.43 = mean
+      +/- 2 SD. Label inference supported by the sensitivity/specificity check under cv.valve.as_at_et_severe. Abstract
+      only.'
+    checked_url: https://pubmed.ncbi.nlm.nih.gov/28781116/ (abstract via NCBI efetch)
+    date: '2026-12-11'
+    by: independent verifier agent
+- id: cv.valve.as_at_et_mild
+  layer: cardiovascular
+  kind: population
+  description: Ratio of acceleration time to ejection time of the transaortic CW Doppler jet in mild AS
+  population: adults with mild AS (n=22 of 262 AS patients; peak velocity >2 m/s)
+  importance: 2
+  variable: new:av_at_et_ratio
+  expected:
+    value: 0.22
+    band:
+    - 0.12
+    - 0.32
+    units: ratio
+  source:
+    citation: 'Gamaza-Chulian S, Diaz-Retamino E, Camacho-Freire S, et al. Acceleration time and ratio of acceleration
+      time to ejection time in aortic stenosis: new echocardiographic diagnostic parameters. J Am Soc Echocardiogr.
+      2017;30(10):947-955 (abstract only)'
+    url: https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:28781116%20AND%20SRC:MED&resultType=core&format=json
+    evidence: 'Abstract: least severe group had AT/ET 0.22 +/- 0.05 and AT 65 +/- 16 ms.'
+    confidence: medium
+  notes: Band = mean +/- 2 SD. Mapping of the lowest value to mild AS is inferred from the abstract wording.
+  verification:
+    verdict: ok
+    finding: 'Abstract: lowest group (mild, n=22; inclusion Vmax >2 m/s) AT 65 +/- 16 ms, AT/ET 0.22 +/- 0.05; band
+      0.12-0.32 = mean +/- 2 SD. Label inference supported by the specificity check. Abstract only.'
+    checked_url: https://pubmed.ncbi.nlm.nih.gov/28781116/ (abstract via NCBI efetch)
+    date: '2026-12-11'
+    by: independent verifier agent
+- id: cv.valve.as_acceleration_time_severe
+  layer: cardiovascular
+  kind: population
+  description: Acceleration time (ejection onset to peak velocity) of the transaortic CW Doppler jet in severe AS
+  population: adults with severe AS (n=109; whole cohort mean age 75 y)
+  importance: 2
+  variable: new:av_acceleration_time_ms
+  expected:
+    value: 109
+    band:
+    - 63
+    - 155
+    units: ms
+  source:
+    citation: 'Gamaza-Chulian S, Diaz-Retamino E, Camacho-Freire S, et al. Acceleration time and ratio of acceleration
+      time to ejection time in aortic stenosis: new echocardiographic diagnostic parameters. J Am Soc Echocardiogr.
+      2017;30(10):947-955 (abstract only)'
+    url: https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:28781116%20AND%20SRC:MED&resultType=core&format=json
+    evidence: 'Abstract: AT 109 +/- 23 ms in the most severe group; AT related to effective orifice area (B = -0.64)
+      on multivariate analysis.'
+    confidence: medium
+  notes: 'Band = mean +/- 2 SD. Kamimura 2016 (full text, PMC5121493, Table 1): time to peak velocity 118 +/- 17
+    ms in high-gradient severe AS (HR 74). Altes 2021: median 107 ms.'
+  verification:
+    verdict: ok
+    finding: 'Abstract: AT 109 +/- 23 ms in the severe group; AT related to EOA (B = -0.64). Band 63-155 = mean
+      +/- 2 SD. Kamimura time to peak velocity 118 +/- 17 ms (high-gradient severe, HR 74 +/- 16) and Altes median
+      107 (93-122) ms confirmed. Gamaza judged on the abstract only.'
+    checked_url: https://pubmed.ncbi.nlm.nih.gov/28781116/ (abstract via NCBI efetch); Kamimura PMC5121493 and Altes
+      PMC9075380 JATS (Table 1 of each)
+    date: '2026-12-11'
+    by: independent verifier agent
+- id: cv.valve.as_acceleration_time_moderate
+  layer: cardiovascular
+  kind: population
+  description: Time to peak transaortic CW Doppler velocity in moderate AS with preserved EF and normal conduction
+  population: moderate AS (indexed AVA >=0.6 cm2/m2, mean gradient <40 mmHg, AVA <1.5 cm2) with preserved EF, without
+    AF or LBBB (n=174)
+  importance: 2
+  variable: new:av_acceleration_time_ms
+  expected:
+    value: 83
+    band:
+    - 57
+    - 109
+    units: ms
+  source:
+    citation: Kamimura D, Hans S, Suzuki T, Fox ER, et al. Delayed time to peak velocity is useful for detecting
+      severe aortic stenosis. J Am Heart Assoc. 2016;5(10):e003907 (full text read)
+    url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC5121493/fullTextXML
+    evidence: 'Results, preserved EF without AF or LBBB: time to peak velocity 83 +/- 13 ms in moderate AS versus
+      79 +/- 8 ms without AS.'
+    confidence: high
+  notes: 'Band = mean +/- 2 SD. Whole moderate group (n=254, including AF, LBBB and reduced EF): 85 +/- 15 ms (Table
+    1). Gamaza-Chulian 2017 (abstract): 82 +/- 19 ms in the moderate group. Kamimura measured from valve opening
+    to peak CW velocity, averaged over three beats.'
+  verification:
+    verdict: ok
+    finding: 'Results: with preserved EF and no AF or LBBB, time to peak velocity 83 +/- 13 ms in moderate AS (n=174)
+      versus 79 +/- 8 ms without AS (n=50); whole moderate group 85 +/- 15 ms (Table 1); measured from valve opening
+      to peak CW velocity, three beats averaged. Band 57-109 = mean +/- 2 SD. Gamaza 82 +/- 19 ms confirmed (abstract).'
+    checked_url: https://pmc.ncbi.nlm.nih.gov/articles/PMC5121493/ (full text as JATS via NCBI efetch db=pmc; Methods,
+      Results, Table 1)
+    date: '2026-12-11'
+    by: independent verifier agent
+- id: cv.valve.as_ejection_time_severe
+  layer: cardiovascular
+  kind: population
+  description: Doppler ejection time across the aortic valve in high-gradient severe AS at a resting heart rate
+    near 75
+  population: high-gradient severe AS (mean gradient >=40 mmHg and/or Vmax >=4 m/s), LVEF >=50%, no or mild symptoms
+    (n=353; median age 79 y; HR 75 (66-84) bpm; 9% in AF during the scan)
+  importance: 2
+  variable: new:av_ejection_time_ms
+  expected:
+    value: 305
+    band:
+    - 233
+    - 377
+    units: ms
+  source:
+    citation: Altes A, Thellier N, Bohbot Y, Ringle Griguer A, et al. Relationship between the ratio of acceleration
+      time/ejection time and mortality in patients with high-gradient severe aortic stenosis. J Am Heart Assoc.
+      2021;10(23):e021873 (full text read)
+    url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC9075380/fullTextXML
+    evidence: 'Table 1: ejection time median 305 (IQR 283-332) ms; heart rate 75; AVA 0.76 cm2; flow rate 260 mL/s;
+      SV 80 mL.'
+    confidence: high
+  notes: 'Band = median +/- 2 SD with SD estimated as IQR/1.35 (about 36 ms), a normal-distribution assumption.
+    Salahuddin 2024 (PMC11264064): 330 +/- 30 ms in high-gradient AS at HR 74; Kamperidis 2015 (catheter, PMC4460163):
+    299 +/- 43 ms at HR 78 before valvuloplasty. For comparison, Weissler''s regression gives a normal male LVET
+    of about 286 ms at HR 75 (cv.sti.lvet_index_male), so ejection in severe AS is only modestly longer (my comparison).
+    Altes: ET fell with heart rate (r = -0.32), was longer on beta-blockers (320 vs 300 ms) and shorter in low flow
+    (290 vs 309 ms).'
+  verification:
+    verdict: ok
+    finding: 'Table 1: n=353, median age 79, HR 75 (66-84), AF during the scan 9%, AVA 0.76, flow rate 260 mL/s,
+      LV SV 80 mL, ET 305 (283-332) ms; inclusion (MG >=40 and/or Vmax >=4, LVEF >=50%, no or mild symptoms) confirmed.
+      SD = 49/1.35 = 36.3 ms, so 305 +/- 72.6 = 232-378 (draft 233-377). ET versus HR r = -0.32, beta-blockers 320
+      vs 300 ms, low flow 290 vs 309 ms, Salahuddin 330 +/- 30 at HR 74 and Kamperidis 299 +/- 43 confirmed; 413
+      - 1.7 x 75 = 285.5 ms.'
+    checked_url: https://pmc.ncbi.nlm.nih.gov/articles/PMC9075380/ (full text as JATS via NCBI efetch db=pmc; Methods,
+      Results, Table 1); PMC11264064 Table II; PMC4460163 Table 3
+    date: '2026-12-11'
+    by: independent verifier agent
+- id: cv.valve.as_at_vs_et_determinants
+  layer: cardiovascular
+  kind: qualitative
+  description: Which part of ejection lengthens as aortic stenosis worsens
+  population: adults with AS of all grades
+  importance: 2
+  rule: As AS worsens, acceleration time (onset to peak jet velocity) lengthens steeply and tracks valve area, while
+    total ejection time lengthens much less (by up to about 10% across grades at similar heart rate) and varies
+    mainly with heart rate (and age). The rise in AT/ET with severity is therefore driven mostly by AT.
+  source:
+    citation: 'Gamaza-Chulian S, Diaz-Retamino E, Camacho-Freire S, et al. Acceleration time and ratio of acceleration
+      time to ejection time in aortic stenosis: new echocardiographic diagnostic parameters. J Am Soc Echocardiogr.
+      2017;30(10):947-955 (abstract only)'
+    url: https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:28781116%20AND%20SRC:MED&resultType=core&format=json
+    evidence: 'Abstract, multivariate analysis: AT was associated with effective orifice area (B = -0.64); ET with
+      heart rate (B = -0.62) and age (B = 0.30).'
+    confidence: medium
+  notes: 'Gamaza-Chulian group means imply ejection times of about 295, 283 and 295 ms in mild, moderate and severe
+    AS (AT divided by AT/ET, ratio of group means, derived) while AT rose from 65 to 109 ms. Altes 2021 (full text,
+    PMC9075380): within high-gradient severe AS the AT/ET split was driven by AT (96 vs 120 ms) while ET was the
+    same (304 vs 306 ms); ET fell with heart rate (r = -0.32). Salahuddin 2024 (full text, PMC11264064, Table III):
+    ET 304, 319 and 322 ms at mean AVA 0.86, 0.69 and 0.46 cm2 with heart rate 73-75 (about +6%). Acutely, ET responds
+    to valve area: after balloon valvuloplasty ET fell from 299 to 272 ms at unchanged heart rate (Kamperidis 2015,
+    PMC4460163, catheter). ASE/EACVI 2017 (p. 386, full text read) notes that ejection time may lengthen as AS becomes
+    more severe. Contrary small study: Cogswell TL, et al. (Am Heart J 1987;113:110-116, abstract only) found ejection
+    time 329 +/- 30 ms in 10 AS patients versus 233 +/- 28 ms in 12 normal subjects (heart rates not given) and
+    time to peak velocity 117 +/- 53 versus 85 +/- 9 ms, similar relative rises (about 40%) in both.'
+  verification:
+    verdict: fix
+    finding: 'Abstract coefficients (AT with EOA B = -0.64; ET with HR -0.62 and age 0.30) and Altes 96 vs 120 and
+      304 vs 306 ms confirmed. But "ET changes much less" needs a bound, and the notes leave out evidence that ET
+      does lengthen with severity: Salahuddin ET 304 to 322 ms across AVA strata at equal HR, and Kamperidis ET
+      fell 27 ms at unchanged HR when the valve was opened. Cogswell''s small AS group had ET 41% longer than normals,
+      a contrary result. Gamaza group means imply ET of about 283-295 ms in all three groups (derived).'
+    checked_url: https://pubmed.ncbi.nlm.nih.gov/28781116/ (abstract via NCBI efetch); Cogswell PMID 3799425 abstract;
+      Altes PMC9075380, Salahuddin PMC11264064 and Kamperidis PMC4460163 JATS; ASE/EACVI 2017 PDF p. 386
+    date: '2026-12-11'
+    by: independent verifier agent
+- id: cv.valve.as_peak_to_peak_vs_doppler_max
+  layer: cardiovascular
+  kind: qualitative
+  description: Catheter peak-to-peak gradient versus Doppler maximal instantaneous gradient in AS
+  population: adults with AS undergoing catheterization (n=40)
+  importance: 2
+  rule: In AS the catheter peak-to-peak gradient (peak LV minus peak aortic pressure) is smaller than the maximal
+    instantaneous LV-aortic gradient, because the two pressure peaks are not simultaneous. In 40 catheterised patients
+    the Doppler maximal instantaneous gradient exceeded the catheter peak-to-peak gradient in 38, by 17 mmHg on
+    average. Since the direction holds for any pair of pressure curves, the size of the gap (about 17 mmHg in this
+    mixed-severity series, Doppler versus catheter) is the part that tests a model.
+  source:
+    citation: Smith MD, Dawson PL, Elion JL, et al. Systematic correlation of continuous-wave Doppler and hemodynamic
+      measurements in patients with aortic stenosis. Am Heart J. 1986;111(2):245-252 (abstract only; truncated at
+      250 words)
+    url: https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:3511648%20AND%20SRC:MED&resultType=core&format=json
+    evidence: 'Abstract: Doppler maximal instantaneous gradient overestimated the catheter peak-to-peak gradient
+      in 38 of 40 patients, by 17 mmHg on average; mean gradients agreed best.'
+    confidence: medium
+  notes: 'ASE/EACVI 2017 (pp. 378-379, full text read) gives the timing explanation. For any pair of curves, max(P_LV
+    - P_Ao) is at least max(P_LV) - max(P_Ao), so the direction cannot fail in a model (my derivation). Smith compared
+    Doppler with catheter values, so the 17 mmHg also carries method differences such as pressure recovery; the
+    truncated abstract gives no catheter-only difference, and agreement between the Doppler maximal and catheter
+    peak-to-peak gradients improved with severity (r = 0.22, 0.44 and 0.77 in mild, moderate and severe subsets).
+    Michail 2020 (PMC7224985, Table 2) group means do not show the timing offset: before TAVR, time to peak LV pressure
+    was 0.293 +/- 0.136 and to peak aortic pressure 0.288 +/- 0.048 of the cardiac cycle. In that cohort peak LV
+    minus aortic systolic pressure was about 48 mmHg (difference of group means) against an echo peak gradient of
+    79 mmHg recorded separately. In the simulator, compare max(P_LV) - max(P_Ao) with max(P_LV - P_Ao) over a beat
+    in severe AS.'
+  verification:
+    verdict: fix
+    finding: 'Abstract: 40 patients; Doppler maximal instantaneous gradient exceeded the catheter peak-to-peak gradient
+      in 38, by 17 mmHg on average; mean gradients agreed best (r = 0.95). ASE pp. 378-379 give the non-simultaneous-peaks
+      reason. Problems: the 17 mmHg mixes Doppler-versus-catheter differences with the timing effect; for any two
+      curves max(LV - Ao) is at least max LV - max Ao, so only the size of the gap can test a model; and the Michail
+      mean peak times (0.293 vs 0.288 of the cycle) are nearly equal, so they do not illustrate the offset.'
+    checked_url: https://pubmed.ncbi.nlm.nih.gov/3511648/ (abstract via NCBI efetch, truncated); ASE/EACVI 2017
+      PDF pp. 378-379; Michail PMC7224985 JATS Table 2
+    date: '2026-12-11'
+    by: independent verifier agent
+- id: cv.flow.aortic_peak_velocity_normal
+  layer: cardiovascular
+  kind: steady_state
+  description: Peak transaortic velocity (continuous-wave Doppler) across a normal aortic valve at rest
+  population: healthy adults aged 18 to over 65 y in the multinational WASE cohort (n=1903; 48% women; BMI 30 or
+    less, no bicuspid valve, no LV hypertrophy), HR 68 +/- 11 bpm
+  importance: 2
+  variable: av_peak_velocity_ms
+  expected:
+    value: 1.21
+    band:
+    - 0.83
+    - 1.59
+    units: m/s
+  source:
+    citation: 'Cotella JI, Miyoshi T, Mor-Avi V, et al. Normative values of the aortic valve area and Doppler measurements
+      using two-dimensional transthoracic echocardiography: results from the Multicentre World Alliance of Societies
+      of Echocardiography Study. Eur Heart J Cardiovasc Imaging. 2023;24(4):415-423 (full text read; tables and
+      methods via the publisher page, whose direct download is behind a bot check that was not bypassed)'
+    url: https://academic.oup.com/ehjcimaging/article/24/4/415/6798870
+    evidence: 'Table 2, all subjects: aortic valve Vmax 1.21 +/- 0.19 m/s (men 1.19, women 1.22); Table 5 shows
+      a small rise with age in both sexes.'
+    confidence: high
+  notes: 'Band = mean +/- 2 SD. Source switched during drafting from Berger 1984 (abstract only, n=20: 1.28 +/-
+    0.16 m/s, range 1.0-1.6, PMID 6690544) to this larger full-text cohort; the upper edge barely moves (1.60 to
+    1.59). Cogswell 1987 (abstract only): 1.0 +/- 0.2 m/s in 12 normal subjects. Balks 2026 (4D flow MRI, healthy
+    volunteers): ascending-aorta maximum 1.18 +/- 0.24 m/s. Kawel-Boehm 2020 (CMR reference-value review, full text
+    read, PMC7734766) says normal aortic peak velocity seldom exceeds 1.5 m/s. In the simulator, Vmax = peak valve
+    flow / EOA; the normal valve (EOA 3.5 cm2, 553 mL/s) gives about 1.58 m/s, at the top edge (my calculation).'
+  verification:
+    verdict: ok
+    finding: 'Table 2: n=1903 (977 men), Vmax 1.21 +/- 0.19 m/s (men 1.19, women 1.22); Table 1 HR 68 +/- 11; exclusions
+      (BMI >30, bicuspid valve, athletes; hypertension only above 65 y and without LVH) confirmed. Band 0.83-1.59
+      = mean +/- 2 SD. Berger 1.28 +/- 0.16 (1.0-1.6), Cogswell 1.0 +/- 0.2, Balks ascending-aorta maximum 118.0
+      +/- 23.6 cm/s and Kawel-Boehm (normal aortic maxima usually not above 150 cm/s) confirmed. 553/3.5 = 158 cm/s
+      recomputed.'
+    checked_url: https://academic.oup.com/ehjcimaging/article/24/4/415/6798870 (publisher HTML full text via WebFetch
+      and Firecrawl; Methods, Tables 1-2); Berger PMID 6690544 and Cogswell PMID 3799425 abstracts; Balks PMC13578542
+      and Kawel-Boehm PMC7734766 JATS
+    date: '2026-12-11'
+    by: independent verifier agent
+- id: cv.flow.aortic_acceleration_time_normal
+  layer: cardiovascular
+  kind: steady_state
+  description: Acceleration time (onset of ejection to peak transaortic CW Doppler velocity) across a normal aortic
+    valve in healthy adults at rest
+  population: healthy adults aged 18 to over 65 y in the multinational WASE cohort (n=1903; 48% women; age 47 +/-
+    17 y; BMI 30 or less, no bicuspid valve), HR 68 +/- 11 bpm
+  importance: 2
+  variable: new:av_acceleration_time_ms
+  expected:
+    value: 93
+    band:
+    - 57
+    - 129
+    units: ms
+  source:
+    citation: 'Cotella JI, Miyoshi T, Mor-Avi V, et al. Normative values of the aortic valve area and Doppler measurements
+      using two-dimensional transthoracic echocardiography: results from the Multicentre World Alliance of Societies
+      of Echocardiography Study. Eur Heart J Cardiovasc Imaging. 2023;24(4):415-423 (full text read)'
+    url: https://academic.oup.com/ehjcimaging/article/24/4/415/6798870
+    evidence: 'Table 2: aortic valve acceleration time 93 +/- 18 ms in all 1903 subjects; men 91 +/- 18, women 95
+      +/- 18.'
+    confidence: medium
+  notes: 'Band = mean +/- 2 SD. Source switched by the verifier from Kamimura 2016 (full text, PMC5121493: 79 +/-
+    8 ms in 50 clinical patients without AS, sinus rhythm, no LBBB, preserved EF, controls averaging about 72 y;
+    79 +/- 11 ms in all 100 preserved-EF controls) because the reference patient is a healthy adult. WASE men alone
+    (age 48 +/- 17 y, HR 66 +/- 10) give 91 +/- 18 ms (55-127). WASE does not describe how acceleration time was
+    measured, hence medium confidence. Other normal values: Cogswell 1987 (abstract only) 84.5 +/- 8.9 ms in 12
+    normal subjects; Gardin JM, et al. (Am Heart J 1984;107:310-319, abstract only; 20 adults aged 21-46 y, ascending
+    aorta, pulsed Doppler) 98 ms, no SD in the abstract. Absolute acceleration times differ between laboratories
+    (Gamaza-Chulian 2017 report 65 +/- 16 ms even in mild AS), so judge AS-related lengthening within one study:
+    in Kamimura 2016 the time to peak velocity was 79 +/- 8 ms without AS versus 83 +/- 13 ms in moderate AS (cv.valve.as_acceleration_time_moderate),
+    both with preserved EF, sinus rhythm and no LBBB.'
+  verification:
+    verdict: fix
+    finding: Kamimura numbers are right (79 +/- 8 ms in 50 controls without AS, sinus rhythm, no LBBB, preserved
+      EF; 79 +/- 11 and 81 +/- 12 ms in Table 1), but these are clinical patients averaging about 72 y, a poor match
+      for a healthy adult reference. WASE Table 2 gives 93 +/- 18 ms in 1903 healthy adults (men 91 +/- 18; men
+      aged 48 +/- 17, HR 66), and Gardin reports 98 ms in young adults, above the draft's 95 ms edge. Switched to
+      WASE (mean +/- 2 SD) as a better-matched source, not to suit the model; method caveat and within-study comparison
+      kept in notes.
+    checked_url: https://pmc.ncbi.nlm.nih.gov/articles/PMC5121493/ (JATS via NCBI efetch db=pmc; Methods, Results,
+      Table 1); https://academic.oup.com/ehjcimaging/article/24/4/415/6798870 (publisher HTML full text, Tables
+      1-2); Cogswell PMID 3799425 and Gardin PMID 6695664 abstracts
+    date: '2026-12-11'
+    by: independent verifier agent
+- id: cv.flow.aortic_vti_first_third_normal
+  layer: cardiovascular
+  kind: steady_state
+  description: Fraction of the aortic velocity-time integral delivered in the first third of ejection in normal
+    subjects
+  population: normal subjects (n=12), age-matched controls for a cardiomyopathy and AS study
+  importance: 2
+  variable: new:aortic_vti_fraction_first_third
+  expected:
+    value: 0.362
+    band:
+    - 0.254
+    - 0.47
+    units: fraction
+  source:
+    citation: 'Cogswell TL, Sagar KB, Wann LS. Left ventricular ejection dynamics in hypertrophic cardiomyopathy
+      and aortic stenosis: comparison with the use of Doppler echocardiography. Am Heart J. 1987;113(1):110-116
+      (abstract only; truncated at 250 words)'
+    url: https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=EXT_ID:3799425%20AND%20SRC:MED&resultType=core&format=json
+    evidence: 'Abstract: 36.2 +/- 5.4% of the systolic velocity integral fell in the first third of ejection in
+      normal subjects, versus 44.5% and 49.4% in cardiomyopathy groups.'
+    confidence: medium
+  notes: Band = mean +/- 2 SD (percent converted to fraction). A symmetric half-sine flow puts 25% of the volume
+    in the first third and a triangle peaking at one third puts 33%, so normal ejection is front-loaded (my calculation).
+    The AS value was cut off in the truncated abstract.
+  verification:
+    verdict: ok
+    finding: 'Abstract: 12 age-matched normal subjects 36.2 +/- 5.4%; obstructive and non-obstructive hypertrophic
+      cardiomyopathy 44.5 +/- 5.9% and 49.4 +/- 2.5%. Band 0.254-0.470 = mean +/- 2 SD (percent to fraction). Half-sine
+      25% and triangle 33% recomputed. Small n; recording site, Doppler mode and subject ages are not in the abstract.
+      Abstract only.'
+    checked_url: https://pubmed.ncbi.nlm.nih.gov/3799425/ (abstract via NCBI efetch, truncated at 250 words)
+    date: '2026-12-11'
+    by: independent verifier agent
+- id: cv.flow.aortic_peak_flow_per_sv_normal
+  layer: cardiovascular
+  kind: steady_state
+  description: Peak ascending-aortic flow rate divided by stroke volume in healthy young adults at rest (how peaked
+    the ejection pulse is)
+  population: healthy volunteers recruited at 18-40 y (n=19 analysed; 25 +/- 4 y, range 21-32; 10 men), at least
+    6 h fasting, HR 65 +/- 13 bpm; 3 T 4D flow MRI with about 40 ms temporal resolution; body position not stated
+    in the paper
+  importance: 2
+  variable: new:aortic_peak_flow_per_sv
+  expected:
+    value: 4.64
+    band:
+    - 3.5
+    - 5.8
+    units: 1/s
+  source:
+    citation: Balks MF, Quest L, Stroth A, et al. Postprandial changes in thoracic aortic flow detected by 4D flow
+      MRI may influence study results. J Magn Reson Imaging. 2026;64(4):898-905 (full text read)
+    url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC13578542/fullTextXML
+    evidence: 'Table 3, fasting, ascending aorta: net stroke volume 93.3 +/- 17.8 mL, peak flow 432.9 +/- 95.1 mL/s;
+      ratio of means 4.64 per second (derived).'
+    confidence: medium
+  notes: 'Derived ratio of group means; per-subject ratios were not reported. Band is a judgement of about +/-25%,
+    reflecting the 19-22% coefficients of variation of the two positively correlated components. Aortic bulb: 484.9/105.8
+    = 4.58 per s. With ejection time about 0.30-0.31 s at HR 65 (Weissler equations quoted in cv.sti.lvet_index_male),
+    peak flow is about 1.4 times mean ejection flow (my calculation). The 40 ms temporal resolution blunts the peak
+    somewhat, so the true ratio may be slightly higher. A meal raised peak flow by 9% and SV by 5%; fasting values
+    used. Divide simulated peak valve flow by simulated SV; the simulator''s normal valve gives 553 mL/s for 76
+    mL (7.3 per s; peak/mean flow 2.09). Doppler cross-check: in WASE (Cotella 2023) aortic valve VTI 23.8 cm over
+    Vmax 1.21 m/s is 0.197 s, i.e. 5.1 per s if the orifice area is steady (ratio of means, my calculation), inside
+    the band; the simulator gives 21.7 cm over 1.58 m/s = 0.137 s. Kawel-Boehm N, et al. (J Cardiovasc Magn Reson
+    2020;22:87, full text read, PMC7734766) note that no large CMR reference study of transvalvular flow exists.'
+  verification:
+    verdict: fix
+    finding: 'Full text: 19 analysed (10 men), 25.3 +/- 3.6 y (range 21-32; recruited at 18-40), fasting HR 64.7
+      +/- 13.1; Table 3 ascending aorta SV 93.3 +/- 17.8 mL, peak flow 432.9 +/- 95.1 mL/s; bulb 105.8 and 484.9;
+      3 T, temporal resolution 40 ms (36-48). 432.9/93.3 = 4.64 and 484.9/105.8 = 4.58 recomputed and labelled derived;
+      CVs 22% and 19%; the +/-25% band is labelled judgement. Peak/mean about 1.4 and the WASE 5.1 per s cross-check
+      recomputed. "Supine" is not stated in the paper.'
+    checked_url: https://pmc.ncbi.nlm.nih.gov/articles/PMC13578542/ (full text as JATS via NCBI efetch db=pmc; Methods,
+      Tables 1-3); Kawel-Boehm PMC7734766 JATS; WASE publisher page Table 2
+    date: '2026-12-11'
+    by: independent verifier agent
+- id: cv.flow.aortic_mean_gradient_normal
+  layer: cardiovascular
+  kind: steady_state
+  description: Mean systolic transaortic pressure gradient (CW Doppler) across a normal aortic valve at rest
+  population: healthy adults aged 18 to over 65 y in the multinational WASE cohort (n=1903; 48% women), HR 68 +/-
+    11 bpm
+  importance: 2
+  variable: av_mean_gradient_mmhg
+  expected:
+    value: 3.05
+    band:
+    - 1.1
+    - 5.0
+    units: mmHg
+  source:
+    citation: 'Cotella JI, Miyoshi T, Mor-Avi V, et al. Normative values of the aortic valve area and Doppler measurements
+      using two-dimensional transthoracic echocardiography: results from the Multicentre World Alliance of Societies
+      of Echocardiography Study. Eur Heart J Cardiovasc Imaging. 2023;24(4):415-423 (full text read)'
+    url: https://academic.oup.com/ehjcimaging/article/24/4/415/6798870
+    evidence: 'Table 2, all subjects: aortic valve mean gradient 3.05 +/- 0.98 mmHg (men 2.95, women 3.15), derived
+      from traced Doppler velocity curves.'
+    confidence: high
+  notes: 'Band = mean +/- 2 SD. Anchors the low-flow end of the simulator''s Bernoulli valve: with peak/mean flow
+    near 2.1 the normal valve (EOA 3.5 cm2, mean ejection flow 264 mL/s) should give about 3.5 mmHg (my estimate
+    for a sine-power pulse, not run), so this target alone will not expose the over-peaked normal flow pulse.'
+  verification:
+    verdict: ok
+    finding: 'Table 2: AV mean gradient 3.05 +/- 0.98 mmHg (men 2.95, women 3.15), from traced CW velocity curves
+      per the Methods. Band 1.1-5.0 = mean +/- 2 SD. The 3.5 mmHg simulator estimate is plausible for a sine-power
+      pulse with peak/mean 2.09 (about 3.4-3.6 mmHg, my calculation) but was not run.'
+    checked_url: https://academic.oup.com/ehjcimaging/article/24/4/415/6798870 (publisher HTML full text; Methods,
+      Table 2)
+    date: '2026-12-11'
+    by: independent verifier agent
+- id: cv.flow.aortic_vti_normal
+  layer: cardiovascular
+  kind: steady_state
+  description: Aortic valve velocity-time integral (CW Doppler) per beat across a normal aortic valve at rest
+  population: healthy adults aged 18 to over 65 y in the multinational WASE cohort (n=1903; 48% women), HR 68 +/-
+    11 bpm
+  importance: 1
+  variable: new:av_vti_cm
+  expected:
+    value: 23.8
+    band:
+    - 15.0
+    - 32.6
+    units: cm
+  source:
+    citation: 'Cotella JI, Miyoshi T, Mor-Avi V, et al. Normative values of the aortic valve area and Doppler measurements
+      using two-dimensional transthoracic echocardiography: results from the Multicentre World Alliance of Societies
+      of Echocardiography Study. Eur Heart J Cardiovasc Imaging. 2023;24(4):415-423 (full text read)'
+    url: https://academic.oup.com/ehjcimaging/article/24/4/415/6798870
+    evidence: 'Table 2, all subjects: aortic valve VTI 23.8 +/- 4.4 cm by continuous-wave Doppler (men 23.0, women
+      24.6); higher in women and rising with age.'
+    confidence: high
+  notes: 'Band = mean +/- 2 SD. In the simulator the valve VTI is SV / EOA: 76 mL / 3.5 cm2 = 21.7 cm (my calculation).'
+  verification:
+    verdict: ok
+    finding: 'Table 2: AV VTI 23.8 +/- 4.4 cm (men 23.0, women 24.6) by CW Doppler; band 15.0-32.6 = mean +/- 2
+      SD; 76/3.5 = 21.7 cm recomputed.'
+    checked_url: https://academic.oup.com/ehjcimaging/article/24/4/415/6798870 (publisher HTML full text; Methods,
+      Table 2)
+    date: '2026-12-11'
+    by: independent verifier agent
+- id: cv.flow.aortic_lvot_vti_normal
+  layer: cardiovascular
+  kind: steady_state
+  description: Left ventricular outflow tract velocity-time integral (pulsed Doppler) per beat in healthy adults
+    at rest
+  population: healthy adults aged 18 to over 65 y in the multinational WASE cohort (n=1450; 53% men; 15 countries),
+    HR 67.5 +/- 10.7 bpm, SBP 121 +/- 12 mmHg
+  importance: 2
+  variable: new:lvot_vti_cm
+  expected:
+    value: 20.2
+    band:
+    - 13.0
+    - 27.4
+    units: cm
+  source:
+    citation: 'Patel HN, Miyoshi T, Addetia K, et al. Normal values of cardiac output and stroke volume according
+      to measurement technique, age, sex, and ethnicity: results of the World Alliance of Societies of Echocardiography
+      Study. J Am Soc Echocardiogr. 2021;34(10):1077-1085.e1 (full text read; author manuscript tables via NCBI
+      efetch)'
+    url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pmc&id=9149664
+    evidence: 'Table 2, all subjects: LVOT VTI 20.2 +/- 3.6 with LVOT diameter 20.8 mm and Doppler SV 68.7 mL; the
+      unit is printed as mm but only cm fits.'
+    confidence: high
+  notes: 'Band = mean +/- 2 SD. Unit check (my calculation): LVOT area pi x 1.04^2 = 3.40 cm2 times 20.2 cm = 68.6
+    mL, matching the reported 68.7 mL; men 3.73 cm2 x 19.8 = 73.9 versus 74.3 mL. Men 19.8 +/- 3.3, women 20.7 +/-
+    3.8; rises slightly with age (men 19.3 to 20.3, women 20.3 to 21.0 from 18-40 y to over 65 y); lowest in Asians.
+    Cotella 2023 (WASE, n=1903, full text read): 20.1 +/- 3.6 cm. The simulator has no separate outflow tract; SV
+    divided by an outflow area of about 3.4 cm2 is the comparable quantity (76 mL gives 22.4 cm).'
+  verification:
+    verdict: ok
+    finding: 'Table 2 prints LVOT VTI 20.2 +/- 3.6 "mm" (men 19.8, women 20.7) beside LVOT diameter 20.8 mm and
+      Doppler SV 68.7 mL. The cm reading is justified: pi x 1.04^2 x 20.2 = 68.6 mL; men pi x 1.09^2 x 19.8 = 73.9
+      vs 74.3; women pi x 0.98^2 x 20.7 = 62.5 vs 62.5; read as mm, SV would be about 7 mL; WASE (Cotella) gives
+      20.1 +/- 3.6 cm. Age trend, n=1450, 53% men, 15 countries, HR 67.5 +/- 10.7 and SBP 121 +/- 12 confirmed.
+      Band = mean +/- 2 SD. For a male reference the men''s LVOT area (3.73 cm2) gives 76/3.73 = 20.4 cm rather
+      than 22.4.'
+    checked_url: https://pmc.ncbi.nlm.nih.gov/articles/PMC9149664/ (NIH author manuscript as JATS via NCBI efetch
+      db=pmc; Methods, Tables 1, 2, 4, 5); WASE publisher page Table 2
+    date: '2026-12-11'
+    by: independent verifier agent
+- id: cv.valve.ava_normal
+  layer: cardiovascular
+  kind: steady_state
+  description: Continuity-equation (effective) aortic valve area of a normal trileaflet valve
+  population: healthy adults aged 18 to over 65 y in the multinational WASE cohort (n=1903; 48% women; no bicuspid
+    valve), HR 68 +/- 11 bpm
+  importance: 2
+  variable: ava_cm2
+  expected:
+    value: 2.91
+    band:
+    - 1.43
+    - 4.39
+    units: cm2
+  source:
+    citation: 'Cotella JI, Miyoshi T, Mor-Avi V, et al. Normative values of the aortic valve area and Doppler measurements
+      using two-dimensional transthoracic echocardiography: results from the Multicentre World Alliance of Societies
+      of Echocardiography Study. Eur Heart J Cardiovasc Imaging. 2023;24(4):415-423 (full text read)'
+    url: https://academic.oup.com/ehjcimaging/article/24/4/415/6798870
+    evidence: 'Table 2: continuity-equation valve area 2.91 +/- 0.74 cm2 overall; men 3.28 +/- 0.72, women 2.53
+      +/- 0.53; smaller in older subjects and in Asians.'
+    confidence: high
+  notes: Band = mean +/- 2 SD across both sexes; sex-specific bands would be men 1.84-4.72 and women 1.47-3.59 cm2.
+    The simulator's normal valve EOA of 3.5 cm2 sits inside the overall band and both sex-specific bands (near the
+    top of the female one). Continuity area is an effective orifice area, the quantity the simulator's Bernoulli
+    valve uses.
+  verification:
+    verdict: ok
+    finding: 'Table 2: continuity AVA 2.91 +/- 0.74 cm2 (men 3.28 +/- 0.72, women 2.53 +/- 0.53); bands 1.43-4.39,
+      1.84-4.72 and 1.47-3.59 recomputed; lower values with age and in Asians confirmed. As the reference patient
+      is male, the men''s band is the closer comparator; 3.5 cm2 sits inside it.'
+    checked_url: https://academic.oup.com/ehjcimaging/article/24/4/415/6798870 (publisher HTML full text; abstract,
+      Table 2)
+    date: '2026-12-11'
+    by: independent verifier agent
+- id: cv.valve.as_lvsp_severe
+  layer: cardiovascular
+  kind: population
+  description: Peak LV systolic pressure measured invasively in severe AS with mostly preserved EF
+  population: severe AS before TAVR (n=54; age 83.6 +/- 6.2 y; echo AVA 0.8 +/- 0.2 cm2, mean gradient 47.8 +/-
+    12.8 mmHg, LVEF 59.2 +/- 14.0%, SV 85 +/- 18 mL; aortic regurgitation mild in 32%, moderate in 19%); simultaneous
+    LV and ascending-aortic pigtails, 22% under general anaesthesia; only regular rhythms included
+  importance: 3
+  variable: lvsp_mmhg
+  expected:
+    value: 176
+    band:
+    - 125
+    - 227
+    units: mmHg
+  source:
+    citation: Michail M, Hughes AD, Comella A, et al. Acute effects of transcatheter aortic valve replacement on
+      central aortic hemodynamics in patients with severe aortic stenosis. Hypertension. 2020;75(6):1557-1564 (full
+      text read)
+    url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pmc&id=7224985
+    evidence: 'Table 2, pre-TAVR invasive: peak LV pressure 176.3 +/- 25.5 mmHg, aortic systolic 128.4 +/- 22.0,
+      invasive mean gradient 52.0 +/- 14.2 mmHg, HR 64.'
+    confidence: high
+  notes: 'Band = mean +/- 2 SD. Corroboration: Kamperidis V, et al. (J Geriatr Cardiol 2015;12:218-225, Table 3,
+    full text read, PMC4460163): LV systolic pressure 189 +/- 33 mmHg with aortic systolic 129 +/- 21, Gorlin AVA
+    0.73 +/- 0.25 cm2, mean gradient 46 +/- 19 mmHg before balloon valvuloplasty, but echo LVEF 46 +/- 14% and 22%
+    in cardiogenic shock. Androshchuk V, et al. (Cardiovasc Interv Ther 2026;41:1109-1123, full text read, PMC13582086;
+    conductance catheter, n=12, AVA 0.6 cm2, mean gradient 42.5 mmHg, LVEF 60%): LV end-systolic (not peak) pressure
+    151.8 (133.3-175.1) mmHg before TAVI. Dumesnil 2010 case (AVA 0.95 cm2, low gradient): LV systolic 175, aortic
+    150/76 mmHg. A simulated LV peak of about 145 mmHg at AVA 0.8 cm2 is inside the band but about 1.2 SD below
+    the mean; check it together with the simulated aortic systolic pressure.'
+  verification:
+    verdict: ok
+    finding: 'Table 2: peak LV 176.3 +/- 25.5, aortic systolic 128.4 +/- 22.0, invasive MG 52.0 +/- 14.2 mmHg, HR
+      63.6; n=54, 83.6 +/- 6.2 y, GA 22%, regular rhythms only. Band 125-227 = mean +/- 2 SD. Kamperidis Table 3
+      (189 +/- 33, 129 +/- 21, AVA 0.73, MG 46; LVEF 46 +/- 14%, shock 22%, also AF 52%), Androshchuk Tables 1-2
+      (end-systolic 151.8 (133.3-175.1), AVA 0.6, MG 42.5, LVEF 60.3%) and the Dumesnil case (175; 150/76) confirmed.
+      A simulated 145 mmHg would be 1.23 SD below the mean (not run).'
+    checked_url: https://pmc.ncbi.nlm.nih.gov/articles/PMC7224985/ (full text as JATS via NCBI efetch db=pmc; Methods,
+      Tables 1-2); Kamperidis PMC4460163, Androshchuk PMC13582086 and Dumesnil PMC2814220 JATS
+    date: '2026-12-11'
+    by: independent verifier agent
+- id: cv.valve.as_aortic_sbp_severe_invasive
+  layer: cardiovascular
+  kind: population
+  description: Invasive ascending-aortic systolic pressure in severe AS
+  population: severe AS before TAVR (n=54; age 83.6 y; echo AVA 0.8 +/- 0.2 cm2, LVEF 59 +/- 14%); procedural measurement,
+    22% under general anaesthesia
+  importance: 2
+  variable: sbp_mmhg
+  expected:
+    value: 128
+    band:
+    - 84
+    - 172
+    units: mmHg
+  source:
+    citation: Michail M, Hughes AD, Comella A, et al. Acute effects of transcatheter aortic valve replacement on
+      central aortic hemodynamics in patients with severe aortic stenosis. Hypertension. 2020;75(6):1557-1564 (full
+      text read)
+    url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pmc&id=7224985
+    evidence: 'Table 2, pre-TAVR: aortic systolic 128.4 +/- 22.0, diastolic 52.9 +/- 9.8, mean 81.1 +/- 13.7 mmHg;
+      all rose after valve deployment.'
+    confidence: high
+  notes: 'Band = mean +/- 2 SD. Kamperidis 2015 (catheter): aortic systolic 129 +/- 21 mmHg. Outpatient cuff values
+    in severe AS are similar or higher: Altes 2021 median 140 (126-151) mmHg; Kamimura 2016 high-gradient severe
+    AS 130 +/- 22 mmHg. Peak LV pressure minus aortic systolic pressure in this cohort was about 48 mmHg (difference
+    of group means, my calculation).'
+  verification:
+    verdict: ok
+    finding: 'Table 2: aortic 128.4 +/- 22.0 / 52.9 +/- 9.8, mean 81.1 +/- 13.7 mmHg, all higher after TAVR. Band
+      84-172 = mean +/- 2 SD. Kamperidis 129 +/- 21, Altes cuff 140 (126-151) and Kamimura high-gradient cuff 130
+      +/- 22 confirmed; 176.3 - 128.4 = 47.9 recomputed. Procedural setting (age 84, sedation or GA) is stated.'
+    checked_url: https://pmc.ncbi.nlm.nih.gov/articles/PMC7224985/ (full text as JATS via NCBI efetch db=pmc; Table
+      2); PMC4460163, PMC9075380 and PMC5121493 JATS
+    date: '2026-12-11'
+    by: independent verifier agent
+- id: cv.valve.as_tavr_acute_pressure_response
+  layer: cardiovascular
+  kind: response
+  description: Acute change in peak LV and central aortic systolic pressure when severe AS is relieved by TAVR
+  population: severe AS undergoing transfemoral TAVR (n=54; age 83.6 y; echo AVA 0.8 +/- 0.2 cm2 before and 1.9
+    +/- 0.5 cm2 after; LVEF 59%); simultaneous LV and ascending-aortic pigtails before and within about 5 min after
+    deployment
+  importance: 2
+  protocol:
+    patient: older adult with severe AS and preserved EF (AVA about 0.8 cm2, peak LV pressure about 176 mmHg, aortic
+      pressure about 128/53 mmHg, HR about 64 bpm)
+    intervention: valve area raised to about 1.9 cm2 (prosthesis); pressures re-measured within about 5 min
+  observations:
+  - variable: new:lvsp_change_mmhg
+    t_min: 5
+    value: -25
+    band:
+    - -45
+    - -5
+    units: mmHg
+  - variable: new:sbp_change_mmhg
+    t_min: 5
+    value: 16.5
+    band:
+    - 3
+    - 30
+    units: mmHg
+  - variable: hr_change_bpm
+    t_min: 5
+    value: 2.8
+    band:
+    - -4
+    - 8
+    units: bpm
+  source:
+    citation: Michail M, Hughes AD, Comella A, et al. Acute effects of transcatheter aortic valve replacement on
+      central aortic hemodynamics in patients with severe aortic stenosis. Hypertension. 2020;75(6):1557-1564 (full
+      text read)
+    url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pmc&id=7224985
+    evidence: 'Table 2: after TAVR peak LV pressure fell 176.3 to 151.2 mmHg, aortic systolic rose 128.4 to 144.9
+      mmHg; heart rate 63.6 to 66.4 (P=0.07).'
+    confidence: medium
+  notes: 'Observation values are differences of group means (my calculation); paired SDs were not reported. The
+    LV and aortic pressure bands are judgements that keep the sign of each change; the heart-rate band spans zero
+    because that change was not significant (P = 0.07; if a paired t-test was used this implies a paired SD near
+    11 bpm, so individual changes vary widely; my calculation). Selection: only patients with regular R-R intervals
+    and without significant hypotension (<90 mmHg) around implantation qualified (71 of 200 randomly chosen did
+    not), and 75 more were dropped for tracing quality, leaving 54; this favours a post-implant pressure rise. All
+    patients had balloon valvuloplasty with rapid ventricular pacing before deployment, which the authors note may
+    stun the ventricle; 22% were under general anaesthesia; afterward paravalvular regurgitation was mild in 20%
+    and moderate in 9%. The post-TAVR valve area (1.9 cm2) and stroke volume (85 to 76 mL) are echo values a mean
+    of 3 days later, not catheter-session values. Invasive mean gradient fell from 52.0 to 10.5 mmHg and aortic
+    diastolic pressure rose from 52.9 to 56.8 mmHg. Kamperidis 2015 (balloon valvuloplasty only, AVA 0.73 to 0.98
+    cm2): LV systolic -21 mmHg and aortic systolic +7 mmHg.'
+  verification:
+    verdict: fix
+    finding: 'Table 2 differences recomputed: LV -25.1, aortic systolic +16.5, HR +2.8 mmHg/bpm (P = 0.07). Missing
+      context: inclusion required a regular rhythm and no significant hypotension (<90 mmHg) around implantation
+      (71 of 200 did not qualify; 75 more had unusable tracings), which favours a pressure rise; rapid ventricular
+      pacing came before the post measurements; the 1.9 cm2 area and the SV fall (85 to 76 mL) are echo values about
+      3 days later. The HR band spans zero, so "keep the sign" applies only to the pressure bands.'
+    checked_url: https://pmc.ncbi.nlm.nih.gov/articles/PMC7224985/ (full text as JATS via NCBI efetch db=pmc; Methods,
+      Results, Discussion, Tables 1-2)
+    date: '2026-12-11'
+    by: independent verifier agent
+- id: cv.valve.as_bav_acute_response
+  layer: cardiovascular
+  kind: response
+  description: Acute change in ejection time and LV pressure when a severely stenotic valve is enlarged by balloon
+    valvuloplasty
+  population: elderly patients with severe symptomatic AS treated by balloon valvuloplasty as destination therapy
+    (n=63; age 82 +/- 6 y; NYHA III-IV; echo LVEF 46 +/- 14%; atrial fibrillation 52%; 22% in cardiogenic shock;
+    inotropic support in 15% and intra-aortic balloon pump support in 6% of 68 procedures); local anaesthesia; catheter
+    measurements before and after in the same session
+  importance: 2
+  protocol:
+    patient: older adult with severe AS (Gorlin AVA about 0.73 cm2, mean gradient about 46 mmHg, LV systolic pressure
+      about 189 mmHg, HR about 78 bpm)
+    intervention: valve area enlarged to about 0.98 cm2 (Gorlin) at unchanged heart rate; pressures re-measured
+      no earlier than 10 min after the last balloon inflation (inflations used rapid right-ventricular pacing),
+      with the LV end-hole catheter exchanged for a pigtail
+  observations:
+  - variable: new:lvet_change_ms
+    t_min: null
+    value: -27
+    band:
+    - -50
+    - -5
+    units: ms
+  - variable: new:lvsp_change_mmhg
+    t_min: null
+    value: -21
+    band:
+    - -38
+    - -4
+    units: mmHg
+  - variable: new:av_mean_gradient_change_mmhg
+    t_min: null
+    value: -19
+    band:
+    - -34
+    - -4
+    units: mmHg
+  source:
+    citation: 'Kamperidis V, Hadjimiltiades S, Ziakas A, et al. Balloon valvuloplasty as destination therapy in
+      elderly with severe aortic stenosis: a cardiac catheterization study. J Geriatr Cardiol. 2015;12(3):218-225
+      (full text read)'
+    url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC4460163/fullTextXML
+    evidence: 'Table 3: after valvuloplasty Gorlin AVA rose 0.73 to 0.98 cm2; ejection time fell 299 to 272 ms;
+      LV systolic pressure 189 to 168 mmHg; HR unchanged.'
+    confidence: medium
+  notes: Observation values are differences of group means (my calculation); paired SDs were not reported, so bands
+    are judgements that keep the sign and allow roughly +/-80% of each mean change. Ejection time was read from
+    the crossings of the LV and aortic pressure traces. Mean gradient 46 +/- 19 to 27 +/- 11 mmHg; aortic systolic
+    129 to 136 mmHg; cardiac output unchanged (4.65 to 4.55 L/min); SVi 35 to 33 mL/m2. Output was measured by Fick
+    with an assumed oxygen consumption (125 mL/min per m2) and areas by the Gorlin formula. The authors attribute
+    the shorter ejection to relief of stenosis and afterload. Many patients had impaired LV function or atrial fibrillation,
+    unlike the default simulated heart; the upper body was often raised 30 degrees.
+  verification:
+    verdict: fix
+    finding: 'Table 3: AVA 0.73 to 0.98 cm2, MG 46 to 27 mmHg, ET 299 to 272 ms, LV systolic 189 to 168, aortic
+      systolic 129 to 136, HR 78 to 79, CO 4.65 to 4.55 L/min, SVi 35 to 33; differences and the +/-80% judgement
+      bands recomputed. Population and protocol leave out facts that matter for matching a simulation: AF 52%, inotropes
+      in 15% and balloon-pump support in 6% of procedures, local anaesthesia, rapid RV pacing during inflation,
+      post values taken no earlier than 10 min later with the LV end-hole catheter exchanged for a pigtail, and
+      Fick output with an assumed oxygen consumption.'
+    checked_url: https://pmc.ncbi.nlm.nih.gov/articles/PMC4460163/ (full text as JATS via NCBI efetch db=pmc; Methods,
+      Results, Tables 1-3, Discussion)
+    date: '2026-12-11'
+    by: independent verifier agent

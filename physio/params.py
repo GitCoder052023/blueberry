@@ -54,6 +54,13 @@ DEFAULTS: dict[str, tuple[float, str, str]] = {
     "tr_v": (0.19143, "calibrated:cv fit r2 (tools/calibrate_cv.py) to cv.rest.*, cv.cmr.lvedv_male, cv.cmr.lvef_male, cv.volume.stressed_fraction, cv.volume.msfp, cv.flow.*, cv.pv.ees, cv.pv.ea_ees_ratio, cv.pv.cardiac_function_curve, cv.shock.cpo_normal, cv.rate.atrial_pacing, nagueh2009 E/A and DT", "s at RR=1 s; scales with sqrt(RR)"),
     "tc_a": (0.08, "calibrated:atrial systole duration", "s"),
     "tr_a": (0.08, "calibrated:atrial systole duration", "s"),
+    "a_emd": (0.0, "structural", "s, atrial electromechanical delay: P onset to the start of atrial contraction (0 = off)"),
+    "k_avp": (0.0, "structural", "fraction of the LV volume ejected since end-diastole added to LA capacity (AV-plane descent; 0 = off)"),
+    "k_tvp": (0.0, "structural", "fraction of the RV volume ejected since end-diastole added to RA capacity (AV-plane descent; 0 = off)"),
+    "pv_lam": (0.0, "structural", "1/mL, pulmonary-vein exponential stiffness: P = pv_p0 (exp(pv_lam (V - pv_v0)) - 1); 0 = linear with pv_c"),
+    "pv_p0": (1.0, "structural", "mmHg, scale of the exponential pulmonary-vein pressure-volume relation (used when pv_lam > 0)"),
+    "pv_area": (0.0, "structural", "cm2, total pulmonary-vein ostial area for a Bernoulli inflow loss (0 = purely resistive inflow)"),
+    "pv_orif": (0.0, "structural", "fractional fall of the ostial area at peak atrial activation (used when pv_area > 0)"),
     # ---------------- pericardium -------------------------------------------------
     "peri_p0": (0.5, "calibrated:normal pericardial pressure ~0", ""),
     "peri_lam": (0.01827, "calibrated:acute tamponade with ~150-200 mL effusion", ""),

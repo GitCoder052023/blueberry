@@ -80,6 +80,8 @@ STATE_NAMES = [
     # His-Purkinje: countdown from His to ventricular activation (s, -1 idle) and time since its last
     # excitation (s). t_avn above is the time since the AV node last conducted (its recovery time).
     "hv_timer", "t_his",
+    # LV and RV volumes at the last ventricular activation (end-diastole; reference for AV-plane descent)
+    "avp_ref_lv", "avp_ref_rv",
 ]
 N_DYN = 18
 for _i, _n in enumerate(STATE_NAMES):
@@ -171,6 +173,17 @@ PARAM_NAMES = [
     # with the drug/disease multiplier m_avn.
     "pa_t", "ah_min", "avn_alpha", "avn_tau", "avn_theta", "hv_t", "hp_erp", "hp_jit", "avn_kv", "avn_ks",
     "m_avn",
+    # atrial electromechanical delay: atrial depolarisation onset (P onset) to the start of atrial contraction
+    "a_emd",
+    # atrioventricular-plane coupling: fraction of the volume a ventricle has ejected since end-diastole that
+    # is added to its atrium's capacity (the AV plane descends in systole and returns in diastole)
+    "k_avp", "k_tvp",
+    # pulmonary veins: exponential pressure-volume relation when pv_lam > 0 (compliance falls as pressure rises),
+    # P = pv_p0 (exp(pv_lam (V - pv_v0)) - 1); linear with pv_c when pv_lam = 0
+    "pv_lam", "pv_p0",
+    # pulmonary-vein ostia: total ostial area (cm2; 0 = purely resistive inflow) and the fractional fall in that
+    # area at peak atrial activation (the veins' myocardial sleeves narrow the ostia while the atrium contracts)
+    "pv_area", "pv_orif",
 ]
 for _i, _n in enumerate(PARAM_NAMES):
     globals()["P_" + _n.upper()] = _i
@@ -462,7 +475,17 @@ def _derivs(y, p, eff, e_lv, e_rv, e_la, e_ra, pit, pel, dy, pr, fl, vs_ws, v_ef
     q_vc_ra = (p_vc - p_ra) / p[P_R_VC_RA]
     q_pa_pc = (p_pa - p_pc) / p[P_R_PA_PC]
     q_pc_pv = (p_pc - p_pv) / p[P_R_PC_PV]
-    q_pv_la = (p_pv - p_la) / p[P_R_PV_LA]
+    # vein-to-atrium inflow: viscous resistance plus, when an ostial area is set, a Bernoulli (orifice) loss over the
+    # ostia, whose area narrows while the atrium contracts; |dP| = r q + k q^2 solved for q (stable root form)
+    dp_pvla = p_pv - p_la
+    if p[P_PV_AREA] > 0.0:
+        a_o = p[P_PV_AREA] * (1.0 - p[P_PV_ORIF] * e_la)
+        k_o = MMHG_V2 / (a_o * a_o)
+        x_o = abs(dp_pvla)
+        q_o = 2.0 * x_o / (p[P_R_PV_LA] + math.sqrt(p[P_R_PV_LA] * p[P_R_PV_LA] + 4.0 * k_o * x_o))
+        q_pv_la = q_o if dp_pvla >= 0.0 else -q_o
+    else:
+        q_pv_la = dp_pvla / p[P_R_PV_LA]
 
     dy[0] = q_pv_la - (q_mv + q_mvreg)
     dy[1] = (q_mv + q_mvreg) - (q_av + q_avreg)
@@ -507,8 +530,13 @@ def _pressures_eff(y, p, eff, e_lv, e_rv, e_la, e_ra, pit, pel, out, vs_ws, v_ef
     v_heart = y[0] + y[1] + y[2] + y[3]
     p_peri = _ped(v_heart + v_eff, p[P_PERI_P0], p[P_PERI_LAM], p[P_PERI_V0])
     ext = p_peri + pit
-    out[0] = _chamber_p(y[0], e_la, p[P_LA_EES] * p[P_M_ELA], p[P_LA_VD], p[P_LA_P0], p[P_LA_LAM], p[P_LA_V0]) + ext
-    out[2] = _chamber_p(y[2], e_ra, p[P_RA_EES] * p[P_M_ERA], p[P_RA_VD], p[P_RA_P0], p[P_RA_LAM], p[P_RA_V0]) + ext
+    v_la, v_ra = y[0], y[2]
+    if eff[8] > 0.0:
+        v_la = v_la - p[P_K_AVP] * (eff[8] - y[1])
+    if eff[9] > 0.0:
+        v_ra = v_ra - p[P_K_TVP] * (eff[9] - y[3])
+    out[0] = _chamber_p(v_la, e_la, p[P_LA_EES] * p[P_M_ELA], p[P_LA_VD], p[P_LA_P0], p[P_LA_LAM], p[P_LA_V0]) + ext
+    out[2] = _chamber_p(v_ra, e_ra, p[P_RA_EES] * p[P_M_ERA], p[P_RA_VD], p[P_RA_P0], p[P_RA_LAM], p[P_RA_V0]) + ext
     _septum(y[1], y[3], e_lv, p, eff[0], eff[1], vs_ws, out[15:18])
     out[1] = out[15] + ext
     out[3] = out[16] + ext
@@ -524,7 +552,10 @@ def _pressures_eff(y, p, eff, e_lv, e_rv, e_la, e_ra, pit, pel, out, vs_ws, v_ef
     out[10] = (y[10] - p[P_VC_V0]) / p[P_VC_C] + pit
     out[11] = (y[11] - p[P_PA_V0]) / p[P_PA_C] + pit
     out[12] = (y[12] - p[P_PC_V0]) / p[P_PC_C] + pit
-    out[13] = (y[13] - p[P_PV_V0]) / p[P_PV_C] + pit
+    if p[P_PV_LAM] > 0.0:
+        out[13] = _ped(y[13], p[P_PV_P0], p[P_PV_LAM], p[P_PV_V0]) + pit
+    else:
+        out[13] = (y[13] - p[P_PV_V0]) / p[P_PV_C] + pit
     out[14] = p_peri
 
 
@@ -577,7 +608,7 @@ def integrate_chunk(y, p, hist, u, dt, nsteps, acc, beats, wave, wave_every, bt,
     ytmp = np.zeros(N_DYN)
     pr = np.zeros(18)
     fl = np.zeros(17)
-    eff = np.zeros(8)
+    eff = np.zeros(10)
 
     nb = 0
     nw = 0
@@ -647,6 +678,8 @@ def integrate_chunk(y, p, hist, u, dt, nsteps, acc, beats, wave, wave_every, bt,
         eff[5] = p[P_CER_RA] * p[P_M_RCER]
         eff[6] = (p[P_SPL_V0] + y[S_X_VUSPL]) * p[P_M_VU]
         eff[7] = (p[P_OTH_V0] + y[S_X_VUOTH]) * p[P_M_VU]
+        eff[8] = y[S_AVP_REF_LV]
+        eff[9] = y[S_AVP_REF_RV]
         if eff[2] < 0.05:
             eff[2] = 0.05
         if eff[3] < 0.05:
@@ -805,6 +838,8 @@ def integrate_chunk(y, p, hist, u, dt, nsteps, acc, beats, wave, wave_every, bt,
                 y[S_DH_T2] = p[P_V_TAU2] * s
                 y[S_DH_K] = _dhill_norm(y[S_DH_T1], y[S_DH_T2], p[P_V_M1], p[P_V_M2])
             y[S_T_V] = 0.0
+            y[S_AVP_REF_LV] = y[S_V_LV]
+            y[S_AVP_REF_RV] = y[S_V_RV]
             b_t0 = y[S_TIME]
             b_edv = y[S_V_LV]
             b_edv_rv = y[S_V_RV]
@@ -870,7 +905,7 @@ def integrate_chunk(y, p, hist, u, dt, nsteps, acc, beats, wave, wave_every, bt,
             else:
                 h = 0.5 * dt
             e_v = _vact(tv + h, tcv, trv, ash, dh1, dh2, vm1, vm2, dhk) * vt_scale
-            e_a = _act(ta + h, p[P_TC_A], p[P_TR_A])
+            e_a = _act(ta + h - p[P_A_EMD], p[P_TC_A], p[P_TR_A])
             php = ph + (h / dt) * rr_dt
             php = php - 1.0 if php >= 1.0 else php
             pel = p[P_PIT_AMP] * _inflation(php, r_ti, r_taur)
@@ -903,7 +938,7 @@ def integrate_chunk(y, p, hist, u, dt, nsteps, acc, beats, wave, wave_every, bt,
 
         # ---------------- outputs at end of step --------------------------------
         e_v = _vact(y[S_T_V], tcv, trv, ash, dh1, dh2, vm1, vm2, dhk) * vt_scale
-        e_a = _act(y[S_T_A], p[P_TC_A], p[P_TR_A])
+        e_a = _act(y[S_T_A] - p[P_A_EMD], p[P_TC_A], p[P_TR_A])
         pel = p[P_PIT_AMP] * _inflation(y[S_RESP_PHASE], r_ti, r_taur)
         pit = p[P_PIT0] - pel - p[P_PIT_AMP] * tau_hz * _inflation_rate(y[S_RESP_PHASE], r_ti, r_taur)
         _derivs(y, p, eff, e_v, e_v, e_a, e_a, pit, pel, k1, pr, fl, vs_ws, v_eff)

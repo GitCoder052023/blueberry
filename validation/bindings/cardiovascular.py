@@ -5,6 +5,8 @@ of settling and 60 s at beat-level fidelity, i.e. the state an agent would actua
 """
 from __future__ import annotations
 
+import math
+
 import numpy as np
 
 from ..experiments.fluid import MALE
@@ -368,3 +370,156 @@ def _(ctx, t):
 bind("cv.shock.scai_stage_c")(not_modelled("perfusion markers (lactate, skin) and shock module not built"))
 bind("cv.shock.cpo_prognostic")(not_modelled("outcome (mortality) model not built"))
 bind("cv.htn.emergency_vs_urgency")(not_modelled("acute target-organ damage not modelled"))
+
+
+# ------------------------------------------------------------------ aortic stenosis jet and pressures (cv_aortic.yaml)
+# Doppler quantities come from cv.as_jet (validation/experiments/cv.py as_jet_features): jet velocity = forward valve
+# flow / effective orifice area, Doppler mean gradient = mean of 4 v^2 over ejection, acceleration and ejection
+# times from the flow pulse. Protocol: the reference patient (healthy young heart, reflexes active) with only the
+# valve area changed and 90 s to settle. The stenosis cohorts were older adults whose ventricles had hypertrophied and
+# whose arteries were stiff; that chronic phenotype is not yet built, so the targets that depend on it (envelope
+# shape, LV pressure) measure the young heart facing the stenosis.
+AS_JET = "cv.as_jet"
+# outflow-tract area for LVOT VTI: pi x 1.04^2 = 3.40 cm2 (WASE healthy adults; the target's own source)
+LVOT_AREA_CM2 = 3.40
+# representative valve areas (cm2) for cohorts that report a grade but no mean area: the middle of each grade's area
+# range (mild 1.5-2.0, moderate 1.0-1.5) and 0.70 for severe (cv.valve.as_gradient_flow_by_ava strata 0.46-0.86)
+AVA_MILD, AVA_MOD_GRADE, AVA_SEVERE = 1.75, 1.25, 0.70
+AVA_MOD_KAMIMURA = 1.31     # moderate cohort mean AVA (cv.valve.as_moderate_mean_gradient population)
+AVA_HG_SEVERE = 0.64        # high-gradient severe cohort mean AVA (same table)
+AVA_TAVR = (0.8, 1.9)       # cv.valve.as_tavr_acute_pressure_response protocol
+AVA_BAV = (0.73, 0.98)      # cv.valve.as_bav_acute_response protocol
+
+
+def _as(ctx, area: float, **params) -> dict:
+    return ctx.get(AS_JET, av_eoa=round(float(area), 4), **params)
+
+
+def _as_cross(ctx, key: str, level: float, lo: float = 0.4, hi: float = 1.6, steps: int = 8) -> float:
+    """Valve area (cm2) at which `key`, which falls as the valve opens, crosses `level` (bisection)."""
+    for _ in range(steps):
+        mid = 0.5 * (lo + hi)
+        if _as(ctx, mid)[key] > level:
+            lo = mid
+        else:
+            hi = mid
+    return 0.5 * (lo + hi)
+
+
+bind("cv.valve.as_ava_at_mg40_normal_ef",
+     note="valve area where the Doppler mean gradient crosses 40 mmHg (bisection on av_eoa, reflexes active)")(
+    lambda ctx, t: _as_cross(ctx, "av_mg_dop", 40.0))
+bind("cv.valve.as_ava_at_vmax4_normal_ef", note="valve area where the peak jet velocity crosses 4.0 m/s (bisection)")(
+    lambda ctx, t: _as_cross(ctx, "av_vmax", 4.0))
+bind("cv.valve.as_mg_at_ava1_normal_ef", note="Doppler mean gradient at AVA 1.0 cm2")(
+    lambda ctx, t: _as(ctx, 1.0)["av_mg_dop"])
+bind("cv.valve.as_vmax_at_ava1_normal_ef", note="peak jet velocity at AVA 1.0 cm2")(
+    lambda ctx, t: _as(ctx, 1.0)["av_vmax"])
+bind("cv.valve.as_moderate_mean_gradient", note=f"Doppler mean gradient at the cohort's mean AVA {AVA_MOD_KAMIMURA} cm2")(
+    lambda ctx, t: _as(ctx, AVA_MOD_KAMIMURA)["av_mg_dop"])
+bind("cv.valve.as_moderate_peak_gradient", note=f"4 Vmax^2 at AVA {AVA_MOD_KAMIMURA} cm2")(
+    lambda ctx, t: _as(ctx, AVA_MOD_KAMIMURA)["av_pig"])
+bind("cv.valve.as_mg_pig_ratio_severe", note=f"mean / peak instantaneous gradient at AVA {AVA_HG_SEVERE} cm2")(
+    lambda ctx, t: _as(ctx, AVA_HG_SEVERE)["av_mg_pig_ratio"])
+bind("cv.valve.as_mg_pig_ratio_moderate", note=f"mean / peak instantaneous gradient at AVA {AVA_MOD_KAMIMURA} cm2")(
+    lambda ctx, t: _as(ctx, AVA_MOD_KAMIMURA)["av_mg_pig_ratio"])
+bind("cv.valve.as_at_et_severe", note=f"AT/ET at a representative severe AVA {AVA_SEVERE} cm2 (cohort area not reported)")(
+    lambda ctx, t: _as(ctx, AVA_SEVERE)["av_at_et_ratio"])
+bind("cv.valve.as_at_et_moderate", note=f"AT/ET at AVA {AVA_MOD_GRADE} cm2 (middle of the moderate range)")(
+    lambda ctx, t: _as(ctx, AVA_MOD_GRADE)["av_at_et_ratio"])
+bind("cv.valve.as_at_et_mild", note=f"AT/ET at AVA {AVA_MILD} cm2 (middle of the mild range)")(
+    lambda ctx, t: _as(ctx, AVA_MILD)["av_at_et_ratio"])
+bind("cv.valve.as_acceleration_time_severe", note=f"acceleration time at AVA {AVA_SEVERE} cm2")(
+    lambda ctx, t: _as(ctx, AVA_SEVERE)["av_at"])
+bind("cv.valve.as_acceleration_time_moderate", note=f"acceleration time at AVA {AVA_MOD_KAMIMURA} cm2")(
+    lambda ctx, t: _as(ctx, AVA_MOD_KAMIMURA)["av_at"])
+bind("cv.valve.as_ejection_time_severe", note=f"ejection time at AVA {AVA_SEVERE} cm2 (model HR about 77)")(
+    lambda ctx, t: _as(ctx, AVA_SEVERE)["av_et"])
+bind("cv.valve.as_lvsp_severe", note="peak LV pressure at AVA 0.8 cm2")(lambda ctx, t: _as(ctx, 0.8)["av_lvsp_mmhg"])
+bind("cv.valve.as_aortic_sbp_severe_invasive", note="peak aortic-root pressure at AVA 0.8 cm2")(
+    lambda ctx, t: _as(ctx, 0.8)["av_ao_sbp_mmhg"])
+
+# normal valve (the reference patient's own orifice)
+for _tid, _key in {"cv.flow.aortic_peak_velocity_normal": "av_vmax", "cv.flow.aortic_acceleration_time_normal": "av_at",
+                   "cv.flow.aortic_vti_first_third_normal": "av_vti13",
+                   "cv.flow.aortic_peak_flow_per_sv_normal": "av_qpk_sv",
+                   "cv.flow.aortic_mean_gradient_normal": "av_mg_dop", "cv.flow.aortic_vti_normal": "av_vti"}.items():
+    bind(_tid, note=f"reference patient, normal valve: {_key}")(
+        lambda ctx, t, _k=_key: _as(ctx, ctx_param("av_eoa"))[_k])
+bind("cv.flow.aortic_lvot_vti_normal", same_source=True,
+     note="forward stroke volume / LVOT area 3.40 cm2 (the model has no outflow tract; area from the target's cohort)")(
+    lambda ctx, t: _as(ctx, ctx_param("av_eoa"))["av_sv"] / LVOT_AREA_CM2)
+bind("cv.valve.ava_normal", note="the model's normal effective orifice area (av_eoa)")(
+    lambda ctx, t: ctx_param("av_eoa"))
+
+
+@bind("cv.valve.as_grading_inconsistency_rule",
+      note="normal flow (SVi >= 35): AVA 0.9 gives mean gradient < 40 and Vmax < 4; the 40 mmHg crossing lies at 0.70-0.94")
+def _(ctx, t):
+    a9 = _as(ctx, 0.9)
+    x40 = _as_cross(ctx, "av_mg_dop", 40.0)
+    svi = a9["sv_ml"] / MALE.bsa_m2
+    ok = svi >= 35.0 and a9["av_mg_dop"] < 40.0 and a9["av_vmax"] < 4.0 and 0.70 <= x40 <= 0.94
+    return ok, (f"AVA 0.9: SVi {svi:.0f}, mean {a9['av_mg_dop']:.0f} mmHg, Vmax {a9['av_vmax']:.2f}; "
+                f"40 mmHg at {x40:.2f} cm2")
+
+
+@bind("cv.valve.as_gradient_flow_by_ava",
+      note="flow for a 40 mmHg mean gradient at the strata's mean areas (0.86, 0.69, 0.46 cm2), scaling the model's "
+           "gradient with the square of mean systolic flow (Bernoulli orifice at a fixed envelope); within 20% of 257, "
+           "183 and 120 mL/s")
+def _(ctx, t):
+    rows, ok = [], True
+    for area, ref in ((0.86, 257.0), (0.69, 183.0), (0.46, 120.0)):
+        o = _as(ctx, area)
+        q40 = o["av_qmean"] * math.sqrt(40.0 / o["av_mg_dop"])
+        ok &= abs(q40 / ref - 1.0) <= 0.20
+        rows.append(f"AVA {area}: {q40:.0f} mL/s (ref {ref:.0f}; model flow {o['av_qmean']:.0f}, mean {o['av_mg_dop']:.0f})")
+    return ok, "; ".join(rows)
+
+
+@bind("cv.valve.as_cw_envelope_shape",
+      note="as AVA falls 1.75 -> 1.25 -> 0.9 -> 0.64: AT/ET and mean/peak gradient rise at every step, and severe "
+           "stays rounded, not flat (mean/peak <= 0.66, the band top of cv.valve.as_mg_pig_ratio_severe)")
+def _(ctx, t):
+    areas = (AVA_MILD, AVA_MOD_GRADE, 0.9, AVA_HG_SEVERE)
+    at = [_as(ctx, a)["av_at_et_ratio"] for a in areas]
+    mp = [_as(ctx, a)["av_mg_pig_ratio"] for a in areas]
+    ok = all(b > a for a, b in zip(at, at[1:])) and all(b > a for a, b in zip(mp, mp[1:])) and mp[-1] <= 0.66
+    return ok, "AT/ET " + " ".join(f"{x:.2f}" for x in at) + "; mean/peak " + " ".join(f"{x:.2f}" for x in mp)
+
+
+@bind("cv.valve.as_at_vs_et_determinants",
+      note="AVA 1.75 -> 0.70 at the reflex-set heart rate: AT rises more than twice as much as ET, and ET by <= 12%")
+def _(ctx, t):
+    a, b = _as(ctx, AVA_MILD), _as(ctx, AVA_SEVERE)
+    d_at, d_et = b["av_at"] - a["av_at"], b["av_et"] - a["av_et"]
+    ok = d_at > 0.0 and d_at > 2.0 * max(d_et, 0.0) and b["av_et"] / a["av_et"] <= 1.12
+    return ok, (f"AT {a['av_at']:.0f} -> {b['av_at']:.0f} ms, ET {a['av_et']:.0f} -> {b['av_et']:.0f} ms "
+                f"(HR {a['hr_bpm']:.0f} -> {b['hr_bpm']:.0f})")
+
+
+@bind("cv.valve.as_peak_to_peak_vs_doppler_max",
+      note="mixed severity (AVA 0.8, 1.0, 1.25): Doppler peak gradient 4 Vmax^2 minus catheter peak-to-peak, mean "
+           "gap 8-26 mmHg (about 17 reported) and positive at each area")
+def _(ctx, t):
+    gaps = [(_as(ctx, a)["av_pig"] - _as(ctx, a)["av_peak_to_peak_mmhg"]) for a in (0.8, 1.0, AVA_MOD_GRADE)]
+    g = float(np.mean(gaps))
+    return all(x > 0 for x in gaps) and 8.0 <= g <= 26.0, "gaps " + ", ".join(f"{x:.0f}" for x in gaps) + f" (mean {g:.0f})"
+
+
+@bind("cv.valve.as_tavr_acute_pressure_response",
+      note="AVA 0.8 -> 1.9 cm2, reflexes active; changes in peak LV pressure, peak aortic-root pressure and HR, "
+           "20 s centred 5 min after")
+def _(ctx, t):
+    r = ctx.get("cv.av_change", eoa_before=AVA_TAVR[0], eoa_after=AVA_TAVR[1], after_s=300.0)
+    b, a = r["before"], r["after"]
+    return [a["av_lvsp_mmhg"] - b["av_lvsp_mmhg"], a["av_ao_sbp_mmhg"] - b["av_ao_sbp_mmhg"], a["hr_bpm"] - b["hr_bpm"]]
+
+
+@bind("cv.valve.as_bav_acute_response",
+      note="AVA 0.73 -> 0.98 cm2 at 10 min: changes in ejection time, peak LV pressure and catheter mean gradient")
+def _(ctx, t):
+    r = ctx.get("cv.av_change", eoa_before=AVA_BAV[0], eoa_after=AVA_BAV[1], after_s=600.0)
+    b, a = r["before"], r["after"]
+    return [a["av_et"] - b["av_et"], a["av_lvsp_mmhg"] - b["av_lvsp_mmhg"], a["av_mg_cath"] - b["av_mg_cath"]]

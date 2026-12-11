@@ -1,0 +1,367 @@
+# Independent verification of validation/targets_draft/cv_aortic.yaml (31 targets, draft order), 2026-12-11.
+# How the sources were read:
+# - PMC full texts were read as JATS XML fetched with NCBI E-utilities (efetch db=pmc) and converted to text, tables
+#   row by row: Salahuddin 2024 PMC11264064; Kamimura 2016 PMC5121493; Altes 2021 PMC9075380; Michail 2020
+#   PMC7224985; Kamperidis 2015 PMC4460163; Patel 2021 PMC9149664 (NIH author manuscript); Dumesnil 2010 PMC2814220;
+#   Stanberry 2020 PMC7213872; Balks 2026 PMC13578542; Androshchuk 2026 PMC13582086; Kawel-Boehm 2020 PMC7734766.
+# - Judged on the abstract only (NCBI efetch db=pubmed): Minners 2008 (publisher PDF served a Cloudflare check, not
+#   bypassed), Minners 2010, Kebed 2020 (PMC8453269 XML held front matter only; the PMC PDF served a proof-of-work
+#   page, not solved), Michelena 2013, Gamaza-Chulian 2017 (journal page returned 403 and two third-party copies
+#   failed; not retried by other means), Ringle Griguer 2018, Cogswell 1987, Smith 1986, Berger 1984 and Gardin 1984
+#   (Cogswell, Smith and Gardin abstracts are truncated at 250 words).
+# - ASE/EACVI 2017 (Baumgartner) PDF was downloaded from asecho.org and its text layer extracted with macOS PDFKit;
+#   pp. 378-379, 384-386 and the reference list were read.
+# - Cotella 2023 (WASE) was read from the publisher's HTML article page (academic.oup.com), fetched with WebFetch and
+#   once with a Firecrawl scrape (basic proxy); the page served full text without a challenge, and Tables 1-2 and the
+#   Methods were read from it. Its PDF was not requested.
+# - Ratios, mean +/- 2 SD bands, IQR/1.35 SDs, Gorlin back-calculations, flow scaling and the Gamaza label check were
+#   recomputed. No paywall, CAPTCHA, bot check or proof-of-work page was bypassed. The simulator and scorecard were not
+#   run, so simulator figures quoted in the draft were not checked. Nothing under data/restricted/ was read.
+# Fixes use dotted paths for tools/merge_verified.py; every fixed target was re-checked with validation.loader.check_target.
+- id: cv.valve.as_ava_at_mg40_normal_ef
+  verdict: ok
+  checked_url: https://pubmed.ncbi.nlm.nih.gov/18156619/ (abstract via NCBI efetch); Kebed PMID 32335667 abstract;
+    Dumesnil PMC2814220 JATS (Table 1 and text); ASE/EACVI 2017 PDF p. 384
+  finding: 'Abstract: 3483 studies in 2427 patients with normal LV systolic function and AVA <=2 cm2; the Gorlin-form
+    fit puts 40 mmHg at 0.75 cm2; SV 65 +/- 11 mL in inconsistently and 70 +/- 14 mL in consistently graded patients.
+    Kebed 0.89 cm2, the Carabello table (0.81 cm2; flow recomputed as 226-227 mL/s at every row) and ASE p. 384
+    confirmed. Band is a labelled judgement spanning published estimates. Caveat: at the reference SV of 76 mL, flow
+    scaling moves the Minners crossing to about 0.84 cm2 (my calculation), still inside. Minners and Kebed judged on
+    abstracts only.'
+- id: cv.valve.as_ava_at_vmax4_normal_ef
+  verdict: ok
+  checked_url: https://pubmed.ncbi.nlm.nih.gov/18156619/ (abstract via NCBI efetch); Kebed PMID 32335667 and Michelena
+    PMID 23349350 abstracts
+  finding: 'Abstracts: Vmax 4.0 m/s at 0.82 cm2 (Minners, continuity fit) and 0.92 cm2 (Kebed); Michelena (9488
+    patients, EF >=50%, MG >=20 mmHg) 3.5, 3.8 and 4.1 m/s at 1.0 cm2 for small, average and large LVOT, so 3.8/4.0 =
+    0.95 cm2 is right. Band = labelled judgement (0.82 - 0.05 to 0.92 + 0.05). Vmax scales with flow/area, so at 76 mL
+    rather than 65-70 mL the Minners crossing becomes about 0.92 cm2 (my calculation), near the top edge; the binding
+    should report simulated flow. Abstracts only.'
+- id: cv.valve.as_mg_at_ava1_normal_ef
+  verdict: ok
+  checked_url: https://pubmed.ncbi.nlm.nih.gov/18156619/ (abstract via NCBI efetch); Kebed and Michelena abstracts;
+    Dumesnil PMC2814220 and Stanberry PMC7213872 JATS (Tables 1-3)
+  finding: 'Abstract: AVA 1.0 cm2 matched 21 mmHg and 3.3 m/s. Kebed 32 mmHg and Michelena 29/35/42 mmHg (cohort
+    required MG >=20) confirmed; Carabello 26 mmHg recomputed from Dumesnil Table 1; Stanberry Table 3 catheter AVA
+    0.94 +/- 0.19 cm2 with MG 28 +/- 10 mmHg, LVEF 51 +/- 17%, n=66 confirmed. Band = labelled judgement (21 - 3 to
+    35 + 3). The two Minners pairs are not exactly inverse-square (21 mmHg at 1.0 cm2 would give 40 mmHg at 0.72, not
+    0.75), but both are as published. At SV 76 mL the Minners value scales to about 27 mmHg (my calculation).'
+- id: cv.valve.as_vmax_at_ava1_normal_ef
+  verdict: ok
+  checked_url: https://pubmed.ncbi.nlm.nih.gov/18156619/ (abstract via NCBI efetch); Kebed and Michelena abstracts
+  finding: 'Abstract values 3.3 m/s (Minners), 3.7 m/s (Kebed) and 3.5/3.8/4.1 m/s (Michelena) confirmed. Band 3.1-4.0 =
+    labelled judgement (3.3 - 0.2 to 3.8 + 0.2). At SV 76 mL the Minners value scales to about 3.7 m/s (my
+    calculation), inside. Abstracts only.'
+- id: cv.valve.as_grading_inconsistency_rule
+  verdict: ok
+  checked_url: https://www.asecho.org/wp-content/uploads/2017/04/2017ValveStenosisGuideline.pdf (PDF downloaded, text
+    layer of pp. 378-386 and references extracted with PDFKit); Minners 2010 PMID 20813727 abstract
+  finding: 'PDF p. 384: area and velocity/gradient cut-offs are not consistent; at normal flow 40 mmHg needs an area
+    closer to 0.8 than 1.0 cm2 (refs Carabello 2002 and Minners 2010); small LVOTs are most affected (Michelena).
+    Pp. 385-386 list the 0.8-1.0 cm2 inconsistency, define normal flow as SVi >=35 mL/m2 and call normal-flow
+    low-gradient AS most likely moderate. Minners 2010 abstract: 85 of 333 (26%) inconsistent at catheterisation, 41
+    of 85 (48%) with SVi >35. Rule matches and is checkable (normal flow, AVA 0.85-0.95 cm2: MG below 40 mmHg).'
+- id: cv.valve.as_gradient_flow_by_ava
+  verdict: fix
+  checked_url: https://pmc.ncbi.nlm.nih.gov/articles/PMC11264064/ (full text as JATS via NCBI efetch db=pmc; Methods,
+    Results, Tables I-III)
+  finding: 'Crossings 257, 183 and 120 mL/s; >40 mmHg with flow >200 mL/s in 21%, 75% and 100%; all >=37 mmHg in the two
+    smaller strata; Table III rows and the flow definition (LVOT SV / ejection period) confirmed. But the cohort was
+    low-flow (LVOT about 1.8 cm, LVOT SV about 50 mL) and included 39 low-gradient patients with LVEF <50%, and the last
+    inference is wrong at the top of its own flow range: scaling the 257 mL/s crossing to AVA 0.80 gives about 34-47
+    mmHg at 220-260 mL/s, not mid-30s to 40.'
+  fixes:
+    population: older adults with AS and AVA <1.0 cm2 (n=200, age 79 +/- 12 y, 60% women), sample deliberately enriched
+      with low-gradient patients with normal EF; 39 were low-gradient with LVEF <50%; mean LVOT diameter about 1.8 cm,
+      LVOT stroke volume about 50 mL and mean systolic flow 129-171 mL/s by AVA stratum
+    notes: 'Mean systolic flow = LVOT stroke volume / systolic ejection period. Table III (mean +/- SD): AVA 0.86 +/-
+      0.04 cm2: mean gradient 24 +/- 11, peak gradient 42 +/- 18 mmHg, flow 169 +/- 41 mL/s, ejection time 304 +/- 40
+      ms; AVA 0.69 +/- 0.05: 37 +/- 15, 61 +/- 22, 171 +/- 44, 319 +/- 30; AVA 0.46 +/- 0.08: 43 +/- 19, 71 +/- 30, 129
+      +/- 29, 322 +/- 30. Heart rate 73-75 in all strata. The crossings come from linear fits of mean gradient on flow
+      within each stratum. The authors note other studies take 250 mL/s as normal flow (only 6 of their 200 patients
+      reached it). Mean gradient depends on flow per unit valve area, so moving the 0.80-0.99 crossing (257 mL/s at a
+      mean AVA of 0.86 cm2) to AVA 0.80 gives about 239 mL/s; a simulated patient with AVA 0.8 cm2 at 220-260 mL/s
+      should then show roughly 34-47 mmHg (my calculation, assuming gradient proportional to (flow/area) squared),
+      i.e. close to 40 mmHg on either side rather than clearly above it. The draft''s simulated normal valve ejects at
+      about 264 mL/s, the top of that range.'
+- id: cv.valve.as_moderate_mean_gradient
+  verdict: ok
+  checked_url: https://pmc.ncbi.nlm.nih.gov/articles/PMC5121493/ (full text as JATS via NCBI efetch db=pmc; Methods,
+    Table 1)
+  finding: 'Table 1 moderate column: n=254, age 72 +/- 12, MG 15 +/- 6, PG 29 +/- 12, AVA 1.31 +/- 0.13, SVi (Doppler) 39
+    +/- 9, LVEF 60 +/- 14, HR 73 +/- 17; definition (AVAi >=0.6, MG <40 among AVA <1.5 cm2) confirmed. Band 3-27 =
+    mean +/- 2 SD. The 10-25 mmHg expectation at 1.25-1.35 cm2 is the drafter''s inference; Minners-type scaling gives
+    about 13-17 mmHg at 1.25 cm2 (my calculation), consistent.'
+- id: cv.valve.as_moderate_peak_gradient
+  verdict: ok
+  checked_url: https://pmc.ncbi.nlm.nih.gov/articles/PMC5121493/ (full text as JATS via NCBI efetch db=pmc; Table 1)
+  finding: 'Table 1: moderate PG 29 +/- 12 with MG 15 +/- 6; high-gradient severe 90 +/- 23 and 54 +/- 13 at AVA 0.64
+    +/- 0.20; controls 7 +/- 3 and 4 +/- 2 at 2.52 +/- 0.58; all confirmed. Band 5-53 = mean +/- 2 SD; it is wide and
+    its lower edge (Vmax about 1.1 m/s) reflects the skew of 4v2, but it is the declared basis. sqrt(29/4) = 2.69 m/s
+    recomputed.'
+- id: cv.valve.as_mg_pig_ratio_severe
+  verdict: ok
+  checked_url: https://pmc.ncbi.nlm.nih.gov/articles/PMC5121493/ (Table 1); PMC7224985, PMC11264064 and PMC9075380 (full
+    texts as JATS via NCBI efetch db=pmc; Tables)
+  finding: 'Recomputed: Kamimura 54/90 = 0.60; Michail echo 47.8/79.0 = 0.61; Salahuddin 56/88 = 0.64, 37/61 = 0.61,
+    43/71 = 0.61; Altes medians 49/(4 x 4.40^2) = 0.63. All are labelled as derived ratios of group statistics; the
+    band is a labelled judgement. Half-sine 0.50 and flat-top 1.0 are right. The simulator figure (0.70) was not
+    checked.'
+- id: cv.valve.as_mg_pig_ratio_moderate
+  verdict: ok
+  checked_url: https://pmc.ncbi.nlm.nih.gov/articles/PMC5121493/ (Table 1); PMC11264064 Table III (JATS via NCBI efetch
+    db=pmc)
+  finding: 'Recomputed: 15/29 = 0.52 (moderate), 21/39 = 0.54 (unclassified, AVA 0.98), 28/50 = 0.56 (low-gradient
+    severe); Salahuddin 0.80-0.99 stratum 24/42 = 0.57. Derived ratios labelled; band a labelled judgement.'
+- id: cv.valve.as_cw_envelope_shape
+  verdict: ok
+  checked_url: https://www.asecho.org/wp-content/uploads/2017/04/2017ValveStenosisGuideline.pdf (PDF downloaded, p. 378
+    text layer extracted with PDFKit)
+  finding: 'PDF p. 378: with more severe obstruction the maximum velocity comes later and the curve is rounder; mild
+    obstruction peaks early with a triangular curve; the peak-to-mean gradient relation depends on curve shape, which
+    varies with severity and flow. Rule matches and is checkable through the AT/ET and mean/peak targets.'
+- id: cv.valve.as_at_et_severe
+  verdict: ok
+  checked_url: https://pubmed.ncbi.nlm.nih.gov/28781116/ (abstract via NCBI efetch; journal page returned 403);
+    Altes PMC9075380 JATS Table 1; Ringle Griguer PMID 29306545 abstract
+  finding: 'Abstract: 262 patients (75 +/- 8 y, 54% women): severe 109, moderate 99, mild 22, plus 32 low-flow
+    low-gradient; AT 65/82/109 ms and AT/ET 0.22/0.29/0.37 listed in rising severity. The label mapping is inferred but
+    consistent: assuming normal distributions, the top group reproduces the reported sensitivities (AT >94 ms 74% vs
+    71%; AT/ET >0.35 63% vs 59%) and the other two the specificities (78% vs 81%; 84% vs 86%); the reverse mapping
+    fails (my calculation). Band = mean +/- 2 SD. Altes and Ringle Griguer figures confirmed. Abstract only.'
+- id: cv.valve.as_at_et_moderate
+  verdict: ok
+  checked_url: https://pubmed.ncbi.nlm.nih.gov/28781116/ (abstract via NCBI efetch)
+  finding: 'Abstract: middle group (moderate, n=99) AT 82 +/- 19 ms, AT/ET 0.29 +/- 0.07; band 0.15-0.43 = mean +/- 2
+    SD. Label inference supported by the sensitivity/specificity check under cv.valve.as_at_et_severe. Abstract only.'
+- id: cv.valve.as_at_et_mild
+  verdict: ok
+  checked_url: https://pubmed.ncbi.nlm.nih.gov/28781116/ (abstract via NCBI efetch)
+  finding: 'Abstract: lowest group (mild, n=22; inclusion Vmax >2 m/s) AT 65 +/- 16 ms, AT/ET 0.22 +/- 0.05; band
+    0.12-0.32 = mean +/- 2 SD. Label inference supported by the specificity check. Abstract only.'
+- id: cv.valve.as_acceleration_time_severe
+  verdict: ok
+  checked_url: https://pubmed.ncbi.nlm.nih.gov/28781116/ (abstract via NCBI efetch); Kamimura PMC5121493 and Altes
+    PMC9075380 JATS (Table 1 of each)
+  finding: 'Abstract: AT 109 +/- 23 ms in the severe group; AT related to EOA (B = -0.64). Band 63-155 = mean +/- 2 SD.
+    Kamimura time to peak velocity 118 +/- 17 ms (high-gradient severe, HR 74 +/- 16) and Altes median 107 (93-122) ms
+    confirmed. Gamaza judged on the abstract only.'
+- id: cv.valve.as_acceleration_time_moderate
+  verdict: ok
+  checked_url: https://pmc.ncbi.nlm.nih.gov/articles/PMC5121493/ (full text as JATS via NCBI efetch db=pmc; Methods,
+    Results, Table 1)
+  finding: 'Results: with preserved EF and no AF or LBBB, time to peak velocity 83 +/- 13 ms in moderate AS (n=174)
+    versus 79 +/- 8 ms without AS (n=50); whole moderate group 85 +/- 15 ms (Table 1); measured from valve opening to
+    peak CW velocity, three beats averaged. Band 57-109 = mean +/- 2 SD. Gamaza 82 +/- 19 ms confirmed (abstract).'
+- id: cv.valve.as_ejection_time_severe
+  verdict: ok
+  checked_url: https://pmc.ncbi.nlm.nih.gov/articles/PMC9075380/ (full text as JATS via NCBI efetch db=pmc; Methods,
+    Results, Table 1); PMC11264064 Table II; PMC4460163 Table 3
+  finding: 'Table 1: n=353, median age 79, HR 75 (66-84), AF during the scan 9%, AVA 0.76, flow rate 260 mL/s, LV SV 80
+    mL, ET 305 (283-332) ms; inclusion (MG >=40 and/or Vmax >=4, LVEF >=50%, no or mild symptoms) confirmed. SD =
+    49/1.35 = 36.3 ms, so 305 +/- 72.6 = 232-378 (draft 233-377). ET versus HR r = -0.32, beta-blockers 320 vs 300 ms,
+    low flow 290 vs 309 ms, Salahuddin 330 +/- 30 at HR 74 and Kamperidis 299 +/- 43 confirmed; 413 - 1.7 x 75 =
+    285.5 ms.'
+- id: cv.valve.as_at_vs_et_determinants
+  verdict: fix
+  checked_url: https://pubmed.ncbi.nlm.nih.gov/28781116/ (abstract via NCBI efetch); Cogswell PMID 3799425 abstract;
+    Altes PMC9075380, Salahuddin PMC11264064 and Kamperidis PMC4460163 JATS; ASE/EACVI 2017 PDF p. 386
+  finding: 'Abstract coefficients (AT with EOA B = -0.64; ET with HR -0.62 and age 0.30) and Altes 96 vs 120 and 304 vs
+    306 ms confirmed. But "ET changes much less" needs a bound, and the notes leave out evidence that ET does lengthen
+    with severity: Salahuddin ET 304 to 322 ms across AVA strata at equal HR, and Kamperidis ET fell 27 ms at unchanged
+    HR when the valve was opened. Cogswell''s small AS group had ET 41% longer than normals, a contrary result. Gamaza
+    group means imply ET of about 283-295 ms in all three groups (derived).'
+  fixes:
+    rule: As AS worsens, acceleration time (onset to peak jet velocity) lengthens steeply and tracks valve area, while
+      total ejection time lengthens much less (by up to about 10% across grades at similar heart rate) and varies
+      mainly with heart rate (and age). The rise in AT/ET with severity is therefore driven mostly by AT.
+    notes: 'Gamaza-Chulian group means imply ejection times of about 295, 283 and 295 ms in mild, moderate and severe
+      AS (AT divided by AT/ET, ratio of group means, derived) while AT rose from 65 to 109 ms. Altes 2021 (full text,
+      PMC9075380): within high-gradient severe AS the AT/ET split was driven by AT (96 vs 120 ms) while ET was the same
+      (304 vs 306 ms); ET fell with heart rate (r = -0.32). Salahuddin 2024 (full text, PMC11264064, Table III): ET
+      304, 319 and 322 ms at mean AVA 0.86, 0.69 and 0.46 cm2 with heart rate 73-75 (about +6%). Acutely, ET responds
+      to valve area: after balloon valvuloplasty ET fell from 299 to 272 ms at unchanged heart rate (Kamperidis 2015,
+      PMC4460163, catheter). ASE/EACVI 2017 (p. 386, full text read) notes that ejection time may lengthen as AS
+      becomes more severe. Contrary small study: Cogswell TL, et al. (Am Heart J 1987;113:110-116, abstract only) found
+      ejection time 329 +/- 30 ms in 10 AS patients versus 233 +/- 28 ms in 12 normal subjects (heart rates not given)
+      and time to peak velocity 117 +/- 53 versus 85 +/- 9 ms, similar relative rises (about 40%) in both.'
+- id: cv.valve.as_peak_to_peak_vs_doppler_max
+  verdict: fix
+  checked_url: https://pubmed.ncbi.nlm.nih.gov/3511648/ (abstract via NCBI efetch, truncated); ASE/EACVI 2017 PDF pp.
+    378-379; Michail PMC7224985 JATS Table 2
+  finding: 'Abstract: 40 patients; Doppler maximal instantaneous gradient exceeded the catheter peak-to-peak gradient in
+    38, by 17 mmHg on average; mean gradients agreed best (r = 0.95). ASE pp. 378-379 give the non-simultaneous-peaks
+    reason. Problems: the 17 mmHg mixes Doppler-versus-catheter differences with the timing effect; for any two
+    curves max(LV - Ao) is at least max LV - max Ao, so only the size of the gap can test a model; and the Michail mean
+    peak times (0.293 vs 0.288 of the cycle) are nearly equal, so they do not illustrate the offset.'
+  fixes:
+    rule: In AS the catheter peak-to-peak gradient (peak LV minus peak aortic pressure) is smaller than the maximal
+      instantaneous LV-aortic gradient, because the two pressure peaks are not simultaneous. In 40 catheterised patients
+      the Doppler maximal instantaneous gradient exceeded the catheter peak-to-peak gradient in 38, by 17 mmHg on
+      average. Since the direction holds for any pair of pressure curves, the size of the gap (about 17 mmHg in this
+      mixed-severity series, Doppler versus catheter) is the part that tests a model.
+    notes: 'ASE/EACVI 2017 (pp. 378-379, full text read) gives the timing explanation. For any pair of curves, max(P_LV
+      - P_Ao) is at least max(P_LV) - max(P_Ao), so the direction cannot fail in a model (my derivation). Smith compared
+      Doppler with catheter values, so the 17 mmHg also carries method differences such as pressure recovery; the
+      truncated abstract gives no catheter-only difference, and agreement between the Doppler maximal and catheter
+      peak-to-peak gradients improved with severity (r = 0.22, 0.44 and 0.77 in mild, moderate and severe subsets).
+      Michail 2020 (PMC7224985, Table 2) group means do not show the timing offset: before TAVR, time to peak LV
+      pressure was 0.293 +/- 0.136 and to peak aortic pressure 0.288 +/- 0.048 of the cardiac cycle. In that cohort
+      peak LV minus aortic systolic pressure was about 48 mmHg (difference of group means) against an echo peak
+      gradient of 79 mmHg recorded separately. In the simulator, compare max(P_LV) - max(P_Ao) with max(P_LV - P_Ao)
+      over a beat in severe AS.'
+- id: cv.flow.aortic_peak_velocity_normal
+  verdict: ok
+  checked_url: https://academic.oup.com/ehjcimaging/article/24/4/415/6798870 (publisher HTML full text via WebFetch and
+    Firecrawl; Methods, Tables 1-2); Berger PMID 6690544 and Cogswell PMID 3799425 abstracts; Balks PMC13578542 and
+    Kawel-Boehm PMC7734766 JATS
+  finding: 'Table 2: n=1903 (977 men), Vmax 1.21 +/- 0.19 m/s (men 1.19, women 1.22); Table 1 HR 68 +/- 11; exclusions
+    (BMI >30, bicuspid valve, athletes; hypertension only above 65 y and without LVH) confirmed. Band 0.83-1.59 = mean
+    +/- 2 SD. Berger 1.28 +/- 0.16 (1.0-1.6), Cogswell 1.0 +/- 0.2, Balks ascending-aorta maximum 118.0 +/- 23.6 cm/s
+    and Kawel-Boehm (normal aortic maxima usually not above 150 cm/s) confirmed. 553/3.5 = 158 cm/s recomputed.'
+- id: cv.flow.aortic_acceleration_time_normal
+  verdict: fix
+  checked_url: https://pmc.ncbi.nlm.nih.gov/articles/PMC5121493/ (JATS via NCBI efetch db=pmc; Methods, Results, Table
+    1); https://academic.oup.com/ehjcimaging/article/24/4/415/6798870 (publisher HTML full text, Tables 1-2); Cogswell
+    PMID 3799425 and Gardin PMID 6695664 abstracts
+  finding: 'Kamimura numbers are right (79 +/- 8 ms in 50 controls without AS, sinus rhythm, no LBBB, preserved EF;
+    79 +/- 11 and 81 +/- 12 ms in Table 1), but these are clinical patients averaging about 72 y, a poor match for a
+    healthy adult reference. WASE Table 2 gives 93 +/- 18 ms in 1903 healthy adults (men 91 +/- 18; men aged 48 +/- 17,
+    HR 66), and Gardin reports 98 ms in young adults, above the draft''s 95 ms edge. Switched to WASE (mean +/- 2 SD)
+    as a better-matched source, not to suit the model; method caveat and within-study comparison kept in notes.'
+  fixes:
+    description: Acceleration time (onset of ejection to peak transaortic CW Doppler velocity) across a normal aortic
+      valve in healthy adults at rest
+    population: healthy adults aged 18 to over 65 y in the multinational WASE cohort (n=1903; 48% women; age 47 +/- 17
+      y; BMI 30 or less, no bicuspid valve), HR 68 +/- 11 bpm
+    expected.value: 93
+    expected.band: [57, 129]
+    source.citation: 'Cotella JI, Miyoshi T, Mor-Avi V, et al. Normative values of the aortic valve area and Doppler
+      measurements using two-dimensional transthoracic echocardiography: results from the Multicentre World Alliance of
+      Societies of Echocardiography Study. Eur Heart J Cardiovasc Imaging. 2023;24(4):415-423 (full text read)'
+    source.url: https://academic.oup.com/ehjcimaging/article/24/4/415/6798870
+    source.evidence: 'Table 2: aortic valve acceleration time 93 +/- 18 ms in all 1903 subjects; men 91 +/- 18, women
+      95 +/- 18.'
+    source.confidence: medium
+    notes: 'Band = mean +/- 2 SD. Source switched by the verifier from Kamimura 2016 (full text, PMC5121493: 79 +/- 8 ms
+      in 50 clinical patients without AS, sinus rhythm, no LBBB, preserved EF, controls averaging about 72 y; 79 +/- 11
+      ms in all 100 preserved-EF controls) because the reference patient is a healthy adult. WASE men alone (age 48 +/-
+      17 y, HR 66 +/- 10) give 91 +/- 18 ms (55-127). WASE does not describe how acceleration time was measured, hence
+      medium confidence. Other normal values: Cogswell 1987 (abstract only) 84.5 +/- 8.9 ms in 12 normal subjects;
+      Gardin JM, et al. (Am Heart J 1984;107:310-319, abstract only; 20 adults aged 21-46 y, ascending aorta, pulsed
+      Doppler) 98 ms, no SD in the abstract. Absolute acceleration times differ between laboratories (Gamaza-Chulian
+      2017 report 65 +/- 16 ms even in mild AS), so judge AS-related lengthening within one study: in Kamimura 2016 the
+      time to peak velocity was 79 +/- 8 ms without AS versus 83 +/- 13 ms in moderate AS
+      (cv.valve.as_acceleration_time_moderate), both with preserved EF, sinus rhythm and no LBBB.'
+- id: cv.flow.aortic_vti_first_third_normal
+  verdict: ok
+  checked_url: https://pubmed.ncbi.nlm.nih.gov/3799425/ (abstract via NCBI efetch, truncated at 250 words)
+  finding: 'Abstract: 12 age-matched normal subjects 36.2 +/- 5.4%; obstructive and non-obstructive hypertrophic
+    cardiomyopathy 44.5 +/- 5.9% and 49.4 +/- 2.5%. Band 0.254-0.470 = mean +/- 2 SD (percent to fraction). Half-sine
+    25% and triangle 33% recomputed. Small n; recording site, Doppler mode and subject ages are not in the abstract.
+    Abstract only.'
+- id: cv.flow.aortic_peak_flow_per_sv_normal
+  verdict: fix
+  checked_url: https://pmc.ncbi.nlm.nih.gov/articles/PMC13578542/ (full text as JATS via NCBI efetch db=pmc; Methods,
+    Tables 1-3); Kawel-Boehm PMC7734766 JATS; WASE publisher page Table 2
+  finding: 'Full text: 19 analysed (10 men), 25.3 +/- 3.6 y (range 21-32; recruited at 18-40), fasting HR 64.7 +/- 13.1;
+    Table 3 ascending aorta SV 93.3 +/- 17.8 mL, peak flow 432.9 +/- 95.1 mL/s; bulb 105.8 and 484.9; 3 T, temporal
+    resolution 40 ms (36-48). 432.9/93.3 = 4.64 and 484.9/105.8 = 4.58 recomputed and labelled derived; CVs 22% and
+    19%; the +/-25% band is labelled judgement. Peak/mean about 1.4 and the WASE 5.1 per s cross-check recomputed.
+    "Supine" is not stated in the paper.'
+  fixes:
+    population: healthy volunteers recruited at 18-40 y (n=19 analysed; 25 +/- 4 y, range 21-32; 10 men), at least 6 h
+      fasting, HR 65 +/- 13 bpm; 3 T 4D flow MRI with about 40 ms temporal resolution; body position not stated in
+      the paper
+- id: cv.flow.aortic_mean_gradient_normal
+  verdict: ok
+  checked_url: https://academic.oup.com/ehjcimaging/article/24/4/415/6798870 (publisher HTML full text; Methods, Table
+    2)
+  finding: 'Table 2: AV mean gradient 3.05 +/- 0.98 mmHg (men 2.95, women 3.15), from traced CW velocity curves per the
+    Methods. Band 1.1-5.0 = mean +/- 2 SD. The 3.5 mmHg simulator estimate is plausible for a sine-power pulse with
+    peak/mean 2.09 (about 3.4-3.6 mmHg, my calculation) but was not run.'
+- id: cv.flow.aortic_vti_normal
+  verdict: ok
+  checked_url: https://academic.oup.com/ehjcimaging/article/24/4/415/6798870 (publisher HTML full text; Methods, Table
+    2)
+  finding: 'Table 2: AV VTI 23.8 +/- 4.4 cm (men 23.0, women 24.6) by CW Doppler; band 15.0-32.6 = mean +/- 2 SD; 76/3.5
+    = 21.7 cm recomputed.'
+- id: cv.flow.aortic_lvot_vti_normal
+  verdict: ok
+  checked_url: https://pmc.ncbi.nlm.nih.gov/articles/PMC9149664/ (NIH author manuscript as JATS via NCBI efetch db=pmc;
+    Methods, Tables 1, 2, 4, 5); WASE publisher page Table 2
+  finding: 'Table 2 prints LVOT VTI 20.2 +/- 3.6 "mm" (men 19.8, women 20.7) beside LVOT diameter 20.8 mm and Doppler SV
+    68.7 mL. The cm reading is justified: pi x 1.04^2 x 20.2 = 68.6 mL; men pi x 1.09^2 x 19.8 = 73.9 vs 74.3; women
+    pi x 0.98^2 x 20.7 = 62.5 vs 62.5; read as mm, SV would be about 7 mL; WASE (Cotella) gives 20.1 +/- 3.6 cm. Age
+    trend, n=1450, 53% men, 15 countries, HR 67.5 +/- 10.7 and SBP 121 +/- 12 confirmed. Band = mean +/- 2 SD. For a
+    male reference the men''s LVOT area (3.73 cm2) gives 76/3.73 = 20.4 cm rather than 22.4.'
+- id: cv.valve.ava_normal
+  verdict: ok
+  checked_url: https://academic.oup.com/ehjcimaging/article/24/4/415/6798870 (publisher HTML full text; abstract, Table
+    2)
+  finding: 'Table 2: continuity AVA 2.91 +/- 0.74 cm2 (men 3.28 +/- 0.72, women 2.53 +/- 0.53); bands 1.43-4.39,
+    1.84-4.72 and 1.47-3.59 recomputed; lower values with age and in Asians confirmed. As the reference patient is male,
+    the men''s band is the closer comparator; 3.5 cm2 sits inside it.'
+- id: cv.valve.as_lvsp_severe
+  verdict: ok
+  checked_url: https://pmc.ncbi.nlm.nih.gov/articles/PMC7224985/ (full text as JATS via NCBI efetch db=pmc; Methods,
+    Tables 1-2); Kamperidis PMC4460163, Androshchuk PMC13582086 and Dumesnil PMC2814220 JATS
+  finding: 'Table 2: peak LV 176.3 +/- 25.5, aortic systolic 128.4 +/- 22.0, invasive MG 52.0 +/- 14.2 mmHg, HR 63.6;
+    n=54, 83.6 +/- 6.2 y, GA 22%, regular rhythms only. Band 125-227 = mean +/- 2 SD. Kamperidis Table 3 (189 +/- 33,
+    129 +/- 21, AVA 0.73, MG 46; LVEF 46 +/- 14%, shock 22%, also AF 52%), Androshchuk Tables 1-2 (end-systolic 151.8
+    (133.3-175.1), AVA 0.6, MG 42.5, LVEF 60.3%) and the Dumesnil case (175; 150/76) confirmed. A simulated 145 mmHg
+    would be 1.23 SD below the mean (not run).'
+- id: cv.valve.as_aortic_sbp_severe_invasive
+  verdict: ok
+  checked_url: https://pmc.ncbi.nlm.nih.gov/articles/PMC7224985/ (full text as JATS via NCBI efetch db=pmc; Table 2);
+    PMC4460163, PMC9075380 and PMC5121493 JATS
+  finding: 'Table 2: aortic 128.4 +/- 22.0 / 52.9 +/- 9.8, mean 81.1 +/- 13.7 mmHg, all higher after TAVR. Band 84-172
+    = mean +/- 2 SD. Kamperidis 129 +/- 21, Altes cuff 140 (126-151) and Kamimura high-gradient cuff 130 +/- 22
+    confirmed; 176.3 - 128.4 = 47.9 recomputed. Procedural setting (age 84, sedation or GA) is stated.'
+- id: cv.valve.as_tavr_acute_pressure_response
+  verdict: fix
+  checked_url: https://pmc.ncbi.nlm.nih.gov/articles/PMC7224985/ (full text as JATS via NCBI efetch db=pmc; Methods,
+    Results, Discussion, Tables 1-2)
+  finding: 'Table 2 differences recomputed: LV -25.1, aortic systolic +16.5, HR +2.8 mmHg/bpm (P = 0.07). Missing
+    context: inclusion required a regular rhythm and no significant hypotension (<90 mmHg) around implantation (71 of
+    200 did not qualify; 75 more had unusable tracings), which favours a pressure rise; rapid ventricular pacing came
+    before the post measurements; the 1.9 cm2 area and the SV fall (85 to 76 mL) are echo values about 3 days later.
+    The HR band spans zero, so "keep the sign" applies only to the pressure bands.'
+  fixes:
+    notes: 'Observation values are differences of group means (my calculation); paired SDs were not reported. The LV
+      and aortic pressure bands are judgements that keep the sign of each change; the heart-rate band spans zero because
+      that change was not significant (P = 0.07; if a paired t-test was used this implies a paired SD near 11 bpm, so
+      individual changes vary widely; my calculation). Selection: only patients with regular R-R intervals and without
+      significant hypotension (<90 mmHg) around implantation qualified (71 of 200 randomly chosen did not), and 75 more
+      were dropped for tracing quality, leaving 54; this favours a post-implant pressure rise. All patients had balloon
+      valvuloplasty with rapid ventricular pacing before deployment, which the authors note may stun the ventricle; 22%
+      were under general anaesthesia; afterward paravalvular regurgitation was mild in 20% and moderate in 9%. The
+      post-TAVR valve area (1.9 cm2) and stroke volume (85 to 76 mL) are echo values a mean of 3 days later, not
+      catheter-session values. Invasive mean gradient fell from 52.0 to 10.5 mmHg and aortic diastolic pressure rose
+      from 52.9 to 56.8 mmHg. Kamperidis 2015 (balloon valvuloplasty only, AVA 0.73 to 0.98 cm2): LV systolic -21 mmHg
+      and aortic systolic +7 mmHg.'
+- id: cv.valve.as_bav_acute_response
+  verdict: fix
+  checked_url: https://pmc.ncbi.nlm.nih.gov/articles/PMC4460163/ (full text as JATS via NCBI efetch db=pmc; Methods,
+    Results, Tables 1-3, Discussion)
+  finding: 'Table 3: AVA 0.73 to 0.98 cm2, MG 46 to 27 mmHg, ET 299 to 272 ms, LV systolic 189 to 168, aortic systolic
+    129 to 136, HR 78 to 79, CO 4.65 to 4.55 L/min, SVi 35 to 33; differences and the +/-80% judgement bands
+    recomputed. Population and protocol leave out facts that matter for matching a simulation: AF 52%, inotropes in 15%
+    and balloon-pump support in 6% of procedures, local anaesthesia, rapid RV pacing during inflation, post values taken
+    no earlier than 10 min later with the LV end-hole catheter exchanged for a pigtail, and Fick output with an assumed
+    oxygen consumption.'
+  fixes:
+    population: elderly patients with severe symptomatic AS treated by balloon valvuloplasty as destination therapy
+      (n=63; age 82 +/- 6 y; NYHA III-IV; echo LVEF 46 +/- 14%; atrial fibrillation 52%; 22% in cardiogenic shock;
+      inotropic support in 15% and intra-aortic balloon pump support in 6% of 68 procedures); local anaesthesia;
+      catheter measurements before and after in the same session
+    protocol.intervention: valve area enlarged to about 0.98 cm2 (Gorlin) at unchanged heart rate; pressures re-measured
+      no earlier than 10 min after the last balloon inflation (inflations used rapid right-ventricular pacing), with the
+      LV end-hole catheter exchanged for a pigtail
+    notes: 'Observation values are differences of group means (my calculation); paired SDs were not reported, so bands
+      are judgements that keep the sign and allow roughly +/-80% of each mean change. Ejection time was read from the
+      crossings of the LV and aortic pressure traces. Mean gradient 46 +/- 19 to 27 +/- 11 mmHg; aortic systolic 129 to
+      136 mmHg; cardiac output unchanged (4.65 to 4.55 L/min); SVi 35 to 33 mL/m2. Output was measured by Fick with an
+      assumed oxygen consumption (125 mL/min per m2) and areas by the Gorlin formula. The authors attribute the shorter
+      ejection to relief of stenosis and afterload. Many patients had impaired LV function or atrial fibrillation,
+      unlike the default simulated heart; the upper body was often raised 30 degrees.'
