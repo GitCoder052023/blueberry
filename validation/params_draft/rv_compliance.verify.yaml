@@ -1,0 +1,409 @@
+# Independent verification of validation/params_draft/rv_compliance.yaml (24 entries in 5 groups, draft order), 2026-12-11.
+# How the sources were read:
+# - PMC full texts were read as JATS XML: Wessels 2022 PMC9218241; Toth 2024 PMC11447285; Cubero 2024 PMC11836945;
+#   Vanderpool 2020 PMC7031797; Kocx 2026 PMC13189388 (its Table 1 image fetched from the PMC CDN); Forbes 2023
+#   PMC10395728; Forbes 2024 PMC11345882; Maceira 2013 PMC3627628; Maceira 2016 PMC5056480; Jinzaki 2020 PMC6948833;
+#   Fukuoka 2023 PMC10182146; Kumar 2004 PMC468893 (Table 2 taken from the PMC article page); Fujimoto 2013
+#   PMC3549554; Visby 2023 PMC10648012.
+# - Wessels 2023 JACC: the Leiden repository PDF was downloaded and its text extracted with macOS PDFKit.
+# - Redington 1988 Br Heart J: the PMC copy is a scan whose page images are served openly by the PMC CDN (only the PDF
+#   link is an interstitial); all eight pages were read as images. The draft's 'restricted scan' is wrong.
+# - Abstract only: Rain 2013, Trip 2015 and Dell'Italia 1988 (publisher copies returned 403 bot checks; none is in PMC
+#   or Europe PMC); Aslamy 1998 and Nakao 1987 (not in PMC or Europe PMC); Rommel 2018 (values checked in the Kocx
+#   full text). Kumar 2004 Crit Care Med companion: abstract.
+# - Model: physio/params.py and physio/cv_core.py read; one run at the supine resting reference (reflex reference
+#   calibrated, 60 s settle, 16 s recorded at 1 ms, taskpolicy -b). HR 74, CVP 1.4, mPAP 16.4, PCWP 7.6 mmHg, CO 5.6
+#   L/min; RVEDV 122 mL (free-wall volume V_rv + V_spt 130 mL), RVESV 44 mL, EF 63%; mean pleural -4.85 and pericardial
+#   -0.34 mmHg, so model absolute pressures sit ~5 mmHg below transmural ones. RV: absolute RVEDP 2.8 (1.3-3.9 over the
+#   breath), transmural 7.8 mmHg; passive tangent 0.160 mmHg/mL at the free-wall EDV (0.146 at 124 mL). The minimum
+#   diastolic absolute RV pressure is about -2.8 mmHg, so the Amsterdam single-beat recipe (measured begin-diastolic
+#   pressure) cannot be fitted (0 of 18 beats); the Cubero recipe (minimum set to 1 mmHg) gives Eed 0.137 (0.106-0.166).
+#   RA: minimum volume 37.4 mL, v-wave volume 58.0 mL, x 0.6 and v 3.8 mmHg absolute; chord (v - x)/(Vv - Vmin) 0.156
+#   mmHg/mL; passive tangent at the v-wave volume 0.75 mmHg/mL; passive curve 62 mmHg at 82 mL.
+# - Header claims of the draft that no entry carries: the 'Model context' pressures and slopes are transmural passive
+#   values, and the RV passive curve acts on the free-wall volume (~130 mL at end-diastole), not on 124 mL. Echt 1974
+#   Circ Res 34:61-68 does have a readable abstract (Crossref deposit): 8 men, blood volume changed by about 10% within
+#   9 min, effective compliance of the whole circulation 2.3 mL/mmHg per kg, of the intrathoracic bed 0.9-1.2 (42-55% of
+#   the total). That is a whole-thorax effective value (heart and lungs included), not a great-vein curve, so the
+#   great-vein gap stands.
+# - Control pools: the Wessels 2023 4-chamber cohort is the published Wessels 2022 cohort (stated in the paper); the
+#   Wessels 2023 stack controls and the Toth 2024 carriers both come from the DOLPHIN-GENESIS carrier cohort (ethics
+#   2017.318); the Toth historical controls come from the same referral pathway as the Wessels 2022 controls.
+# - Arithmetic was recomputed by hand-written scripts. No paywall, CAPTCHA or bot check was bypassed; Firecrawl was not
+#   used (one web search and the Crossref API located Echt 1974). Nothing under data/restricted/ was read.
+# Fixes use dotted paths relative to the entry; a value of null removes that key.
+
+# ---------------------------------------------------------------- rv_diastolic_stiffness
+- group: rv_diastolic_stiffness
+  name: rv_eed_single_beat_controls_wessels2022
+  verdict: fix
+  checked_url: https://pmc.ncbi.nlm.nih.gov/articles/PMC9218241/ (JATS full text; Methods, Table 1, Discussion and
+    Limitations read); physio/params.py; verifier's model run
+  finding: 'Table 1 confirmed: control Eed 0.20 +/- 0.08 (median 0.20, IQR 0.15-0.24), 31 controls, 43 +/- 14 y, 65%
+    women, Eed available in 119 of 125; fluid-filled RV pressure averaged over more than 10 beats, CMR within 2 weeks;
+    the limitations say Eed was validated only in animals. Sensitivity arithmetic reproduced (0.19, 0.14, 0.09). The
+    model comparison uses the wrong volume: the passive curve acts on the free-wall volume (~130 mL at end-diastole),
+    where its tangent is 0.160 (25% more compliant than 0.20, 0.5 SD), not 0.146 (37%). It is also a tangent, not a
+    single-beat fit: the Amsterdam recipe cannot be fitted to the model, and the Cubero recipe gives 0.14 (0.11-0.17).
+    The conclusion (model RV not too stiff) holds.'
+  fixes:
+    notes: 'Own arithmetic: 1/0.20 = ~5 mL/mmHg of chamber compliance at end-diastole. Model comparison (verifier''s
+      run, supine rest): the passive curve in physio/params.py acts on the free-wall volume (V_rv plus septal volume),
+      ~130 mL at end-diastole (V_rv ~122 mL), where its tangent is 0.160 mmHg/mL, ~20% below this mean (0.5 SD), so the
+      model RV is not too stiff. That is a tangent, not a single-beat fit. The same three-point recipe with a measured
+      begin-diastolic pressure cannot be fitted to the model, whose absolute RV pressure dips to about -2.8 mmHg in
+      early diastole (the ~-4.9 mmHg pleural pressure is inside it); the begin-diastolic-normalised recipe (Cubero 2024)
+      gives 0.14 (beat range 0.11-0.17). Caveats: (1) single-beat Eed hinges on the begin-diastolic pressure; own
+      arithmetic with EDP 8 mmHg at 130 mL and ESV 52 mL, a begin-diastolic pressure of 1, 1.5 or 2.5 mmHg gives Eed
+      ~0.19, ~0.14 or ~0.09 mmHg/mL; (2) the authors state that Eed has been validated only in an animal model; (3)
+      pressures are absolute, not transmural, and were averaged over at least 10 beats to blunt respiratory swings, so
+      this is a breath-averaged value; (4) trabecular handling for volumes is not stated (trabeculae are mentioned only
+      for strain contours).'
+
+- group: rv_diastolic_stiffness
+  name: rv_eed_single_beat_controls_toth2024
+  verdict: ok
+  checked_url: https://pmc.ncbi.nlm.nih.gov/articles/PMC11447285/ (JATS full text; Methods, Table 2, Discussion and
+    Limitations read)
+  finding: 'Table 2 controls confirmed: Eed 0.19 +/- 0.06, RVEDV 130 +/- 29, RVESV 52 +/- 13, SV 79 +/- 21, Ees 0.28 +/-
+    0.07, RAP 3.9 +/- 2.4, PCWP 7.0 +/- 2.7, mPAP 14.1 +/- 4.3; carriers Eed 0.20 +/- 0.13, RVEDV 110 +/- 33. Controls
+    were referred for RHC in 2013-2021 without a PAH diagnosis or cardiovascular history. The carriers are the
+    DOLPHIN-GENESIS cohort (ethics 2017.318), the approval under which Wessels 2023 took its 9 carrier controls, so the
+    carriers_* values overlap ra_stiffness_pv_loop_stack_controls_wessels2023. The model slope of 0.160 at 130 mL is the
+    right volume (free wall); method-matched model values are in the Wessels 2022 verdict.'
+
+- group: rv_diastolic_stiffness
+  name: rv_eed_single_beat_controls_wessels2023
+  verdict: fix
+  checked_url: https://scholarlypublications.universiteitleiden.nl/download/1887/3763630/1?col=81522199720002711 (PDF
+    text extracted; Methods, Figure 1, Table 1 and reference list read)
+  finding: 'Control values confirmed: Eed 0.21 [0.14-0.25], RVEDVi 65 +/- 13, RVESVi 26 +/- 7, SVi 43 +/- 7, RVEF 61 +/-
+    7, RAP 5 [3-6], mPAP 15.8 +/- 3.6, PAWP 8.9 +/- 2.4; 46.6 +/- 15.5 y, 60% women. The overlap is stated, not just
+    probable: the methods call the 4-chamber cohort (80 PAH, 20 controls, ethics 2012.288) previously published and cite
+    Wessels 2022 for it, so these 20 controls are a subset of the 2022 controls.'
+  fixes:
+    notes: 'The paper identifies its 4-chamber cohort as the previously published Wessels 2022 cohort (its reference
+      5), so these 20 controls are a subset of the 31 in rv_eed_single_beat_controls_wessels2022. This confirms the
+      method, not the population, and adds no independent control data.'
+
+- group: rv_diastolic_stiffness
+  name: rv_beta_single_beat_controls_rain2013
+  verdict: fix
+  checked_url: https://pubmed.ncbi.nlm.nih.gov/24056688/ (abstract; publisher copy returned 403, not in PMC or Europe
+    PMC); https://pmc.ncbi.nlm.nih.gov/articles/PMC7031797/ (Vanderpool, JATS full text)
+  finding: 'Abstract confirms 7 controls against 21 PAH, mean +/- SEM, beta 0.029 +/- 0.003 against 0.050 +/- 0.005, no
+    unit printed; SD ~0.008 recomputed. Abstract only. Two slips in the notes: Vanderpool is Pulm Circ 2020;10(1), not
+    2019; its Table 3 (11 prevalent mild PAH) gives beta 0.029 +/- 0.011 /mL with EDV normalised to 250 mL, but nothing
+    says V0 was set to 0 for that table (the paper tested a non-zero V0 and found little effect on beta).'
+  fixes:
+    notes: 'The model exponent (0.0155/mL) is about half this beta, but the model curve has its own offset (V0 40 mL)
+      and scale (p0), so compare slopes (Eed), not exponents. Method dependence: Vanderpool et al. 2020 (Pulm Circ
+      10(1):2045894019850993, PMC7031797, full text read) found the same beta, 0.029 +/- 0.011/mL, in 11 patients with
+      mild PAH from catheter pressures with EDV normalised to 250 mL (V0 handling for that table not stated; the paper
+      found that a non-zero V0 changes beta little); a beta is only comparable within one recipe.'
+
+- group: rv_diastolic_stiffness
+  name: rv_eed_wall_thickness_corrected_controls_trip2015
+  verdict: ok
+  checked_url: https://pubmed.ncbi.nlm.nih.gov/25882798/ (abstract; ERS PDF returned 403, not in PMC or Europe PMC)
+  finding: 'Abstract confirms 15 controls, a wall-thickness-corrected control Eed of 0.60 +/- 0.41 (0.76 +/- 0.47 in
+    patients surviving more than 5 years), the 0.53 mmHg/mL prognostic cut-off, and that no raw control Eed is printed;
+    SD or SEM is not stated. Abstract only. Correctly flagged as not a chamber target.'
+
+- group: rv_diastolic_stiffness
+  name: rv_diastolic_pv_parallel_shift_with_load_dellitalia1988
+  verdict: fix
+  checked_url: https://pubmed.ncbi.nlm.nih.gov/3370767/ (abstract, truncated at 250 words; AHA PDF returned 403, not in
+    PMC or Europe PMC)
+  finding: 'All numbers match the abstract: 9 normal subjects, atropine plus propranolol, RA pacing; peak RV pressure
+    23/31/45, RVEDP 4/8/11 and intercepts 1.98/5.33/8.51 mmHg with their spreads. Two statements overreach. Phenylephrine
+    was given as a 0.2-0.3 mg dose, not an infusion. The low level was reached with drugs (presumably nitroprusside),
+    and the abstract does not say which level was undrugged, so RVEDP 4 +/- 2 is not a baseline value. Abstract only.'
+  fixes:
+    source.evidence: 'RV systolic load was set at three levels with intravenous phenylephrine (0.2-0.3 mg) and
+      nitroprusside (0.5-1.5 ug/kg/min) while high-fidelity RV pressure and biplane cineangiographic volumes were
+      recorded. The diastolic pressure-volume curve moved up in parallel as load rose: the chamber stiffness constant did
+      not change, while the pressure intercept climbed from ~2 to ~8.5 mmHg.'
+    notes: 'Consistent with a load-dependent external (pericardial or septal) pressure offset rather than a stiffer RV
+      wall when RV pressure rises; the abstract does not say which mechanism the authors favour. The levels were set
+      with vasoactive drugs under partial autonomic blockade and pacing, and the abstract does not say which level is
+      the undrugged one (the low level was presumably reached with nitroprusside), so none of the three RVEDP values is
+      a plain resting value. The stiffness constants and volumes are in the truncated part.'
+
+- group: rv_diastolic_stiffness
+  name: rv_eed_method_dependence_bdp_normalised_cubero2024
+  verdict: ok
+  checked_url: https://pmc.ncbi.nlm.nih.gov/articles/PMC11836945/ (JATS full text; Methods and tables read)
+  finding: 'Recipe (lowest diastolic pressure set to 1 mmHg, EDP shifted by the same amount) and rest values confirmed:
+    Eed medians 0.12 [0.09-0.17] and 0.19 [0.126-0.307], RVEDP 9 +/- 4.7 and 13 +/- 5.6, RVEDV 146 +/- 38.5 and 159 +/-
+    46.6; 41 PAH patients. Useful as stated: applied to the model''s own beats this recipe gives 0.14 (0.11-0.17), the
+    only single-beat value that can be computed for the model.'
+
+# ---------------------------------------------------------------- rv_filling_pressure
+- group: rv_filling_pressure
+  name: rv_filling_pressures_and_volumes_controls_wessels2022
+  verdict: fix
+  checked_url: https://pmc.ncbi.nlm.nih.gov/articles/PMC9218241/ (JATS full text; Table 1 and CMR methods read)
+  finding: 'Control row confirmed: RVEDP 8 +/- 4, RAP 4 [3-6], RVEDVi 66 +/- 13, RVESVi 27 +/- 7, SVi 39 +/- 8, RVEF
+    60 +/- 6, mPAP 15 +/- 4, PAWP 8 +/- 3, HR 75 +/- 12, CI 3.6 +/- 1.0, RA maximal volume index 48 [43-56]. One detail
+    is wrong: the RA correction was not a regression. The authors added the mean difference between stack and
+    4-chamber area-length volumes, measured in 42 PH patients, to each 4-chamber volume. For scale, the model''s
+    absolute RVEDP (~2.8) and mean RAP (~1.4 mmHg) sit below these means.'
+  fixes:
+    notes: 'RVEDP sits ~4 mmHg above mean RAP, as expected when RVEDP is read after atrial contraction while mean RAP
+      averages the cycle. Absolute pressures from a fluid-filled catheter, zero level not stated. The RA maximal volume
+      is a 4-chamber area-length value corrected upward by adding the mean difference between stack and 4-chamber
+      volumes measured in 42 PH patients (an offset, not a regression). For comparison, the verifier''s model run at
+      supine rest has an absolute RVEDP of ~2.8 mmHg and a mean RAP of ~1.4 mmHg, both below these control values
+      (RVEDP by ~1.3 SD, RAP below the IQR).'
+
+- group: rv_filling_pressure
+  name: normal_rap_and_rvedp_ranges_review
+  verdict: fix
+  checked_url: https://pmc.ncbi.nlm.nih.gov/articles/PMC13189388/ (JATS full text; Table 1 image from the PMC CDN)
+  finding: 'Ranges confirmed: RAP 1-5 and RVEDP 2-6 mmHg, RVEDP read at the end of atrial systole; the table cites
+    Haddad 2008 and Dell''Italia 1991. The model comparison is the wrong kind: 6.8 mmHg at 124 mL is the transmural
+    passive pressure, while these ranges are absolute catheter pressures. The model''s absolute RVEDP is ~2.8 (1.3-3.9
+    over the breath) and its mean RAP ~1.4 mmHg: inside the RVEDP range and at the bottom of the RAP range.'
+  fixes:
+    notes: 'Secondary ranges; the primary sources (Haddad 2008 Circulation, PMID 18347220; Dell''Italia 1991 Curr Probl
+      Cardiol) were not read. The Amsterdam control RVEDP (8 +/- 4) sits above this range. Compare absolute with
+      absolute: in the verifier''s model run at supine rest the absolute RVEDP is ~2.8 mmHg (1.3-3.9 over the breath)
+      and the mean RAP ~1.4 mmHg, inside the RVEDP range and at the low end of the RAP range. The ~6.8-7.8 mmHg read off
+      the passive curve at 124-130 mL is transmural; it leaves out the ~-5 mmHg of pleural plus pericardial pressure.'
+
+- group: rv_filling_pressure
+  name: rap_supine_rest_healthy_forbes2023
+  verdict: ok
+  checked_url: https://pmc.ncbi.nlm.nih.gov/articles/PMC10395728/ (JATS full text)
+  finding: 'Medians confirmed: RAP 3 [1-3], mPAP 12 [9-15], PAWP 6 [6-6] mmHg, direct-Fick CO 8.8 [7.2-9.2] L/min; 10
+    healthy adults, 34 +/- 10 y, 3 women, supine. The 2024 J Physiol paper describes the same 10 volunteers (randomised
+    5 and 5 to Swan-Ganz or conductance catheter), so the overlap the notes call probable is certain.'
+
+- group: rv_filling_pressure
+  name: rv_conductance_upright_rest_forbes2024
+  verdict: fix
+  checked_url: https://pmc.ncbi.nlm.nih.gov/articles/PMC11345882/ (JATS author manuscript; invasive protocol and Table 3
+    read)
+  finding: 'Table 3 confirmed: EDV 210 [191,249] and 242 [188,246], ESV 131 [126,179] and 85 [66,93], EDP 4 [4,6] and 9
+    [7,9]; 7F conductance catheter through the right internal jugular, saline calibration, loop width matched to Fick
+    SV, rest values seated on the ergometer. The footnote calls the bracketed pairs a standard deviation, which two
+    bounds cannot be, so the IQR label is a guess, not printed. EF ~38% recomputed; because SV was forced to Fick, the
+    offset sits in absolute EDV and ESV, as the notes say.'
+  fixes:
+    range_kind: median with a bracketed [low, high] pair that the table footnote calls a standard deviation (two bounds
+      are printed, so probably IQR or range; not stated); pairs are [upright rest, submaximal exercise at 50% VO2max],
+      room air
+
+- group: rv_filling_pressure
+  name: rvedp_during_handgrip_controls_rommel_via_kocx
+  verdict: fix
+  checked_url: https://pmc.ncbi.nlm.nih.gov/articles/PMC13189388/ (Kocx JATS full text); https://pubmed.ncbi.nlm.nih.gov/29449367/
+    (Rommel abstract)
+  finding: 'Kocx text confirmed: RVEDP 12.4 +/- 4.1 against 5.6 +/- 1.9 mmHg during exercise and tau 41 +/- 11 against
+    27 +/- 8 ms, citing Rommel. The Rommel abstract confirms 24 HFpEF against 9 patients without HF symptoms,
+    conductance catheter, handgrip, preload reduction for beta, and prints no numbers. Schema slip: the url is the Kocx
+    review but the pmid is Rommel''s. The review does not say whether tau was measured at rest or during handgrip.'
+  fixes:
+    source.pmid: '42166548'
+    source.citation: 'Kocx CJ, Hemnes AR, Healy J, et al. Right heart diastology, where are we now? Circ Res
+      2026;138(11) (full text on PMC), quoting Rommel KP, von Roeder M, Oberueck C, et al. Circ Heart Fail
+      2018;11(2):e004121, PMID 29449367 (Rommel abstract read; full text behind a bot check)'
+
+- group: rv_filling_pressure
+  name: rv_volumes_biplane_angiography_redington1988
+  verdict: fix
+  checked_url: https://pmc.ncbi.nlm.nih.gov/articles/PMC1277068/ (scanned pages 23-30 read as images from the PMC CDN)
+  finding: 'The full text is readable; only the PMC PDF link is an interstitial. SVI 43 +/- 8 and EF 62 +/- 6 confirmed,
+    but the Results print RVEDVi 64 (13) where the summary prints 62 (13). The entry misses RVEDP 6 (4) and peak RV
+    systolic pressure 26 (4) mmHg (micromanometer zeroed at mid-chest), the population (10 adults, 6 men, 37 y, range
+    29-47, investigated for atypical chest pain), the conditions (mid-inspiration breath-hold, 30 mL contrast,
+    trabeculae and papillary muscles inside the outline, cast-regression correction) and that only one beat could be
+    analysed in 3 of 10.'
+  fixes:
+    values.rvedp_mmHg: 6
+    sd.rvedp_mmHg: 4
+    values.rv_peak_systolic_mmHg: 26
+    sd.rv_peak_systolic_mmHg: 4
+    units: mL/m2; %; mmHg
+    population: '10 adults (6 men, 4 women; mean 37 y, range 29-47) investigated for atypical chest pain, with normal
+      coronary arteries and normal left heart haemodynamics at diagnostic catheterisation; no tricuspid regurgitation'
+    source.citation: Redington AN, Gray HH, Hodson ME, et al. Characterisation of the normal right ventricular
+      pressure-volume relation by biplane angiography and simultaneous micromanometer pressure measurements. Br Heart J
+      1988;59(1):23-30 (full text, PMC scan; all pages read as images)
+    source.url: https://pmc.ncbi.nlm.nih.gov/articles/PMC1277068/
+    source.evidence: 'Frame-by-frame biplane volumes (Simpson''s rule, corrected with regressions from casts) with
+      micromanometer pressure: RVEDVi 62 mL/m2 in the summary, RVEDP 6 and peak RV systolic pressure 26 mmHg in the
+      Results. The normal RV loop was triangular, with ejection starting early and no clear isovolumic phases.'
+    notes: 'Volumes close to the Amsterdam CMR controls (65-66 mL/m2). The Results print RVEDVi 64 (13) mL/m2 against 62
+      (13) in the summary; the value keeps the summary figure. Recording conditions differ from routine catheter values:
+      ventriculograms were filmed during a mid-inspiration breath-hold after 30 mL of contrast, pressure was zeroed at
+      mid-chest, and trabeculae and papillary muscles were included in the outline before cast correction. RVEDP 6 +/- 4
+      mmHg (micromanometer, absolute) includes the model''s absolute ~2.8 mmHg within 1 SD. The triangular loop with
+      ill-defined isovolumic phases makes the begin-diastolic point of single-beat fits hard to pick.'
+
+# ---------------------------------------------------------------- ra_compliance
+- group: ra_compliance
+  name: ra_stiffness_pv_loop_stack_controls_wessels2023
+  verdict: fix
+  checked_url: https://scholarlypublications.universiteitleiden.nl/download/1887/3763630/1?col=81522199720002711 (PDF
+    text extracted; Methods, Figures 1-2, Results and Table 1 read); physio/params.py; verifier's model run
+  finding: 'Values confirmed: stiffness 0.26 [0.23-0.37] (patients 0.33, P 0.22), v 6.5, a 8.7, x 3.5 mmHg with their
+    IQRs, stroke work 171 +/- 50. The methods call it the stiffness of the atrium and large veins, and the cava were cut
+    off only where clearly separate or motionless. Slope arithmetic reproduced (0.19, 0.35 and 4.9 mmHg/mL at 40, 48
+    and 82 mL; 0.26 reached at 44 mL). Missing: these 9 controls are BMPR2 carriers under ethics 2017.318, the
+    DOLPHIN-GENESIS cohort that also supplies the Toth 2024 carriers, so the two overlap. Method-matched, the model''s
+    tangent at its own v-wave volume (58 mL) is 0.75 mmHg/mL, ~3x this median.'
+  fixes:
+    notes: 'Own arithmetic: 1/0.26 = ~3.8 mL/mmHg (IQR ~2.7-4.3) at the v-wave, the stiffest point of the reservoir
+      phase. The model passive RA slope is 0.19-0.35 mmHg/mL at 40-48 mL but ~4.9 mmHg/mL at 82 mL (passive pressure ~62
+      mmHg): the model already reaches the measured v-wave stiffness at ~44 mL, about half the measured v-wave volume,
+      so it cannot hold a realistic reservoir volume at a realistic pressure. In the verifier''s model run the RA fills
+      only from ~37 to ~58 mL, and the tangent at its own v-wave volume is ~0.75 mmHg/mL, ~3x this median. n = 9; these
+      controls are BMPR2 mutation carriers from the DOLPHIN-GENESIS cohort (ethics 2017.318), which also supplies the
+      carriers in rv_eed_single_beat_controls_toth2024, so the two overlap. The stack contour may include part of the
+      caval junctions (cava were excluded only where clearly separate from the atrium or without wall motion).'
+
+- group: ra_compliance
+  name: ra_stiffness_chord_4ch_controls_wessels2023
+  verdict: fix
+  checked_url: https://scholarlypublications.universiteitleiden.nl/download/1887/3763630/1?col=81522199720002711 (PDF
+    text extracted; Methods and Table 1 read); physio/params.py; verifier's model run
+  finding: 'All 11 medians and IQRs confirmed; the linear formula and its check against the loop method are as
+    described; volumes come from the 4-chamber area-length method. The model comparison is wrong: it sets a tangent
+    (0.35 at 48 mL) against a chord (4.6x). The same chord on the model''s own cycle, (3.8 - 0.6)/(58.0 - 37.4), is
+    0.156 mmHg/mL, ~2x this median and above its IQR, over a 21 mL swing against 42 mL. The paper does not say whether
+    these 4-chamber volumes carry the 2022 offset correction.'
+  fixes:
+    notes: 'Own arithmetic: medians give 3.5 mmHg over 42 mL = 0.083 mmHg/mL, ~12 mL/mmHg across the whole reservoir
+      phase, about 3x more compliant than the v-wave tangent because it averages over the flat part of the curve.
+      Reservoir filling is not purely passive (atrial relaxation and descent of the valve plane contribute), so a chord
+      need not equal passive compliance. Volumes are 4-chamber area-length values; single-plane area-length volumes read
+      low against a stack (by ~23 mL on average in Maceira 2013), which leaves a chord unchanged if the error is a fixed
+      offset and makes it read high if the error scales with volume. Method-matched model value (verifier''s run): the
+      same chord over the model''s own reservoir phase is (3.8 - 0.6)/(58.0 - 37.4) = ~0.16 mmHg/mL, ~2x this median and
+      above its IQR, over a volume swing of ~21 mL instead of ~42 mL. A tangent such as the model''s 0.35 at 48 mL is not
+      comparable with a chord.'
+
+- group: ra_compliance
+  name: ra_maximal_volume_cmr_stack_maceira2013
+  verdict: ok
+  checked_url: https://pmc.ncbi.nlm.nih.gov/articles/PMC3627628/ (JATS full text; Methods, Tables 1-2 and Results read)
+  finding: 'Table 2 confirmed: 100 (61, 139) mL, men 109 (64, 154), women 91 (58, 124), index 54 (34, 75), SD 20; 120
+    healthy adults, 10 per sex per decade, 20-80 y; SSFP, appendage included, cava excluded, AV-ring descent corrected.
+    The area-length underestimate (22.7 +/- 19.8 mL) was tested in the healthy group. "At ventricular end-systole" is
+    the drafter''s wording for the maximal-volume phase. For scale, the model RA peaks at ~58 mL, below the 95% lower
+    limit (61 mL).'
+
+- group: ra_compliance
+  name: ra_phasic_volumes_cmr_maceira2016
+  verdict: ok
+  checked_url: https://pmc.ncbi.nlm.nih.gov/articles/PMC5056480/ (JATS full text; Methods and Table 6 read)
+  finding: 'Table 6 confirmed for all five quantities by sex (TEV 56/59/53, TEF 56/54/58, PEV 36/37/36, AEV 19/21/13,
+    CV 40/52/28) and their whole-group 95% ranges; same 120 volunteers. Arithmetic right (100 - 56 = 44, 109 - 59 = 50;
+    passive curve 9.2 mmHg at 58 mL, 62 at 82 mL). In the model run the RA empties only ~21 mL per beat, below the 95%
+    lower limit of 33 mL.'
+
+# ---------------------------------------------------------------- great_vein_compliance
+- group: great_vein_compliance
+  name: vena_cava_cross_section_supine_vs_standing_jinzaki2020
+  verdict: fix
+  checked_url: https://pmc.ncbi.nlm.nih.gov/articles/PMC6948833/ (JATS full text; volunteer methods and vena cava
+    results read); https://pmc.ncbi.nlm.nih.gov/articles/PMC10182146/ (landmark wording)
+  finding: 'Areas, flattening and SDs confirmed: SVC 195.4 +/- 52.2 to 39.9 +/- 17.4 mm2, diaphragm 426.1 +/- 82.0 and
+    428.3 +/- 87.9, IVC above the iliac confluence 252.5 +/- 93.1 to 346.6 +/- 96.9; supine scan first; no breath-hold
+    phase stated; landmark wording confirmed in both papers. Diameters and volumes reproduced (15.8 and 7.1 mm; 13.3 and
+    2.7 mL). One error: the ages. The paper says third to sixth decades, but its range is 30-68 y (48.4 +/- 11.5), so
+    the 30s to the 60s, not the 20s to the 50s. Fukuoka 2023 gives these volunteers'' median standing/supine SVC area
+    ratio as 0.19 (0.15-0.28).'
+  fixes:
+    population: '32 asymptomatic volunteers (16 men, 16 women; 4 per sex per decade; 48.4 +/- 11.5 y, range 30-68, so
+      the 30s to the 60s although the paper says third to sixth decades; smokers, diabetics, hypertensives, people with
+      dyslipidaemia and people with prior surgery excluded); supine CT then standing CT the same day'
+    notes: 'Own arithmetic: equivalent circular diameters ~15.8 mm supine and ~7.1 mm standing for the SVC, ~23 mm at
+      the diaphragm. With an SVC length of ~6.8 cm (svc_length_mri_aslamy1998) and a uniform area, SVC volume is ~13 mL
+      supine and ~3 mL standing. Gisolf 2004 (already in posture.yaml) found RA-level CVP ~2 mmHg supine and ~-2 mmHg
+      standing; ~10 mL over ~4 mmHg gives ~2.5 mL/mmHg as a crude effective SVC capacitance near zero transmural pressure
+      (different cohorts; standing also lowers SVC pressure by its height above the RA and partly collapses it, so this
+      is not a distension compliance). For scale, the model lumps the thoracic great veins into vc with 15 mL/mmHg, and
+      posture.yaml records Heldt''s model caval values (SVC 1.3, thoracic IVC 0.5 mL/mmHg). The 2020 paper names the
+      landmark as the junction of the cephalic veins; the 2023 follow-up calls it the brachiocephalic junction. Breath-hold
+      phase is not stated for the volunteer scans. Fukuoka 2023 (same group) gives these volunteers'' median
+      standing/supine SVC area ratio as 0.19 (IQR 0.15-0.28).'
+
+- group: great_vein_compliance
+  name: svc_area_tracks_rap_heart_failure_fukuoka2023
+  verdict: ok
+  checked_url: https://pmc.ncbi.nlm.nih.gov/articles/PMC10182146/ (JATS full text; Methods and Results read)
+  finding: 'Values confirmed: SVC 172 [126-217] supine and 47 [23-74] standing, per BSA 103 [75-133] and 26 [15-43];
+    diaphragm IVC 420 [344-537] and 432 [356-541]; mRAP 3 [1-7]; ratio 0.27 (0.16-0.33); 23 HF patients, median 60 y,
+    69.6% men; deep-inspiration breath-hold, arms raised supine and down standing; SVC just below the brachiocephalic
+    junction. The rho pair (0.51 supine, 0.69 standing) is for raw areas in the Results; the abstract gives 0.43 and 0.68
+    for BSA-indexed areas. No slope is printed.'
+
+- group: great_vein_compliance
+  name: svc_length_mri_aslamy1998
+  verdict: ok
+  checked_url: https://pubmed.ncbi.nlm.nih.gov/9743173/ (abstract; not in PMC or Europe PMC)
+  finding: 'Abstract confirms 42 patients (22 men, 20 women, median 57 y) scanned for various indications, median SVC
+    length 6.8 cm (4.4-10.0), unrelated to sex or other cardiovascular dimensions. The abstract does not define the end
+    points of the length beyond the landmark discussion. Abstract only.'
+
+- group: great_vein_compliance
+  name: ivc_near_heart_size_by_body_position_nakao1987
+  verdict: fix
+  checked_url: https://pubmed.ncbi.nlm.nih.gov/3812222/ (abstract, truncated at 250 words; not in PMC or Europe PMC)
+  finding: 'All numbers match the abstract: 30 normals, 22/15/7 mm and 3.9/1.8/0.8 cm2 right lateral, supine and left
+    lateral; patients with RAP above 8 mmHg 3.3 +/- 1.2 cm2 supine; r 0.85 (diameter) and 0.89 (area) left lateral. The
+    abstract does not say where along the IVC it was imaged, so "near the right atrium" in the evidence and the
+    hepatic-segment statement in the notes are assumptions. Slope arithmetic reproduced. Abstract only.'
+  fixes:
+    source.evidence: The IVC (imaging site not given in the abstract) was round lying right side down, oval supine and
+      slit-like lying left side down; patients with RAP above 8 mmHg had larger supine areas, and IVC area tracked RAP
+      measured supine (r 0.89 in the left lateral position).
+    notes: 'Assumption, not stated in the abstract: a subcostal echo window usually shows the hepatic IVC just below the
+      diaphragm, not the short intrathoracic segment. Group RAP means are not in the abstract, so no slope. Own
+      arithmetic, with an assumed 5-10 mmHg RAP difference between the groups: +1.5 cm2 of area is +1.5 mL per cm of
+      vessel, ~0.15-0.3 mL/mmHg per cm, versus 0.09 mL/mmHg per cm in Heldt''s model (posture.yaml); order-of-magnitude
+      only.'
+
+# ---------------------------------------------------------------- volume_challenge
+- group: volume_challenge
+  name: saline_3L_over_3h_rv_volume_and_cvp_kumar2004
+  verdict: ok
+  checked_url: https://pmc.ncbi.nlm.nih.gov/articles/PMC468893/ (JATS full text; Table 2 from the PMC article page);
+    https://pubmed.ncbi.nlm.nih.gov/15090949/ (companion abstract)
+  finding: 'Table 2 confirmed: CVP 9.4 +/- 0.7 to 12.4 +/- 0.9, RVEDVI 81.8 +/- 4.2 to 89.6 +/- 5.8 (+9.5 +/- 3.5%),
+    RVESVI 37.8 to 34.0, RVEF 54 to 61, PWP 9.7 to 15.3; Hb 14.9 to 12.7; mean +/- SEM; 12 volunteers aged 18-40, supine,
+    femoral PAC, end-expiratory readings, EDV = thermodilution SV / first-pass EF. Arithmetic right (7.8/3.0 = 2.6 mL/m2
+    per mmHg). The companion abstract supports the no-correlation statement. "Fluid left the vessels" is a fair
+    inference: Hb fell ~15% while urine stayed under 250 mL.'
+
+- group: volume_challenge
+  name: rapid_saline_rap_response_fujimoto2013
+  verdict: fix
+  checked_url: https://pmc.ncbi.nlm.nih.gov/articles/PMC3549554/ (JATS author manuscript; Methods, Tables 2-3 and
+    Results read)
+  finding: 'Tables 2-3 confirmed: RAP 6 +/- 2 to 11 +/- 2 (young) and 7 to 11 (older), PCWP 10 to 16 and 9 to 17, saline
+    0.95 +/- 0.17 and 0.97 +/- 0.20 L (14.2 and 13.2 mL/kg), RAP/saline slopes 8 +/- 2 and 9 +/- 2 mmHg per L/m2; 6F
+    catheter from an antecubital vein; warm saline at ~200 mL/min. The experiment II controls were drawn at random from
+    experiment I to match the HFpEF sex ratio. Arithmetic right. One overreach: Kussmaul''s sign was seen after the
+    infusion, at RAP ~11 mmHg, so it shows constraint in an acutely loaded heart, not within the resting range.'
+  fixes:
+    notes: 'Own arithmetic: ~5.3 (young) and ~4.1 (older) mmHg per litre infused, i.e. ~190-240 mL of infusate per mmHg
+      of RAP over ~5 min - an effective whole-circulation capacitance seen from the RA (reflexes intact, some fluid
+      already outside the vessels), of the same order as Echt 1974 (Circ Res 34:61-68, abstract via Crossref: 2.3
+      mL/mmHg per kg, ~160-170 mL/mmHg at 70-75 kg, from blood volume changes of about 10% in 8 men). No RV volumes.
+      Kussmaul''s sign was recorded after the rapid infusion (RAP ~11 mmHg) in more than 60% of subjects, and the authors
+      read it as pericardial constraint. It shows constraint engaging once the right heart is acutely loaded, not at
+      resting filling, so it limits extra inspiratory return only in a well-filled heart.'
+
+- group: volume_challenge
+  name: saline_2L_cmr_rv_volumes_visby2023
+  verdict: ok
+  checked_url: https://pmc.ncbi.nlm.nih.gov/articles/PMC10648012/ (JATS full text; Methods and Tables 1-2 read)
+  finding: 'Tables 1-2 confirmed: fasting RVEDV 200 +/- 47 to 214 +/- 50, RVESV 84 +/- 26 to 87 +/- 31 (not
+    significant), RVSV 116 +/- 25 to 127 +/- 26, changes 14 +/- 16 and 18 +/- 14 mL, saline 1.7 +/- 0.4 L; 43 and 39
+    subjects; second CMR right after ~1.5 L, the rest infused during the scan; breath-hold SSFP. The abstract says RVESV
+    increased, but Table 2 shows a non-significant +3 mL, so the evidence follows the table. Arithmetic right (+7%,
+    +9%).'

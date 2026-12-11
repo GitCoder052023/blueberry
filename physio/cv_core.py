@@ -242,7 +242,9 @@ WAVE_FIELDS = ["t", "p_sa", "p_ao", "p_lv", "p_la", "p_ra", "p_rv", "p_pa", "v_l
                "q_svc", "q_ivc", "q_vc_ra", "q_tv", "q_pv",
                # splanchnic (hepatic-vein) outflow; IVC below the hepatic veins (renal plus the lower share
                # of the 'other' bed); pulmonary veins to left atrium (all mL/s)
-               "q_hv", "q_ivc_infra", "q_pvein"]
+               "q_hv", "q_ivc_infra", "q_pvein",
+               # left- and right-atrial volumes (mL)
+               "v_la", "v_ra"]
 N_WAVE = len(WAVE_FIELDS)
 
 MMHG_V2 = 3.98e-4  # Bernoulli coefficient (see module docstring)
@@ -1042,6 +1044,8 @@ def integrate_chunk(y, p, hist, u, dt, nsteps, acc, beats, wave, wave_every, bt,
             wave[nw, 21] = fl[14]
             wave[nw, 22] = fl[15]
             wave[nw, 23] = fl[16]
+            wave[nw, 24] = y[S_V_LA]
+            wave[nw, 25] = y[S_V_RA]
             nw += 1
 
         # ---------------- baroreflex (explicit Euler) ---------------------------

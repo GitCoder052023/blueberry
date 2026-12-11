@@ -33,16 +33,17 @@ from validation.cool import DEFAULT_JOBS, background_self  # noqa: E402
 import physio.cv_core as cv  # noqa: E402
 from physio.cvsim import CVSim, calibrate_reflex_reference, observables  # noqa: E402
 from physio.params import DEFAULTS, default_params  # noqa: E402
-from validation.experiments.cv import (as_jet_features, la_pv_features, resp_target_metrics,  # noqa: E402
-                                      resp_variation, systolic_intervals)
+from validation.experiments.cv import (as_jet_features, atrial_volume_features, la_pv_features,  # noqa: E402
+                                      ra_wave_features, resp_target_metrics, resp_variation,
+                                      systolic_intervals)
 
 # (name, low, high, log-scale)
 PARAMS = [
     ("lv_ees", 1.2, 3.5, False), ("lv_vd", -10.0, 25.0, False), ("lv_p0", 0.1, 3.0, True),
     ("lv_lam", 0.010, 0.035, False), ("lv_v0", 20.0, 70.0, False),
     ("rv_ees", 0.35, 1.2, False), ("rv_p0", 0.1, 3.0, True), ("rv_lam", 0.005, 0.035, False),
-    ("la_ees", 0.15, 0.7, False), ("la_p0", 0.1, 2.0, True), ("la_lam", 0.03, 0.10, False),
-    ("ra_lam", 0.03, 0.10, False),
+    ("la_ees", 0.15, 0.7, False), ("la_p0", 0.1, 6.0, True), ("la_lam", 0.008, 0.10, True),
+    ("ra_lam", 0.008, 0.10, True),
     ("mv_l", 5e-5, 6e-4, True), ("tv_l", 4e-5, 5e-4, True),
     ("v_tau1", 0.20, 0.40, False), ("v_tau2", 0.38, 0.65, False),   # double-Hill activation (act_shape 1)
     ("t0_heart", 0.55, 0.80, False),
@@ -68,6 +69,10 @@ PARAMS = [
     ("pv_lam", 0.004, 0.03, True), ("pv_p0", 0.5, 8.0, True), ("pv_v0", 40.0, 110.0, False),
     ("pv_orif", 0.325, 0.544, False),
     ("r_ao_sa", 0.008, 0.15, True), ("av_l", 1e-4, 1.5e-3, True),
+    # round 6: the rest of both atrial curves (passive offset and scale, active elastance and dead volume); the
+    # atria were calibrated to pressures only and held far too little blood (rv_compliance.yaml)
+    ("ra_p0", 0.2, 8.0, True), ("ra_v0", 0.0, 50.0, False), ("ra_ees", 0.06, 0.6, True), ("ra_vd", 0.0, 45.0, False),
+    ("la_v0", 0.0, 50.0, False), ("la_vd", 0.0, 45.0, False),
 ]
 # held at cited values during the fit (polaczek2019 total ostial area)
 FIXED = {"pv_area": 6.03}
@@ -133,8 +138,18 @@ GOALS = [
     ("av_qpk_sv", 4.64, 0.58, "c"),          # cv.flow.aortic_peak_flow_per_sv_normal (3.5-5.8 /s)
     ("av_vti13", 0.362, 0.054, "c"),         # cv.flow.aortic_vti_first_third_normal (0.254-0.47)
     ("av_vmax", 1.21, 0.19, "c"),            # cv.flow.aortic_peak_velocity_normal (0.83-1.59 m/s)
+    # round 6: right-atrial phasic volumes (CMR, men) and RA a and v waves relative to the mean
+    # (validation/params/rv_compliance.yaml; scale = judgement, about a third of the reported spread)
+    ("ra_max_ml", 109.0, 15.0, "c"),         # ra_maximal_volume_cmr_stack_maceira2013 (men 109 mL)
+    ("ra_total_ml", 59.0, 10.0, "c"),        # ra_phasic_volumes_cmr_maceira2016 (men: total emptying 59 mL)
+    ("ra_passive_ml", 37.0, 8.0, "c"),       # ra_phasic_volumes_cmr_maceira2016 (men: passive emptying 37 mL)
+    ("rap_a_minus_mean", 3.7, 1.5, "c"),     # ra_stiffness_*_controls_wessels2023: a 8.0-8.7 vs mean RAP 4-5
+    ("rap_v_minus_mean", 1.2, 1.5, "c"),     # ra_stiffness_*_controls_wessels2023: v 5.5-6.5 vs mean RAP 4-5
 ]
-BREATHING_GOALS = {g[0] for g in GOALS[-22:-11]}
+BREATHING_GOALS = {"rvedv_insp_change_pct", "rvsv_insp_change_pct", "lvedv_exp_change_pct", "lvsv_exp_change_pct",
+                   "mpa_flow_insp_change_pct", "ivc_flow_endinsp_change_pct", "svc_vti_insp_exp_ratio",
+                   "tricuspid_e_insp_change_pct", "tricuspid_vti_insp_change_pct", "mitral_e_insp_change_pct",
+                   "mitral_vti_insp_change_pct"}
 
 BSA = 1.849   # reference man, 70 kg / 175 cm (Mosteller)
 SYSTEMIC = ("ao", "sa", "cer", "ren", "spl", "oth", "vc")
@@ -211,6 +226,10 @@ def evaluate(overrides: dict, pacing: bool = True, starling: bool = True, breath
              pv_ar_duration_ms=la["pv_ar_duration_ms"], pv_s_cms=la["pv_s_peak_mls"] / area,
              pv_d_cms=la["pv_d_peak_mls"] / area)
     m.update(as_jet_features(wres, s.get_param("av_eoa")))   # cv.as_jet at the normal valve area
+    m.update(atrial_volume_features(wres))
+    ra = ra_wave_features(wres)
+    m["rap_a_minus_mean"] = ra["rap_a_wave_mmhg"] - ra["rap_wave_mean_mmhg"]
+    m["rap_v_minus_mean"] = ra["rap_v_wave_mmhg"] - ra["rap_wave_mean_mmhg"]
     m["ci"] = o["co_lpm"] / BSA
     v = {c: s.y[SI["V_" + c]] for c in SYSTEMIC + ("pa", "pc", "pv")}
     st_sys = sum(v[c] - _v0_eff(s, c) for c in SYSTEMIC)
@@ -254,7 +273,7 @@ def evaluate(overrides: dict, pacing: bool = True, starling: bool = True, breath
 
 
 # run settings shared with the worker processes (set through _worker_init: macOS starts workers by spawning)
-CFG = {"breathing": True}
+CFG = {"breathing": True, "base": {}, "only": None, "goals": None}
 
 
 def _worker_init(cfg: dict) -> None:
@@ -263,7 +282,18 @@ def _worker_init(cfg: dict) -> None:
 
 
 def active_goals() -> list:
-    return [g for g in GOALS if CFG["breathing"] or g[0] not in BREATHING_GOALS]
+    return [g for g in GOALS if (CFG["breathing"] or g[0] not in BREATHING_GOALS)
+            and (CFG["goals"] is None or g[0] in CFG["goals"])]
+
+
+def active_params() -> list:
+    return [p for p in PARAMS if CFG["only"] is None or p[0] in CFG["only"]]
+
+
+def _runs_needed() -> dict:
+    names = {g[0] for g in active_goals()}
+    return dict(pacing=any(n.startswith("pace_") for n in names), starling="starling_slope" in names,
+                breathing=CFG["breathing"] and bool(names & BREATHING_GOALS))
 
 
 def loss_terms(m: dict) -> dict:
@@ -280,15 +310,15 @@ def loss_terms(m: dict) -> dict:
 
 
 def to_params(z: np.ndarray) -> dict:
-    d = {}
-    for (n, lo, hi, lg), u in zip(PARAMS, z):
+    d = dict(CFG["base"])
+    for (n, lo, hi, lg), u in zip(active_params(), z):
         d[n] = math.exp(math.log(lo) + u * (math.log(hi) - math.log(lo))) if lg else lo + u * (hi - lo)
     return d
 
 
 def to_unit(d: dict) -> np.ndarray:
     z = []
-    for n, lo, hi, lg in PARAMS:
+    for n, lo, hi, lg in active_params():
         x = min(max(d[n], lo), hi)
         z.append((math.log(x) - math.log(lo)) / (math.log(hi) - math.log(lo)) if lg else (x - lo) / (hi - lo))
     return np.array(z)
@@ -296,14 +326,14 @@ def to_unit(d: dict) -> np.ndarray:
 
 def objective(z: np.ndarray) -> float:
     try:
-        m = evaluate(to_params(z), breathing=CFG["breathing"])
+        m = evaluate(to_params(z), **_runs_needed())
     except Exception:  # noqa: BLE001 - numerical failure of a candidate
         return 1e6
     return float(sum(loss_terms(m).values()))
 
 
 def report(d: dict, title: str) -> None:
-    m = evaluate(d, breathing=CFG["breathing"])
+    m = evaluate(d, **_runs_needed())
     terms = loss_terms(m)
     print(f"== {title}: loss {sum(terms.values()):.2f}")
     for k, c, sc, kind in active_goals():
@@ -323,6 +353,8 @@ def main() -> None:
     ap.add_argument("--radius", type=float, default=1.0,
                     help="search only within this distance of the start in each unit-scaled parameter")
     ap.add_argument("--out", default=str(ROOT / "tools" / "out" / "cv_calib.json"))
+    ap.add_argument("--only", default=None, help="comma-separated parameters to fit (others held at the start)")
+    ap.add_argument("--goals", default=None, help="comma-separated goals to use (default: all)")
     ap.add_argument("--no-breathing", action="store_true",
                     help="leave out the 240-s breathing run and its goals (round-3 goal set plus RV volumes)")
     a = ap.parse_args()
@@ -330,6 +362,12 @@ def main() -> None:
     base = {n: DEFAULTS[n][0] for n, *_ in PARAMS}
     if a.start:
         base.update(json.loads(Path(a.start).read_text())["params"])
+    CFG["base"] = dict(base)
+    CFG["only"] = set(a.only.split(",")) if a.only else None
+    CFG["goals"] = set(a.goals.split(",")) if a.goals else None
+    unknown = (CFG["only"] or set()) - {p[0] for p in PARAMS} | (CFG["goals"] or set()) - {g[0] for g in GOALS}
+    if unknown:
+        sys.exit(f"unknown parameter or goal names: {sorted(unknown)}")
     if a.report:
         report(base, "start")
         return

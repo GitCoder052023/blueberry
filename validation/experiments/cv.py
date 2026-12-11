@@ -227,8 +227,57 @@ def la_pv_features(res, atrial_on: float = 0.02, mv_open: float = 1.0) -> dict:
         "pv_d_peak_mls": mean_of([qpv[a:b].max() for a, b in d_runs]),
         "pv_ar_peak_mls": mean_of([min(qpv[a:b].min(), 0.0) for a, b in a_runs]),
         "pv_ar_duration_ms": mean_of(ar_dur),
+        # forward vein inflow volume per beat in ventricular systole (S1 + S2) and in diastolic filling (D), mL; the
+        # systolic fraction S / (S + D) is the velocity-time-integral ratio Doppler reports (same area for both)
+        "pv_s_vol_ml": mean_of([np.clip(qpv[a:b], 0.0, None).sum() * dt for a, b in s_runs]),
+        "pv_d_vol_ml": mean_of([np.clip(qpv[a:b], 0.0, None).sum() * dt for a, b in d_runs]),
         "n_beats_la": len(s_runs),
     }
+
+
+def atrial_volume_features(res, atrial_on: float = 0.02) -> dict:
+    """Phasic left- and right-atrial volumes, the way CMR volume-time curves are read, as means over complete
+    atrial cycles (atrial activation onset to the next onset): maximum (end of ventricular systole), minimum (end
+    of atrial contraction) and the volume when atrial contraction starts (pre-A). Total emptying = max - min,
+    passive (conduit/reservoir) emptying = max - pre-A, active (booster) emptying = pre-A - min. NaN without
+    atrial activation (AF)."""
+    w = res.wave
+    F = {n: i for i, n in enumerate(cv.WAVE_FIELDS)}
+    ea = w[:, F["e_la"]]
+    on = np.flatnonzero((ea[1:] > atrial_on) & (ea[:-1] <= atrial_on)) + 1
+    out = {}
+    for ch, key in (("la", "v_la"), ("ra", "v_ra")):
+        v = w[:, F[key]]
+        mx, mn, pre = [], [], []
+        for a, b in zip(on[:-1], on[1:]):
+            mx.append(v[a:b].max())
+            mn.append(v[a:b].min())
+            pre.append(v[a])
+        if not mx:
+            for k in ("max", "min", "prea", "total", "passive", "active", "ef"):
+                out[f"{ch}_{k}_ml" if k != "ef" else f"{ch}_ef_pct"] = float("nan")
+            continue
+        mx, mn, pre = float(np.mean(mx)), float(np.mean(mn)), float(np.mean(pre))
+        out.update({f"{ch}_max_ml": mx, f"{ch}_min_ml": mn, f"{ch}_prea_ml": pre,
+                    f"{ch}_total_ml": mx - mn, f"{ch}_passive_ml": mx - pre, f"{ch}_active_ml": pre - mn,
+                    f"{ch}_ef_pct": 100.0 * (mx - mn) / mx})
+    return out
+
+
+def ra_wave_features(res, atrial_on: float = 0.02, tv_open: float = 1.0) -> dict:
+    """Right-atrial a and v waves, labelled like la_pv_features: a wave = peak RA pressure while the atria are
+    activated, v wave = peak RA pressure in ventricular systole (atria relaxed, no forward tricuspid flow).
+    Means over complete beats; mmHg, absolute (intrathoracic pressure included)."""
+    F = {n: i for i, n in enumerate(cv.WAVE_FIELDS)}
+    w = res.wave
+    pra, ea, qtv = w[:, F["p_ra"]], w[:, F["e_la"]], w[:, F["q_tv"]]
+    atr = ea > atrial_on
+    a_runs, s_runs = _runs(atr), _runs((~atr) & (qtv <= tv_open))
+    a = [pra[i:j].max() for i, j in a_runs]
+    v = [pra[i:j].max() for i, j in s_runs]
+    return {"rap_a_wave_mmhg": float(np.mean(a)) if a else float("nan"),
+            "rap_v_wave_mmhg": float(np.mean(v)) if v else float("nan"),
+            "rap_wave_mean_mmhg": float(pra.mean())}
 
 
 @experiment("cv.la_pv")
@@ -245,7 +294,9 @@ def la_pv(ctx, settle_s: float = 90.0, volume_frac: float = 0.0, **params) -> di
     res = s.run(20.0, wave_every=4)
     o = observables(res)
     o.update(la_pv_features(res))
+    o.update(atrial_volume_features(res))
     o["lap_v_minus_mean_mmhg"] = o["lap_v_wave_mmhg"] - o["lap_wave_mean_mmhg"]
+    o["pv_systolic_fraction_pct"] = 100.0 * o["pv_s_vol_ml"] / (o["pv_s_vol_ml"] + o["pv_d_vol_ml"])
     return o
 
 
