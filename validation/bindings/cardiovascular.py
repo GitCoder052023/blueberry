@@ -175,6 +175,160 @@ def ctx_param(name: str) -> float:
     return DEFAULTS[name][0]
 
 
+# ------------------------------------------------------------------ left atrium and pulmonary-vein inflow
+LA_PV = "cv.la_pv"
+# Doppler velocities from model vein-to-atrium flow: the sum of the four mean ostial areas, 6.03 cm2 (CT, n = 111-129
+# per vein; Polaczek 2019 Table 1, merged in validation/params/pulm_venous.yaml). This gives the spatial-mean
+# velocity at the ostia; Doppler records the peak of the profile 1-2 cm inside the vein, where the lumen is
+# narrower, so measured velocities run somewhat higher than this conversion (it is a lower bound).
+PV_OSTIAL_AREA_CM2 = 6.03
+SEVERE_MR = 0.5      # cm2 regurgitant orifice (severe >= 0.4); model RF about 0.56
+MODERATE_MR = 0.3    # cm2, grade 2-3 (moderate to moderately severe); model RF about 0.44
+MILD_MR = 0.2        # cm2, grade 2 (mild to moderate); model RF about 0.34
+
+
+def chronic_la() -> dict:
+    """Chronic MR: a dilated, 3 times more compliant LA (lower passive and active elastance), as in
+    cv.valve.acute_mr_v_wave."""
+    return {"la_p0": ctx_param("la_p0") / 3.0, "la_ees": ctx_param("la_ees") / 3.0}
+
+
+def pv_cms(q_mls: float) -> float:
+    return q_mls / PV_OSTIAL_AREA_CM2
+
+
+def pv_s_signed(o: dict) -> float:
+    """Systolic pulmonary-vein velocity as read from a Doppler trace: the dominant systolic deflection, negative
+    when reversed flow outweighs forward flow."""
+    hi, lo = o["pv_s_peak_mls"], o["pv_s_min_mls"]
+    return pv_cms(hi if hi >= -lo else lo)
+
+
+def mv_reg_for_rf(ctx, rf: float, **params) -> float:
+    """Regurgitant orifice (cm2) giving regurgitant fraction `rf` in the model, by bisection (protocol matching:
+    the study reports the fraction, not the orifice)."""
+    lo, hi = 0.0, 0.8
+    for _ in range(8):
+        mid = 0.5 * (lo + hi)
+        if ctx.get(LA_PV, mv_reg=round(mid, 4), **params)["mr_regurgitant_fraction"] < rf:
+            lo = mid
+        else:
+            hi = mid
+    return round(0.5 * (lo + hi), 4)
+
+
+bind_values({
+    "cv.la.mean_normal": (LA_PV, "lap_mean_mmhg"),
+    "cv.la.a_wave_normal": (LA_PV, "lap_a_wave_mmhg"),
+    "cv.la.v_wave_normal": (LA_PV, "lap_v_wave_mmhg"),
+    "cv.la.v_minus_mean_normal": (LA_PV, "lap_v_minus_mean_mmhg"),
+}, note="resting reference circulation; a = peak LA pressure in atrial systole, v = peak in ventricular systole")
+
+
+@bind("cv.la.v_wave_rises_with_volume_no_mr",
+      note="blood volume +15% in every compartment (mean LA roughly doubles), no MR; pass = v minus mean rises "
+           "1.5-3 times and the a wave rises by at least 60% of the rise in mean pressure")
+def _(ctx, t):
+    b, v = ctx.get(LA_PV), ctx.get(LA_PV, volume_frac=0.15)
+    vm_b, vm_v = b["lap_v_minus_mean_mmhg"], v["lap_v_minus_mean_mmhg"]
+    ratio = vm_v / vm_b if vm_b > 0 else float("inf")
+    d_mean = v["lap_mean_mmhg"] - b["lap_mean_mmhg"]
+    d_a = v["lap_a_wave_mmhg"] - b["lap_a_wave_mmhg"]
+    ok = 1.5 <= ratio <= 3.0 and d_mean > 0 and d_a >= 0.6 * d_mean
+    return ok, (f"LA mean {b['lap_mean_mmhg']:.1f} -> {v['lap_mean_mmhg']:.1f}; v - mean {vm_b:.1f} -> {vm_v:.1f} "
+                f"(x{ratio:.2f}); a {b['lap_a_wave_mmhg']:.1f} -> {v['lap_a_wave_mmhg']:.1f}; "
+                f"SV {b['sv_ml']:.0f} -> {v['sv_ml']:.0f} mL")
+
+
+def _la_pv_value(key: str, **params):
+    def fn(ctx, t):
+        return ctx.get(LA_PV, **params)[key]
+    return fn
+
+
+_ACUTE = "acute severe MR: regurgitant orifice 0.5 cm2 with a normal LA"
+_CHRONIC = "chronic severe MR: regurgitant orifice 0.5 cm2 with a 3 times more compliant LA"
+bind("cv.valve.mr_acute_pcwp_mean", note=_ACUTE)(_la_pv_value("lap_mean_mmhg", mv_reg=SEVERE_MR))
+bind("cv.valve.mr_acute_v_wave", note=_ACUTE)(_la_pv_value("lap_v_wave_mmhg", mv_reg=SEVERE_MR))
+bind("cv.valve.mr_acute_v_minus_mean", note=_ACUTE + " (model RF about 0.56; study RF 0.55)")(
+    _la_pv_value("lap_v_minus_mean_mmhg", mv_reg=SEVERE_MR))
+bind("cv.valve.mr_chronic_pcwp_mean", note=_CHRONIC)(
+    _la_pv_value("lap_mean_mmhg", mv_reg=SEVERE_MR, **chronic_la()))
+bind("cv.valve.mr_chronic_v_wave", note=_CHRONIC)(
+    _la_pv_value("lap_v_wave_mmhg", mv_reg=SEVERE_MR, **chronic_la()))
+bind("cv.valve.mr_severe_large_v_wave_fraction")(not_modelled(
+    "needs a population of severe-MR patients whose LA and vein compliance vary (patient-variability model not built)"))
+
+
+@bind("cv.valve.mr_teer_la_pressures",
+      note="chronic primary MR (compliant LA) with the orifice set for RF 0.55, then reduced to give RF 0.19 "
+           "(edge-to-edge repair); LA v wave and mean after")
+def _(ctx, t):
+    la = chronic_la()
+    post = ctx.get(LA_PV, mv_reg=mv_reg_for_rf(ctx, 0.19, **la), **la)
+    return [post["lap_v_wave_mmhg"], post["lap_mean_mmhg"]]
+
+
+@bind("cv.valve.mr_v_wave_tracks_regurgitation",
+      note="regurgitant orifice lowered 0.5 -> 0.3 -> 0.2 -> 0 cm2 in one patient (normal LA); pass = v wave and "
+           "v minus mean fall at every step (the cross-patient correlation part needs a population)")
+def _(ctx, t):
+    rows = [ctx.get(LA_PV, **({"mv_reg": m} if m else {})) for m in (SEVERE_MR, MODERATE_MR, MILD_MR, 0.0)]
+    v = [r["lap_v_wave_mmhg"] for r in rows]
+    vm = [r["lap_v_minus_mean_mmhg"] for r in rows]
+    rvol = [r.get("mr_regurgitant_volume_ml", 0.0) for r in rows]
+    ok = all(a > b for a, b in zip(v, v[1:])) and all(a > b for a, b in zip(vm, vm[1:]))
+    return ok, "; ".join(f"RVol {r:.0f} mL: v {a:.1f}, v-mean {b:.1f}" for r, a, b in zip(rvol, v, vm))
+
+
+@bind("cv.pv_flow.sd_ratio_normal", note="resting reference circulation; ratio of peak systolic to peak early-"
+                                         "diastolic vein-to-atrium flow (area-independent)")
+def _(ctx, t):
+    o = ctx.get(LA_PV)
+    return o["pv_s_peak_mls"] / o["pv_d_peak_mls"]
+
+
+@bind("cv.pv_flow.ar_velocity_normal", note="resting; deepest reversed flow in atrial systole / 6.03 cm2 ostial area")
+def _(ctx, t):
+    return -pv_cms(ctx.get(LA_PV)["pv_ar_peak_mls"])
+
+
+bind("cv.pv_flow.ar_duration_normal", note="resting; time vein flow stays reversed around atrial systole")(
+    _la_pv_value("pv_ar_duration_ms"))
+
+
+@bind("cv.pv_flow.s_velocity_no_mr", note="resting; peak systolic vein-to-atrium flow / 6.03 cm2 ostial area")
+def _(ctx, t):
+    return pv_cms(ctx.get(LA_PV)["pv_s_peak_mls"])
+
+
+@bind("cv.pv_flow.d_velocity_no_mr", note="resting; peak early-diastolic vein-to-atrium flow / 6.03 cm2")
+def _(ctx, t):
+    return pv_cms(ctx.get(LA_PV)["pv_d_peak_mls"])
+
+
+@bind("cv.pv_flow.mr_s_velocity", note="regurgitant orifice 0.3 cm2 (grade 2-3); dominant systolic deflection / "
+                                       "6.03 cm2, negative when reversed")
+def _(ctx, t):
+    return pv_s_signed(ctx.get(LA_PV, mv_reg=MODERATE_MR))
+
+
+@bind("cv.pv_flow.mr_d_velocity", note="regurgitant orifice 0.3 cm2 (grade 2-3); peak early-diastolic flow / 6.03 cm2")
+def _(ctx, t):
+    return pv_cms(ctx.get(LA_PV, mv_reg=MODERATE_MR)["pv_d_peak_mls"])
+
+
+@bind("cv.pv_flow.mr_systolic_reversal",
+      note="pass = systolic vein flow reverses with a severe orifice (0.5 cm2) but not with none or a mild-to-"
+           "moderate one (0.2 cm2)")
+def _(ctx, t):
+    sev = ctx.get(LA_PV, mv_reg=SEVERE_MR)["pv_s_min_mls"]
+    mild = ctx.get(LA_PV, mv_reg=MILD_MR)["pv_s_min_mls"]
+    none = ctx.get(LA_PV)["pv_s_min_mls"]
+    ok = sev < 0.0 and mild >= 0.0 and none >= 0.0
+    return ok, (f"lowest systolic vein velocity: none {pv_cms(none):.1f}, 0.2 cm2 {pv_cms(mild):.1f}, "
+                f"0.5 cm2 {pv_cms(sev):.1f} cm/s (negative = reversed)")
+
 # ------------------------------------------------------------------ pericardium
 @bind("cv.pericardium.pulsus_paradoxus",
       note="quiet breathing at rest <=10 mmHg; severe tamponade (effusion lowering CO by 35%) >10 mmHg")

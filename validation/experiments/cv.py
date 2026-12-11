@@ -171,6 +171,84 @@ def pacing(ctx, steps: tuple = (31.0, 51.0), step_min: float = 3.0) -> list[dict
     return out
 
 
+def _runs(mask: np.ndarray) -> list[tuple[int, int]]:
+    """Contiguous True runs [start, end) of a boolean series, leaving out runs cut by either end of the record."""
+    d = np.diff(np.concatenate(([0], mask.astype(np.int8), [0])))
+    starts, ends = np.flatnonzero(d == 1), np.flatnonzero(d == -1)
+    return [(int(a), int(b)) for a, b in zip(starts, ends) if a > 0 and b < len(mask)]
+
+
+def la_pv_features(res, atrial_on: float = 0.02, mv_open: float = 1.0) -> dict:
+    """Beat-level left-atrial pressure waves and pulmonary-vein inflow phases from one waveform record.
+
+    Each sample is labelled atrial systole (atrial activation above `atrial_on`), ventricular systole (atrium
+    relaxed, no forward mitral flow: isovolumic periods and ejection) or diastolic filling (atrium relaxed, forward
+    mitral flow above `mv_open` mL/s). Per beat:
+      a wave = peak LA pressure in atrial systole; v wave = peak LA pressure in ventricular systole (it peaks
+      as the mitral valve opens);
+      pulmonary-vein S = peak vein-to-atrium flow in ventricular systole, S_min = its lowest value there (below
+      zero = systolic flow reversal); D = peak flow in the filling run that starts at mitral opening;
+      Ar = most negative flow in atrial systole (0 when flow never reverses), Ar duration = how long flow stays
+      reversed around that minimum.
+    Values are means over complete beats (NaN when a phase never occurs, e.g. no a wave in AF). Flows in mL/s."""
+    F = {n: i for i, n in enumerate(cv.WAVE_FIELDS)}
+    w = res.wave
+    t, pla, ea = w[:, F["t"]], w[:, F["p_la"]], w[:, F["e_la"]]
+    qmv, qpv = w[:, F["q_mv"]], w[:, F["q_pvein"]]
+    dt = float(np.median(np.diff(t))) if len(t) > 1 else float("nan")
+    atr = ea > atrial_on
+    sys_ = (~atr) & (qmv <= mv_open)
+    fill = (~atr) & (qmv > mv_open)
+    a_runs, s_runs = _runs(atr), _runs(sys_)
+    fill_starts = {a: b for a, b in _runs(fill)}
+    d_runs = [(b, fill_starts[b]) for _, b in s_runs if b in fill_starts]
+
+    def mean_of(vals):
+        return float(np.mean(vals)) if len(vals) else float("nan")
+
+    ar_dur = []
+    for a, b in a_runs:
+        i = a + int(np.argmin(qpv[a:b]))
+        if qpv[i] >= 0.0:
+            ar_dur.append(0.0)
+            continue
+        lo, hi = i, i
+        while lo > 0 and qpv[lo - 1] < 0.0:
+            lo -= 1
+        while hi < len(qpv) - 1 and qpv[hi + 1] < 0.0:
+            hi += 1
+        ar_dur.append((hi - lo + 1) * dt * 1000.0)
+    return {
+        "lap_a_wave_mmhg": mean_of([pla[a:b].max() for a, b in a_runs]),
+        "lap_v_wave_mmhg": mean_of([pla[a:b].max() for a, b in s_runs]),
+        "lap_wave_mean_mmhg": float(pla.mean()),
+        "pv_s_peak_mls": mean_of([qpv[a:b].max() for a, b in s_runs]),
+        "pv_s_min_mls": mean_of([qpv[a:b].min() for a, b in s_runs]),
+        "pv_d_peak_mls": mean_of([qpv[a:b].max() for a, b in d_runs]),
+        "pv_ar_peak_mls": mean_of([min(qpv[a:b].min(), 0.0) for a, b in a_runs]),
+        "pv_ar_duration_ms": mean_of(ar_dur),
+        "n_beats_la": len(s_runs),
+    }
+
+
+@experiment("cv.la_pv")
+def la_pv(ctx, settle_s: float = 90.0, volume_frac: float = 0.0, **params) -> dict:
+    """Set parameters (e.g. a mitral regurgitant orifice mv_reg) and optionally scale every compartment's blood
+    volume by 1 + volume_frac, settle with reflexes active, then measure left-atrial pressure waves and
+    pulmonary-vein inflow phases from 20 s of waveforms (la_pv_features)."""
+    s = reference_sim(ctx.seed)
+    for k, v in params.items():
+        s.set_param(k, v)
+    if volume_frac:
+        s.y[:14] *= (1.0 + volume_frac)
+    s.settle(settle_s)
+    res = s.run(20.0, wave_every=4)
+    o = observables(res)
+    o.update(la_pv_features(res))
+    o["lap_v_minus_mean_mmhg"] = o["lap_v_wave_mmhg"] - o["lap_wave_mean_mmhg"]
+    return o
+
+
 @experiment("cv.valve")
 def valve(ctx, param: str, value: float, settle_s: float = 90.0, **extra) -> dict:
     """Change one valve (or other) parameter, settle, and measure beat-level detail from waveforms:

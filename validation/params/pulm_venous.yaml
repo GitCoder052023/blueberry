@@ -1,0 +1,1391 @@
+# Verified parameters merged from params_draft/pulm_venous.yaml on 2026-12-11.
+# Do not edit numbers here to make the simulator pass (see CLAUDE.md rule 5).
+groups:
+  pv_la_static_compliance:
+    params:
+    - name: cpv_controls_tanaka1986
+      value: 15.81
+      range:
+        kind: SD
+        spread: 6.85
+      units: mL/mmHg
+      population: 6 controls with normal haemodynamics (4 innocent murmur, 1 sinus bradycardia, 1 neurocirculatory
+        asthenia), age 12-45 y, sinus rhythm, mean wedge 8 +/- 3 mmHg
+      source:
+        citation: 'Tanaka T, Arakawa M, Suzuki T, Gotoh M, Miyamoto H, Hirakawa S. Compliance of human pulmonary
+          "venous" system estimated from pulmonary artery wedge pressure tracings: comparison with pulmonary arterial
+          compliance. Jpn Circ J 1986;50:127-139 (full text read, J-STAGE scan rendered to images)'
+        url: https://www.jstage.jst.go.jp/article/circj1960/50/2/50_2_127/_pdf
+        evidence: 'Table I: compliance of pulmonary veins plus left atrium, from the wedge v-minus-d rise and stroke
+          volume, averaged 15.81 (SD 6.85) mL/mmHg in six controls.'
+      confidence: medium
+      notes: 'Indirect estimate C = 0.4 x k'''' x SV/(v - d), k'''' = 0.075 x PAW + 0.90 (see method_constants).
+        Individual values 9.9-25.9; per 60 kg body weight 17.17 +/- 4.20; per m2 BSA 9.87 +/- 3.22 mL/mmHg/m2. Patients
+        with even minimal MR were excluded. Controls 5 and 2 reappear as Goto 1986 controls 1 and 3 (same age, sex,
+        wedge, d and stroke volume; control 2 has v 9 here and 8 in Goto). Same method in mitral stenosis (Table
+        II): NYHA I (n=7) 13.15 +/- 4.51 at wedge 13 +/- 3, II (n=13) 8.40 +/- 2.95 at wedge 15 +/- 3, III (n=5)
+        7.10 +/- 1.91 mL/mmHg at wedge 27 +/- 2; wedge v minus mean 3, 5 and 6 mmHg from group means (own arithmetic).'
+      verification:
+        verdict: ok
+        finding: 'Table I rows: C 9.92-25.92, 15.81 +/- 6.85 (recomputed SD 6.846), per 60 kg 17.17 +/- 4.20, per
+          m2 9.87 +/- 3.22; 4 HIM, 1 SB, 1 NCA; the Subjects text excludes even minimal MR. Table II MS groups,
+          wedges 13/15/27 and v minus mean 3/5/6 confirmed. Goto overlap described correctly; Goto control 2 (M45)
+          may be a third shared case.'
+        checked_url: https://www.jstage.jst.go.jp/article/circj1960/50/2/50_2_127/_pdf (scan rendered to images;
+          Subjects, Tables I-V, Discussion and figures read)
+        date: '2026-12-11'
+        by: independent verifier agent
+    - name: cpv_controls_hirakawa1981
+      value: 6.9
+      range:
+        kind: SD
+        spread: 3.53
+      units: mL/mmHg
+      population: 10 controls with normal haemodynamics (neurocirculatory asthenia, innocent murmur, obesity, epilepsy,
+        thrombophlebitis), 9 women, age 17-45 y, sinus rhythm, mean wedge 8 +/- 3 mmHg
+      source:
+        citation: Hirakawa S, Ito H, Sakai A, Wakabayashi A. Estimation of the compliance of the human pulmonary
+          "venous" system from pulmonary artery wedge pressure tracings. Jpn Circ J 1981;45:15-23 (full text read,
+          J-STAGE scan rendered to images)
+        url: https://www.jstage.jst.go.jp/article/circj1960/45/1/45_1_15/_pdf
+        evidence: 'Table I: the wedge-tracing estimate averaged 6.90 (SD 3.53) mL/mmHg in ten controls; authors
+          place controls and mild valve disease near 7-15.'
+      confidence: medium
+      notes: The "about 7-15 mL/mmHg, close to Guyton's 10" statement comes from this paper (abstract and Results),
+        not from Tanaka 1986. Individual values 2.4-12.5. Aortic valve disease NYHA I-II (n=9) 9.89 +/- 4.73; pure
+        mitral stenosis class I 8.98 +/- 3.39 (printed as 8.89 two lines later), class II (n=4) 4.03 +/- 0.84, class
+        III (n=6) 3.54 +/- 1.26. The printed v-wave summary row (13 +/- 2) does not match the table rows (12.2 +/-
+        4.0, own arithmetic). Tanaka controls (15.8) and these (6.9) differ twofold with one method at the same
+        wedge pressure, a measure of the method's scatter.
+      verification:
+        verdict: ok
+        finding: 'Table I: 6.90 +/- 3.53 (recomputed 6.895 +/- 3.533), values 2.36-12.47; 9 women, 17-45 y, all
+          NSR; the legend defines TP as thrombophlebitis and Epi as epilepsy. Results: AI/AS class I-II 9.89 +/-
+          4.73 (n=9), MS class I 8.98 (8.89 in text), II 4.03 (n=4), III 3.54 (n=6), and the 7-15 versus Guyton
+          10 remark. All confirmed.'
+        checked_url: https://www.jstage.jst.go.jp/article/circj1960/45/1/45_1_15/_pdf (scan rendered to images;
+          Tables I-III, legend, Results and Appendix read)
+        date: '2026-12-11'
+        by: independent verifier agent
+    - name: cpv_controls_pooled
+      value: 10.2
+      values:
+        n: 16
+        median: 10.2
+        min: 2.4
+        max: 25.9
+      range:
+        kind: SD
+        spread: 6.6
+      units: mL/mmHg
+      population: the 16 controls of Hirakawa 1981 (n=10) and Tanaka 1986 (n=6); no patient appears in both tables
+      source:
+        citation: Own arithmetic from the Table I rows of Hirakawa 1981 and Tanaka 1986 (both full text read, J-STAGE
+          scans)
+        url: https://www.jstage.jst.go.jp/article/circj1960/45/1/45_1_15/_pdf
+        evidence: 'Sixteen per-patient compliance values pooled: mean 10.2, SD 6.6, median 10.2 mL/mmHg (own arithmetic).'
+      confidence: medium
+      notes: 'Second table: https://www.jstage.jst.go.jp/article/circj1960/50/2/50_2_127/_pdf . The model''s pulmonary-vein
+        compliance (10.56, linear) plus its LA (1.24 mL/mmHg at 8 mmHg, own arithmetic) is about 11.8, so the model
+        total is realistic at normal pressure; the mismatch is at high pressure (see pressure_dependence).'
+      verification:
+        verdict: ok
+        finding: 'Recomputed from the 16 rows: mean 10.24, SD 6.56, median 10.225, range 2.36-25.92; no row pair
+          matches across the tables. Model comparison right: LA dP/dV = 0.0979 x (8 + 0.2173) gives 1.24 mL/mmHg
+          at 8 mmHg; plus pv_c 10.56 is 11.8. The twofold gap between the two series is scatter of one indirect
+          method, as the notes say.'
+        checked_url: J-STAGE scans of Hirakawa 1981 and Tanaka 1986 (Table I rows re-read); physio/params.py
+        date: '2026-12-11'
+        by: independent verifier agent
+    - name: pv_la_stiffness_controls_goto1986
+      value: 0.063
+      range:
+        kind: SD
+        spread: 0.022
+      units: mmHg/mL
+      population: 6 men, 16-62 y (sick sinus 1, small VSD 2, neurocirculatory asthenia 3), mean wedge 9.0 +/- 2.8
+        mmHg
+      source:
+        citation: Goto M, Arakawa M, Suzuki T, Tanaka T, Miyamoto H, Yamaguchi M, Takaya T, Ito H, Hirakawa S. A
+          quantitative analysis of reservoir function of the human pulmonary "venous" system for the left ventricle.
+          Jpn Circ J 1986;50:222-231 (full text read, J-STAGE scan rendered to images)
+        url: https://www.jstage.jst.go.jp/article/circj1960/50/3/50_3_222/_pdf
+        evidence: 'Table I-1: stiffness (inverse compliance) of pulmonary veins plus LA 0.063 (SD 0.022) mmHg/mL
+          in controls and 0.091 (SD 0.022) in mitral stenosis.'
+      confidence: medium
+      notes: 'Inverse of the mean 15.9 mL/mmHg (own arithmetic); per-patient compliance 17.6 +/- 6.1. Not independent
+        of Tanaka 1986: control 1 repeats Tanaka control 5 exactly; control 3 matches Tanaka control 2 in age, sex,
+        wedge, d and stroke volume but has v 8 instead of 9, so its compliance is 19.7 instead of 13.1 (a 1 mmHg
+        reading difference changes the estimate by half); control 2 (M45, d 5, v 10) may be Tanaka control 4. Mitral
+        stenosis group (n=8): wedge 14.5 +/- 3.1, v 18.8 +/- 3.5 mmHg, compliance 11.7 +/- 3.8 mL/mmHg. Control
+        LV diastolic stiffness 0.091 +/- 0.016 mmHg/mL; LV-to-venous-system stiffness ratio 1.6 +/- 0.6.'
+      verification:
+        verdict: fix
+        finding: 'Table I-1: 6 men, 16-62 y, wedge 9.0 +/- 2.8, stiffness 0.063 +/- 0.022 (MS 0.091 +/- 0.022),
+          compliance 17.6 +/- 6.1; MS n=8 and LV figures confirmed. Overlap is understated: control 1 equals Tanaka
+          case 5, control 3 matches case 2 except v (8 vs 9) and compliance (19.7 vs 13.1), and control 2 (M45)
+          may be case 4.'
+        checked_url: https://www.jstage.jst.go.jp/article/circj1960/50/3/50_3_222/_pdf (scan rendered to images;
+          all pages read)
+        date: '2026-12-11'
+        by: independent verifier agent
+    - name: cpv_mitral_stenosis_korewicki1993
+      value: 4.5
+      values:
+        sinus_rhythm: 6.4
+        atrial_fibrillation: 3.7
+        nyha_1_2: 5.1
+        nyha_3_4: 3.9
+      range:
+        kind: +/- (SD or SEM not stated)
+        spread: 2.4
+      units: mL/mmHg
+      population: 78 patients with isolated mitral stenosis at preoperative right heart catheterisation
+      source:
+        citation: Korewicki J, Pogorzelska H, Zielinski T, Orzechowska-Rajecka A, Madeja G. [Pulmonary venous compliance.
+          Indirect evaluation based on pulmonary capillary pressure registration]. Kardiol Pol 1993;39:267-272 (abstract
+          only; article in Polish)
+        url: https://pubmed.ncbi.nlm.nih.gov/8246354/
+        evidence: 'Hirakawa equation in 78 mitral stenosis patients gave 4.5 +/- 2.4 mL/mmHg: 3.7 with atrial fibrillation,
+          6.4 in sinus rhythm.'
+      confidence: medium
+      notes: Disease group, not normal. Patients below 4 mL/mmHg had larger wedge v waves and higher PA and RA pressures
+        and PVR; wedge pressure itself did not separate the low- and high-compliance groups.
+      verification:
+        verdict: ok
+        finding: 'Abstract: Hirakawa equation in 78 isolated MS patients at preoperative catheterisation; 4.5 +/-
+          2.4 overall, 3.7 +/- 1.9 in AF versus 6.4 +/- 2.3 in sinus rhythm; NYHA I/II 5.1 versus III/IV 3.9 (both
+          +/- 2.3). Below 4 mL/mmHg: higher PVR, RA, PA and v amplitude; wedge did not separate the groups. Spread
+          type unstated, as labelled. Abstract only.'
+        checked_url: https://pubmed.ncbi.nlm.nih.gov/8246354/ (abstract via NCBI efetch; Polish full text not opened)
+        date: '2026-12-11'
+        by: independent verifier agent
+    - name: cpv_dog_hirakawa1987
+      value: 0.227
+      values:
+        equation: dV/dP = 0.269 x exp(-0.017 x PLA)
+        at_10_mmhg: 0.227
+        at_30_mmhg: 0.162
+      range:
+        kind: regression; scatter not reported
+      units: mL/mmHg/kg
+      population: 'ANIMAL: anaesthetised living dogs, control and dextran-loaded (24 pressure-volume points), measured
+        mean LA pressure 3.2-40.6 mmHg, veins-plus-LA volume 3.4-12.2 mL/kg'
+      source:
+        citation: Hirakawa S, Arakawa M, Kambara K, Iinuma J, Miyazaki H, Segawa T, Yamaguchi M. Pressure-volume
+          relationships in the pulmonary "venous" system in living dogs. Jpn Circ J 1987;51:33-40 (full text read,
+          J-STAGE scan rendered to images)
+        url: https://www.jstage.jst.go.jp/article/circj1960/51/1/51_1_33/_pdf
+        evidence: 'Exponential fit of indicator-dilution volume against LA pressure gave compliance 0.269 x exp(-0.017
+          PLA) mL/mmHg/kg: 0.227 at 10 and 0.162 at 30 mmHg.'
+      confidence: medium
+      notes: ANIMAL. Volume fit P'V'V = 19 x (1 - 0.833 x exp(-0.017 PLA)) mL/kg; a straight line fitted worse (r
+        0.89). Venous-system volume was defined as 60% of the PA-trunk-to-LA blood volume (an assumption). Scaled
+        to 60 kg the authors give 13.6 mL/mmHg at 10 mmHg (9.7 at 30 mmHg, own arithmetic). Compliance falls only
+        29% from 10 to 30 mmHg here; the authors put their human wedge-method estimates at 10-15 mL/mmHg and note
+        that the human values fall more steeply above a wedge of 12 mmHg.
+      verification:
+        verdict: ok
+        finding: Ten dogs (8.5-17.0 kg), 24 points; Table I spans LA 3.2-40.6 mmHg and 3.4-12.2 mL/kg. Fit 19(1
+          - 0.833e^(-0.017P)), r 0.90 versus 0.89 linear; derivative 0.269e^(-0.017P) gives 0.227 and 0.162; 13.6
+          mL/mmHg at 10 mmHg per 60 kg; the 0.6 x blood-volume assumption, human 10-15 and the steeper human fall
+          above 12 mmHg confirmed.
+        checked_url: https://www.jstage.jst.go.jp/article/circj1960/51/1/51_1_33/_pdf (scan rendered to images;
+          all pages read)
+        date: '2026-12-11'
+        by: independent verifier agent
+    - name: cpv_secondary_estimates
+      values:
+        guyton_veins_plus_la: 10
+        beneken_veins_plus_la: 25
+        engelberg_rabbit_vein_tree_scaled_60kg: 7.8
+        shoukas_dog_veins_plus_la_per_kg_pa15: 0.1236
+        shoukas_dog_veins_plus_la_per_kg_pa20: 0.0955
+        sarnoff_dog_la_vein_segment_per_kg: 0.05-0.1
+        depasquale_dog_intact_per_kg: 0.33
+      range:
+        kind: not reported
+      units: mL/mmHg (whole system) unless the key says per kg
+      population: secondary estimates quoted in the Discussions of Tanaka 1986 and Hirakawa 1987 (originals not
+        opened)
+      source:
+        citation: 'Tanaka T, Arakawa M, Suzuki T, Gotoh M, Miyamoto H, Hirakawa S. Compliance of human pulmonary
+          "venous" system estimated from pulmonary artery wedge pressure tracings: comparison with pulmonary arterial
+          compliance. Jpn Circ J 1986;50:127-139 (full text read, J-STAGE scan rendered to images)'
+        url: https://www.jstage.jst.go.jp/article/circj1960/50/2/50_2_127/_pdf
+        evidence: Tanaka quotes Guyton (10) and Beneken (25 mL/mmHg) for veins plus LA, and scales rabbit venous-tree
+          data (Engelberg) to 4.2 mL/mmHg at 60 kg.
+      confidence: low
+      notes: 'Secondary. Shoukas (isolated perfused dog lungs, veins plus LA): 0.1236 and 0.0955 mL/mmHg/kg at PA
+        pressures of 15 and 20 mmHg (Tanaka, who scales them to 7.4-5.7 mL/mmHg at 60 kg); Hirakawa 1987 gives 0.1236
+        +/- 0.0091 (SE). Engelberg rabbit venous tree (LA excluded) 0.41 +/- 0.03 (SE) mL/cmH2O in rabbits of about
+        4.3 kg. Tanaka and Goto print 4.2 mL/mmHg at 60 kg and Hirakawa 1987 prints 0.07 mL/mmHg/kg, but both divide
+        by 1.36 where converting from per-cmH2O to per-mmHg needs a multiplication; corrected, 7.8 mL/mmHg at 60
+        kg and 0.13 mL/mmHg/kg (own arithmetic; Engelberg''s original units were not checked). Sarnoff (short vein-atrium
+        segment, up to 20 mmHg) and DePasquale (transfusion in intact dogs, up to about 11 mmHg) figures are Hirakawa
+        1987''s own recalculations.'
+      verification:
+        verdict: fix
+        finding: 'Quotes match: Shoukas isolated perfused dog lungs 0.1236 and 0.0955, Guyton 10, Beneken 25, Engelberg
+          0.41 +/- 0.03 (SE) mL/cmH2O, Sarnoff, DePasquale. But the Engelberg conversion is wrong: per-cmH2O to
+          per-mmHg needs x1.36 and the Gifu papers divided. 0.41 x 60/4.3 x 1.36 = 7.8 mL/mmHg at 60 kg (0.13/kg),
+          not 4.2 (0.07/kg).'
+        checked_url: J-STAGE scans of Tanaka 1986 (Discussion), Goto 1986 (Discussion) and Hirakawa 1987 (Discussion)
+        date: '2026-12-11'
+        by: independent verifier agent
+    pd: []
+  pressure_dependence:
+    params:
+    - name: cpv_vs_wedge_ms_tanaka1986
+      values:
+        equation: C = 1/(0.003 x PAW + 0.080)
+        at_8: 9.6
+        at_15: 8.0
+        at_22_5: 6.8
+        at_30: 5.9
+      range:
+        kind: regression; scatter not reported
+      units: mL/mmHg (wedge PAW in mmHg)
+      population: 25 mitral stenosis patients without any MR (6 with mild aortic regurgitation or stenosis; 9 in
+        atrial fibrillation), NYHA I-III, wedge 8-30 mmHg
+      source:
+        citation: 'Tanaka T, Arakawa M, Suzuki T, Gotoh M, Miyamoto H, Hirakawa S. Compliance of human pulmonary
+          "venous" system estimated from pulmonary artery wedge pressure tracings: comparison with pulmonary arterial
+          compliance. Jpn Circ J 1986;50:127-139 (full text read, J-STAGE scan rendered to images)'
+        url: https://www.jstage.jst.go.jp/article/circj1960/50/2/50_2_127/_pdf
+        evidence: 'Figure 4: in 25 mitral stenosis patients, compliance fell with mean wedge pressure as C = 1/(0.003
+          PAW + 0.080).'
+      confidence: medium
+      notes: 'Fitted on mitral stenosis only; controls lie above the curve (15.8 at wedge 8). Values at 8-30 mmHg
+        are own arithmetic. Sublingual nitroglycerin 0.3 mg (12 MS patients) lowered wedge pressure and raised compliance
+        from 7.74 +/- 3.38 to 11.92 +/- 6.62 mL/mmHg (mean +/- SD), moving patients up and left along the curve:
+        a within-patient pressure effect.'
+      verification:
+        verdict: fix
+        finding: Curve 1/(0.003 PAW + 0.080) and values 9.6/8.0/6.8/5.9 recomputed; nitroglycerin 0.3 mg, 12 patients,
+          7.74 +/- 3.38 to 11.92 +/- 6.62 confirmed; all six controls lie on or above the curve. But the population
+          omits that 6 of the 25 had mild aortic valve disease and 9 were in atrial fibrillation (Subjects text,
+          Table II).
+        checked_url: https://www.jstage.jst.go.jp/article/circj1960/50/2/50_2_127/_pdf (scan rendered to images;
+          Subjects, Table II, Table V, Figures 4, 7 and 8 read)
+        date: '2026-12-11'
+        by: independent verifier agent
+    - name: cpv_vs_wedge_ms_hirakawa1981
+      values:
+        equation: C = 1/(0.0106 x PAW - 0.0173)
+        at_8: 14.8
+        at_15: 7.1
+        at_22_5: 4.5
+        at_30: 3.3
+      range:
+        kind: regression; scatter not reported
+      units: mL/mmHg (wedge PAW in mmHg)
+      population: 16 patients with pure mitral stenosis (5 in atrial fibrillation), NYHA I-III, wedge 15-39 mmHg
+      source:
+        citation: Hirakawa S, Ito H, Sakai A, Wakabayashi A. Estimation of the compliance of the human pulmonary
+          "venous" system from pulmonary artery wedge pressure tracings. Jpn Circ J 1981;45:15-23 (full text read,
+          J-STAGE scan rendered to images)
+        url: https://www.jstage.jst.go.jp/article/circj1960/45/1/45_1_15/_pdf
+        evidence: Across 16 pure mitral stenosis patients compliance related to mean wedge pressure as C = 1/(0.0106
+          PAW - 0.0173).
+      confidence: medium
+      notes: Fitted on wedges of 15-39 mmHg, so at_8 (14.8) extrapolates below the data; the curve has a pole at
+        a wedge of 1.6 mmHg and is undefined below it. Steeper than Tanaka's curve. Tabulated values are own arithmetic.
+        Tanaka 1986 Figure 8 plots both curves.
+      verification:
+        verdict: fix
+        finding: Curve 1/(0.0106 PAW - 0.0173) for 16 pure MS patients confirmed; 14.8/7.1/4.5/3.3 recomputed. But
+          Table II wedges span 15-39 mmHg (5 patients in AF), so at_8 = 14.8 is an extrapolation below the data,
+          and the pole is at 1.6 mmHg. The notes should say so.
+        checked_url: https://www.jstage.jst.go.jp/article/circj1960/45/1/45_1_15/_pdf (scan rendered to images;
+          Table II, Results and Figure 2 read)
+        date: '2026-12-11'
+        by: independent verifier agent
+    - name: volume_elastic_constant_goto1986
+      value: 0.008
+      values:
+        controls: 0.008
+        mitral_stenosis: 0.007
+        other_groups: 0.007
+      range:
+        kind: SD
+        spread: 0.005
+      units: 1/mL
+      population: 6 controls (Goto 1986); mitral stenosis (n=8), angina and HCM groups for comparison
+      source:
+        citation: Goto M, Arakawa M, Suzuki T, Tanaka T, Miyamoto H, Yamaguchi M, Takaya T, Ito H, Hirakawa S. A
+          quantitative analysis of reservoir function of the human pulmonary "venous" system for the left ventricle.
+          Jpn Circ J 1986;50:222-231 (full text read, J-STAGE scan rendered to images)
+        url: https://www.jstage.jst.go.jp/article/circj1960/50/3/50_3_222/_pdf
+        evidence: Assuming dP/dV = a x P, a was 0.008 (SD 0.005) per mL in controls and 0.007 (SD 0.003) in stenosis,
+          angina and HCM groups.
+      confidence: medium
+      notes: 'Per-patient a = stiffness / wedge pressure (rows check: 0.039/12 = 0.003), so the exponential form
+        is assumed, not tested. Implied compliance C = 1/(a x P): 15.6 at 8 and 5.6 mL/mmHg at 22.5 mmHg (own arithmetic).
+        Stenosis patients were stiffer (0.091 vs 0.063 mmHg/mL) at an unchanged a, which the authors read as one
+        P-V curve operated at a higher pressure.'
+      verification:
+        verdict: fix
+        finding: Controls a = 0.008 +/- 0.005 confirmed, and a = stiffness/wedge row by row (0.039/12 = 0.003).
+          But every patient group, stenosis (n=8), angina (n=8) and HCM (n=4), has a = 0.007 +/- 0.003, none different
+          from control; "0.007-0.008" is wrong. Implied 15.6 and 5.6 mL/mmHg recomputed; 22.5 mmHg lies beyond the
+          control data.
+        checked_url: https://www.jstage.jst.go.jp/article/circj1960/50/3/50_3_222/_pdf (scan rendered to images;
+          Tables I-1 to I-4, Figure 3 and Discussion read)
+        date: '2026-12-11'
+        by: independent verifier agent
+    - name: ms_surgery_within_patient_goto1986
+      values:
+        wedge_pre: 20.3
+        wedge_post: 13.3
+        stiffness_pre: 0.123
+        stiffness_post: 0.061
+      range:
+        kind: SD
+        spread:
+          wedge_pre: 6.1
+          wedge_post: 1.0
+          stiffness_pre: 0.055
+          stiffness_post: 0.021
+      units: mmHg; mmHg/mL
+      population: 4 mitral stenosis patients before and after cardiac surgery (separate series, not in the main
+        study)
+      source:
+        citation: Goto M, Arakawa M, Suzuki T, Tanaka T, Miyamoto H, Yamaguchi M, Takaya T, Ito H, Hirakawa S. A
+          quantitative analysis of reservoir function of the human pulmonary "venous" system for the left ventricle.
+          Jpn Circ J 1986;50:222-231 (full text read, J-STAGE scan rendered to images)
+        url: https://www.jstage.jst.go.jp/article/circj1960/50/3/50_3_222/_pdf
+        evidence: After mitral surgery (n=4) wedge fell 20.3 to 13.3 mmHg and veins-plus-LA stiffness halved, 0.123
+          to 0.061 mmHg/mL.
+      confidence: medium
+      notes: Compliance 8.1 to 16.4 mL/mmHg from the mean stiffness values (own arithmetic). Stiffness divided by
+        wedge pressure (the exponential constant a) 0.0061 before and 0.0046 per mL after (own arithmetic). The
+        authors attribute the change mainly to the pressure fall, consistent with their view that stenosis patients
+        sit higher on one shared pressure-volume curve.
+      verification:
+        verdict: ok
+        finding: 'Separate series of 4 stenosis patients: wedge 20.3 +/- 6.1 to 13.3 +/- 1.0 mmHg, stiffness 0.123
+          +/- 0.055 to 0.061 +/- 0.021 mmHg/mL; the authors attribute the fall mainly to the lower pressure. 8.1
+          and 16.4 mL/mmHg, and a 0.0061 to 0.0046, recomputed; the notes honestly show that a itself also fell.'
+        checked_url: https://www.jstage.jst.go.jp/article/circj1960/50/3/50_3_222/_pdf (scan rendered to images;
+          surgery series text and Discussion read)
+        date: '2026-12-11'
+        by: independent verifier agent
+    - name: nitrate_effect_korewicki1993
+      values:
+        rest_before: 6.0
+        rest_after: 7.5
+        exercise_before: 6.0
+        exercise_after: 7.6
+      range:
+        kind: not reported
+      units: mL/mmHg
+      population: 39 mitral stenosis patients, supine rest and 25 W exercise, isosorbide dinitrate 3.75 mg spray
+      source:
+        citation: Korewicki J, Pogorzelska H, Zielinski T, Rajecka A. Influence of isosorbide dinitrate (ISDN) on
+          compliance of the pulmonary venous system. J Heart Valve Dis 1993;2:200-204 (abstract only)
+        url: https://pubmed.ncbi.nlm.nih.gov/8261158/
+        evidence: Hirakawa-method compliance rose with isosorbide dinitrate from 6.0 to 7.5 mL/mmHg at rest and
+          6.0 to 7.6 during 25 W exercise.
+      confidence: medium
+      notes: Patients with a 15% or larger rise also had falls in RA, PA and wedge pressures, consistent with a
+        pressure-dependent compliance. Abstract truncated.
+      verification:
+        verdict: ok
+        finding: 'Abstract: 39 MS patients at preoperative catheterisation, supine rest and 25 W, isosorbide dinitrate
+          3.75 mg spray; compliance 6.0 to 7.5 at rest and 6.0 to 7.6 in exercise. Responders (rise >= 15%) had
+          significant falls in RA, PA and wedge pressures. Abstract truncated, no spreads given. Judged on the abstract
+          only.'
+        checked_url: https://pubmed.ncbi.nlm.nih.gov/8261158/ (abstract via NCBI efetch)
+        date: '2026-12-11'
+        by: independent verifier agent
+    - name: volume_loading_no_mr_pichard1983
+      values:
+        wedge_mean:
+        - 9.8
+        - 20.6
+        v_wave:
+        - 13.0
+        - 27.0
+        a_wave:
+        - 13.6
+        - 23.3
+        stroke_volume_ml:
+        - 101.7
+        - 97.8
+        la_dimension_mm:
+        - 33.0
+        - 35.5
+      range:
+        kind: +/- (SD or SEM not stated)
+      units: mmHg unless named
+      population: 11 coronary patients without MR; values before and after acute volume loading
+      source:
+        citation: 'Pichard AD, Diaz R, Marchant E, Casanegra P. Large V waves in the pulmonary capillary wedge pressure
+          tracing without mitral regurgitation: the influence of the pressure/volume relationship on the V wave
+          size. Clin Cardiol 1983;6:534-541 (abstract only)'
+        url: https://pubmed.ncbi.nlm.nih.gov/6641038/
+        evidence: Volume loading about doubled mean wedge and v-wave pressures without MR, with unchanged stroke
+          volume and LA dimension; nitroglycerin reversed it.
+      confidence: medium
+      notes: 'v minus mean 3.2 to 6.4 mmHg from group means (own arithmetic): the same systolic inflow produced
+        twice the pressure rise when mean pressure doubled, i.e. effective compliance about halved, as C proportional
+        to 1/P predicts.'
+      verification:
+        verdict: ok
+        finding: 'Abstract: 11 CAD patients without MR; wedge 9.8 to 20.6, v 13.0 to 27.0, a 13.6 to 23.3 mmHg,
+          stroke volume 101.7 to 97.8 mL and LA dimension 33.0 to 35.5 mm (both NS); nitroglycerin reversed it.
+          v minus mean 3.2 to 6.4 recomputed; the 1/P reading is the extractor''s inference and is labelled as such.
+          Abstract only.'
+        checked_url: https://pubmed.ncbi.nlm.nih.gov/6641038/ (abstract via NCBI efetch)
+        date: '2026-12-11'
+        by: independent verifier agent
+    - name: venous_pressure_effect_dog_barman1990
+      value: 'qualitative: in isolated dog lungs, raising venous pressure lowers total and middle-compartment vascular
+        compliance and vein resistances'
+      range:
+        kind: not reported
+      units: not applicable (qualitative)
+      population: 'ANIMAL: isolated blood-perfused dog lungs at constant flow; venous pressure raised in 5 cmH2O
+        steps up to 30 cmH2O'
+      source:
+        citation: Barman SA, Taylor AE. Effect of pulmonary venous pressure elevation on vascular resistance and
+          compliance. Am J Physiol 1990;258:H1164-H1170 (abstract only)
+        url: https://pubmed.ncbi.nlm.nih.gov/2331004/
+        evidence: Raising venous pressure up to 20 cmH2O above isogravimetric markedly lowered middle-compartment
+          and total vascular compliance and lowered vein resistances.
+      confidence: low
+      notes: ANIMAL; no numbers in the abstract. Supports a stiffening (pressure-dependent) pulmonary vascular compliance.
+      verification:
+        verdict: fix
+        finding: 'Abstract: isolated blood-perfused dog lungs at constant flow, venous pressure raised in 5 cmH2O
+          steps to 30; up to 20 cmH2O above isogravimetric, small- and large-vein resistances fell and middle-compartment
+          and total compliance fell greatly. Content right. Fix only supplies a qualitative value: with value null,
+          check_param would drop the entry.'
+        checked_url: https://pubmed.ncbi.nlm.nih.gov/2331004/ (abstract via NCBI efetch)
+        date: '2026-12-11'
+        by: independent verifier agent
+    - name: nyha_trend_hirakawa1995
+      value: 'qualitative: wedge-method and blood-volume venous compliances fall from NYHA class I to classes II
+        and III'
+      range:
+        kind: not reported
+      units: not applicable (qualitative)
+      population: 41 patients with or without left-sided heart failure (plus a previous series of 50, mostly ischaemic)
+      source:
+        citation: Hirakawa S, Suzuki T, Gotoh K, Ito H, Tanaka T, Ohsumi Y, Yagi Y, Terashima Y, Fujiwara H, Nagashima
+          K, et al. Human pulmonary vascular and venous compliances are reduced before and during left-sided heart
+          failure. J Appl Physiol 1995;78:323-333 (abstract only; APS full text HTTP 403)
+        url: https://pubmed.ncbi.nlm.nih.gov/7713833/
+        evidence: Venous compliance by both the wedge-tracing and blood-volume methods fell from NYHA class I to
+          classes II and III.
+      confidence: medium
+      notes: 'Refined method: C = (SF/100)(0.075 PCW + 0.90) SV / [(v - d) + 1], with SF = 82 - 2.01 x PCW, the
+        systolic fraction (%) of pulmonary venous flow (66% at 8, 38% at 22 mmHg, own arithmetic). The two methods
+        correlated r = 0.81 (coefficient of variation 31%). Blood volume against wedge pressure: the class II line
+        was flatter and shifted down and right versus class I; class III flatter again but not displaced.'
+      verification:
+        verdict: fix
+        finding: 'Abstract: 41 patients plus an earlier series of 50; SF = 82 - 2.01 PCW, k'''' called the systolic
+          run-off ratio, +1 in the denominator, leg-raise share 0.8, r = 0.81 (CV 31%), fall from class I to II-III
+          and the V-P line shifts all match; SF 66% and 38% recomputed. Fix only adds a qualitative value so check_param
+          keeps it.'
+        checked_url: https://pubmed.ncbi.nlm.nih.gov/7713833/ (abstract via NCBI efetch; APS full text not opened)
+        date: '2026-12-11'
+        by: independent verifier agent
+    pd: []
+  method_constants:
+    params:
+    - name: systolic_inflow_fraction_k
+      value: 0.4
+      range:
+        kind: assumed
+      units: fraction of RV stroke volume
+      population: method assumption of the Gifu group (Hirakawa 1981; Tanaka 1986)
+      source:
+        citation: 'Tanaka T, Arakawa M, Suzuki T, Gotoh M, Miyamoto H, Hirakawa S. Compliance of human pulmonary
+          "venous" system estimated from pulmonary artery wedge pressure tracings: comparison with pulmonary arterial
+          compliance. Jpn Circ J 1986;50:127-139 (full text read, J-STAGE scan rendered to images)'
+        url: https://www.jstage.jst.go.jp/article/circj1960/50/2/50_2_127/_pdf
+        evidence: 'Methods: share of right ventricular stroke volume entering the blind-ended veins plus LA during
+          ventricular systole taken as a round 0.4 from earlier reports.'
+      confidence: low
+      notes: An assumption, not a measurement. Hirakawa 1981 (Appendix) says the group's earlier papers used 0.8
+        for k', the factor relating the wedge v - d to the LA pressure rise (now taken as 1.0), not for k. Hirakawa
+        1995 (abstract) replaced k with a pressure-dependent systolic fraction SF = 82 - 2.01 x PCW (%), 0.66 at
+        a wedge of 8 and 0.38 at 22 mmHg (own arithmetic), so its compliances are on a different scale from the
+        1981-1986 papers.
+      verification:
+        verdict: fix
+        finding: k = 0.4 as a round figure from published records is confirmed (Tanaka Methods; Hirakawa 1981 Appendix).
+          But the 0.8 used in the group's earlier papers was k', the wedge-to-LA pressure factor (now set to 1.0),
+          not k. Hirakawa 1995 did replace k by SF = 82 - 2.01 PCW, which is 0.66 at a wedge of 8 mmHg.
+        checked_url: https://www.jstage.jst.go.jp/article/circj1960/50/2/50_2_127/_pdf (Methods read); Hirakawa
+          1981 J-STAGE scan (Appendix read); Hirakawa 1995 abstract PMID 7713833
+        date: '2026-12-11'
+        by: independent verifier agent
+    - name: static_to_pulsatile_ratio_k2
+      values:
+        equation: k'' = 0.075 x LAP + 0.90
+        at_8: 1.5
+        at_15: 2.03
+        at_22_5: 2.59
+        at_30: 3.15
+      range:
+        kind: regression; scatter not reported
+      units: ratio (static slope compliance / pulsatile compliance)
+      population: 'ANIMAL (secondary): in vitro dog pulmonary-vein-LA preparations, heart rate 40-90/min, stroke
+        volume 1.4-2.8 mL (Nakano T, Banno S, Hiei K, Fuseno H, Oda M, Hirakawa S. Jpn Circ J 1980;44:415, in Japanese,
+        not opened)'
+      source:
+        citation: 'Tanaka T, Arakawa M, Suzuki T, Gotoh M, Miyamoto H, Hirakawa S. Compliance of human pulmonary
+          "venous" system estimated from pulmonary artery wedge pressure tracings: comparison with pulmonary arterial
+          compliance. Jpn Circ J 1986;50:127-139 (full text read, J-STAGE scan rendered to images)'
+        url: https://www.jstage.jst.go.jp/article/circj1960/50/2/50_2_127/_pdf
+        evidence: 'Tanaka cites dog vein-atrium preparations in which the static-to-pulsatile compliance ratio rose
+          almost linearly with atrial pressure: k'''' = 0.075 LAP + 0.90.'
+      confidence: low
+      notes: 'Secondary and ANIMAL. Hirakawa 1981 reports one human cadaver preparation with similar k'''' (unpublished).
+        Implication: within one systole only 1/k'''' of the static compliance acts, 67% at 8 mmHg and 39% at 22.5
+        mmHg (own arithmetic), so the beat-scale compliance that sets the v wave falls faster with pressure than
+        the static compliance.'
+      verification:
+        verdict: ok
+        finding: 'Tanaka Methods: k'''' from in-vitro dog vein-LA preparations (Nakano et al. 1980, ref 16) is almost
+          linear in LA pressure, 0.075 LAP + 0.90, over 40-90/min and 1.4-2.8 mL/beat. Hirakawa 1981 mentions one
+          human cadaver preparation with similar k''''. Curve values and 1/k'''' (67% at 8, 39% at 22.5 mmHg) recomputed.
+          Hirakawa 1995 calls k'''' the systolic run-off ratio.'
+        checked_url: https://www.jstage.jst.go.jp/article/circj1960/50/2/50_2_127/_pdf (Methods read); Hirakawa
+          1981 J-STAGE scan (Methods and Appendix read)
+        date: '2026-12-11'
+        by: independent verifier agent
+    - name: pulsatile_compliance_controls
+      value: 7.0
+      values:
+        pooled:
+          n: 16
+          mean: 6.97
+          sd: 4.48
+          median: 7.2
+        hirakawa1981:
+          n: 10
+          mean: 4.74
+          sd: 2.71
+        tanaka1986:
+          n: 6
+          mean: 10.67
+          sd: 4.54
+      range:
+        kind: SD
+        spread: 4.5
+      units: mL/mmHg
+      population: the 16 Gifu controls (Hirakawa 1981 and Tanaka 1986 Table I rows)
+      source:
+        citation: Own arithmetic from the Table I rows of Hirakawa 1981 and Tanaka 1986 (both full text read, J-STAGE
+          scans)
+        url: https://www.jstage.jst.go.jp/article/circj1960/45/1/45_1_15/_pdf
+        evidence: Per patient 0.4 x SV/(v - d) from the table rows; pooled 7.0 (SD 4.5) mL/mmHg, median 7.2 (own
+          arithmetic).
+      confidence: low
+      notes: Beat-scale compliance implied by the method before the k'' correction; scales with the assumed 0.4.
+        In the model the pulmonary-vein compartment (10.56 mL/mmHg) is coupled to the LA with R x C = 0.0109 x 10.56
+        = 0.12 s (own arithmetic), shorter than systole, so nearly all of it acts within one beat.
+      verification:
+        verdict: ok
+        finding: 'Recomputed 0.4 x SV/(v - d) per row: pooled 6.965 +/- 4.477, median 7.2; Hirakawa 4.745 +/- 2.712;
+          Tanaka 10.667 +/- 4.538. Model R x C = 0.0109 x 10.5558 = 0.115 s, so about 93% of the vein compliance
+          acts within a 0.3 s systole; the notes'' 0.12 s is a fair rounding.'
+        checked_url: J-STAGE scans of Hirakawa 1981 and Tanaka 1986 (Table I rows re-read); physio/params.py
+        date: '2026-12-11'
+        by: independent verifier agent
+    - name: method_validation
+      values:
+        tanaka_cited: Y = 0.94 X + 0.89 (n = 42, r = 0.79)
+        hirakawa1995_r: 0.81
+        hirakawa1995_cv_pct: 31
+      range:
+        kind: not applicable
+      units: regression / correlation
+      population: Gifu patients studied with both methods
+      source:
+        citation: 'Tanaka T, Arakawa M, Suzuki T, Gotoh M, Miyamoto H, Hirakawa S. Compliance of human pulmonary
+          "venous" system estimated from pulmonary artery wedge pressure tracings: comparison with pulmonary arterial
+          compliance. Jpn Circ J 1986;50:127-139 (full text read, J-STAGE scan rendered to images)'
+        url: https://www.jstage.jst.go.jp/article/circj1960/50/2/50_2_127/_pdf
+        evidence: 'Wedge-tracing compliance (Y) agreed with blood-volume plus passive-leg-raise compliance (X):
+          Y = 0.94X + 0.89, n = 42, r = 0.79.'
+      confidence: medium
+      notes: Both methods are indirect and from one group. Tanaka also cites agreement of wedge and direct LA v
+        - d in 10 atrial septal defect patients (reference 15, not opened).
+      verification:
+        verdict: ok
+        finding: 'Tanaka Discussion: Y (wedge tracing) = 0.94X (blood volume with passive leg raise) + 0.89, n =
+          42 (8 normal, 21 MI, 4 angina, 8 MS, 1 myocardial disease), r = 0.79. Methods: wedge and LA v - d agreed
+          in at least 10 secundum ASD patients (ref 15). Hirakawa 1995: r = 0.81, CV 31%. The one-group, both-indirect
+          caveat is fair.'
+        checked_url: https://www.jstage.jst.go.jp/article/circj1960/50/2/50_2_127/_pdf (Methods and Discussion read);
+          Hirakawa 1995 abstract PMID 7713833
+        date: '2026-12-11'
+        by: independent verifier agent
+    pd: []
+  compliance_partition:
+    params:
+    - name: pa_compliance_controls_tanaka1986
+      value: 6.68
+      values:
+        ratio_veins_la_to_pa_controls:
+          mean: 2.7
+          sd: 1.1
+        ms_nyha1:
+          cpa: 4.05
+          ratio: 3.9
+        ms_nyha2:
+          cpa: 2.81
+          ratio: 3.4
+        ms_nyha3:
+          cpa: 1.54
+          ratio: 5.3
+      range:
+        kind: SD
+        spread: 3.52
+      units: mL/mmHg
+      population: the 6 Tanaka controls; Engelberg-DuBois diastolic pressure-decay method
+      source:
+        citation: 'Tanaka T, Arakawa M, Suzuki T, Gotoh M, Miyamoto H, Hirakawa S. Compliance of human pulmonary
+          "venous" system estimated from pulmonary artery wedge pressure tracings: comparison with pulmonary arterial
+          compliance. Jpn Circ J 1986;50:127-139 (full text read, J-STAGE scan rendered to images)'
+        url: https://www.jstage.jst.go.jp/article/circj1960/50/2/50_2_127/_pdf
+        evidence: Pulmonary arterial compliance 6.68 (SD 3.52) mL/mmHg in controls; ratio of veins-plus-LA to arterial
+          compliance 2.7 (SD 1.1), larger in mitral stenosis.
+      confidence: medium
+      notes: 'Veins plus LA hold about 70% of the combined compliance, 15.81/(15.81 + 6.68) (own arithmetic). Capillaries
+        are not separated by either method. MS ratios 3.9 +/- 1.4, 3.4 +/- 1.6, 5.3 +/- 2.1; MS Cpa SDs 2.71, 1.05,
+        0.80. Tanaka also quotes (secondary) Reuben 0.7-2.87 and Handa 1.64-3.93 mL/mmHg in patients from normal
+        to raised PA pressure, and Beneken 4.3. Model: PA 2.65, capillary 5.0, veins 10.56 mL/mmHg, an arterial
+        share of 15% (own arithmetic from physio/params.py); the model PA value lies inside the published spread.'
+      verification:
+        verdict: ok
+        finding: 'Table III: Cpa 6.68 +/- 3.52 by the Engelberg-DuBois diastolic decay; Table IV MS Cpa 4.05 +/-
+          2.71, 2.81 +/- 1.05, 1.54 +/- 0.80; vein-to-artery ratios 2.7 +/- 1.1 and 3.9, 3.4, 5.3 as stated. 70%
+          venous share and the model''s 14.5% arterial share (2.648 of 18.2) recomputed; Reuben, Handa and Beneken
+          quotes match.'
+        checked_url: https://www.jstage.jst.go.jp/article/circj1960/50/2/50_2_127/_pdf (scan rendered to images;
+          Methods, Tables III-IV, Figure 3 and Discussion read); physio/params.py
+        date: '2026-12-11'
+        by: independent verifier agent
+    - name: apparent_pa_compliance_hfpef_chaikijurajai2026
+      values:
+        no_prominent_v:
+          n: 844
+          mean: 4.9
+          spread: 2.27
+        prominent_v:
+          n: 225
+          mean: 3.03
+          spread: 1.56
+      range:
+        kind: +/- (presumed SD; not labelled anywhere in the paper, whose tables give median and IQR)
+      units: mL/mmHg
+      population: HFpEF with less than moderate MR at rest, invasive exercise haemodynamics (Mayo Clinic)
+      source:
+        citation: 'Chaikijurajai T, Reddy YNV, Harada T, Naser JA, Kazui S, Akashi N, Okuno T, Ghanbari F, Borlaug
+          BA. Prominent V waves augment right ventricular afterload independent of the lung vessels in heart failure:
+          implications for clinical assessment of pulmonary vascular disease. Circulation 2026, online ahead of
+          print, doi:10.1161/CIRCULATIONAHA.126.081799 (full text read: NIH author manuscript, PMC13660403)'
+        url: https://pmc.ncbi.nlm.nih.gov/articles/PMC13660403/
+        evidence: Apparent PA compliance was 4.90 +/- 2.27 without and 3.03 +/- 1.56 mL/mmHg with prominent v waves
+          (21% of patients).
+      confidence: medium
+      notes: Patients, not normals. Apparent PA compliance = stroke volume / PA pulse pressure. Greater-than-mild
+        MR was excluded, but mild MR was present in 56% (prominent v) versus 30%. The Results text gives 2.67 versus
+        4.55 mL/mmHg (apparently medians, Figure 2E) beside the abstract's means. Prominent v waves raised PA systolic
+        pressure (54 vs 38 mmHg) with a similar end-diastolic wedge-to-PA gradient; the authors read this as the
+        v wave being transmitted back through the lung vessels.
+      verification:
+        verdict: fix
+        finding: Full text is open, so "abstract only" is out of date. 4.90 +/- 2.27 versus 3.03 +/- 1.56 mL/mmHg
+          (n 844/225) confirmed; compliance = stroke volume / PA pulse pressure. The +/- is unlabelled anywhere;
+          tables give median (IQR) and the Results give 2.67 versus 4.55. Greater-than-mild MR excluded, but mild
+          MR in 56% versus 30%.
+        checked_url: https://pmc.ncbi.nlm.nih.gov/articles/PMC13660403/ (NIH author manuscript, full text as JATS
+          via NCBI efetch db=pmc; Methods, Results, Table 1)
+        date: '2026-12-11'
+        by: independent verifier agent
+    - name: compliance_partition_dog_lobes_dawson1988
+      values:
+        volume_pct:
+          arterial: 19
+          capillary: 59
+          venous: 22
+        compliance_split:
+          arterial: 30
+          capillary: 49
+          venous: 21
+        lobar_compliance_per_kg: 0.065
+        lobar_volume_per_kg: 2-2.6
+      range:
+        kind: approximate values; spread not reported
+      units: percent; mL/mmHg/kg; mL/kg
+      population: 'ANIMAL: isolated dog lung lobes, arterial 7-14.5 and venous 1.4-10.8 Torr'
+      source:
+        citation: Dawson CA, Rickaby DA, Linehan JH, Bronikowski TA. Distributions of vascular volume and compliance
+          in the lung. J Appl Physiol 1988;64:266-273 (abstract only)
+        url: https://pubmed.ncbi.nlm.nih.gov/3356646/
+        evidence: 'Ether and dye dilution in dog lobes: volume about 19% arterial, 59% capillary, 22% venous; compliance
+          split about 30:49:21.'
+      confidence: medium
+      notes: 'ANIMAL; intralobar vessels only (extrapulmonary veins and LA excluded). Resistance bounds: arteries
+        13.6-61.4%, capillaries 0-59.4%, veins 5.5-64.9% of the total.'
+      verification:
+        verdict: ok
+        finding: 'Abstract: ether and dye dilution in isolated dog lobes, arterial about 7-14.5 and venous 1.4-10.8
+          Torr; lobar volume about 2-2.6 mL/kg; volume 19/59/22% and compliance 30:49:21 (artery:capillary:vein);
+          lobar compliance about 0.065 mL/Torr/kg; resistance bounds as listed. Abstract only.'
+        checked_url: https://pubmed.ncbi.nlm.nih.gov/3356646/ (abstract via NCBI efetch)
+        date: '2026-12-11'
+        by: independent verifier agent
+    - name: compliance_location_dog_presson1998
+      value: 0.65
+      range:
+        kind: approximate; spread not reported
+      units: fraction of total compliance in vessels < 40 um
+      population: 'ANIMAL (species not stated in the abstract): subpleural video microscopy of ~40 um arterioles
+        and venules during arterial, venous and double occlusion'
+      source:
+        citation: Presson RG Jr, Audi SH, Hanger CC, Zenk GM, Sidner RA, Linehan JH, Wagner WW Jr, Dawson CA. Anatomic
+          distribution of pulmonary vascular compliance. J Appl Physiol 1998;84:303-310 (abstract only)
+        url: https://pubmed.ncbi.nlm.nih.gov/9451650/
+        evidence: About 65% of total compliance lay in vessels under 40 um; most venous compliance sat downstream
+          of most venous resistance.
+      confidence: medium
+      notes: ANIMAL. Supports a large capillary-level compliance behind the venous resistance and a venous compliance
+        near the LA with little resistance in between; it does not support a large resistance between the vein compliance
+        and the LA.
+      verification:
+        verdict: ok
+        finding: 'Abstract: subpleural video microscopy of about 40 um arterioles and venules after venous, arterial
+          and double occlusion; about 65% of total compliance in vessels under 40 um; most venous compliance lies
+          downstream of most venous resistance. Species not named in the abstract, as stated. The notes'' inference
+          is reasonable. Abstract only.'
+        checked_url: https://pubmed.ncbi.nlm.nih.gov/9451650/ (abstract via NCBI efetch)
+        date: '2026-12-11'
+        by: independent verifier agent
+    - name: arterial_venous_split_dog_kobayashi1996
+      values:
+        c_total: 0.113
+        c_arterial: 0.026
+        c_venous: 0.087
+        ca_to_cv: 0.3
+      range:
+        kind: +/- (SD or SEM not stated)
+        spread:
+          c_total: 0.012
+          c_arterial: 0.013
+          c_venous: 0.007
+      units: mL/kg/mmHg
+      population: 'ANIMAL: isolated dog lung lobes, venous pressure 5 mmHg, arterial 14 mmHg'
+      source:
+        citation: Kobayashi K, Washizu M, Kondo M, Matsukura Y, Motoyoshi S, Miyasaka K, Takata M. Longitudinal
+          distribution of pulmonary vascular compliance in dogs. J Vet Med Sci 1996;58:41-46 (abstract only)
+        url: https://pubmed.ncbi.nlm.nih.gov/8645755/
+        evidence: 'Occlusion methods in dog lobes: total 0.113, arterial 0.026, venous 0.087 mL/kg/mmHg; arterial-to-venous
+          ratio 0.30.'
+      confidence: medium
+      notes: ANIMAL. Two-compartment model around a middle resistance, so "venous" includes much of the capillary
+        bed.
+      verification:
+        verdict: ok
+        finding: 'Abstract: isolated canine lobes, venous pressure 5 and arterial 14 mmHg for the occlusions; total
+          0.113 +/- 0.012, arterial 0.026 +/- 0.013, venous 0.087 +/- 0.007 mL/kg/mmHg, ratio 0.30, from a lumped
+          two-compartment model. Spread type unstated, as labelled. Abstract only.'
+        checked_url: https://pubmed.ncbi.nlm.nih.gov/8645755/ (abstract via NCBI efetch)
+        date: '2026-12-11'
+        by: independent verifier agent
+    - name: venous_volume_share
+      values:
+        hirakawa1987_assumed_veins_plus_la: 0.6
+        brody_dog_venous: 0.28
+        piiper_dog_venous: 0.35
+        hirakawa1995_assumed_venous_share_of_leg_raise_increment: 0.8
+      range:
+        kind: assumed or secondary
+      units: fraction of pulmonary blood volume
+      population: method assumptions (Gifu group) and isolated dog-lung reports quoted by Hirakawa 1987
+      source:
+        citation: Hirakawa S, Arakawa M, Kambara K, Iinuma J, Miyazaki H, Segawa T, Yamaguchi M. Pressure-volume
+          relationships in the pulmonary "venous" system in living dogs. Jpn Circ J 1987;51:33-40 (full text read,
+          J-STAGE scan rendered to images)
+        url: https://www.jstage.jst.go.jp/article/circj1960/51/1/51_1_33/_pdf
+        evidence: Hirakawa defines veins-plus-LA volume as 60% of pulmonary blood volume, noting isolated dog-lung
+          reports of 28% (Brody) and 35% (Piiper) venous.
+      confidence: low
+      notes: 0.60 and 0.8 (Hirakawa 1995 abstract) are assumptions used to compute compliance; Brody and Piiper
+        are secondary (not opened).
+      verification:
+        verdict: ok
+        finding: 'Hirakawa 1987: Wanner''s 52% venous share (4.8 mL/kg) plus about 1 mL/kg of LA led to defining
+          veins plus LA as about 60% of pulmonary blood volume; Brody 28% and Piiper 35% came from isolated dog
+          lungs. Hirakawa 1995 assumes 0.8 of the leg-raise increment enters the veins. All as stated.'
+        checked_url: https://www.jstage.jst.go.jp/article/circj1960/51/1/51_1_33/_pdf (Discussion read); Hirakawa
+          1995 abstract PMID 7713833
+        date: '2026-12-11'
+        by: independent verifier agent
+    pd: []
+  la_compliance:
+    params:
+    - name: la_stiffness_controls_dernellis1998
+      value: 0.13
+      values:
+        controls: 0.13
+        recent_mi_lv_dysfunction: 0.22
+        chf: 0.27
+        ees_controls: 0.61
+        ees_recent_mi: 0.8
+        ees_chf: 0.22
+      range:
+        kind: +/- (SD or SEM not stated)
+        spread: 0.04
+      units: mmHg/mL
+      population: 20 patients without structural or functional LV abnormality (plus 20 recent MI, 20 CHF); echo
+        LA volumes with simultaneous wedge pressure during saline infusion
+      source:
+        citation: Dernellis JM, Stefanadis CI, Zacharoulis AA, Toutouzas PK. Left atrial mechanical adaptation to
+          long-standing hemodynamic loads based on pressure-volume relations. Am J Cardiol 1998;81:1138-1143 (abstract
+          only)
+        url: https://pubmed.ncbi.nlm.nih.gov/9605056/
+        evidence: LA stiffness (filling-limb slope of LA pressure-volume loops) was 0.13 +/- 0.04 in controls, 0.22
+          after MI, 0.27 mmHg/mL in CHF.
+      confidence: medium
+      notes: 'Inverse 7.7 mL/mmHg (own arithmetic). Model LA: dP/dV = la_lam x (P + la_p0) = 0.80 mmHg/mL at 8 mmHg
+        and 2.22 at 22.5 mmHg (own arithmetic from physio/params.py), about 6 times stiffer than these controls.
+        Same study, LA end-systolic elastance (active): 0.61 +/- 0.07 in controls, 0.80 +/- 0.09 after MI, 0.22
+        +/- 0.05 mmHg/mL in CHF; the model la_ees is 0.519.'
+      verification:
+        verdict: ok
+        finding: 'Abstract: 60 patients (20 without LV abnormality, 20 recent MI, 20 CHF), echo LA volume with simultaneous
+          wedge during saline infusion; filling-limb stiffness 0.13 +/- 0.04, 0.22 +/- 0.05, 0.27 +/- 0.05 mmHg/mL;
+          Ees 0.61, 0.80, 0.22. Model dP/dV = la_lam (P + la_p0) = 0.80 and 2.22 recomputed; la_ees 0.519 confirmed.
+          Abstract only.'
+        checked_url: https://pubmed.ncbi.nlm.nih.gov/9605056/ (abstract via NCBI efetch); physio/params.py and physio/cv_core.py
+        date: '2026-12-11'
+        by: independent verifier agent
+    - name: la_compliance_postmortem_liu
+      values:
+        volume_at_0: 27.93
+        volume_at_5: 50.2
+        volume_at_10: 61.7
+        compliance_0_5: 4.45
+        compliance_5_10: 2.3
+      range:
+        kind: not reported
+      units: mL; mL/mmHg
+      population: postmortem human left atria, nonrheumatic and rheumatic (Liu CK, Piccirillo RT, Ellestad M; quoted
+        by Tanaka 1986; original not opened)
+      source:
+        citation: 'Tanaka T, Arakawa M, Suzuki T, Gotoh M, Miyamoto H, Hirakawa S. Compliance of human pulmonary
+          "venous" system estimated from pulmonary artery wedge pressure tracings: comparison with pulmonary arterial
+          compliance. Jpn Circ J 1986;50:127-139 (full text read, J-STAGE scan rendered to images)'
+        url: https://www.jstage.jst.go.jp/article/circj1960/50/2/50_2_127/_pdf
+        evidence: Tanaka quotes postmortem LA volumes of 27.9, 50.2 and 61.7 mL at 0, 5 and 10 mmHg, about 4 mL/mmHg,
+          roughly 23% of veins-plus-LA compliance.
+      confidence: low
+      notes: Secondary. Liu's volumes give 4.45 mL/mmHg over 0-5 and 2.30 over 5-10 mmHg; Tanaka rounds these to
+        about 4 and adds 4.2 for the veins (scaled rabbit data) to reach about 8 mL/mmHg, but the 4.2 carries a
+        unit slip (about 7.8 when converted correctly; see cpv_secondary_estimates), so the sum would be about 12,
+        or about 10 with the 5-10 mmHg LA value (own arithmetic). The model LA (1.24 mL/mmHg at 8 mmHg) is about
+        2 times stiffer than Liu's 5-10 mmHg segment and about 3 times stiffer than Tanaka's rounded 4.
+      verification:
+        verdict: fix
+        finding: 'Tanaka quotes Liu: 27.93, 50.20, 61.70 mL at 0, 5, 10 mmHg, 4.45 or 2.30 mL/mmHg, about 4, sum
+          with veins about 8, ratio 0.23; all confirmed. But at 8 mmHg the relevant 5-10 segment (2.30) makes the
+          model LA about 2 times stiffer, not 3; the 4.2 vein term carries a unit slip (7.8 corrected); Liu''s atria
+          included rheumatic hearts.'
+        checked_url: https://www.jstage.jst.go.jp/article/circj1960/50/2/50_2_127/_pdf (Discussion and reference
+          list read)
+        date: '2026-12-11'
+        by: independent verifier agent
+    - name: la_operating_stiffness_primary_mr_nagueh2025
+      value: 0.31
+      values:
+        baseline:
+          median: 0.31
+          iqr:
+          - 0.18
+          - 0.57
+        post_teer:
+          median: 0.14
+          iqr:
+          - 0.07
+          - 0.26
+        baseline_if_post_v_lt_20:
+          median: 0.27
+          iqr:
+          - 0.13
+          - 0.44
+        baseline_if_post_v_ge_20:
+          median: 0.46
+          iqr:
+          - 0.24
+          - 0.81
+      range:
+        kind: IQR
+        spread:
+        - 0.18
+        - 0.57
+      units: mmHg/mL
+      population: 22 patients with chronic primary MR (75 +/- 8 y) at transcatheter edge-to-edge repair; LA mean
+        20 +/- 8, v 43 +/- 20 mmHg; regurgitant volume 62 +/- 12 mL; LA max volume index 77 +/- 32 mL/m2
+      source:
+        citation: Nagueh SF, Pournazari P, Wessly P, Hatab T, Bhimaraj A, Faza NN, Little SH, Goel SS. Understanding
+          the effects of mitral transcatheter edge-to-edge repair on left ventricular function using pressure-volume
+          loops. JACC Adv 2025;4:101627 (full text read, PMC JATS via NCBI E-utilities)
+        url: https://pmc.ncbi.nlm.nih.gov/articles/PMC11889344/
+        evidence: LA operating chamber stiffness, (v peak minus x trough) over (LA max minus min volume), median
+          0.31 (IQR 0.18-0.57) mmHg/mL before and 0.14 after repair.
+      confidence: medium
+      notes: Inverse of the median about 3.2 mL/mmHg at LA mean 20 mmHg (own arithmetic); the model LA at 22.5 mmHg
+        is 2.22 mmHg/mL (0.45 mL/mmHg), about 7 times stiffer. These are dilated chronic-MR atria; an acute-MR atrium
+        would be stiffer.
+      verification:
+        verdict: ok
+        finding: 'Table 3 (median, IQR): 0.31 (0.18-0.57) before and 0.14 (0.07-0.26) mmHg/mL after repair; subgroups
+          0.27 (0.13-0.44) versus 0.46 (0.24-0.81), a difference that was not significant (p = 0.18). Definition
+          and population match. 1/0.31 = 3.2 and 2.22/0.31 = 7.2 recomputed. The acute-atrium remark is inference.'
+        checked_url: https://pmc.ncbi.nlm.nih.gov/articles/PMC11889344/ (full text as JATS via NCBI efetch db=pmc;
+          Methods, Table 3, subgroup text)
+        date: '2026-12-11'
+        by: independent verifier agent
+    - name: la_reservoir_stiffness_hfpef_chaikijurajai2026
+      values:
+        no_prominent_v:
+          n: 844
+          mean: 0.23
+          spread: 0.24
+        prominent_v:
+          n: 225
+          mean: 0.59
+          spread: 0.25
+      range:
+        kind: +/- (presumed SD; not labelled anywhere in the paper, whose tables give median and IQR)
+      units: mmHg/mL
+      population: HFpEF with less than moderate MR at rest, invasive exercise haemodynamics
+      source:
+        citation: 'Chaikijurajai T, Reddy YNV, Harada T, Naser JA, Kazui S, Akashi N, Okuno T, Ghanbari F, Borlaug
+          BA. Prominent V waves augment right ventricular afterload independent of the lung vessels in heart failure:
+          implications for clinical assessment of pulmonary vascular disease. Circulation 2026, online ahead of
+          print, doi:10.1161/CIRCULATIONAHA.126.081799 (full text read: NIH author manuscript, PMC13660403)'
+        url: https://pmc.ncbi.nlm.nih.gov/articles/PMC13660403/
+        evidence: Operant LA reservoir stiffness 0.59 +/- 0.25 with versus 0.23 +/- 0.24 mmHg/mL without prominent
+          v waves, in HFpEF without significant MR.
+      confidence: medium
+      notes: 'Stiffness = rise in wedge pressure from the x nadir to the v peak divided by the echo LA reservoir
+        volume change, so it shares the v-wave term and correlates with v amplitude partly by construction (r =
+        0.71; 0.78 with v minus x). Greater-than-mild MR was excluded, but mild MR was present in 56% of patients
+        with prominent v waves versus 30% without. Ravindran 2025 (PMC12519349, full text read): prominent v waves
+        in 6 of 21 (29%) with postcapillary PH and in none of 18 with normal PA pressure.'
+      verification:
+        verdict: fix
+        finding: 'Full text is open. 0.59 +/- 0.25 versus 0.23 +/- 0.24 mmHg/mL confirmed (unlabelled +/-; tables
+          use median and IQR). Stiffness = PAWP rise from x nadir to v peak over echo LA reservoir volume, so it
+          shares the v term (r 0.71 with v amplitude). "Without MR" is wrong: mild MR in 56% versus 30%. Ravindran
+          6/21 and 0/18 confirmed.'
+        checked_url: https://pmc.ncbi.nlm.nih.gov/articles/PMC13660403/ (NIH author manuscript, full text as JATS
+          via NCBI efetch db=pmc); Ravindran PMC12519349 JATS
+        date: '2026-12-11'
+        by: independent verifier agent
+    - name: la_chronic_mr_dog_kihara1988
+      values:
+        mean_lap_control: 4
+        mean_lap_7_14_days: 12
+        mean_lap_20_35_days: 8
+      range:
+        kind: not reported
+      units: mmHg
+      population: 'ANIMAL: 7 conscious dogs, MR by transventricular chordal section, heart rate matched by pacing'
+      source:
+        citation: Kihara Y, Sasayama S, Miyazaki S, Onodera T, Susawa T, Nakamura Y, Fujiwara H, Kawai C. Role of
+          the left atrium in adaptation of the heart to chronic mitral regurgitation in conscious dogs. Circ Res
+          1988;62:543-553 (abstract only)
+        url: https://pubmed.ncbi.nlm.nih.gov/3342477/
+        evidence: After chordal section mean LA pressure rose 4 to 12 mmHg at 1-2 weeks, then fell to 8 as LA chamber
+          stiffness decreased.
+      confidence: medium
+      notes: ANIMAL. Supports modelling chronic MR with a more compliant LA (the existing binding uses a 3 times
+        lower la_p0 and la_ees).
+      verification:
+        verdict: ok
+        finding: 'Abstract: 7 conscious dogs, transventricular chordal section, heart rate matched by atrial pacing;
+          mean LA pressure 4 to 12 mmHg at 7-14 days and 8 at 20-35 days while LA chamber stiffness fell progressively.
+          The binding does divide la_p0 and la_ees by 3 for the chronic case. Abstract only.'
+        checked_url: https://pubmed.ncbi.nlm.nih.gov/3342477/ (abstract via NCBI efetch); validation/bindings/cardiovascular.py
+        date: '2026-12-11'
+        by: independent verifier agent
+    - name: la_acute_mr_dog_sasayama1979
+      values:
+        a_wave_severe: 25
+        v_wave_severe: 47
+      range:
+        kind: not reported
+      units: mmHg
+      population: 'ANIMAL: 12 open-chest dogs, graded acute MR by chordal section'
+      source:
+        citation: Sasayama S, Takahashi M, Osakada G, Hirose K, Hamashima H, Nishimura E, Kawai C. Dynamic geometry
+          of the left atrium and left ventricle in acute mitral regurgitation. Circulation 1979;60:177-186 (abstract
+          only)
+        url: https://pubmed.ncbi.nlm.nih.gov/445721/
+        evidence: Severe acute chordal MR raised LA pressure to an a wave of 25 and a v wave of 47 mmHg while LA
+          expansion amplitude fell.
+      confidence: medium
+      notes: ANIMAL, open chest; LA mean not given in the abstract. LA end-diastolic diameter reached 24.9 mm.
+      verification:
+        verdict: ok
+        finding: 'Abstract: 12 open-chest dogs, graded chordal section; with severe MR, a wave 25 and v wave 47
+          mmHg, LA end-diastolic diameter 24.9 mm, and much smaller atrial shortening and expansion. No LA mean
+          given, as stated. Abstract only.'
+        checked_url: https://pubmed.ncbi.nlm.nih.gov/445721/ (abstract via NCBI efetch)
+        date: '2026-12-11'
+        by: independent verifier agent
+    - name: v_wave_vs_la_compliance_wang1998
+      value: -0.92
+      range:
+        kind: not applicable
+      units: correlation coefficient r
+      population: 205 mitral stenosis patients immediately before balloon commissurotomy
+      source:
+        citation: Wang A, Harrison JK, Pieper KS, Kisslo KB, Bashore TM. What does the left atrial v wave signify
+          during balloon commissurotomy of mitral stenosis? Am J Cardiol 1998;82:1388-1393 (abstract only)
+        url: https://pubmed.ncbi.nlm.nih.gov/9856925/
+        evidence: Left atrial v-wave amplitude correlated inversely with calculated LA compliance (r = -0.92); large
+          v waves were present in 44% before commissurotomy.
+      confidence: medium
+      notes: The abstract does not give the compliance method; if compliance was derived from the same pressure
+        tracing, r = -0.92 is partly built in. Large baseline v waves were also predicted by age, mean LA pressure,
+        transmitral gradient, PA pressure and angiographic MR severity, so the abstract does not show that compliance
+        outweighs inflow.
+      verification:
+        verdict: fix
+        finding: 'Abstract: 205 consecutive MS patients at balloon commissurotomy; large v wave in 44% beforehand;
+          r = -0.92 with calculated LA compliance. But the abstract does not say how compliance was calculated,
+          so r may be partly built in, and nothing in it weighs compliance against inflow; the note overstates.
+          Abstract only.'
+        checked_url: https://pubmed.ncbi.nlm.nih.gov/9856925/ (abstract via NCBI efetch)
+        date: '2026-12-11'
+        by: independent verifier agent
+    pd: []
+  pv_dimensions:
+    params:
+    - name: pv_ostia_and_trunks_polaczek2019
+      values:
+        rspv:
+          n: 129
+          area:
+          - 150.77
+          - 57.94
+          trunk:
+          - 11.57
+          - 6.23
+          ostium_min_max:
+          - 11.17
+          - 16.46
+        ripv:
+          n: 128
+          area:
+          - 153.36
+          - 48.84
+          trunk:
+          - 4.87
+          - 3.43
+          ostium_min_max:
+          - 12.26
+          - 15.64
+        lspv:
+          n: 111
+          area:
+          - 163.6
+          - 62.82
+          trunk:
+          - 19.07
+          - 5.72
+          ostium_min_max:
+          - 11.64
+          - 17.4
+        lipv:
+          n: 111
+          area:
+          - 135.59
+          - 43.68
+          trunk:
+          - 12.135
+          - 4.55
+          ostium_min_max:
+          - 10.18
+          - 16.256
+        middle_pv:
+          n: 34
+          area:
+          - 36.24
+          - 28.28
+          trunk:
+          - 10.42
+          - 8.77
+        left_common:
+          n: 24
+          area:
+          - 308.15
+          - 92.67
+          trunk:
+          - 14.04
+          - 8.14
+        right_common:
+          n: 6
+          area:
+          - 358.1
+          - 82.34
+          trunk:
+          - 6.02
+          - 4.89
+      range:
+        kind: SD
+        note: area and trunk given as [mean, SD]
+      units: ostial area mm2; trunk length mm (ostium to first bifurcation); ostial min/max dimension mm
+      population: 135 contrast chest CTs (86 women, 49 men, 18-84 y, mean 60) with reports of no significant abnormality;
+        13 with AF; gating not stated
+      source:
+        citation: Polaczek M, Szaro P, Baranska I, Burakowska B, Ciszek B. Morphology and morphometry of pulmonary
+          veins and the left atrium in multi-slice computed tomography. Surg Radiol Anat 2019;41:721-730 (full text
+          read, PMC JATS via NCBI E-utilities)
+        url: https://pmc.ncbi.nlm.nih.gov/articles/PMC6570701/
+        evidence: 'Table 1: ostial cross-sectional areas about 136-164 mm2 for the four main veins; trunk length
+          to first bifurcation 4.9 (RIPV) to 19.1 mm (LSPV).'
+      confidence: high
+      notes: 'Two separate veins per side in 66.7% (right) and 82% (left); left common trunk 17.8%. LA volume 48.6
+        +/- 25.6 cm3 by the ellipsoid formula (92.7 by the cuboid formula). Sum of the four mean ostial areas 6.03
+        cm2 (own arithmetic): spatial-mean velocity (cm/s) = total vein flow (mL/s) / 6.03 if flow is shared evenly;
+        Doppler peak velocities exceed spatial means.'
+      verification:
+        verdict: ok
+        finding: Table 1 means, SDs and n match for all seven vein types (e.g. RSPV 150.77 +/- 57.94 mm2, trunk
+          11.57 +/- 6.23 mm, n 129). Population, 13 AF cases, two-vein patterns 66.67% and 82.22%, left common trunk
+          17.78% and LA volumes 48.55 and 92.72 cm3 confirmed; no ECG gating is mentioned. Area sum 603.3 mm2 recomputed;
+          Q/6.03 assumes equal velocity in each vein.
+        checked_url: https://pmc.ncbi.nlm.nih.gov/articles/PMC6570701/ (full text as JATS via NCBI efetch db=pmc;
+          Methods, Results, Table 1)
+        date: '2026-12-11'
+        by: independent verifier agent
+    - name: pv_ostial_diameter_kim2005
+      values:
+        rspv:
+        - 11.4
+        - 12.4
+        lspv:
+        - 9.6
+        - 10.5
+        ripv:
+        - 12.3
+        - 13.1
+        lipv:
+        - 9.0
+        - 9.9
+      range:
+        kind: range of mean values as printed in the abstract (basis of the range not stated)
+      units: mm (short-axis diameter at the ostium; range of reported means)
+      population: 104 patients (19-86 y, mean 49) with contrast CT to exclude pulmonary embolism
+      source:
+        citation: 'Kim YH, Marom EM, Herndon JE 2nd, McAdams HP. Pulmonary vein diameter, cross-sectional area,
+          and shape: CT analysis. Radiology 2005;235:43-49 (abstract only)'
+        url: https://pubmed.ncbi.nlm.nih.gov/15731371/
+        evidence: 'Mean ostial short-axis diameters: right superior 11.4-12.4, left superior 9.6-10.5, right inferior
+          12.3-13.1, left inferior 9.0-9.9 mm; all veins ovoid.'
+      confidence: medium
+      notes: Short-axis diameters of ovoid veins understate area if treated as circles. Three veins widen toward
+        the LA; the left inferior narrows.
+      verification:
+        verdict: ok
+        finding: 'Abstract: 104 patients (68 women; 19-86 y, mean 49) with contrast CT for suspected embolism; mean
+          ostial short-axis diameters 11.4-12.4, 9.6-10.5, 12.3-13.1 and 9.0-9.9 mm as listed; all veins ovoid;
+          three widen toward the LA and the left inferior narrows. The basis of the ranges is indeed not given.
+          Abstract only.'
+        checked_url: https://pubmed.ncbi.nlm.nih.gov/15731371/ (abstract via NCBI efetch)
+        date: '2026-12-11'
+        by: independent verifier agent
+    - name: pv_ostial_area_cyclic_change_choi2005
+      values:
+        rspv: 1.44
+        ripv: 1.25
+        lspv: 1.45
+        lipv: 1.31
+        ripv_diameter_max_cm: 1.5
+        ripv_diameter_min_cm: 1.28
+      range:
+        kind: +/- (SD or SEM not stated)
+        spread:
+          rspv: 0.55
+          ripv: 0.23
+          lspv: 0.81
+          lipv: 0.26
+      units: ratio (end-systolic / end-diastolic area); cm
+      population: 19 patients, ECG-gated multidetector CT
+      source:
+        citation: 'Choi SI, Seo JB, Choi SH, Lee SH, Do KH, Ko SM, Lee JS, Song JW, Song KS, Choi KJ, Kim YH, Lim
+          TH. Variation of the size of pulmonary venous ostia during the cardiac cycle: optimal reconstruction window
+          at ECG-gated multi-detector row CT. Eur Radiol 2005;15:1441-1445 (abstract only)'
+        url: https://pubmed.ncbi.nlm.nih.gov/15756552/
+        evidence: Vein ostial areas were 1.25-1.45 times larger at end ventricular systole than at end diastole
+          across the four veins.
+      confidence: medium
+      notes: 'Proximal veins distend while filling during ventricular systole: part of the vein compliance is engaged
+        within each beat. Right inferior vein diameter widest near 35% and narrowest near 85% of the R-R interval
+        (1.50 vs 1.28 cm).'
+      verification:
+        verdict: ok
+        finding: 'Abstract: 19 patients, ECG-gated MDCT reconstructed in 5% steps; RIPV diameter widest (1.50 +/-
+          0.32 cm) near 35% and narrowest (1.28 +/- 0.28) near 85%; end-systolic over end-diastolic area 1.44, 1.25,
+          1.45, 1.31 with the listed spreads. The compliance reading in the notes is inference. Abstract only.'
+        checked_url: https://pubmed.ncbi.nlm.nih.gov/15756552/ (abstract via NCBI efetch)
+        date: '2026-12-11'
+        by: independent verifier agent
+    - name: pv_size_cyclic_change_hauser2006
+      values:
+        diameter:
+          mean: 15
+          spread: 8
+        cross_sectional_area:
+          mean: 27
+          spread: 12
+      range:
+        kind: +/- (SD or SEM not stated)
+      units: percent (maximum minus minimum)
+      population: 14 patients in sinus rhythm, ECG-gated cine cardiovascular MR
+      source:
+        citation: 'Hauser TH, Yeon SB, Kissinger KV, Josephson ME, Manning WJ. Variation in pulmonary vein size
+          during the cardiac cycle: implications for non-electrocardiogram-gated imaging. Am Heart J 2006;152:974.e1-974.e6
+          (abstract only)'
+        url: https://pubmed.ncbi.nlm.nih.gov/17070170/
+        evidence: Vein size swung 15 +/- 8% in diameter and 27 +/- 12% in area per beat; largest in ventricular
+          diastole, smallest in ventricular systole.
+      confidence: medium
+      notes: 'Timing differs between studies. Hauser: maximum about 100 ms after mitral opening, minimum about 200
+        ms before it. Choi: largest at end ventricular systole. Lickfett: largest late in atrial diastole, with
+        a 32.5% diameter fall during atrial systole. Choi and Hauser give a 25-45% area swing per beat.'
+      verification:
+        verdict: ok
+        finding: 'Abstract: 14 consecutive sinus-rhythm patients, gated cine CMR plus ungated contrast MRA; maximum-minimum
+          difference 15 +/- 8% (diameter), 15 +/- 7% (perimeter), 27 +/- 12% (area); maximum 101 +/- 112 ms after
+          and minimum 212 +/- 90 ms before mitral opening. The cross-study timing notes match the Choi and Lickfett
+          abstracts. Abstract only.'
+        checked_url: https://pubmed.ncbi.nlm.nih.gov/17070170/ (abstract via NCBI efetch)
+        date: '2026-12-11'
+        by: independent verifier agent
+    - name: pv_orifice_change_lickfett2005
+      value: 32.5
+      range:
+        kind: not reported
+      units: percent fall in orifice diameter during atrial systole
+      population: 25 healthy volunteers, 1.5 T cine MRI with 20 phases per cycle
+      source:
+        citation: 'Lickfett L, Dickfeld T, Kato R, Tandri H, Vasamreddy CR, Berger R, Bluemke D, Luderitz B, Halperin
+          H, Calkins H. Changes of pulmonary vein orifice size and location throughout the cardiac cycle: dynamic
+          analysis using magnetic resonance cine imaging. J Cardiovasc Electrophysiol 2005;16:582-588 (abstract
+          only)'
+        url: https://pubmed.ncbi.nlm.nih.gov/15946353/
+        evidence: Vein orifice diameter was largest late in atrial diastole and fell on average 32.5% during atrial
+          systole; orifices moved up to 7.2 mm.
+      confidence: medium
+      verification:
+        verdict: ok
+        finding: 'Abstract: 25 healthy volunteers, 1.5 T, 20 cine frames per cycle; the axial (anterior-posterior)
+          orifice diameter was largest late in atrial diastole and fell on average 32.5% during atrial systole;
+          orifices moved up to 7.2 mm. No spread given. Abstract only.'
+        checked_url: https://pubmed.ncbi.nlm.nih.gov/15946353/ (abstract via NCBI efetch)
+        date: '2026-12-11'
+        by: independent verifier agent
+    - name: pv_first_branch_mansour2004
+      value: 6.7
+      range:
+        kind: +/- (SD or SEM not stated)
+        spread: 2.3
+      units: mm (ostium to first branch)
+      population: 105 AF patients before vein isolation, 3D MR angiography
+      source:
+        citation: 'Mansour M, Holmvang G, Sosnovik D, Migrino R, Abbara S, Ruskin J, Keane D. Assessment of pulmonary
+          vein anatomic variability by magnetic resonance imaging: implications for catheter ablation techniques
+          for atrial fibrillation. J Cardiovasc Electrophysiol 2004;15:387-393 (abstract only)'
+        url: https://pubmed.ncbi.nlm.nih.gov/15089984/
+        evidence: First branch arose 6.7 +/- 2.3 mm from the ostium; 56% had four separate ostia, 29% an extra vein
+          and 17% a left common trunk.
+      confidence: medium
+      notes: AF population. 6.7 mm is shorter than three of the four Polaczek mean trunk lengths (11.6-19.1 mm)
+        but longer than the right inferior mean (4.9 mm); the abstract neither defines the ostium or first branch
+        nor says whether the figure pools all veins, so the two series may not be directly comparable.
+      verification:
+        verdict: fix
+        finding: 'Abstract: 105 patients undergoing vein isolation, 3D MRA; first branch 6.7 +/- 2.3 mm from the
+          ostium; 59 (56%) typical, 30 (29%) extra vein, 18 (17%) left common trunk. The note overreaches: 6.7 mm
+          exceeds the Polaczek RIPV mean (4.9 mm), and the abstract defines neither ostium nor branch, so a definition
+          difference is unverified. Abstract only.'
+        checked_url: https://pubmed.ncbi.nlm.nih.gov/15089984/ (abstract via NCBI efetch); Polaczek 2019 Table 1
+          (PMC6570701)
+        date: '2026-12-11'
+        by: independent verifier agent
+    pd: []
+  pv_derived_impedance:
+    params:
+    - name: pv_trunk_inertance
+      value: 0.000124
+      values:
+        rspv: 0.00061
+        ripv: 0.000252
+        lspv: 0.000927
+        lipv: 0.000712
+      range:
+        kind: not applicable (derived from mean geometry)
+      units: mmHg.s2/mL
+      population: own arithmetic from the Polaczek 2019 mean ostial areas and trunk lengths, four separate veins
+      source:
+        citation: Own arithmetic from Polaczek 2019 Table 1 (full text read)
+        url: https://pmc.ncbi.nlm.nih.gov/articles/PMC6570701/
+        evidence: 'L = rho x length / area per trunk (rho 1.06 g/mL), four trunks in parallel, 1 mmHg = 1333 dyn/cm2:
+          1.24e-4 mmHg s2/mL.'
+      confidence: low
+      notes: No opened source measured vein inertance. Covers only ostium-to-first-bifurcation segments; upstream
+        veins add inertance but in a widening tree. Same order as the model's mitral inertance (1.8e-4). Even a
+        flow rise of 300 mL/s within 0.1 s (3,000 mL/s2) needs only about 0.4 mmHg (own arithmetic), so vein inertance
+        cannot create the missing v wave.
+      verification:
+        verdict: ok
+        finding: 'Reproduced with rho 1.06 g/mL and Table 1 mean areas and lengths: 6.10e-4, 2.52e-4, 9.27e-4, 7.12e-4,
+          parallel 1.237e-4 mmHg s2/mL; mv_l is 1.81e-4; 3,000 mL/s2 needs 0.37 mmHg. Segments stop at the first
+          bifurcation, so this is a lower bound, but even ten times more (3.7 mmHg) could not make a 19 mmHg v wave.'
+        checked_url: https://pmc.ncbi.nlm.nih.gov/articles/PMC6570701/ (Table 1 inputs); physio/params.py (mv_l)
+        date: '2026-12-11'
+        by: independent verifier agent
+    - name: pv_trunk_poiseuille_resistance
+      value: 6.8e-05
+      values:
+        rspv: 0.000336
+        ripv: 0.000137
+        lspv: 0.00047
+        lipv: 0.000436
+      range:
+        kind: not applicable (derived from mean geometry)
+      units: mmHg.s/mL
+      population: own arithmetic from the Polaczek 2019 mean ostial areas and trunk lengths, four separate veins
+      source:
+        citation: Own arithmetic from Polaczek 2019 Table 1 (full text read)
+        url: https://pmc.ncbi.nlm.nih.gov/articles/PMC6570701/
+        evidence: 'Poiseuille R = 8 mu L/(pi r^4), r from mean ostial area, viscosity 3.5 cP, four trunks in parallel:
+          6.8e-5 mmHg s/mL.'
+      confidence: low
+      notes: About 160 times smaller than the model's r_pv_la (0.0109), which must stand for intrapulmonary venous
+        resistance rather than the extrapulmonary trunks. The kinetic-energy pressure at a 0.5 m/s vein velocity
+        is about 1 mmHg (rho v^2 / 2, own arithmetic), larger than the viscous drop.
+      verification:
+        verdict: ok
+        finding: 'Reproduced with viscosity 0.035 P and circles of the mean ostial areas: 3.36e-4, 1.37e-4, 4.70e-4,
+          4.36e-4, parallel 6.79e-5 mmHg s/mL, 160 times below r_pv_la (0.0109); kinetic term 0.99 mmHg at 0.5 m/s.
+          Ovoid sections, narrower trunks behind funnel-shaped ostia and entry effects raise it a few-fold at most,
+          not 160-fold.'
+        checked_url: https://pmc.ncbi.nlm.nih.gov/articles/PMC6570701/ (Table 1 inputs); physio/params.py (r_pv_la)
+        date: '2026-12-11'
+        by: independent verifier agent
+    pd: []

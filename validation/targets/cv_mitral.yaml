@@ -1,0 +1,733 @@
+# Verified targets merged from targets_draft/cv_mitral.yaml on 2026-12-11.
+# Do not edit numbers here to make the simulator pass (see CLAUDE.md rule 5).
+- id: cv.la.mean_normal
+  layer: cardiovascular
+  kind: steady_state
+  description: Mean left atrial pressure at rest in adults with normal haemodynamics
+  population: adults at rest, supine, normal haemodynamics (textbook reference table)
+  importance: 2
+  variable: lap_mean_mmhg
+  expected:
+    value: 8
+    band:
+    - 2
+    - 12
+    units: mmHg
+  source:
+    citation: 'Normal pressures in the heart and great vessels (table). Merck Manual Professional Edition; adapted
+      from Fowler NO. Cardiac Diagnosis and Treatment, 3rd ed. Philadelphia: Lippincott; 1980, p 11 (full text read)'
+    url: https://www.merckmanuals.com/professional/multimedia/table/normal-pressures-in-the-heart-and-great-vessels
+    evidence: 'Table row for the left atrium: mean pressure averages 8 mmHg, normal range 2-12 mmHg.'
+    confidence: medium
+  notes: Band is the published normal range. Overlaps cv.rest.pcwp (wedge 9, range 2-12, same table). The Gifu controls
+    used for cv.la.v_wave_normal had mean wedge 7.8 +/- 2.9 mmHg (n=16, own arithmetic), consistent.
+  verification:
+    verdict: ok
+    finding: 'Table, adapted from Fowler 1980 p 11: LA mean 8, range 2-12 mmHg; wedge mean 9, range 2-12, so the
+      overlap note is right. The band is the published range and is described as such. Gifu wedge recomputed from
+      the 16 Table I rows: 7.81 +/- 2.86 (SD).'
+    checked_url: https://www.merckmanuals.com/professional/multimedia/table/normal-pressures-in-the-heart-and-great-vessels
+      (table page fetched with curl, text extracted)
+    date: '2026-12-11'
+    by: independent verifier agent
+- id: cv.la.a_wave_normal
+  layer: cardiovascular
+  kind: steady_state
+  description: Peak left atrial a wave at rest in adults with normal haemodynamics
+  population: adults at rest, supine, normal haemodynamics (textbook reference table)
+  importance: 2
+  variable: new:lap_a_wave_mmhg
+  expected:
+    value: 10
+    band:
+    - 4
+    - 16
+    units: mmHg
+  source:
+    citation: 'Normal pressures in the heart and great vessels (table). Merck Manual Professional Edition; adapted
+      from Fowler NO. Cardiac Diagnosis and Treatment, 3rd ed. Philadelphia: Lippincott; 1980, p 11 (full text read)'
+    url: https://www.merckmanuals.com/professional/multimedia/table/normal-pressures-in-the-heart-and-great-vessels
+    evidence: 'Same table: left atrial a wave averages 10 mmHg, normal range 4-16 mmHg.'
+    confidence: medium
+  notes: 'Band is the published normal range. No opened primary study gave a-wave peaks in healthy adults; the Gifu
+    wedge papers list the pre-a (diastasis) pressure d instead: 5.8 +/- 2.5 (Hirakawa 1981, n=10) and 7.7 +/- 3.6
+    mmHg (Tanaka 1986, n=6), own arithmetic from Table I rows. Braunwald 1961 transseptal normals were not reachable
+    (AHA HTTP 403; the abstract has no numbers).'
+  verification:
+    verdict: ok
+    finding: 'Table: LA a wave 10, range 4-16 mmHg; band is the published range. Pre-a (diastasis) pressures recomputed
+      from the Table I rows: 5.8 +/- 2.5 (Hirakawa, n=10) and 7.7 +/- 3.6 mmHg (Tanaka, n=6). The notes correctly
+      say these are not a-wave peaks. The Braunwald 1961 remark was not checked.'
+    checked_url: https://www.merckmanuals.com/professional/multimedia/table/normal-pressures-in-the-heart-and-great-vessels
+      (table page fetched with curl, text extracted); J-STAGE Table I scans of Hirakawa 1981 and Tanaka 1986
+    date: '2026-12-11'
+    by: independent verifier agent
+- id: cv.la.v_wave_normal
+  layer: cardiovascular
+  kind: steady_state
+  description: Peak v wave of the wedge (left atrial) pressure at rest with normal haemodynamics
+  population: 16 Japanese patients with normal haemodynamics (innocent murmur, neurocirculatory asthenia and similar),
+    age 12-45 y, sinus rhythm, catheter wedge pressure
+  importance: 2
+  variable: lap_v_wave_mmhg
+  expected:
+    value: 11.8
+    band:
+    - 4.4
+    - 19.2
+    units: mmHg
+  source:
+    citation: Hirakawa S, Ito H, Sakai A, Wakabayashi A. Estimation of the compliance of the human pulmonary "venous"
+      system from pulmonary artery wedge pressure tracings. Jpn Circ J 1981;45:15-23, Table I (full text read, J-STAGE
+      scan); pooled with Tanaka T, Arakawa M, Suzuki T, Gotoh M, Miyamoto H, Hirakawa S. Jpn Circ J 1986;50:127-139,
+      Table I (full text read, J-STAGE scan)
+    url: https://www.jstage.jst.go.jp/article/circj1960/45/1/45_1_15/_pdf
+    evidence: Table I rows list each control's wedge v-wave summit; ten plus six controls pool to 11.8 +/- 3.7 mmHg
+      (own arithmetic).
+    confidence: medium
+  notes: 'Own arithmetic. Hirakawa 1981 rows: 13, 13, 7, 18, 15, 9, 18, 12, 7, 10 (12.2 +/- 4.0; the printed summary
+    row 13 +/- 2 does not match its own rows). Tanaka 1986 rows: 10, 9, 13, 10, 17, 8 (11.2 +/- 3.3). No patient
+    appears in both tables (every row pair differs in age, sex or diagnosis). Band = pooled mean +/- 2 SD. Tanaka
+    URL: https://www.jstage.jst.go.jp/article/circj1960/50/2/50_2_127/_pdf . Consistent with Ravindran 2025 (Open
+    Heart 12:e003399, PMC12519349, full text read): 18 referred patients with normal PA pressure, mean age 73, wedge
+    v 10.6 +/- 4.3 and mean 9.2 +/- 4.2 mmHg. The Merck table''s LA v wave "13 (6-12)" is internally inconsistent.
+    Wedge v waves are damped and delayed versus direct LA v waves.'
+  verification:
+    verdict: ok
+    finding: 'Rows re-read; v values as listed. Recomputed: Hirakawa 12.2 +/- 4.0 (printed 13 +/- 2 does disagree,
+      as does printed SV 67 versus 62.1 from rows), Tanaka 11.2 +/- 3.3, pooled 11.81 +/- 3.69, so 4.4-19.2 is mean
+      +/- 2 SD. Ages 12-45; one control is a 12-year-old of 35 kg. No shared patients found. Ravindran and Merck
+      remarks confirmed.'
+    checked_url: https://www.jstage.jst.go.jp/article/circj1960/45/1/45_1_15/_pdf and https://www.jstage.jst.go.jp/article/circj1960/50/2/50_2_127/_pdf
+      (scans rendered to images, every Table I row read); Ravindran PMC12519349 JATS; Merck table page
+    date: '2026-12-11'
+    by: independent verifier agent
+- id: cv.la.v_minus_mean_normal
+  layer: cardiovascular
+  kind: steady_state
+  description: Height of the wedge (left atrial) v wave above mean wedge pressure at rest with normal haemodynamics
+  population: 16 Japanese patients with normal haemodynamics, age 12-45 y, sinus rhythm, catheter wedge pressure
+  importance: 2
+  variable: new:lap_v_minus_mean_mmhg
+  expected:
+    value: 4.0
+    band:
+    - 0
+    - 8.4
+    units: mmHg
+  source:
+    citation: Hirakawa S, Ito H, Sakai A, Wakabayashi A. Estimation of the compliance of the human pulmonary "venous"
+      system from pulmonary artery wedge pressure tracings. Jpn Circ J 1981;45:15-23, Table I (full text read, J-STAGE
+      scan); pooled with Tanaka T, Arakawa M, Suzuki T, Gotoh M, Miyamoto H, Hirakawa S. Jpn Circ J 1986;50:127-139,
+      Table I (full text read, J-STAGE scan)
+    url: https://www.jstage.jst.go.jp/article/circj1960/45/1/45_1_15/_pdf
+    evidence: 'Per-patient v minus mean wedge from Table I rows: 4.4 +/- 2.7 (n=10) and 3.3 +/- 0.8 (n=6); pooled
+      4.0 +/- 2.2 mmHg (own arithmetic).'
+    confidence: medium
+  notes: 'Hirakawa differences 8, 1, 1, 6, 7, 2, 7, 3, 3, 6; Tanaka 3, 3, 3, 3, 5, 3. Band = pooled mean +/- 2 SD
+    (-0.4 to 8.4) with the lower bound set to 0 (judgement). Goto 1986 controls (n=6): 3.8 +/- 1.5; not independent
+    of Tanaka, since one Goto control repeats a Tanaka row exactly, a second matches another in all but v, and a
+    third (M45) may be the same patient. Ravindran 2025 normal-PA group: 1.4 from group means; none of 18 had a
+    prominent v wave. Pichard 1983 CAD without MR, baseline group means: 3.2. A v wave >= 10 mmHg above mean wedge
+    is the usual definition of a large (prominent) v wave (Fuchs 1982; Hayashi 2018; Ravindran 2025); Chaikijurajai
+    2026 uses >= 10 mmHg above the wedge pressure read at mid A wave.'
+  verification:
+    verdict: fix
+    finding: Differences, 4.4 +/- 2.7, 3.3 +/- 0.8 and pooled 4.0 +/- 2.2 recomputed; -0.4 to 8.4 right, 0 floor
+      labelled judgement. Goto 3.8 +/- 1.5 right, but one Goto control repeats a Tanaka row, one differs only in
+      v, and a third (M45) may be shared. Chaikijurajai references wedge read at mid A wave, not the cycle mean.
+    checked_url: J-STAGE scans of Hirakawa 1981, Tanaka 1986 and Goto 1986 (https://www.jstage.jst.go.jp/article/circj1960/50/3/50_3_222/_pdf),
+      Table I rows read; Ravindran PMC12519349 and Chaikijurajai PMC13660403 JATS; Pichard abstract
+    date: '2026-12-11'
+    by: independent verifier agent
+- id: cv.la.v_wave_rises_with_volume_no_mr
+  layer: cardiovascular
+  kind: relationship
+  description: Volume loading without mitral regurgitation enlarges the wedge v wave as mean pressure rises
+  population: 11 patients with coronary disease and no clinical or angiographic mitral regurgitation
+  importance: 2
+  rule: Without MR, an acute volume load that roughly doubles mean wedge pressure (about 10 to 21 mmHg) at unchanged
+    stroke volume roughly doubles the v-wave height above mean (about 3 to 6 mmHg) and raises the a wave in parallel;
+    nitroglycerin returns all values to baseline.
+  source:
+    citation: 'Pichard AD, Diaz R, Marchant E, Casanegra P. Large V waves in the pulmonary capillary wedge pressure
+      tracing without mitral regurgitation: the influence of the pressure/volume relationship on the V wave size.
+      Clin Cardiol 1983;6:534-541 (abstract only)'
+    url: https://pubmed.ncbi.nlm.nih.gov/6641038/
+    evidence: Volume loading raised mean wedge 9.8 to 20.6, v 13.0 to 27.0 and a 13.6 to 23.3 mmHg at unchanged
+      stroke volume; nitroglycerin reversed it.
+    confidence: medium
+  notes: 'v minus mean from group means: 3.2 before and 6.4 mmHg after loading (own arithmetic). Spreads (for example
+    9.6, 7.2, 7.8) are not labelled SD or SEM. The authors attribute it to LA and pulmonary-vein compliance falling
+    as pressure rises. With a linear (pressure-independent) compliance and the same systolic inflow, v minus mean
+    would stay about constant. Full text (Wiley) not attempted; the same publisher returned HTTP 403 for Pizzarello
+    1984.'
+  verification:
+    verdict: ok
+    finding: 'Abstract: 11 CAD patients without MR; volume loading raised mean wedge 9.8 to 20.6, v 13.0 to 27.0
+      and a 13.6 to 23.3 mmHg with stroke volume unchanged (101.7 vs 97.8 mL); nitroglycerin restored baseline;
+      LA/vein compliance fell as wedge rose. v minus mean 3.2 to 6.4 recomputed. Spreads unlabelled as stated. Judged
+      on the abstract only.'
+    checked_url: https://pubmed.ncbi.nlm.nih.gov/6641038/ (abstract via NCBI efetch; full text not opened)
+    date: '2026-12-11'
+    by: independent verifier agent
+- id: cv.valve.mr_acute_pcwp_mean
+  layer: cardiovascular
+  kind: steady_state
+  description: Mean wedge pressure in acute severe mitral regurgitation
+  population: patients with isolated, severe, pure MR of acute onset (subset of a catheterisation series; n not
+    given in the abstract)
+  importance: 2
+  variable: pcwp_mmhg
+  expected:
+    value: 24.1
+    band:
+    - 13.2
+    - 35.0
+    units: mmHg
+  source:
+    citation: Pizzarello RA, Turnier J, Padmanabhan VT, Goldman MA, Tortolani AJ. Left atrial size, pressure, and
+      V wave height in patients with isolated, severe, pure mitral regurgitation. Cathet Cardiovasc Diagn 1984;10:445-454
+      (abstract only)
+    url: https://pubmed.ncbi.nlm.nih.gov/6518508/
+    evidence: 'Acute-MR subset: mean wedge 24.1 +/- 10.9 and V 41.2 +/- 20.7 mmHg, similar to the chronic subset
+      (17.9 +/- 7.5; 32.0 +/- 18.2).'
+    confidence: medium
+  notes: 'Judgement band: mean +/- 1 reported spread, because the abstract does not say whether +/- is SD or SEM
+    and gives no n (mean +/- 2 spreads would be 2-46 mmHg). Wiley full text returned HTTP 403. Wisenbaugh 1991 (abrupt
+    MR after balloon valvotomy, n=5): mean LA 19 +/- 6 mmHg, unchanged from 19 +/- 4 before, because mitral stenosis
+    had already raised it. The model gives 22.5 mmHg at a 0.5 cm2 regurgitant orifice.'
+  verification:
+    verdict: ok
+    finding: 'Abstract: acute subset wedge 24.1 +/- 10.9 and V 41.2 +/- 20.7; chronic 17.9 +/- 7.5 and 32.0 +/-
+      18.2 mmHg; no n and no SD/SEM label. Band 13.2-35.0 = mean +/- 1 spread, honestly called judgement. Wisenbaugh
+      mean LA 19 +/- 4 to 19 +/- 6 (n=5) confirmed. The model figure (22.5 mmHg) was not checked. Judged on the
+      abstract only.'
+    checked_url: https://pubmed.ncbi.nlm.nih.gov/6518508/ (abstract via NCBI efetch); Wisenbaugh PMID 1999623 abstract
+    date: '2026-12-11'
+    by: independent verifier agent
+- id: cv.valve.mr_acute_v_wave
+  layer: cardiovascular
+  kind: steady_state
+  description: Peak wedge v wave in acute severe mitral regurgitation
+  population: patients with isolated, severe, pure MR of acute onset (subset of a catheterisation series; n not
+    given in the abstract)
+  importance: 2
+  variable: lap_v_wave_mmhg
+  expected:
+    value: 41.2
+    band:
+    - 20.5
+    - 61.9
+    units: mmHg
+  source:
+    citation: Pizzarello RA, Turnier J, Padmanabhan VT, Goldman MA, Tortolani AJ. Left atrial size, pressure, and
+      V wave height in patients with isolated, severe, pure mitral regurgitation. Cathet Cardiovasc Diagn 1984;10:445-454
+      (abstract only)
+    url: https://pubmed.ncbi.nlm.nih.gov/6518508/
+    evidence: 'Acute-MR subset: wedge V wave 41.2 +/- 20.7 mmHg with mean wedge 24.1 +/- 10.9 mmHg.'
+    confidence: medium
+  notes: 'Judgement band as for cv.valve.mr_acute_pcwp_mean (mean +/- 1 spread; SD or SEM not stated). The abstract
+    calls it V wave height; read here as the absolute peak, because a height of 41 above a mean of 24 would put
+    the peak near 65 mmHg (judgement). Group-mean v minus mean = 17.1 mmHg (own arithmetic). Wedge, not direct LA.
+    ANIMAL support: Sasayama 1979 (open-chest dogs, chordal section, severe acute MR) LA a wave 25 and v wave 47
+    mmHg (abstract only, PMID 445721).'
+  verification:
+    verdict: ok
+    finding: 'Abstract: acute subset V 41.2 +/- 20.7 mmHg (it says V wave height). Band 20.5-61.9 = mean +/- 1 spread,
+      labelled judgement. Reading it as the absolute peak is argued and marked as judgement. 41.2 - 24.1 = 17.1
+      is right. Sasayama dog LA a 25 and v 47 mmHg match that abstract. Judged on abstracts only.'
+    checked_url: https://pubmed.ncbi.nlm.nih.gov/6518508/ (abstract via NCBI efetch); Sasayama PMID 445721 abstract
+    date: '2026-12-11'
+    by: independent verifier agent
+- id: cv.valve.mr_acute_v_minus_mean
+  layer: cardiovascular
+  kind: steady_state
+  description: Height of the left atrial v wave above mean LA pressure when severe MR appears abruptly
+  population: 5 patients who developed severe MR (angiographic >3+, regurgitant fraction 0.55) right after an otherwise
+    successful percutaneous balloon mitral valvuloplasty
+  importance: 3
+  variable: new:lap_v_minus_mean_mmhg
+  expected:
+    value: 19
+    band:
+    - 7
+    - 31
+    units: mmHg
+  source:
+    citation: Wisenbaugh T, Berk M, Essop R, Middlemost S, Sareli P. Effect of abrupt mitral regurgitation after
+      balloon valvuloplasty on myocardial load and performance. J Am Coll Cardiol 1991;17:872-878 (abstract only)
+    url: https://pubmed.ncbi.nlm.nih.gov/1999623/
+    evidence: V peak minus mean LA pressure rose 7 +/- 4 to 19 +/- 6 mmHg as regurgitant fraction rose 0.23 to 0.55;
+      mean stayed 19.
+    confidence: medium
+  notes: 'Band = 19 +/- 2 x 6, treating the reported spread as an SD (the abstract does not say SD or SEM): judgement.
+    The abstract reports left atrial (not wedge) pressures. Caveat: the atria had been loaded by mitral stenosis
+    (mean 19 mmHg before). Pizzarello 1984 acute subset: 17.1 mmHg from group means (own arithmetic). Heart rate
+    rose 54 to 71/min. The existing qualitative target cv.valve.acute_mr_v_wave needs v > mean + 10; the model gives
+    about 7 at a 0.5 cm2 orifice. JACC full text returned HTTP 403.'
+  verification:
+    verdict: ok
+    finding: 'Abstract: five patients after valvuloplasty; MR 0-1+ to >3+; RF 0.23 to 0.55; peak V minus mean LA
+      7 +/- 4 to 19 +/- 6; mean LA 19 +/- 4 to 19 +/- 6; HR 54 to 71; left atrial, not wedge, pressures. Band 7-31
+      = 19 +/- 2 x 6, labelled judgement (SD/SEM unstated). Stenosis caveat stated. Abstract only.'
+    checked_url: https://pubmed.ncbi.nlm.nih.gov/1999623/ (abstract via NCBI efetch; JACC full text not attempted)
+    date: '2026-12-11'
+    by: independent verifier agent
+- id: cv.valve.mr_chronic_pcwp_mean
+  layer: cardiovascular
+  kind: steady_state
+  description: Mean wedge pressure in chronic severe mitral regurgitation
+  population: patients with isolated, severe, pure chronic MR (subset of a catheterisation series; n not given in
+    the abstract)
+  importance: 2
+  variable: pcwp_mmhg
+  expected:
+    value: 17.9
+    band:
+    - 10.4
+    - 25.4
+    units: mmHg
+  source:
+    citation: Pizzarello RA, Turnier J, Padmanabhan VT, Goldman MA, Tortolani AJ. Left atrial size, pressure, and
+      V wave height in patients with isolated, severe, pure mitral regurgitation. Cathet Cardiovasc Diagn 1984;10:445-454
+      (abstract only)
+    url: https://pubmed.ncbi.nlm.nih.gov/6518508/
+    evidence: 'Chronic-MR subset: mean wedge 17.9 +/- 7.5 and V 32.0 +/- 18.2 mmHg; LA size, compliance and regurgitant
+      volume grew with MR duration.'
+    confidence: medium
+  notes: 'Judgement band: mean +/- 1 reported spread (SD or SEM not stated; n not given). Other chronic cohorts:
+    Gaemperli 2012 (n=50, MR 3-4+, mostly functional) mean wedge 17 +/- 7; Sims 2020 (TMVR, n=204) mean LA 19 (elevated-LAP
+    group) or 10.5 (15% with normal LAP); Nagueh 2025 (primary MR, direct LA) 20 +/- 8 mmHg.'
+  verification:
+    verdict: ok
+    finding: 'Abstract: chronic subset wedge 17.9 +/- 7.5; LA size, compliance, regurgitant volume and orifice grew
+      with MR duration. Band = mean +/- 1 spread, labelled judgement. Gaemperli (n=50, 3-4+, 56% functional, wedge
+      17 +/- 7), Sims (edge-to-edge repair, n=204, direct LA 19 or 10.5 in 31 normal-LAP patients) and Nagueh (20
+      +/- 8) confirmed. Abstract only.'
+    checked_url: https://pubmed.ncbi.nlm.nih.gov/6518508/ (abstract via NCBI efetch); Gaemperli PMID 21983251 and
+      Sims PMID 31980440 abstracts; Nagueh PMC11889344 JATS
+    date: '2026-12-11'
+    by: independent verifier agent
+- id: cv.valve.mr_chronic_v_wave
+  layer: cardiovascular
+  kind: steady_state
+  description: Peak wedge v wave in chronic severe mitral regurgitation
+  population: patients with isolated, severe, pure chronic MR (subset of a catheterisation series; n not given in
+    the abstract)
+  importance: 2
+  variable: lap_v_wave_mmhg
+  expected:
+    value: 32.0
+    band:
+    - 13.8
+    - 50.2
+    units: mmHg
+  source:
+    citation: Pizzarello RA, Turnier J, Padmanabhan VT, Goldman MA, Tortolani AJ. Left atrial size, pressure, and
+      V wave height in patients with isolated, severe, pure mitral regurgitation. Cathet Cardiovasc Diagn 1984;10:445-454
+      (abstract only)
+    url: https://pubmed.ncbi.nlm.nih.gov/6518508/
+    evidence: 'Chronic-MR subset: wedge V wave 32.0 +/- 18.2 mmHg with mean wedge 17.9 +/- 7.5 mmHg.'
+    confidence: medium
+  notes: 'Judgement band: mean +/- 1 reported spread. Group-mean v minus mean 14.1 mmHg (own arithmetic). Other
+    chronic cohorts, v minus mean from group means (own arithmetic): Gaemperli 2012 wedge 24 - 17 = 7; Sims 2020
+    direct LA 32.5 - 19 = 13.5 (elevated LAP) and 16.5 - 10.5 = 6 (normal LAP); Nagueh 2025 direct LA 43 - 20 =
+    23. Between-study range 6-23 mmHg. The abstract calls the acute subset (41.2 mmHg) similar to the chronic one
+    but reports no statistical test.'
+  verification:
+    verdict: fix
+    finding: V 32.0 +/- 18.2 confirmed; band = mean +/- 1 spread, labelled judgement. Differences 14.1, 7, 13.5,
+      6 and 23 recomputed from group means. But the abstract only calls the acute and chronic subsets similar and
+      reports no test, so "not significantly different" overstates it. Judged on the abstract only.
+    checked_url: https://pubmed.ncbi.nlm.nih.gov/6518508/ (abstract via NCBI efetch); Gaemperli, Sims abstracts;
+      Nagueh PMC11889344 JATS
+    date: '2026-12-11'
+    by: independent verifier agent
+- id: cv.valve.mr_severe_large_v_wave_fraction
+  layer: cardiovascular
+  kind: population
+  description: Share of patients with severe MR whose wedge v wave is at least 10 mmHg above mean wedge pressure
+  population: 37 patients with angiographically severe MR among 208 with Swan-Ganz wedge tracings, drawn from 1,021
+    consecutive catheterisations
+  importance: 2
+  variable: new:large_v_wave_fraction
+  expected:
+    value: 0.43
+    band:
+    - 0.27
+    - 0.59
+    units: fraction
+  source:
+    citation: Fuchs RM, Heuser RR, Yin FC, Brinker JA. Limitations of pulmonary wedge V waves in diagnosing mitral
+      regurgitation. Am J Cardiol 1982;49:849-854 (abstract only)
+    url: https://pubmed.ncbi.nlm.nih.gov/7064833/
+    evidence: Of 37 severe-MR patients, 16 (43%) had V waves at least 10 mmHg above mean wedge and 12 (32%) had
+      trivial ones (under 5 mmHg).
+    confidence: medium
+  notes: 'Band = binomial 95% CI of 16/37 (normal approximation, own arithmetic). Hayashi 2018 (Cardiology 141:46-51,
+    abstract only, PMID 30317228; Karger full text paywalled): among 26 patients with severe MR by echo, v >= mean
+    + 10 had sensitivity 27% (95% CI 12-48%) and specificity 94%; best cut-off 3 mmHg above mean. Fuchs: 36% of
+    large v waves had no or trace MR (mitral stenosis, prosthesis, heart failure, VSD); the authors link trivial
+    v waves in severe MR to a compliant LA. Snyder 1994 (n=903, abstract only, PMID 8147302): prominent v waves
+    insensitive with poor positive predictive value. Pieper 1996 (62 chronic MR, abstract only): enlarged v waves
+    (definition not in the abstract) had sensitivity 86% but specificity 38% for grade III/IV MR, so prevalence
+    depends on the definition. A simulated chronic severe MR with a compliant LA may therefore show v < mean + 10;
+    tall v waves are expected mainly in acute MR.'
+  verification:
+    verdict: ok
+    finding: 'Abstract: 1,021 catheterisations, 208 with Swan-Ganz wedge tracings, 37 angiographically severe MR;
+      16 (43%) large (>= 10 above mean) and 12 (32%) trivial v waves; 18 of 50 large v waves had no or trace MR.
+      Normal-approximation CI 0.273-0.592 recomputed (Wilson 0.29-0.59). Hayashi 27% (12-48), 94% and cut-off 3
+      match. Abstracts only.'
+    checked_url: https://pubmed.ncbi.nlm.nih.gov/7064833/ (abstract via NCBI efetch); Hayashi PMID 30317228, Snyder
+      PMID 8147302 and Pieper abstracts
+    date: '2026-12-11'
+    by: independent verifier agent
+- id: cv.valve.mr_teer_la_pressures
+  layer: cardiovascular
+  kind: response
+  description: Fall in LA v wave and mean pressure when chronic primary MR is reduced by edge-to-edge repair
+  population: 22 patients (75 +/- 8 y) with chronic primary MR, regurgitant fraction 55 +/- 6%, regurgitant volume
+    62 +/- 12 mL, LA max volume index 77 +/- 32 mL/m2
+  importance: 2
+  protocol:
+    patient: chronic primary MR, regurgitant volume about 62 mL (RF about 0.55); baseline LA mean 20 +/- 8, v 43
+      +/- 20, a 18 +/- 6.5 mmHg (fluid-filled catheter in the LA)
+    intervention: transcatheter edge-to-edge repair lowering regurgitant volume to 16 +/- 11 mL (RF 0.19) in the
+      same procedure
+  observations:
+  - variable: lap_v_wave_mmhg
+    t_min: 0
+    value: 21
+    band:
+    - 3
+    - 39
+    units: mmHg
+  - variable: lap_mean_mmhg
+    t_min: 0
+    value: 13
+    band:
+    - 3
+    - 23
+    units: mmHg
+  source:
+    citation: Nagueh SF, Pournazari P, Wessly P, Hatab T, Bhimaraj A, Faza NN, Little SH, Goel SS. Understanding
+      the effects of mitral transcatheter edge-to-edge repair on left ventricular function using pressure-volume
+      loops. JACC Adv 2025;4:101627 (full text read, PMC)
+    url: https://pmc.ncbi.nlm.nih.gov/articles/PMC11889344/
+    evidence: 'Table 3: LA v 43 to 21 and mean 20 to 13 mmHg (SDs 20, 9, 8, 5); regurgitant volume 62 to 16 mL.'
+    confidence: medium
+  notes: Bands = post-procedure mean +/- 2 SD (mean +/- SD stated in the table footnotes). v minus mean 23 before
+    and 8 mmHg after, from group means (own arithmetic). LA operating chamber stiffness (v peak minus x trough over
+    LA max minus min volume) median 0.31 (IQR 0.18-0.57) before and 0.14 (0.07-0.26) mmHg/mL after. Pressures were
+    taken under anaesthesia through the MitraClip guide catheter (fluid-filled); a wave 18 +/- 6.5 to 15 +/- 4.9
+    mmHg; 8 of 22 patients kept v >= 20 mmHg after repair. Same direction in Gaemperli 2012 (wedge v 24 +/- 11 to
+    16 +/- 7, mean 17 +/- 7 to 12 +/- 5; Heart 98:126, abstract only) and Maor 2017 (median v fall 11 mmHg, IQR
+    6-19; abstract only).
+  verification:
+    verdict: ok
+    finding: 'Citation matches (JACC Adv 2025;4(3):101627). Table 3 (mean +/- SD or median (IQR)): v 43 +/- 20 to
+      21 +/- 9, mean 20 +/- 8 to 13 +/- 5, a 18 +/- 6.5 to 15 +/- 4.9; stiffness medians and Table 4 RV/RF match.
+      Bands = post-repair mean +/- 2 SD. Anaesthesia, guide catheter, 8 of 22, Gaemperli and Maor confirmed.'
+    checked_url: https://pmc.ncbi.nlm.nih.gov/articles/PMC11889344/ (full text as JATS via NCBI efetch db=pmc; Methods,
+      Tables 3-4, subgroups, limitations); Gaemperli PMID 21983251 and Maor PMID 28314742 abstracts
+    date: '2026-12-11'
+    by: independent verifier agent
+- id: cv.valve.mr_v_wave_tracks_regurgitation
+  layer: cardiovascular
+  kind: relationship
+  description: LA v-wave size rises with regurgitation severity within a patient but only loosely across patients
+  population: 60 patients with moderate to severe MR (14 structural, 46 functional) during transcatheter clip repair,
+    direct LA and LV pressures with 3D colour Doppler
+  importance: 2
+  rule: Lowering the regurgitant volume in a patient lowers the LA v wave and v minus mean. When measurements taken
+    before and after clip repair in many patients are pooled, the v-wave rise correlates only moderately with regurgitant
+    orifice size (r about 0.5-0.6); differing LA and pulmonary-vein compliance is a likely reason (an interpretation,
+    not a finding of the cited study).
+  source:
+    citation: 'Rohm I, Poerner TC, Hamadanchi A, Otto S, Doenst T, Jung C, Schulze PC, Goebel B. Quantification
+      of mitral regurgitation during percutaneous mitral valve repair: added value of simultaneous hemodynamic and
+      3D echocardiographic assessment. Int J Cardiovasc Imaging 2017;33:1531-1539 (abstract only)'
+    url: https://pubmed.ncbi.nlm.nih.gov/28497189/
+    evidence: Over measurements taken before and after each clip in all 60 patients, vena contracta area correlated
+      with the ascending v-wave rise (r = 0.58) and with v-peak-minus-mean relative to LV systolic pressure (r =
+      0.53).
+    confidence: medium
+  notes: 'Within-patient evidence: Wisenbaugh 1991 (RF 0.23 to 0.55, v minus mean 7 to 19 mmHg); Nagueh 2025 (regurgitant
+    volume 62 to 16 mL, v 43 to 21 mmHg); Gaemperli 2012 (wedge v 24 to 16 mmHg after clip). Rohm 2017 pooled before-
+    and after-clip measurements, so its r mixes within- and between-patient variation; it does not discuss compliance.
+    Across patients: Wang 1998 (205 mitral stenosis patients at balloon commissurotomy, abstract only, PMID 9856925)
+    found v-wave amplitude strongly and inversely related to calculated LA compliance (r = -0.92), but the abstract
+    does not give the compliance method, which may contain the v wave itself. Fuchs 1982 links trivial v waves in
+    severe MR to a compliant LA; Snyder 1994 and Fuchs 1982 found prominent v waves insensitive for severe MR. Grose
+    1984 (abstract only, PMID 6690094): among 70 severe MR patients, those with pulmonary arterial v waves had more
+    acute onset, shorter MR duration and higher wedge v waves.'
+  verification:
+    verdict: fix
+    finding: 'Abstract: 60 patients (14 structural, 46 functional), direct LA/LV pressures, 3D TEE before and after
+      each clip; r = 0.58 and 0.53 come from all these measurements pooled, so they are not purely between-patient.
+      Rohm offers no compliance explanation; that is an inference. Wang''s r = -0.92 uses a compliance whose method
+      is unstated and may contain the v wave itself.'
+    checked_url: https://pubmed.ncbi.nlm.nih.gov/28497189/ (abstract via NCBI efetch); Wang PMID 9856925, Wisenbaugh,
+      Gaemperli, Fuchs abstracts; Nagueh PMC11889344 JATS
+    date: '2026-12-11'
+    by: independent verifier agent
+- id: cv.pv_flow.sd_ratio_normal
+  layer: cardiovascular
+  kind: steady_state
+  description: Pulmonary venous peak systolic-to-diastolic velocity ratio (S/D) in healthy adults aged 41-60 y
+  population: healthy adults aged 41-60 y, pulsed Doppler (normal values pooled in the 2009 ASE/EAE guideline)
+  importance: 2
+  variable: new:pv_sd_ratio
+  expected:
+    value: 1.21
+    band:
+    - 0.81
+    - 1.61
+    units: ratio
+  source:
+    citation: Nagueh SF, Appleton CP, Gillebert TC, Marino PN, Oh JK, Smiseth OA, Waggoner AD, Flachskampf FA, Pellikka
+      PA, Evangelista A. Recommendations for the evaluation of left ventricular diastolic function by echocardiography.
+      J Am Soc Echocardiogr 2009;22:107-133 (full text read; ASE archive PDF stamped superseded)
+    url: https://www.asecho.org/wp-content/uploads/2022/10/Archive_2009_LV-Diastolic-Function.pdf
+    evidence: 'Table 1 normal values: pulmonary vein S/D ratio 1.21 +/- 0.2 (0.81-1.61) at age 41-60 y.'
+    confidence: medium
+  notes: 'Band = the table''s mean +/- 2 SD (the table footnote calls the bracketed range a 95% confidence interval,
+    but it equals mean +/- 2 SD, a reference range, not a CI of the mean). Other ages: 16-20 y 0.82 +/- 0.18 (0.46-1.18);
+    21-40 y 0.98 +/- 0.32 (0.34-1.62); >60 y 1.39 +/- 0.47 (0.45-2.33). S/D below 1 is normal in the young. The
+    guideline text cites Klein 1994 (Mayo Clin Proc 69:212-224, 117 normal persons) for the table, and a table footnote
+    says values were derived from original articles. The 2009 guideline was superseded by the 2016 update; the table
+    pools earlier normal studies. Castello 1991 (TEE, 0-1+ MR): 1.4 +/- 0.5.'
+  verification:
+    verdict: fix
+    finding: 'Table 1: S/D 1.21 +/- 0.2 (0.81-1.61) at 41-60 y; other ages as stated; band = mean +/- 2 SD. The
+      footnote calls the bracket a 95% confidence interval, which it is not; the notes should say so. Reference
+      24 (Klein 1994, 117 normals) is cited for the table; SUPERSEDED stamp present; Castello 1.4 +/- 0.5 confirmed.'
+    checked_url: https://www.asecho.org/wp-content/uploads/2022/10/Archive_2009_LV-Diastolic-Function.pdf (PDF downloaded;
+      text layer of Table 1, its footnotes, section text and reference 24 extracted with PDFKit); Castello PMID
+      2033182 abstract
+    date: '2026-12-11'
+    by: independent verifier agent
+- id: cv.pv_flow.ar_velocity_normal
+  layer: cardiovascular
+  kind: steady_state
+  description: Peak pulmonary venous atrial reversal velocity (Ar) in healthy adults aged 41-60 y
+  population: healthy adults aged 41-60 y, pulsed Doppler (normal values pooled in the 2009 ASE/EAE guideline)
+  importance: 1
+  variable: new:pv_ar_velocity_cms
+  expected:
+    value: 23
+    band:
+    - 17
+    - 29
+    units: cm/s
+  source:
+    citation: Nagueh SF, Appleton CP, Gillebert TC, Marino PN, Oh JK, Smiseth OA, Waggoner AD, Flachskampf FA, Pellikka
+      PA, Evangelista A. Recommendations for the evaluation of left ventricular diastolic function by echocardiography.
+      J Am Soc Echocardiogr 2009;22:107-133 (full text read; ASE archive PDF stamped superseded)
+    url: https://www.asecho.org/wp-content/uploads/2022/10/Archive_2009_LV-Diastolic-Function.pdf
+    evidence: 'Table 1 normal values: pulmonary vein Ar 23 +/- 3 cm/s (17-29) at age 41-60 y.'
+    confidence: medium
+  notes: 'Band = the table''s mean +/- 2 SD. Other ages: 16-20 y 16 +/- 10; 21-40 y 21 +/- 8 (5-37); >60 y 25 +/-
+    9 (11-39) cm/s. Gentile 1997 (abstract only) found Ar hard to measure and not age related.'
+  verification:
+    verdict: ok
+    finding: 'Table 1: Ar 23 +/- 3 (17-29) cm/s at 41-60 y; 16 +/- 10, 21 +/- 8 (5-37) and 25 +/- 9 (11-39) at other
+      ages. Band = mean +/- 2 SD. Note the 41-60 SD (3) is far smaller than in the neighbouring age bands (8-10),
+      so this band is narrow. Gentile 1997 remark matches its abstract.'
+    checked_url: https://www.asecho.org/wp-content/uploads/2022/10/Archive_2009_LV-Diastolic-Function.pdf (Table
+      1 text layer extracted with PDFKit)
+    date: '2026-12-11'
+    by: independent verifier agent
+- id: cv.pv_flow.ar_duration_normal
+  layer: cardiovascular
+  kind: steady_state
+  description: Pulmonary venous atrial reversal duration in healthy adults aged 41-60 y
+  population: healthy adults aged 41-60 y, pulsed Doppler (normal values pooled in the 2009 ASE/EAE guideline)
+  importance: 1
+  variable: new:pv_ar_duration_ms
+  expected:
+    value: 112
+    band:
+    - 82
+    - 142
+    units: ms
+  source:
+    citation: Nagueh SF, Appleton CP, Gillebert TC, Marino PN, Oh JK, Smiseth OA, Waggoner AD, Flachskampf FA, Pellikka
+      PA, Evangelista A. Recommendations for the evaluation of left ventricular diastolic function by echocardiography.
+      J Am Soc Echocardiogr 2009;22:107-133 (full text read; ASE archive PDF stamped superseded)
+    url: https://www.asecho.org/wp-content/uploads/2022/10/Archive_2009_LV-Diastolic-Function.pdf
+    evidence: 'Table 1 normal values: pulmonary vein Ar duration 112 +/- 15 ms (82-142) at age 41-60 y.'
+    confidence: medium
+  notes: 'Band = the table''s mean +/- 2 SD. Other ages: 16-20 y 66 +/- 39; 21-40 y 96 +/- 33 (30-162); >60 y 113
+    +/- 30 (53-173) ms. de Marchi 2001 (404 normals; abstract only, full text behind a PMC bot check): Ar duration
+    96 (SD 21) ms by TEE versus 120 (28) ms by transthoracic echo.'
+  verification:
+    verdict: ok
+    finding: 'Table 1: Ar duration 112 +/- 15 (82-142) ms at 41-60 y; 66 +/- 39, 96 +/- 33 (30-162) and 113 +/-
+      30 (53-173) at other ages. Band = mean +/- 2 SD. de Marchi abstract: 404 normals, Ar duration 96 (SD 21) ms
+      by TEE versus 120 (28) by transthoracic echo. Only that abstract was available.'
+    checked_url: https://www.asecho.org/wp-content/uploads/2022/10/Archive_2009_LV-Diastolic-Function.pdf (Table
+      1 text layer extracted with PDFKit); de Marchi PMID 11119456 abstract
+    date: '2026-12-11'
+    by: independent verifier agent
+- id: cv.pv_flow.s_velocity_no_mr
+  layer: cardiovascular
+  kind: steady_state
+  description: Peak pulmonary venous systolic (S) velocity without significant mitral regurgitation
+  population: 54 transoesophageal Doppler tracings in patients with no or 1+ MR (66 patients undergoing TEE, 9 studied
+    twice)
+  importance: 2
+  variable: new:pv_s_velocity_cms
+  expected:
+    value: 55
+    band:
+    - 23
+    - 87
+    units: cm/s
+  source:
+    citation: Castello R, Pearson AC, Lenzen P, Labovitz AJ. Effect of mitral regurgitation on pulmonary venous
+      velocities derived from transesophageal echocardiography color-guided pulsed Doppler imaging. J Am Coll Cardiol
+      1991;17:1499-1506 (abstract only)
+    url: https://pubmed.ncbi.nlm.nih.gov/2033182/
+    evidence: Without significant MR, peak S was 55 +/- 16 and D 43 +/- 13 cm/s (S/D 1.4); with 2-3+ MR, S -4, D
+      59.
+    confidence: medium
+  notes: 'Band = mean +/- 2 x spread, treating it as an SD (not stated in the abstract): judgement. Patients, not
+    healthy volunteers. Kamp 1992 (group without severe MR, n=17): S 43.4 +/- 20.6 cm/s (abstract only, PMID 1622614).
+    Converting model flow to velocity needs a vein area (see params_draft/pulm_venous.yaml: four ostia about 6.0
+    cm2 in total). JACC full text returned HTTP 403.'
+  verification:
+    verdict: ok
+    finding: 'Abstract: 66 patients, 9 studied twice, 75 tracings (54 with 0-1+, 21 with 2-3+ MR). S 55 +/- 16 versus
+      -4 +/- 16, D 43 +/- 13 versus 59 +/- 17 cm/s, S/D 1.4 versus 0.4. Read as SEM, the spread implies an SD near
+      120 cm/s, so SD is plausible. Band right, labelled judgement. Kamp matches. Abstract only.'
+    checked_url: https://pubmed.ncbi.nlm.nih.gov/2033182/ (abstract via NCBI efetch); Kamp PMID 1622614 abstract
+    date: '2026-12-11'
+    by: independent verifier agent
+- id: cv.pv_flow.d_velocity_no_mr
+  layer: cardiovascular
+  kind: steady_state
+  description: Peak pulmonary venous diastolic (D) velocity without significant mitral regurgitation
+  population: 54 transoesophageal Doppler tracings in patients with no or 1+ MR
+  importance: 2
+  variable: new:pv_d_velocity_cms
+  expected:
+    value: 43
+    band:
+    - 17
+    - 69
+    units: cm/s
+  source:
+    citation: Castello R, Pearson AC, Lenzen P, Labovitz AJ. Effect of mitral regurgitation on pulmonary venous
+      velocities derived from transesophageal echocardiography color-guided pulsed Doppler imaging. J Am Coll Cardiol
+      1991;17:1499-1506 (abstract only)
+    url: https://pubmed.ncbi.nlm.nih.gov/2033182/
+    evidence: 'No significant MR: peak D 43 +/- 13 cm/s versus 59 +/- 17 cm/s with significant (2-3+) MR.'
+    confidence: medium
+  notes: 'Band = mean +/- 2 x spread (SD not stated): judgement.'
+  verification:
+    verdict: ok
+    finding: 'Abstract: D 43 +/- 13 cm/s without significant MR (54 tracings) versus 59 +/- 17 with 2-3+ MR. Band
+      17-69 = mean +/- 2 spreads, labelled judgement. Judged on the abstract only.'
+    checked_url: https://pubmed.ncbi.nlm.nih.gov/2033182/ (abstract via NCBI efetch)
+    date: '2026-12-11'
+    by: independent verifier agent
+- id: cv.pv_flow.mr_s_velocity
+  layer: cardiovascular
+  kind: steady_state
+  description: Peak pulmonary venous systolic (S) velocity in significant mitral regurgitation
+  population: 21 transoesophageal Doppler tracings in patients with significant (2-3+) MR
+  importance: 2
+  variable: new:pv_s_velocity_cms
+  expected:
+    value: -4
+    band:
+    - -36
+    - 28
+    units: cm/s
+  source:
+    citation: Castello R, Pearson AC, Lenzen P, Labovitz AJ. Effect of mitral regurgitation on pulmonary venous
+      velocities derived from transesophageal echocardiography color-guided pulsed Doppler imaging. J Am Coll Cardiol
+      1991;17:1499-1506 (abstract only)
+    url: https://pubmed.ncbi.nlm.nih.gov/2033182/
+    evidence: 'Significant MR: peak S -4 +/- 16 cm/s (55 +/- 16 without), S/D 0.4 +/- 1.3; S became retrograde in
+      severe MR.'
+    confidence: medium
+  notes: 'Band = mean +/- 2 x spread (SD not stated): judgement; negative = flow back into the veins. Kamp 1992
+    (angiographic grade 3-4, n=11): S 13.0 +/- 11.1 cm/s, systolic VTI 1.3 +/- 1.3 cm. Enriquez-Sarano 1999 (n=128,
+    regurgitant fraction 4-81%; abstract only, PMID 10073857): S 4 +/- 56 cm/s, reversal in 39.'
+  verification:
+    verdict: ok
+    finding: 'Abstract: S -4 +/- 16 cm/s in 21 tracings with 2-3+ MR, S/D 0.4 +/- 1.3; systolic flow reversed in
+      severe MR. Band -36 to 28 right, labelled judgement. Enriquez-Sarano (128 patients, RF 4-81%, S 4 +/- 56 cm/s
+      for the whole cohort, reversal in 39) and Kamp grade 3-4 figures match their abstracts. Abstracts only.'
+    checked_url: https://pubmed.ncbi.nlm.nih.gov/2033182/ (abstract via NCBI efetch); Kamp PMID 1622614 and Enriquez-Sarano
+      PMID 10073857 abstracts
+    date: '2026-12-11'
+    by: independent verifier agent
+- id: cv.pv_flow.mr_d_velocity
+  layer: cardiovascular
+  kind: steady_state
+  description: Peak pulmonary venous diastolic (D) velocity in significant mitral regurgitation
+  population: 21 transoesophageal Doppler tracings in patients with significant (2-3+) MR
+  importance: 1
+  variable: new:pv_d_velocity_cms
+  expected:
+    value: 59
+    band:
+    - 25
+    - 93
+    units: cm/s
+  source:
+    citation: Castello R, Pearson AC, Lenzen P, Labovitz AJ. Effect of mitral regurgitation on pulmonary venous
+      velocities derived from transesophageal echocardiography color-guided pulsed Doppler imaging. J Am Coll Cardiol
+      1991;17:1499-1506 (abstract only)
+    url: https://pubmed.ncbi.nlm.nih.gov/2033182/
+    evidence: 'Peak D rose with MR grade: 59 +/- 17 cm/s in significant MR versus 43 +/- 13 cm/s without.'
+    confidence: medium
+  notes: 'Band = mean +/- 2 x spread (SD not stated): judgement. The regurgitant volume returns to the LV in early
+    diastole, so D and the mitral E wave rise.'
+  verification:
+    verdict: ok
+    finding: 'Abstract: D 59 +/- 17 cm/s with 2-3+ MR versus 43 +/- 13 without; D and its integral rose with MR
+      grade. Band 25-93 = mean +/- 2 spreads, labelled judgement. The early-diastolic return explanation is the
+      extractor''s physiology, not stated in the abstract, but it is standard. Abstract only.'
+    checked_url: https://pubmed.ncbi.nlm.nih.gov/2033182/ (abstract via NCBI efetch)
+    date: '2026-12-11'
+    by: independent verifier agent
+- id: cv.pv_flow.mr_systolic_reversal
+  layer: cardiovascular
+  kind: qualitative
+  description: Systolic flow reversal in the pulmonary veins as a sign of severe mitral regurgitation
+  population: adults with MR studied by transoesophageal or transthoracic pulsed Doppler
+  importance: 2
+  rule: In severe MR (colour-flow, angiographic, quantitative or surgical criteria) most patients show systolic
+    flow reversal in at least one pulmonary vein (about 60-93% across studies), while it is uncommon without severe
+    MR (specificity 81-100%). Right and left veins disagree in about a quarter of patients; when they do, the right
+    vein usually shows reversal while the left shows only blunting.
+  source:
+    citation: 'Klein AL, Obarski TP, Stewart WJ, Casale PN, Pearce GL, Husbands K, Cosgrove DM, Salcedo EE. Transesophageal
+      Doppler echocardiography of pulmonary venous flow: a new marker of mitral regurgitation severity. J Am Coll
+      Cardiol 1991;18:518-526 (abstract only)'
+    url: https://pubmed.ncbi.nlm.nih.gov/1856421/
+    evidence: 26 of 28 patients with 4+ MR on TEE colour flow showed reversed systolic vein flow (specificity 100%);
+      veins disagreed in 9 of 38.
+    confidence: high
+  notes: 'Other abstracts read: Castello 1991 sensitivity 90% (9/10), specificity 100%; Kamp 1992 82%, specificity
+    100% (left upper vein); Pieper 1996 87%, specificity 93% (grade III/IV, PMID 8752191); Pu 1999 69%, specificity
+    98% for orifice > 0.3 cm2, left-right discordance 23% (PMID 10477418); Enriquez-Sarano 1999 61% (orifice >=
+    35 mm2) and 60% (RF >= 50%), specificity 92% and 85%, 41% of surgically severe lesions lacked reversal (PMID
+    10073857). Klein: versus catheter grading, 86% and 81%. Expected model check: reversal at a 0.5 cm2 orifice,
+    none at about 0.1 cm2.'
+  verification:
+    verdict: fix
+    finding: 'Klein: 26 of 28 with 4+ MR (93%), specificity 100%; against catheter grading 86% and 81%; discordance
+      9 of 38, with left blunted and right reversed in the discordant cases. Other figures match. But Enriquez-Sarano''s
+      surgically severe group gives 17 of 29 = 59%, below the stated 61%, and the right/left pattern applies only
+      to discordant pairs.'
+    checked_url: https://pubmed.ncbi.nlm.nih.gov/1856421/ (abstract via NCBI efetch); Castello, Kamp, Pieper, Pu
+      and Enriquez-Sarano abstracts
+    date: '2026-12-11'
+    by: independent verifier agent

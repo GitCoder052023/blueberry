@@ -1075,6 +1075,16 @@ def integrate_chunk(y, p, hist, u, dt, nsteps, acc, beats, wave, wave_every, bt,
             y[S_X_TS] += dt / p[P_TAU_TS] * (p[P_G_TS] * sig - y[S_X_TS])
             fv = _hist_get(hist, ptr, 1, p[P_D_TV])
             y[S_X_TV] += dt / p[P_TAU_TV] * (p[P_G_TV] * fv - y[S_X_TV])
+        else:
+            # open loop (br_on 0): the effectors keep their values, and the reported efferent firing is the
+            # firing that would hold the heart-period effectors where they are, so modules that read f_es
+            # (renin release) see no change when the loop is opened
+            sig_h = y[S_X_TS] / p[P_G_TS] if p[P_G_TS] != 0.0 else p[P_BR_SIGREF]
+            if sig_h < 0.0:
+                sig_h = 0.0
+            acc[A_F_ES] += (p[P_BR_FESMIN] + math.exp(sig_h) - 1.0) * dt
+            acc[A_F_EV] += (y[S_X_TV] / p[P_G_TV] if p[P_G_TV] != 0.0 else 0.0) * dt
+            acc[A_SIG] += sig_h * dt
 
     bt[BT_VALID] = 1.0
     bt[BT_T0] = b_t0

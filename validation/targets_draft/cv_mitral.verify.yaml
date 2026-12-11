@@ -1,0 +1,197 @@
+# Independent verification of validation/targets_draft/cv_mitral.yaml (21 targets, draft order), 2026-12-11.
+# How the sources were read:
+# - J-STAGE scans (Hirakawa 1981 Jpn Circ J 45:15; Tanaka 1986 50:127; Goto 1986 50:222) were downloaded as PDFs,
+#   rendered to page images with macOS PDFKit and read visually, including every row of each Table I.
+# - PMC full texts (Nagueh 2025 PMC11889344; Ravindran 2025 PMC12519349; Chaikijurajai 2026 PMC13660403, NIH author
+#   manuscript) were read as JATS XML fetched with NCBI E-utilities (efetch db=pmc).
+# - PubMed-only papers (Pichard, Pizzarello, Wisenbaugh, Sasayama, Fuchs, Hayashi, Rohm, Wang, Castello, Kamp,
+#   Enriquez-Sarano, Klein 1991, Pu, Gaemperli, Maor, Sims, Klein 1994, Snyder, Pieper, Grose, Gentile) were judged on
+#   the abstract only (NCBI efetch db=pubmed). For de Marchi 2001 (PMC1729579) only the abstract came back.
+# - The Merck table page was fetched with curl and its text extracted; the ASE 2009 PDF was downloaded from
+#   asecho.org and its text layer (Table 1, footnotes, reference list) extracted with PDFKit.
+# - Pooled statistics were recomputed from the table rows (sample SD, n-1). No paywall, CAPTCHA or bot check was
+#   bypassed and Firecrawl was not used. Nothing under data/restricted/ was read.
+# Fixes use dotted paths for tools/merge_verified.py; every fixed target was re-checked with validation.loader.check_target.
+- id: cv.la.mean_normal
+  verdict: ok
+  checked_url: https://www.merckmanuals.com/professional/multimedia/table/normal-pressures-in-the-heart-and-great-vessels
+    (table page fetched with curl, text extracted)
+  finding: 'Table, adapted from Fowler 1980 p 11: LA mean 8, range 2-12 mmHg; wedge mean 9, range 2-12, so the overlap
+    note is right. The band is the published range and is described as such. Gifu wedge recomputed from the 16 Table I
+    rows: 7.81 +/- 2.86 (SD).'
+- id: cv.la.a_wave_normal
+  verdict: ok
+  checked_url: https://www.merckmanuals.com/professional/multimedia/table/normal-pressures-in-the-heart-and-great-vessels
+    (table page fetched with curl, text extracted); J-STAGE Table I scans of Hirakawa 1981 and Tanaka 1986
+  finding: 'Table: LA a wave 10, range 4-16 mmHg; band is the published range. Pre-a (diastasis) pressures recomputed
+    from the Table I rows: 5.8 +/- 2.5 (Hirakawa, n=10) and 7.7 +/- 3.6 mmHg (Tanaka, n=6). The notes correctly say these
+    are not a-wave peaks. The Braunwald 1961 remark was not checked.'
+- id: cv.la.v_wave_normal
+  verdict: ok
+  checked_url: https://www.jstage.jst.go.jp/article/circj1960/45/1/45_1_15/_pdf and https://www.jstage.jst.go.jp/article/circj1960/50/2/50_2_127/_pdf
+    (scans rendered to images, every Table I row read); Ravindran PMC12519349 JATS; Merck table page
+  finding: 'Rows re-read; v values as listed. Recomputed: Hirakawa 12.2 +/- 4.0 (printed 13 +/- 2 does disagree, as does
+    printed SV 67 versus 62.1 from rows), Tanaka 11.2 +/- 3.3, pooled 11.81 +/- 3.69, so 4.4-19.2 is mean +/- 2 SD. Ages
+    12-45; one control is a 12-year-old of 35 kg. No shared patients found. Ravindran and Merck remarks confirmed.'
+- id: cv.la.v_minus_mean_normal
+  verdict: fix
+  checked_url: J-STAGE scans of Hirakawa 1981, Tanaka 1986 and Goto 1986 (https://www.jstage.jst.go.jp/article/circj1960/50/3/50_3_222/_pdf),
+    Table I rows read; Ravindran PMC12519349 and Chaikijurajai PMC13660403 JATS; Pichard abstract
+  finding: 'Differences, 4.4 +/- 2.7, 3.3 +/- 0.8 and pooled 4.0 +/- 2.2 recomputed; -0.4 to 8.4 right, 0 floor labelled
+    judgement. Goto 3.8 +/- 1.5 right, but one Goto control repeats a Tanaka row, one differs only in v, and a third (M45)
+    may be shared. Chaikijurajai references wedge read at mid A wave, not the cycle mean.'
+  fixes:
+    notes: 'Hirakawa differences 8, 1, 1, 6, 7, 2, 7, 3, 3, 6; Tanaka 3, 3, 3, 3, 5, 3. Band = pooled mean +/- 2 SD (-0.4
+      to 8.4) with the lower bound set to 0 (judgement). Goto 1986 controls (n=6): 3.8 +/- 1.5; not independent of Tanaka,
+      since one Goto control repeats a Tanaka row exactly, a second matches another in all but v, and a third (M45) may
+      be the same patient. Ravindran 2025 normal-PA group: 1.4 from group means; none of 18 had a prominent v wave. Pichard
+      1983 CAD without MR, baseline group means: 3.2. A v wave >= 10 mmHg above mean wedge is the usual definition of a
+      large (prominent) v wave (Fuchs 1982; Hayashi 2018; Ravindran 2025); Chaikijurajai 2026 uses >= 10 mmHg above the
+      wedge pressure read at mid A wave.'
+- id: cv.la.v_wave_rises_with_volume_no_mr
+  verdict: ok
+  checked_url: https://pubmed.ncbi.nlm.nih.gov/6641038/ (abstract via NCBI efetch; full text not opened)
+  finding: 'Abstract: 11 CAD patients without MR; volume loading raised mean wedge 9.8 to 20.6, v 13.0 to 27.0 and a 13.6
+    to 23.3 mmHg with stroke volume unchanged (101.7 vs 97.8 mL); nitroglycerin restored baseline; LA/vein compliance fell
+    as wedge rose. v minus mean 3.2 to 6.4 recomputed. Spreads unlabelled as stated. Judged on the abstract only.'
+- id: cv.valve.mr_acute_pcwp_mean
+  verdict: ok
+  checked_url: https://pubmed.ncbi.nlm.nih.gov/6518508/ (abstract via NCBI efetch); Wisenbaugh PMID 1999623 abstract
+  finding: 'Abstract: acute subset wedge 24.1 +/- 10.9 and V 41.2 +/- 20.7; chronic 17.9 +/- 7.5 and 32.0 +/- 18.2 mmHg;
+    no n and no SD/SEM label. Band 13.2-35.0 = mean +/- 1 spread, honestly called judgement. Wisenbaugh mean LA 19 +/- 4
+    to 19 +/- 6 (n=5) confirmed. The model figure (22.5 mmHg) was not checked. Judged on the abstract only.'
+- id: cv.valve.mr_acute_v_wave
+  verdict: ok
+  checked_url: https://pubmed.ncbi.nlm.nih.gov/6518508/ (abstract via NCBI efetch); Sasayama PMID 445721 abstract
+  finding: 'Abstract: acute subset V 41.2 +/- 20.7 mmHg (it says V wave height). Band 20.5-61.9 = mean +/- 1 spread, labelled
+    judgement. Reading it as the absolute peak is argued and marked as judgement. 41.2 - 24.1 = 17.1 is right. Sasayama
+    dog LA a 25 and v 47 mmHg match that abstract. Judged on abstracts only.'
+- id: cv.valve.mr_acute_v_minus_mean
+  verdict: ok
+  checked_url: https://pubmed.ncbi.nlm.nih.gov/1999623/ (abstract via NCBI efetch; JACC full text not attempted)
+  finding: 'Abstract: five patients after valvuloplasty; MR 0-1+ to >3+; RF 0.23 to 0.55; peak V minus mean LA 7 +/- 4
+    to 19 +/- 6; mean LA 19 +/- 4 to 19 +/- 6; HR 54 to 71; left atrial, not wedge, pressures. Band 7-31 = 19 +/- 2 x 6,
+    labelled judgement (SD/SEM unstated). Stenosis caveat stated. Abstract only.'
+- id: cv.valve.mr_chronic_pcwp_mean
+  verdict: ok
+  checked_url: https://pubmed.ncbi.nlm.nih.gov/6518508/ (abstract via NCBI efetch); Gaemperli PMID 21983251 and Sims
+    PMID 31980440 abstracts; Nagueh PMC11889344 JATS
+  finding: 'Abstract: chronic subset wedge 17.9 +/- 7.5; LA size, compliance, regurgitant volume and orifice grew with
+    MR duration. Band = mean +/- 1 spread, labelled judgement. Gaemperli (n=50, 3-4+, 56% functional, wedge 17 +/- 7), Sims
+    (edge-to-edge repair, n=204, direct LA 19 or 10.5 in 31 normal-LAP patients) and Nagueh (20 +/- 8) confirmed. Abstract
+    only.'
+- id: cv.valve.mr_chronic_v_wave
+  verdict: fix
+  checked_url: https://pubmed.ncbi.nlm.nih.gov/6518508/ (abstract via NCBI efetch); Gaemperli, Sims abstracts; Nagueh
+    PMC11889344 JATS
+  finding: 'V 32.0 +/- 18.2 confirmed; band = mean +/- 1 spread, labelled judgement. Differences 14.1, 7, 13.5, 6 and 23
+    recomputed from group means. But the abstract only calls the acute and chronic subsets similar and reports no test,
+    so "not significantly different" overstates it. Judged on the abstract only.'
+  fixes:
+    notes: 'Judgement band: mean +/- 1 reported spread. Group-mean v minus mean 14.1 mmHg (own arithmetic). Other chronic
+      cohorts, v minus mean from group means (own arithmetic): Gaemperli 2012 wedge 24 - 17 = 7; Sims 2020 direct LA 32.5
+      - 19 = 13.5 (elevated LAP) and 16.5 - 10.5 = 6 (normal LAP); Nagueh 2025 direct LA 43 - 20 = 23. Between-study range
+      6-23 mmHg. The abstract calls the acute subset (41.2 mmHg) similar to the chronic one but reports no statistical
+      test.'
+- id: cv.valve.mr_severe_large_v_wave_fraction
+  verdict: ok
+  checked_url: https://pubmed.ncbi.nlm.nih.gov/7064833/ (abstract via NCBI efetch); Hayashi PMID 30317228, Snyder PMID
+    8147302 and Pieper abstracts
+  finding: 'Abstract: 1,021 catheterisations, 208 with Swan-Ganz wedge tracings, 37 angiographically severe MR; 16 (43%)
+    large (>= 10 above mean) and 12 (32%) trivial v waves; 18 of 50 large v waves had no or trace MR. Normal-approximation
+    CI 0.273-0.592 recomputed (Wilson 0.29-0.59). Hayashi 27% (12-48), 94% and cut-off 3 match. Abstracts only.'
+- id: cv.valve.mr_teer_la_pressures
+  verdict: ok
+  checked_url: https://pmc.ncbi.nlm.nih.gov/articles/PMC11889344/ (full text as JATS via NCBI efetch db=pmc; Methods,
+    Tables 3-4, subgroups, limitations); Gaemperli PMID 21983251 and Maor PMID 28314742 abstracts
+  finding: 'Citation matches (JACC Adv 2025;4(3):101627). Table 3 (mean +/- SD or median (IQR)): v 43 +/- 20 to 21 +/-
+    9, mean 20 +/- 8 to 13 +/- 5, a 18 +/- 6.5 to 15 +/- 4.9; stiffness medians and Table 4 RV/RF match. Bands = post-repair
+    mean +/- 2 SD. Anaesthesia, guide catheter, 8 of 22, Gaemperli and Maor confirmed.'
+- id: cv.valve.mr_v_wave_tracks_regurgitation
+  verdict: fix
+  checked_url: https://pubmed.ncbi.nlm.nih.gov/28497189/ (abstract via NCBI efetch); Wang PMID 9856925, Wisenbaugh,
+    Gaemperli, Fuchs abstracts; Nagueh PMC11889344 JATS
+  finding: 'Abstract: 60 patients (14 structural, 46 functional), direct LA/LV pressures, 3D TEE before and after each
+    clip; r = 0.58 and 0.53 come from all these measurements pooled, so they are not purely between-patient. Rohm offers
+    no compliance explanation; that is an inference. Wang''s r = -0.92 uses a compliance whose method is unstated and may
+    contain the v wave itself.'
+  fixes:
+    rule: Lowering the regurgitant volume in a patient lowers the LA v wave and v minus mean. When measurements taken
+      before and after clip repair in many patients are pooled, the v-wave rise correlates only moderately with regurgitant
+      orifice size (r about 0.5-0.6); differing LA and pulmonary-vein compliance is a likely reason (an interpretation,
+      not a finding of the cited study).
+    source.evidence: Over measurements taken before and after each clip in all 60 patients, vena contracta area correlated
+      with the ascending v-wave rise (r = 0.58) and with v-peak-minus-mean relative to LV systolic pressure (r = 0.53).
+    notes: 'Within-patient evidence: Wisenbaugh 1991 (RF 0.23 to 0.55, v minus mean 7 to 19 mmHg); Nagueh 2025 (regurgitant
+      volume 62 to 16 mL, v 43 to 21 mmHg); Gaemperli 2012 (wedge v 24 to 16 mmHg after clip). Rohm 2017 pooled before-
+      and after-clip measurements, so its r mixes within- and between-patient variation; it does not discuss compliance.
+      Across patients: Wang 1998 (205 mitral stenosis patients at balloon commissurotomy, abstract only, PMID 9856925) found
+      v-wave amplitude strongly and inversely related to calculated LA compliance (r = -0.92), but the abstract does not
+      give the compliance method, which may contain the v wave itself. Fuchs 1982 links trivial v waves in severe MR to
+      a compliant LA; Snyder 1994 and Fuchs 1982 found prominent v waves insensitive for severe MR. Grose 1984 (abstract
+      only, PMID 6690094): among 70 severe MR patients, those with pulmonary arterial v waves had more acute onset, shorter
+      MR duration and higher wedge v waves.'
+- id: cv.pv_flow.sd_ratio_normal
+  verdict: fix
+  checked_url: https://www.asecho.org/wp-content/uploads/2022/10/Archive_2009_LV-Diastolic-Function.pdf (PDF downloaded;
+    text layer of Table 1, its footnotes, section text and reference 24 extracted with PDFKit); Castello PMID 2033182 abstract
+  finding: 'Table 1: S/D 1.21 +/- 0.2 (0.81-1.61) at 41-60 y; other ages as stated; band = mean +/- 2 SD. The footnote
+    calls the bracket a 95% confidence interval, which it is not; the notes should say so. Reference 24 (Klein 1994, 117
+    normals) is cited for the table; SUPERSEDED stamp present; Castello 1.4 +/- 0.5 confirmed.'
+  fixes:
+    notes: 'Band = the table''s mean +/- 2 SD (the table footnote calls the bracketed range a 95% confidence interval,
+      but it equals mean +/- 2 SD, a reference range, not a CI of the mean). Other ages: 16-20 y 0.82 +/- 0.18 (0.46-1.18);
+      21-40 y 0.98 +/- 0.32 (0.34-1.62); >60 y 1.39 +/- 0.47 (0.45-2.33). S/D below 1 is normal in the young. The guideline
+      text cites Klein 1994 (Mayo Clin Proc 69:212-224, 117 normal persons) for the table, and a table footnote says values
+      were derived from original articles. The 2009 guideline was superseded by the 2016 update; the table pools earlier
+      normal studies. Castello 1991 (TEE, 0-1+ MR): 1.4 +/- 0.5.'
+- id: cv.pv_flow.ar_velocity_normal
+  verdict: ok
+  checked_url: https://www.asecho.org/wp-content/uploads/2022/10/Archive_2009_LV-Diastolic-Function.pdf (Table 1 text
+    layer extracted with PDFKit)
+  finding: 'Table 1: Ar 23 +/- 3 (17-29) cm/s at 41-60 y; 16 +/- 10, 21 +/- 8 (5-37) and 25 +/- 9 (11-39) at other ages.
+    Band = mean +/- 2 SD. Note the 41-60 SD (3) is far smaller than in the neighbouring age bands (8-10), so this band
+    is narrow. Gentile 1997 remark matches its abstract.'
+- id: cv.pv_flow.ar_duration_normal
+  verdict: ok
+  checked_url: https://www.asecho.org/wp-content/uploads/2022/10/Archive_2009_LV-Diastolic-Function.pdf (Table 1 text
+    layer extracted with PDFKit); de Marchi PMID 11119456 abstract
+  finding: 'Table 1: Ar duration 112 +/- 15 (82-142) ms at 41-60 y; 66 +/- 39, 96 +/- 33 (30-162) and 113 +/- 30 (53-173)
+    at other ages. Band = mean +/- 2 SD. de Marchi abstract: 404 normals, Ar duration 96 (SD 21) ms by TEE versus 120 (28)
+    by transthoracic echo. Only that abstract was available.'
+- id: cv.pv_flow.s_velocity_no_mr
+  verdict: ok
+  checked_url: https://pubmed.ncbi.nlm.nih.gov/2033182/ (abstract via NCBI efetch); Kamp PMID 1622614 abstract
+  finding: 'Abstract: 66 patients, 9 studied twice, 75 tracings (54 with 0-1+, 21 with 2-3+ MR). S 55 +/- 16 versus -4
+    +/- 16, D 43 +/- 13 versus 59 +/- 17 cm/s, S/D 1.4 versus 0.4. Read as SEM, the spread implies an SD near 120 cm/s,
+    so SD is plausible. Band right, labelled judgement. Kamp matches. Abstract only.'
+- id: cv.pv_flow.d_velocity_no_mr
+  verdict: ok
+  checked_url: https://pubmed.ncbi.nlm.nih.gov/2033182/ (abstract via NCBI efetch)
+  finding: 'Abstract: D 43 +/- 13 cm/s without significant MR (54 tracings) versus 59 +/- 17 with 2-3+ MR. Band 17-69 =
+    mean +/- 2 spreads, labelled judgement. Judged on the abstract only.'
+- id: cv.pv_flow.mr_s_velocity
+  verdict: ok
+  checked_url: https://pubmed.ncbi.nlm.nih.gov/2033182/ (abstract via NCBI efetch); Kamp PMID 1622614 and Enriquez-Sarano
+    PMID 10073857 abstracts
+  finding: 'Abstract: S -4 +/- 16 cm/s in 21 tracings with 2-3+ MR, S/D 0.4 +/- 1.3; systolic flow reversed in severe
+    MR. Band -36 to 28 right, labelled judgement. Enriquez-Sarano (128 patients, RF 4-81%, S 4 +/- 56 cm/s for the whole
+    cohort, reversal in 39) and Kamp grade 3-4 figures match their abstracts. Abstracts only.'
+- id: cv.pv_flow.mr_d_velocity
+  verdict: ok
+  checked_url: https://pubmed.ncbi.nlm.nih.gov/2033182/ (abstract via NCBI efetch)
+  finding: 'Abstract: D 59 +/- 17 cm/s with 2-3+ MR versus 43 +/- 13 without; D and its integral rose with MR grade. Band
+    25-93 = mean +/- 2 spreads, labelled judgement. The early-diastolic return explanation is the extractor''s physiology,
+    not stated in the abstract, but it is standard. Abstract only.'
+- id: cv.pv_flow.mr_systolic_reversal
+  verdict: fix
+  checked_url: https://pubmed.ncbi.nlm.nih.gov/1856421/ (abstract via NCBI efetch); Castello, Kamp, Pieper, Pu and Enriquez-Sarano
+    abstracts
+  finding: 'Klein: 26 of 28 with 4+ MR (93%), specificity 100%; against catheter grading 86% and 81%; discordance 9 of 38,
+    with left blunted and right reversed in the discordant cases. Other figures match. But Enriquez-Sarano''s surgically
+    severe group gives 17 of 29 = 59%, below the stated 61%, and the right/left pattern applies only to discordant pairs.'
+  fixes:
+    rule: In severe MR (colour-flow, angiographic, quantitative or surgical criteria) most patients show systolic flow
+      reversal in at least one pulmonary vein (about 60-93% across studies), while it is uncommon without severe MR (specificity
+      81-100%). Right and left veins disagree in about a quarter of patients; when they do, the right vein usually shows
+      reversal while the left shows only blunting.
