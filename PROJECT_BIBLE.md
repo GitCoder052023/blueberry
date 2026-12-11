@@ -22,22 +22,24 @@
 
 ## 1. CURRENT STATE / NEXT ACTION  *(keep this section current)*
 
-- **Last updated:** 2026-12-11, about 10:45 IST.
+- **Last updated:** 2026-12-11, about 11:00 IST.
   - Fit round 6 is running: all 55 parameters, 63 goals, started 10:34 (see Running). The RA sub-fit ahead of it
     finished at loss 32.0 (from 43.1).
   - The ECG module is committed on verified values (657935e).
   - The LA phasic targets (38) and AV-plane/atrial-timing parameters (23) are verified, merged and bound
     (b1da996). Round 6 has LA goals.
-  - Two agents are working:
+  - Four agents are working:
     - an AS-phenotype verifier (the draft has 44 entries);
-    - a heart-lung interaction researcher, on the missing left-side breathing mechanism.
+    - a heart-lung interaction researcher, on the missing left-side breathing mechanism;
+    - two coronary researchers (flow regulation; ischaemia, infarction and troponin), starting build step A5.
+  - Fit-tuned targets now count as same-source (75 bindings, 3e9e3f8).
   - The respiratory layer is parked after a safety stop (Blockers).
   - Nothing on `feat/world-core` since 24b8cca is merged into `main` yet.
 - **Phase:** A, building the world. No Claude agent is connected to the world yet (that is Phase B).
 
 ### Code
 
-- `main` holds everything up to the merge 24b8cca. `feat/world-core` head is **ffcbc35**. Commits not yet in `main`,
+- `main` holds everything up to the merge 24b8cca. `feat/world-core` head is **a381b40**. Commits not yet in `main`,
   oldest first:
   - 33a1d15: lab layer on 48 verified values (biological variation, analyser CVs, hs-cTnI precision, haemolysis,
     turnaround).
@@ -100,6 +102,17 @@
       - heart blood swing 70 mL (carlsson2004).
       `k_avp` is bounded to 0.15-0.40.
   - 0be62e5: round-6 start (`tools/fits/cv_r6_start.json`), RA active-emptying goal, launch command.
+  - 3e9e3f8: `validation/calibration.py`, the register of 60 fit-tuned targets.
+    - Two kinds: a goal of the circulation fit, or algebraically fixed by goals (MAP from SBP/DBP, RVESV/RVSV from
+      RVEDV/RVEF, LA mean = PCWP).
+    - Applied after registration, so 75 bindings are same-source. A test keeps the register bound.
+  - a381b40: separate right- and left-atrial activation.
+    - `a_ia`, the LA contraction delay after the RA, is 0 at defaults (identical behaviour).
+    - New waveform field `e_ra`; the RA volumes, RA waves and tricuspid A' onset use the RA's own activation, and
+      the interatrial delay is measured.
+    - With `a_ia` 24.4 ms the delay measures 24.7 ms (target 4-31). That value is the ECG layer's RA-to-LA
+      P-component offset: `p_dur_ms` 110 (rijnbeek2014) minus 4 × `p_ra_sd_ms` 21.4. It is kept off until the next
+      fit round.
 - **Uncommitted (main checkout):**
   - `validation/params_draft/as_phenotype.yaml` (44 entries), awaiting its verifier.
   - `validation/report/*` outputs.
@@ -165,6 +178,25 @@
      - pulmonary-vein flow and LA volume with respiration;
      - the within-breath timing of caval flows and septal motion;
      - how the inspiratory fall in left filling divides among its mechanisms.
+  7. Coronary flow regulation (running) → `validation/params_draft/coronary_flow.yaml` and
+     `validation/targets_draft/coronary_flow.yaml`. It covers:
+     - resting flow and its split;
+     - phasic flow, zero-flow pressure and the intramyocardial pump;
+     - heart rate and diastolic time;
+     - autoregulation limits and time course;
+     - hyperaemic reserve and minimal resistance;
+     - flow against workload indices.
+     The model now has one passive coronary branch (`cor_r`, `cor_k`), with no autoregulation or reserve. Oxygen
+     content, extraction and blood gases are out of scope (parked layer).
+  8. Ischaemia, infarction and biomarkers (running) → `validation/params_draft/coronary_ischemia.yaml` and
+     `validation/targets_draft/coronary_ischemia.yaml`. It covers:
+     - the necrosis wavefront and salvage against time;
+     - area at risk by culprit artery;
+     - the flow-function relation, stunning, EF against infarct size, and remodelling;
+     - hs-troponin and CK-MB kinetics (onset, peak, half-life, peak against infarct size, renal effect);
+     - type 2 MI;
+     - early VT/VF hazard.
+     Oxygen chemistry is out of scope.
 
 ### Findings that set the next work
 
@@ -264,15 +296,20 @@
      (polaczek2019).
    - Rescore `cardiovascular`, `cv_mitral`, `cv_aortic`, `cv_la_phasic`, `cv_respiration`, `autonomic` and
      `rhythm_ecg`. Refit HRV if reflex behaviour moved.
-2. Same-source audit: earlier fit rounds took goals straight from scorecard targets (e.g. `cv.la.a_wave_normal`,
-   `cv.pv_flow.*`) without marking them `same_source`. Mark every target whose source feeds a fit goal (the goal
-   comments in `tools/calibrate_cv.py` name them), and report independent passes separately.
+2. Same-source audit: **done** (3e9e3f8, `validation/calibration.py`). When the rescore after round 6 is done,
+   report independent passes separately from same-source ones in §1 Scores.
 3. Chronic severe AS / older-adult preset from the verified `as_phenotype` values. Rebind the AS cohort targets to it,
    mark same-source where a target shares a preset source, and rescore `cv_aortic`.
 4. Breathing structure: when agent 6's drafts are verified, add the supported left-side mechanism, then refit the
    breathing goals (round 7).
-5. Interatrial delay: give the RA and LA separate activation onsets (the ECG already has RA-then-LA P components),
-   so `cv.la_phasic.timing_interatrial_emd` can pass.
+5. Interatrial delay: structure done (a381b40, `a_ia` off). In the next fit round, set `a_ia` to 24.4 ms (the
+   ECG's RA-to-LA P-component offset) and let `a_emd` refit. RA onset then lands near the tricuspid A' value and LA
+   onset near the mitral ones.
+5b. Coronary layer (A5): when agents 7-8 finish, verify both drafts independently, merge, then build:
+    - `physio/coronary.py`: zero-flow pressure, autoregulated resistance with a time constant, reserve limit and
+      workload coupling;
+    - an ischaemia/infarct state with troponin release and clearance;
+    - bind the `coronary.*` targets.
 6. Tamponade with the pericardium:
    - recalibrate the pericardial curve to the verified constraint (L21) together with the acute-tamponade volume
      curve;
@@ -1049,3 +1086,8 @@ blueberry/
   - RA sub-fit done (loss 32.0). Fit round 6 started at 10:34.
   - Breathing diagnosis, pericardium finding (L21) and Mobitz II analysis (§1 Findings).
   - Agents: AS-phenotype draft done and verifier running; new heart-lung interaction researcher.
+- **2026-12-11 (about 11:00 IST):**
+  - `feat/world-core`:
+    - 3e9e3f8: register of fit-tuned targets, scored as same-source (75 bindings).
+    - a381b40: separate RA/LA activation (`a_ia`, off by default).
+  - Two coronary research agents started (A5: flow regulation; ischaemia/infarction/troponin).
