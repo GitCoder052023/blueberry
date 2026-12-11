@@ -1,0 +1,188 @@
+# Independent verification of validation/params_draft/ecg_u_k_p.yaml (21 entries, draft order).
+# Every cited source was opened by the verifier. Open-access articles were read as full-text JATS XML from the Europe
+# PMC REST API (Klein 2022, Al-Karadi 2018, Ramadurai 2025, Raffee 2022, Varga 2019, Yoon 2018, Havmoller 2007,
+# Prasertwitayakij 2026, and the Pilia 2020 review named in a note) and converted to text locally, tables included.
+# Fereniec 2014 and Hlaing 2005 (Wiley ANE; XML download barred by the publisher) were read on their PMC article pages,
+# fetched as HTML with curl (no bot check appeared) and converted to text, tables included. Noordam 2019 (NIH author
+# manuscript; Europe PMC answered HTTP 500) was read as PMC JATS XML from NCBI E-utilities efetch (db=pmc). Johansson
+# 1982 and Kildegaard 2024 were read as PubMed abstracts via efetch (also the Rijnbeek 2014 abstract, for the cohort
+# count). The Rijnbeek normal-value tables were read from the four normalecg.org PNGs the draft cites, fetched over plain
+# http and viewed full size and as enlarged crops, with the site's estimation, processing and linking pages for methods.
+# Entries judged on an abstract say so in the finding. Fixes use dotted paths relative to the entry; a value of null
+# removes that key. Nothing under data/restricted/ was read.
+
+# ---------------------------------------------------------------- u_wave
+- group: u_wave
+  name: u_t_amplitude_bspm_healthy
+  verdict: ok
+  checked_url: https://pmc.ncbi.nlm.nih.gov/articles/PMC6932608/
+  finding: "Table 3 (mean and SD) gives U 73 +/- 29 and T 751 +/- 219 uV, U integral 2688 +/- 1625 ms*uV and normalised integral 30 +/- 11 for the 20 healthy subjects. Table 1, methods and discussion confirm the cohort, the per-subject maxima over all leads, the lead-mean integral, a U in every healthy subject and T/U maxima near V2. 73/751 = 0.097."
+
+- group: u_wave
+  name: u_timing_bspm_healthy
+  verdict: ok
+  checked_url: https://pmc.ncbi.nlm.nih.gov/articles/PMC6932608/
+  finding: "Table 3 matches every interval (Tend-Upeak 72 +/- 12, U 228 +/- 35, T 315 +/- 28, Tpeak-Tend 114 +/- 13, QRS 99 +/- 9, QT 414 +/- 27, QU 641 +/- 51 ms) and Table 1 the heart rate; the 160-300 ms range and the U-to-P-onset remark are in the text. The RMS signal is built from the first three SVD components. Arithmetic is right."
+
+- group: u_wave
+  name: u_amplitude_routine_ecg_before_methadone
+  verdict: fix
+  checked_url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC9238736/fullTextXML
+  finding: "Table 1 matches (51.2 +/- 4.0 uV; V3 integral 7.7 +/- 0.6 mV*ms; post 60.0, change printed 9.1); the +/- is unlabelled and SEM is a fair reading. Cohort, 500 Hz, 0.5-150 Hz band-pass, 10.6-s mean beat, the fitted function and the arithmetic check. But the paper limits ECG pairs to heart rate < 85 bpm; it never says the pre-methadone ECG alone."
+  fixes:
+    population: >-
+      41 adults with opioid-use disorder in the prespecified subset of ECG pairs with heart rate < 85 bpm (the paper
+      does not say whether the limit applied to the baseline ECG or to both; subset of 77 paired ECGs; patients median
+      age 33 y, IQR 28-44; 44% women; 1% coronary disease); supine 12-lead, 10.6 s at 500 Hz (0.5-150 Hz band-pass),
+      mean beat per lead; MAPS study, Denver Health, Colorado
+
+- group: u_wave
+  name: u_amplitude_sinus_rhythm_paf_patients
+  verdict: fix
+  checked_url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC6085295/fullTextXML
+  finding: "37 (28) vs 55 (39) uV, mean (s.d.), n 22, the 14 PhysioNet (128 Hz, 2 leads) plus 11 Castle Hill (1953 Hz, 12-lead) recordings and the V4-or-most-prominent-U lead all match; all 22 showed U in both rhythms. But the other 3 are not described as dropped for a proven hidden U: no U was visible in their sinus recordings, and the authors only judge it likely that the next P hid it."
+  fixes:
+    values.excluded_u_hidden_by_next_p_at_fast_sinus_rate: null
+    values.no_visible_sinus_u_but_u_in_af: 3 of 25 (outside the 22 analysed; the authors think the next P wave probably hid the U at fast sinus rates)
+    source.evidence: >-
+      In sinus rhythm the averaged U wave measured 37 uV on average (SD 28) in the analysed lead and was larger during
+      AF (55 uV, SD 39); all 22 analysed patients showed a U in both rhythms. In 3 further patients no U was visible in
+      sinus rhythm although one appeared in AF; the authors judge it likely that the next P wave hid it at their fast
+      sinus rates.
+    notes: >-
+      Cross-check for u_ratio absolute scale (V4-type lead). Patient group, not healthy; small n; mixed leads and
+      sampling rates. The 3 patients without a visible sinus U give only qualitative support for U being lost under
+      the next P at fast rates (the authors' likely explanation, not a measured finding); no prevalence-by-heart-rate
+      numbers were found (see skipped list).
+
+- group: u_wave
+  name: u_height_rule_and_hypokalaemic_u
+  verdict: fix
+  checked_url: https://pmc.ncbi.nlm.nih.gov/articles/PMC6931934/
+  finding: "The U-wave section gives the physiologic U as generally under one fourth of T height with the T-U junction at or near baseline, and the hypokalaemic 'U' as similar to or larger than T with no isoelectric line between; it cites Surawicz 1998 (ref 74, 9:1117-28). The notes miss that the review then calls the hypokalaemic T-U complex a bifid T wave."
+  fixes:
+    notes: >-
+      For u_ratio (upper bound at normal K) and for the end-point of U growth in severe hypokalaemia. Secondary: the
+      statement cites Surawicz B, J Cardiovasc Electrophysiol 1998;9:1117-28 (not opened). The review puts the
+      hypokalaemic 'U' in quotation marks and argues that the apparent T-U complex in hypokalaemia is a single bifid T
+      wave whose rising limb is interrupted (the second hump marking full epicardial repolarisation), not a separate U;
+      the visible shape is the same either way. Consistent with the Fereniec mean ratio of ~0.1.
+
+- group: u_wave
+  name: u_wave_presence_by_k_hypokalaemia
+  verdict: fix
+  checked_url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12510615/fullTextXML
+  finding: "Table 1 matches the bands, K medians and printed IQRs, n 41/39/20, U in 3/14/16 (7.3/35.9/80%) and heart rate mean (SD); setting, dates, inclusion and exclusions check. But the paper never says the ECGs were read visually; it does not describe how they were read, only that they were digitised and anonymised with the PMCardio app."
+  fixes:
+    population: >-
+      100 adult inpatients (medical wards and ICU) with K < 3.5 mEq/L, Chennai, India, March-May 2025; excluded ECG
+      abnormality from intrinsic heart disease or drugs, thyroid disorders and other electrolyte disorders; ECG taken
+      when hypokalaemia was found; how the ECGs were read is not described (they were digitised and anonymised with the
+      PMCardio app)
+
+- group: u_wave
+  name: hypokalaemic_index_st_depression_plus_u
+  verdict: ok
+  checked_url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=7124458&rettype=abstract&retmode=text
+  finding: "Judged on the abstract only. 36 hypokalaemic patients (K 1.0-3.5), the summed ST depression and U amplitude in II and V3 corrected by the same patient's normokalaemic value, > 4.0 below K 2.0, 1.5-3.5 in 8 of 9 at 2.1-2.6 and < 1.5 above 2.6 all match; no unit is given. The Pilia 2020 review (PMC7532940) does say 22 patients."
+
+# ---------------------------------------------------------------- potassium_extra
+- group: potassium_extra
+  name: k_st_depression_prevalence_by_k_hypokalaemia
+  verdict: ok
+  checked_url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12510615/fullTextXML
+  finding: "Table 1 matches ST depression of at least 1 mm in 4/15/15 patients (9.75/38.5/75%), T flattening or inversion 20/39/60%, QTc (Bazett; >= 440 ms men, >= 460 ms women) 41.5/61.5/80% and QRS > 110 ms 2.4/10.3/20% (p = 0.075). The discussion's 70% for the < 2.5 band and the flattening-only mild band are as the notes say."
+
+- group: potassium_extra
+  name: k_ecg_abnormality_prevalence_hypokalaemia_ed
+  verdict: ok
+  checked_url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=38098171&rettype=abstract&retmode=text
+  finding: "Judged on the abstract only. 79,599 adult ED patients with an arrival ECG and K < 4.4 at four Danish and Swedish EDs, computerised measurements and cubic splines match, as do 40% with any abnormality below K 3.5 and T flattening 27%, ST depression 16%, QTc prolongation 14%; all ECG variables rose as K fell."
+
+- group: potassium_extra
+  name: k_qrs_pr_qt_slopes_population_range
+  verdict: ok
+  checked_url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pmc&id=13087735
+  finding: "Table 2 matches every potassium slope and 99.75% CI (QRS -1.6, n 97,283 in 26 studies, full -1.3, n 65,576; PR -1.7/-1.6; QT -2.8/-2.8; JT -1.0/-1.2), and Table 1 K 4.23 +/- 0.37 and QRS 92.7 +/- 12.9 (mean +/- SD). Cohort, models, drug-user definition and the -5.5 vs -0.9 QT split check; the copy is an NIH author manuscript."
+
+- group: potassium_extra
+  name: k_hyperkalaemia_ed_correlations_and_band_frequencies
+  verdict: fix
+  checked_url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC9137132/fullTextXML
+  finding: "Table 3 matches the band counts and percentages (moderate label misprinted '66.4'), Table 5 the Pearson r values (peaked T coded 0/1), and the text K 6.5 +/- 0.6 (abstract 0.7), 5.6-9.0, the cohort, blinded readers and peaked-T definition. But Table 1 puts 16 of 67 (23.9%) on regular dialysis, not about a third; only the discussion says one third."
+  fixes:
+    population: >-
+      67 adult ED patients with K >= 5.5 mmol/L, enrolled prospectively July 2019 to March 2020 at a tertiary hospital
+      in Irbid, Jordan (mean age 63.9 +/- 15.1 y, 58% women, 64% chronic kidney disease, 24% (16 of 67) on regular
+      dialysis per Table 1, although the discussion says about one third); ECG at presentation before treatment, read
+      by a cardiologist and an emergency physician blinded to laboratory values
+
+- group: potassium_extra
+  name: k_wide_qrs_peaked_t_by_k_band
+  verdict: ok
+  checked_url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC6814982/fullTextXML
+  finding: "Table 2 matches n 170/97/38 and wide QRS (> 110 ms) 8.2/13.4/31.6%, peaked T 4.7/6.2/18.4%, first-degree AV block 7.1/4.1/18.4%, bradycardia 6.5/10.3/18.4% and arrest 0/3.1/13.2%. The 2013 Kaposvar ED sample, 1-h ECG window, two blinded readers, 29.6% CKD, the 3.4-5.1 vs 3.4-5.9 ranges and the 29% and 24% figures all check."
+
+- group: potassium_extra
+  name: k_t_amplitude_weak_correlation_routine_ecgs
+  verdict: ok
+  checked_url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC6312577/fullTextXML
+  finding: "Tables 1 and 2 match the normal-subgroup T amplitudes, all r values (Pt is the lead with the largest T) and the printed K (4.17 +/- 0.39 all, 4.35 +/- 0.59 subgroup); cohort, 5-min window, two evaluators and 330 of 500 check. The abstract does give -0.22 to 0.02 across the three features, and the SD-impossibility and U-size arithmetic is right."
+
+# ---------------------------------------------------------------- p_wave_orientation
+- group: p_wave_orientation
+  name: p_amplitude_positive_i_ii_v1_v2
+  verdict: ok
+  checked_url: http://www.normalecg.org/images/normal/adult/tables/adult-ppamp-large.png
+  finding: "Every I, II, V1 and V2 median (p98) by sex and age band matches the PNG. The site confirms 13,354 normal adults, >= 500 Hz, MEANS on one averaged beat with visual checks, zeros counted for absent components, and that page 2012-08-21-08-28-40 links this table; the PubMed abstract also gives 13,354, ages 16-90."
+
+- group: p_wave_orientation
+  name: p_amplitude_negative_v1_v2
+  verdict: ok
+  checked_url: http://www.normalecg.org/images/normal/adult/tables/adult-npamp-large.png
+  finding: "All V1 and V2 negative-P medians (p98) by sex and age band match the PNG, including the zero V1 medians under 20 and zero V2 medians at every age. The site's estimation page says absent components count as zero, so a zero median means fewer than half had one, as the notes say."
+
+- group: p_wave_orientation
+  name: p_axes_model_vcg
+  verdict: ok
+  checked_url: http://www.normalecg.org/images/normal/adult/tables/adult-modvcg-large.png
+  finding: "Every P-axis median (p2, p98) matches the PNG (checked on enlarged crops); the footnote names inverse Dower (Edenbrandt and Pahlm 1988), the processing page says axes use net areas, and page axes1 links the table. The plane-consistency arithmetic checks (58/10 -> 84; 45/-41 -> 131; 32/43 -> 34). No sign convention is stated, as noted."
+
+- group: p_wave_orientation
+  name: qrs_t_axes_model_vcg
+  verdict: ok
+  checked_url: http://www.normalecg.org/images/normal/adult/tables/adult-modvcg-large.png
+  finding: "All QRS, T and QRS-T angle values match the PNG on enlarged crops, including the women 40-49 QRS sagittal p2 printed as 37 among neighbours near -150 to -170, and the sagittal percentiles that wrap past +/-180 deg. The J-axis rows are present and were not extracted, as noted."
+
+- group: p_wave_orientation
+  name: spatial_p_t_amplitude_model_vcg
+  verdict: ok
+  checked_url: http://www.normalecg.org/images/normal/adult/tables/adult-modspat-large.png
+  finding: "Spatial P and T maxima, median (p2, p98), match the PNG for every sex and age band (checked on enlarged crops); the footnote names inverse Dower and page vcg links the table. The same image also holds spatial QRS, J and ventricular-gradient rows, as noted."
+
+- group: p_wave_orientation
+  name: orthogonal_p_wave_components_healthy
+  verdict: ok
+  checked_url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC1949837/fullTextXML
+  finding: "Table 2 (mean +/- SD per Statistics) matches every value for all, men, women and age 40-49; methods confirm 6-min 1-kHz 12-lead ECGs, inverse Dower, P-triggered averaging and 10 men plus 10 women per decade free of disease, hypertension and medication. The discussion ties Type 1 to posterior-to-anterior activation and terminal Z to LA. sqrt(51^2+80^2) = 95."
+
+- group: p_wave_orientation
+  name: p_morphology_type_lead_z_by_age
+  verdict: fix
+  checked_url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC1949837/fullTextXML
+  finding: "All counts match Table 2, the 92% single-group figure and the Bachmann's-bundle reading are in the text, and 73/120, 26/60 and 50/60 are right. But the source is internally inconsistent: the age-band rows sum to 42/76/2 (as do the text's 26 + 50 Type 2), against 45/73/2 in the 'all' and sex rows and the results text. The notes should say so."
+  fixes:
+    notes: >-
+      For whether a posterior (LA, +Z) terminal phase is present, and how often, by age. Fractions are own arithmetic
+      (73/120, 26/60, 50/60). The source is internally inconsistent: the 'all' and sex rows and the results text give
+      45 Type 1, 73 Type 2 and 2 atypical, but the six age-band rows sum to 42, 76 and 2, and the text's 26 + 50 Type 2
+      under and over 50 also make 76 (own arithmetic), so the by-age fractions carry an uncertainty of about 3
+      subjects. The authors explain Type 1 by interatrial conduction over posterior routes and Type 2 by conduction
+      over the anterior Bachmann's bundle. The oldest band is labelled over 70 in the table; each decade had 20
+      subjects. A reference patient aged 40-49 is Type 2 in 8 of 20 (40%).
+
+- group: p_wave_orientation
+  name: ptfv1_healthy_adults
+  verdict: ok
+  checked_url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12910118/fullTextXML
+  finding: "Tables 1-3 match PTFV1 2399.17 +/- 1140.19 (n 38), the men and women values, 2 of 38 (5.3%) at >= 4000, lead II P 0.12 +/- 0.04 and maximum P duration 105.76 +/- 7.15 (mean +/- SD). Control criteria, matching, 10 mm/mV at 25 mm/s, EP Caliper, Chiang Mai 2023-24 and the > vs >= 4000 wording check; 2399/40 = 60."

@@ -243,3 +243,88 @@ lickfett2005:
   citation: "Lickfett L, Dickfeld T, Kato R, et al. Changes of pulmonary vein orifice size and location throughout the cardiac cycle: dynamic analysis using magnetic resonance cine imaging. J Cardiovasc Electrophysiol. 2005;16(6):582-588"
   url: https://pubmed.ncbi.nlm.nih.gov/15946353/
   used_for: "pulmonary-vein orifice diameter falls about 32.5% during atrial systole (healthy volunteers, cine MRI; abstract): structure of the ostial narrowing (pv_orif) and its range, 0.325 (one axis) to 0.544 (isotropic area fall); verified entry in validation/params/pulm_venous.yaml"
+fereniec2014:
+  citation: "Fereniec M, Stix G, Kania M, Mroczka T, Maniewski R. An analysis of the U-wave and its relation to the T-wave in body surface potential maps for healthy subjects and MI patients. Ann Noninvasive Electrocardiol. 2014;19(2):145-156"
+  url: https://pmc.ncbi.nlm.nih.gov/articles/PMC6932608/
+  pmid: "24191849"
+  used_for: "U-wave timing on the RMS signal of 64 body-surface leads in 20 healthy adults: U peak 72 +/- 12 ms after the end of T (u_delay_ms 72; rising-limb SD u_sd_ms 36 = 72 / 2) and U duration 228 ms (decaying-limb SD u_decay_sd_ms 78 = (228 - 72) / 2) in physio/ecg.py; the T peak-to-end coefficient of variation (13 / 114 ms) gives the SDs of the haarmark2010 anchors in tools/fit_ecg_vcg.py; verified entries in validation/params/ecg_u_k_p.yaml"
+park2019:
+  citation: "Park J, Lee C, Leshem E, Blau I, Kim S, Lee JM, Hwang JA, Choi BI, Lee MH, Hwang HJ. Early differentiation of long-standing persistent atrial fibrillation using the characteristics of fibrillatory waves in surface ECG multi-leads. Sci Rep. 2019;9:2746"
+  url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC6391406/fullTextXML
+  pmid: "30808906"
+  used_for: "224 patients newly diagnosed with AF: dominant f-wave frequency in V1 5.89 +/- 1.96 Hz (f_hz in physio/ecg.py); RMS f-wave amplitudes in II, aVL and V1 (37.5, 23.1 and 47.5 uV, all patients) anchor the f-wave component fit (f_mv, f_theta, f_phi, f2_mv, f2_theta, f2_phi; tools/fit_ecg_vcg.py stage af); verified entry in validation/params/ecg_af_noise.yaml"
+abdollahpur2021:
+  citation: "Abdollahpur M, Holmqvist F, Platonov PG, Sandberg F. Respiratory induced modulation in f-wave characteristics during atrial fibrillation. Front Physiol. 2021;12:653492"
+  url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC8060635/fullTextXML
+  pmid: "33897462"
+  used_for: "8 patients with permanent AF and complete AV block: ECG-derived breathing rate at rest 0.235 Hz (bw_hz in physio/ecg.py); SD over mean of the V1 f-wave frequency trend from 0.5-s windows within 5-min recordings, 6.15% (mean of the six patients reported), which calibrates f_jitter 0.0735 (tools/fit_ecg_vcg.py stage af); verified entry in validation/params/ecg_af_noise.yaml"
+kashou2022:
+  citation: "Kashou AH, LoCoco S, McGill TD, et al. Automatic wide complex tachycardia differentiation using mathematically synthesized vectorcardiogram signals. Ann Noninvasive Electrocardiol. 2022;27(1):e12890"
+  url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC8739609/fullTextXML
+  pmid: "34562325"
+  used_for: "QRS duration of VT among 400 wide-complex tachycardias (185 VT ECGs), 177.8 +/- 32.9 ms (w_qrs_ms in physio/ecg.py); verified entry in validation/params/ecg_ventricular.yaml"
+loewenstein2026:
+  citation: "Loewenstein I, Yagel O, Shrem M, Lichtenstein D, Elbaz-Greener G, Tovia-Brodie O, Ben-Shoshan J, Planer D, Michowitz Y, Konigstein M, Belhassen B. Electrocardiographic characteristics of escape rhythm during complete atrioventricular block after transcatheter aortic valve replacement. Rev Cardiovasc Med. 2026;27(1):43915"
+  url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12873679/fullTextXML
+  pmid: "41659104"
+  used_for: "presumed ventricular escape rhythms in complete AV block after TAVR: QRS 141.5 +/- 14.8 ms (w_qrs_esc_ms in physio/ecg.py); QTc (Bazett) 463.6 +/- 52.3 ms is a check printed by tools/fit_ecg_vcg.py stage paced; verified entry in validation/params/ecg_ventricular.yaml"
+abdin2026:
+  citation: "Abdin A, Almasri A, Antoun I, et al. QT interval evaluation in right ventricular pacing: validation of a novel formula. Pacing Clin Electrophysiol. 2026;49(10):1455-1463"
+  url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC13638775/fullTextXML
+  pmid: "41930454"
+  used_for: "within-patient RV pacing vs atrial pacing at the same rate (100 device recipients): QRS +54.2 ms, QT +52.7 ms, JT -1 ms, so a ventricular-origin beat lengthens QT by its extra QRS time (w_qt_add_ms -1 in physio/ecg.py); verified entry in validation/params/ecg_ventricular.yaml"
+pottala1989:
+  citation: "Pottala EW, Bailey JJ, Horton MR, Gradwohl JR. Suppression of baseline wander in the ECG using a bilinearly transformed, null-phase filter. J Electrocardiol. 1989;22 Suppl:243-247"
+  url: https://pubmed.ncbi.nlm.nih.gov/2614308/
+  pmid: "2614308"
+  used_for: "artificial baseline wander built to resemble typical wander for testing a filter: 400 uV at 0.2 Hz plus 300 uV at 0.45 Hz (bw_mv 0.40, drift_hz 0.45, drift_ratio 0.75 in physio/ecg.py; the respiratory component runs at the abdollahpur2021 breathing rate); verified entry in validation/params/ecg_af_noise.yaml (abstract only; amplitude convention not stated)"
+kligfield2007:
+  citation: "Kligfield P, Gettes LS, Bailey JJ, et al. Recommendations for the standardization and interpretation of the electrocardiogram: part I: the electrocardiogram and its technology. Circulation. 2007;115(10):1306-1324"
+  url: https://pubmed.ncbi.nlm.nih.gov/17322457/
+  pmid: "17322457"
+  used_for: "AHA/ACCF/HRS standard for diagnostic electrocardiographs: zero-phase digital baseline filters may cut off up to 0.67 Hz (bw_hp_hz 0.67 in physio/ecg.py); verified entry in validation/params/ecg_af_noise.yaml"
+batchvarov2002:
+  citation: "Batchvarov V, Hnatkova K, Malik M. Assessment of noise in digital electrocardiograms. Pacing Clin Electrophysiol. 2002;25(4 Pt 1):499-503"
+  url: https://pubmed.ncbi.nlm.nih.gov/11991376/
+  pmid: "11991376"
+  used_for: "residual noise of supine resting ECGs in 10 healthy men (MAC VU recorder): RMS of successive differences 6.27 uV, a white-noise SD of 6.27 / sqrt(2) = 4.4 uV (emg_mv 0.0044 in physio/ecg.py); verified entry in validation/params/ecg_af_noise.yaml (abstract only)"
+havmoller2007:
+  citation: "Havmoller R, Carlson J, Holmqvist F, Herreros A, Meurling CJ, Olsson B, Platonov P. Age-related changes in P wave morphology in healthy subjects. BMC Cardiovasc Disord. 2007;7:22"
+  url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC1949837/fullTextXML
+  pmid: "17662128"
+  used_for: "inverse-Dower orthogonal P wave of healthy adults aged 40-49 (10 men, 10 women): largest X 52 uV, largest Y 95 uV, smallest and largest Z -27 and 18 uV, at 64, 61, 38 and 82 ms of a 121-ms P; anchors of the P fit (p_mv, p_theta, p_la_ratio, p_split_deg, p_ra_phi, p_la_phi, p_ra_sd_ms, p_la_sd_ms in physio/ecg.py; tools/fit_ecg_vcg.py stage sinus, times scaled to the 110-ms model P); verified entry in validation/params/ecg_u_k_p.yaml"
+prasertwitayakij2026:
+  citation: "Prasertwitayakij N, Tungsuk P, Namwongprom S, Nantsupawat T, Gunaparn S, Phrommintikul A, Wongcharoen W. Comparison of P wave indices between ultramarathon athletes and general population. Physiol Rep. 2026;14(4):e70766"
+  url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12910118/fullTextXML
+  pmid: "41699866"
+  used_for: "P-terminal force in V1 of the healthy male controls, 2448 +/- 1129 uV*ms: anchor of the P fit (p_* in physio/ecg.py; tools/fit_ecg_vcg.py stage sinus); the lead II P amplitude (0.12 mV) is a printed check; verified entry in validation/params/ecg_u_k_p.yaml"
+haarmark2010:
+  citation: "Haarmark C, Graff C, Andersen MP, Hardahl T, Struijk JJ, Toft E, Xue J, Rowlandson GI, Hansen PR, Kanters JK. Reference values of electrocardiogram repolarization variables in a healthy population. J Electrocardiol. 2010;43(1):31-39"
+  url: https://pubmed.ncbi.nlm.nih.gov/19740481/
+  pmid: "19740481"
+  used_for: "T wave in V5 of healthy men: T peak to T end 94 ms and steepest descending slope 5.15 uV/ms over a 444-uV T; anchors of the T time course (t_desc_frac, t_asc_ratio in physio/ecg.py; tools/fit_ecg_vcg.py stage sinus); T area, skewness and kurtosis are printed checks (definitions not in the abstract); verified entry in validation/params/ecg_extra.yaml (abstract only)"
+scherptong2008:
+  citation: "Scherptong RW, Henkens IR, Man SC, Le Cessie S, Vliegen HW, Draisma HH, Maan AC, Schalij MJ, Swenne CA. Normal limits of the spatial QRS-T angle and ventricular gradient in 12-lead electrocardiograms of young adults: dependence on sex and heart rate. J Electrocardiol. 2008;41(6):648-655"
+  url: https://pubmed.ncbi.nlm.nih.gov/18817923/
+  pmid: "18817923"
+  used_for: "inverse-Dower VCG of 211 young men: QRS integral 46.5 +/- 15.6 and T integral 91.4 +/- 24.4 mV*ms (scaled to 40-49 y by the rijnbeek2014 spatial QRS and T maxima) and median spatial ventricular gradient 107 mV*ms (with the rijnbeek2014 16-19 y median, the factor 2.015 that puts Rijnbeek's 40-49 y gradient on this scale); anchors of the QRS and T vectors and the T time course (tools/fit_ecg_vcg.py stage sinus); verified entry in validation/params/ecg_extra.yaml"
+ramadurai2025:
+  citation: "Ramadurai S, Varadarajan V, Harini SS, T T, V K, Varadarajan S. Electrocardiographic changes in patients with hypokalemia and their correlation with serum potassium levels. Cureus. 2025;17(9):e91922"
+  url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12510615/fullTextXML
+  pmid: "41080383"
+  used_for: "100 hypokalaemic inpatients: ST depression of at least 0.1 mV in 9.75, 38.5 and 75% of patients in K bands with medians 3.2, 2.7 and 2.2 mmol/L (mean heart rate 98.1/min in the 2.5-2.9 band); calibrates k_st_dep_mv 0.0599 in physio/ecg.py (tools/fit_ecg_vcg.py stage k); verified entries in validation/params/ecg_u_k_p.yaml"
+cheng2013:
+  citation: "Cheng Z, Deng H, Cheng K, Chen T, Gao P, Yu M, Fang Q. The amplitude of fibrillatory waves on leads aVF and V1 predicting the recurrence of persistent atrial fibrillation patients who underwent catheter ablation. Ann Noninvasive Electrocardiol. 2013;18(4):352-358"
+  url: https://pmc.ncbi.nlm.nih.gov/articles/PMC6932451/
+  pmid: "23879275"
+  used_for: "peak-to-nadir f-wave amplitudes of 50 persistent-AF patients before ablation, pooled over the two outcome groups: I 0.057 and aVF 0.099 mV relative to V1 0.133 mV (ratios 0.43 and 0.74); anchors of the f-wave component fit (f_*, f2_* in physio/ecg.py; tools/fit_ecg_vcg.py stage af); verified entry in validation/params/ecg_af_noise.yaml"
+zink2022:
+  citation: "Zink MD, Laureanti R, Hermans BJM, et al. Extended ECG improves classification of paroxysmal and persistent atrial fibrillation based on P- and f-waves. Front Physiol. 2022;13:779826"
+  url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC8931504/fullTextXML
+  pmid: "35309059"
+  used_for: "f-wave amplitudes of 83 patients in AF before ablation: V4, V5 and V6 (68.0, 59.2 and 52.4 uV) relative to aVF (83.1 uV); anchors of the f-wave component fit (f_*, f2_* in physio/ecg.py; tools/fit_ecg_vcg.py stage af); verified entry in validation/params/ecg_af_noise.yaml"
+haq2021:
+  citation: "Haq KT, Cao J, Tereshchenko LG. Characteristics of cardiac memory in patients with implanted cardioverter-defibrillators: the Cardiac Memory with Implantable Cardioverter-defibrillator (CAMI) study. J Innov Card Rhythm Manag. 2021;12(2):4395-4408"
+  url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC7909362/fullTextXML
+  pmid: "33654571"
+  used_for: "Kors VCG of right-ventricular apical paced beats on day 1 in 20 ICD recipients: QRS area 120 +/- 41 and T area 142 +/- 55 mV*ms with their azimuth and elevation, peak QRS vector 1.45 mV with its direction, peak T vector 0.91 mV and summed absolute QRST integrals 415 mV*ms; anchors of the ventricular-origin vectors (w1_*, w2_*, w3_*, wt_* in physio/ecg.py; tools/fit_ecg_vcg.py stage paced); verified entries in validation/params/ecg_ventricular.yaml"

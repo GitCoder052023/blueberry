@@ -1,0 +1,956 @@
+# Verified parameters merged from params_draft/ecg_af_noise.yaml on 2026-12-11.
+# Do not edit numbers here to make the simulator pass (see CLAUDE.md rule 5).
+groups:
+  af:
+    params:
+    - name: af_f_rms_amplitude_and_dominant_rate_by_lead_and_type
+      values:
+        rms_amplitude_uV:
+          all_patients:
+            II:
+              center: 37.5
+              sd: 17.5
+            aVL:
+              center: 23.1
+              sd: 8.4
+            V1:
+              center: 47.5
+              sd: 33.4
+          paroxysmal:
+            II:
+              center: 41.26
+              sd: 17.23
+            aVL:
+              center: 24.43
+              sd: 7.87
+            V1:
+              center: 49.41
+              sd: 39.7
+          persistent:
+            II:
+              center: 41.2
+              sd: 21.38
+            aVL:
+              center: 24.03
+              sd: 11.15
+            V1:
+              center: 52.48
+              sd: 31.7
+          long_standing_persistent:
+            II:
+              center: 28.03
+              sd: 9.76
+            aVL:
+              center: 19.72
+              sd: 5.8
+            V1:
+              center: 40.55
+              sd: 15.35
+        dominant_rate_per_min:
+          all_patients:
+            II:
+              center: 316.1
+              sd: 124.4
+            aVL:
+              center: 340.3
+              sd: 107.8
+            V1:
+              center: 353.1
+              sd: 117.7
+          paroxysmal:
+            II:
+              center: 286.33
+              sd: 121.38
+            aVL:
+              center: 325.85
+              sd: 102.59
+            V1:
+              center: 330.07
+              sd: 119.37
+          persistent:
+            II:
+              center: 364.29
+              sd: 110.76
+            aVL:
+              center: 356.69
+              sd: 109.8
+            V1:
+              center: 343.2
+              sd: 136.38
+          long_standing_persistent:
+            II:
+              center: 335.42
+              sd: 126.07
+            aVL:
+              center: 356.07
+              sd: 114.23
+            V1:
+              center: 404.32
+              sd: 82.39
+        V1_dominant_rate_Hz:
+          all_patients:
+            center: 5.89
+            sd: 1.96
+          paroxysmal:
+            center: 5.5
+            sd: 1.99
+          persistent:
+            center: 5.72
+            sd: 2.27
+          long_standing_persistent:
+            center: 6.74
+            sd: 1.37
+        rms_ratio_to_V1_all_patients:
+          II: 0.79
+          aVL: 0.49
+        sinusoid_equivalent_peak_to_peak_uV_all_patients:
+          V1: 134
+          II: 106
+          aVL: 65
+        long_standing_persistent_cutoffs:
+          lead_II_rms_below_uV: 34.6
+          V1_rate_at_least_per_min: 390
+      units: RMS amplitude in uV of the QRST-cancelled f-wave signal from a 10-s ECG; dominant rate in cycles per
+        minute (highest power-spectral peak, searched within 3-9 Hz); Hz = per_min / 60
+      population: 224 consecutive patients newly diagnosed with AF on a 12-lead ECG (Yonsei University Health System,
+        Korea; 112 paroxysmal, 48 persistent, 64 long-standing persistent; 76.8% male; 61.4 +/- 12.3 y); 208 analysable
+        in the by-type table (107/42/59). Standard 10-s resting 12-lead ECG (GE MAC5500, 500 Hz, interpolated to
+        1 kHz) taken within the first 4 months after diagnosis; ECGs recorded on antiarrhythmic drugs, with noisy
+        wandering baselines or with ventricular pacing were excluded
+      source:
+        citation: Park J, Lee C, Leshem E, Blau I, Kim S, Lee JM, Hwang JA, Choi BI, Lee MH, Hwang HJ. Early differentiation
+          of long-standing persistent atrial fibrillation using the characteristics of fibrillatory waves in surface
+          ECG multi-leads. Sci Rep 2019;9:2746 (full text read)
+        url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC6391406/fullTextXML
+        pmid: '30808906'
+        evidence: Of the three leads analysed, V1 carried the largest f-wave RMS and aVL the smallest. Long-standing
+          persistent AF had smaller f-waves in II and aVL and a faster V1 rate than the other two types; paroxysmal
+          and persistent AF differed only in the lead II rate.
+      confidence: medium
+      notes: 'For f_mv (amplitude scale), f_hz (rate by AF type) and f_theta/f_phi (relative lead amplitudes). Statistic:
+        the methods say non-normal variables are shown as median +/- SD and the tables say nothing more, so read
+        the values as a centre +/- SD across patients. Processing: zero-phase 0.5-30 Hz band-pass, Pan-Tompkins
+        QRS detection, adaptive singular-value QRST cancellation; a 3-30 Hz zero-phase band-pass is described after
+        the parameter definitions, so it is unclear whether RMS was taken before or after it. Only II, aVL and V1
+        were analysed: the authors chose II for inferior-superior activation along the septum, aVL (perpendicular
+        to II) for the left lateral side and V1 for the anteroposterior direction. The V1 SDs are large (about 80%
+        of the centre in paroxysmal AF), so the spread is probably right-skewed (my reading). The low paroxysmal
+        lead-II rate (4.77 Hz, own arithmetic) with an SD near 2 Hz hints that some spectra peaked low, perhaps
+        from QRST residue (my reading). ECGs in the top 5% of a computed baseline-wander amplitude were excluded,
+        but no wander values are reported. Own arithmetic: Hz conversions; ratios to V1; sinusoid-equivalent peak-to-peak
+        = RMS x 2*sqrt(2), meaningful only if f-waves were near-sinusoidal; 390 per min = 6.5 Hz. 10-s ECGs only,
+        so no within-patient time course.'
+      verification:
+        verdict: ok
+        finding: All RMS and dominant-rate values match the Results text and Table 2 (n 107/42/59 = 208), as do
+          the 34.6 uV and 390/min cutoffs. Methods say non-normal data are median +/- SD; 0.5-30 Hz then 3-30 Hz
+          zero-phase filtering, top-5% wander excluded. Hz, ratio and 2*sqrt(2) arithmetic is correct; the Fig.
+          2B coarse/fine caption is as described.
+        checked_url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC6391406/fullTextXML
+        date: '2026-12-11'
+        by: independent verifier agent
+    - name: af_f_amplitude_and_rate_extended_ecg_paroxysmal_vs_persistent
+      values:
+        f_amplitude_uV:
+          aVF:
+            total:
+              mean: 83.05
+              sd: 28.47
+            paroxysmal:
+              mean: 91.99
+              sd: 31.73
+            persistent:
+              mean: 77.99
+              sd: 25.38
+          V4:
+            total:
+              mean: 67.98
+              sd: 21.2
+            paroxysmal:
+              mean: 74.22
+              sd: 21.55
+            persistent:
+              mean: 64.56
+              sd: 20.4
+          V5:
+            total:
+              mean: 59.15
+              sd: 18.04
+            paroxysmal:
+              mean: 64.48
+              sd: 18.07
+            persistent:
+              mean: 56.14
+              sd: 17.48
+          V6:
+            total:
+              mean: 52.39
+              sd: 15.37
+            paroxysmal:
+              mean: 57.79
+              sd: 16.97
+            persistent:
+              mean: 49.34
+              sd: 13.62
+          A3_back_above_V9:
+            total:
+              mean: 49.82
+              sd: 16.33
+            paroxysmal:
+              mean: 56.18
+              sd: 18.88
+            persistent:
+              mean: 46.22
+              sd: 13.61
+        dominant_frequency_Hz_A1_upper_sternum:
+          total:
+            mean: 6.5
+            sd: 0.91
+          paroxysmal:
+            mean: 6.23
+            sd: 0.73
+          persistent:
+            mean: 6.65
+            sd: 0.98
+        ratio_to_aVF_total:
+          V4: 0.82
+          V5: 0.71
+          V6: 0.63
+          A3_back_above_V9: 0.6
+      units: uV (mean f-wave amplitude) and Hz; mean +/- SD across patients
+      population: '83 patients in AF during the recording (31 paroxysmal, 52 persistent) among 247 patients scheduled
+        for AF ablation at Maastricht University Medical Center, 2017-2018 (whole cohort 63.9 +/- 8.7 y, 66% male).
+        Extended ECG of at least 5 min recorded without filtering at 500 Hz (CAM-USB) or 2000 Hz (YRS-100): 12 standard
+        leads plus 3 unipolar leads (A1 at the top of the sternum below the jugular notch; A2 8 cm above V6 on the
+        mid-axillary line; A3 on the back at the height of A2, above V9, 4 cm medial to the posterior axillary line).
+        For f-wave analysis: 1-100 Hz band-pass (3rd-order Chebyshev), 50 Hz notch when needed, adaptive singular-value
+        QRST cancellation'
+      source:
+        citation: Zink MD, Laureanti R, Hermans BJM, Pison L, Verheule S, Philippens S, Pluymaekers N, Vroomen M,
+          Hermans A, van Hunnik A, Crijns HJGM, Vernooy K, Linz D, Mainardi L, Auricchio A, Zeemering S, Schotten
+          U. Extended ECG improves classification of paroxysmal and persistent atrial fibrillation based on P- and
+          f-waves. Front Physiol 2022;13:779826 (full text read)
+        url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC8931504/fullTextXML
+        pmid: '35309059'
+        evidence: Patients with persistent AF had a higher dominant frequency at the upper-sternal lead and smaller
+          f-waves in aVF, V4-V6 and the posterior lead than patients with paroxysmal AF.
+      confidence: medium
+      notes: For f_mv, f_hz and f_theta/f_phi. The main-text table lists only f-wave parameters with significant
+        group differences; the paper says the other f-wave parameters (organisation, regularity and spectral indices,
+        and the remaining leads such as V1) differed only subtly and are in Supplementary Table 2, which I did not
+        open. The amplitude follows the Nault 2009 method (mean amplitude of the f-waves); the main text does not
+        restate the peak definition. Ratios to aVF are own arithmetic. Here aVF exceeded the lateral chest leads;
+        compare af_f_peak_to_nadir_amplitude_I_aVF_V1, where aVF was about 0.74 of V1. The f-wave classification
+        models (Table 4) count 30 paroxysmal and 53 persistent patients, against 31 and 52 in Table 3.
+      verification:
+        verdict: fix
+        finding: 'Table 3 (mean +/- SD, n = 83: 31/52) matches every value, and the ratios to aVF are right. Recording,
+          lead positions (A1-A3), 1-100 Hz Chebyshev filter and QRST cancellation are as stated. But the paper puts
+          the other f-wave parameters in Supplementary Table 2, not 1 (Table 1 is the P-wave/standard-ECG list).
+          Table 4 counts 30/53 patients for the f-wave models.'
+        checked_url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC8931504/fullTextXML
+        date: '2026-12-11'
+        by: independent verifier agent
+    - name: af_f_peak_to_nadir_amplitude_I_aVF_V1
+      values:
+        recurrence_group_mV:
+          I:
+            mean: 0.053
+            sd: 0.011
+          aVF:
+            mean: 0.085
+            sd: 0.018
+          V1:
+            mean: 0.116
+            sd: 0.031
+        no_recurrence_group_mV:
+          I:
+            mean: 0.06
+            sd: 0.012
+          aVF:
+            mean: 0.111
+            sd: 0.036
+          V1:
+            mean: 0.148
+            sd: 0.047
+        recurrence_prediction_cutoffs_mV:
+          aVF_below: 0.093
+          V1_below: 0.123
+        pooled_mean_mV:
+          I: 0.057
+          aVF: 0.099
+          V1: 0.133
+        ratio_to_V1:
+          I: 0.43
+          aVF: 0.74
+          V1: 1.0
+        unsigned_direction_cosines_I_aVF_V1:
+        - 0.32
+        - 0.56
+        - 0.76
+      units: mV, voltage between peak and nadir of each f-wave, averaged per patient; mean +/- SD across patients
+      population: 50 persistent-AF patients (54 consecutive patients enrolled, 4 lost to follow-up) undergoing catheter
+        ablation at Peking Union Medical College Hospital, November 2006 to February 2012; 58 +/- 11 y; 72% male;
+        AF duration 9 +/- 7 months; LA 42.42 +/- 4.62 mm; recurrence group n = 24, no-recurrence group n = 26 over
+        25 +/- 19 months of follow-up. Leads I, aVF and V1 (called orthogonal by the authors) read on a Prucka CardioLab
+        system at 10 mm/mV and 200 mm/s with electronic calipers; three 10-s strips per patient, at least 1 min
+        apart, before ablation; f-waves located within +/-80 ms of the coronary-sinus atrial signal; waves overlapping
+        QRS or T excluded
+      source:
+        citation: Cheng Z, Deng H, Cheng K, Chen T, Gao P, Yu M, Fang Q. The amplitude of fibrillatory waves on
+          leads aVF and V1 predicting the recurrence of persistent atrial fibrillation patients who underwent catheter
+          ablation. Ann Noninvasive Electrocardiol 2013;18(4):352-358 (full text read)
+        url: https://pmc.ncbi.nlm.nih.gov/articles/PMC6932451/
+        pmid: '23879275'
+        evidence: In these three leads f-waves were largest in V1, intermediate in aVF and smallest in lead I; lower
+          aVF and V1 amplitudes went with arrhythmia recurrence after ablation.
+      confidence: medium
+      notes: 'For f_mv and f_theta/f_phi. Route: the PMC article page was read through a page-summarising fetch
+        tool (the publisher bars XML download of this article and Europe PMC''s XML endpoint returned an error),
+        and the PubMed abstract was also read. Own arithmetic: pooled means weighted by group size (24 and 26);
+        ratios to V1; direction cosines = pooled (I, aVF, V1) amplitudes scaled to unit length. Unsigned amplitudes
+        give no component signs. Lead I lies near +X and aVF near +Y, and V1 sits mostly along -Z (anterior) in
+        the Frank frame, so the cosines suggest an f-vector with its largest component anteroposterior, then vertical,
+        then left-right; this is a crude reading, because f-wave activity is not a fixed dipole and the three leads
+        are not exactly orthogonal or equally scaled (my interpretation). Lead I values came only from the full-text
+        table as relayed by the fetch tool; the aVF and V1 values and the cutoffs match the abstract. Filters and
+        sampling rate were not reported. Context from abstracts opened in this session: Richter et al. 2008 (J Electrocardiol
+        41:165-72, PMID 18328340; 26 chronic-AF patients, 60-s ECGs) found f-wave VCG loop orientation similar whether
+        estimated from 60-s or 1-s segments, but the abstract gives no angles; Petrutiu et al. 2009 (J Cardiovasc
+        Electrophysiol 20:1231-6, PMID 19563359; 10 ablation patients) found V1 tracks right-atrial and posterior
+        lead V9 left-atrial frequency (r 0.89 and 0.88).'
+      verification:
+        verdict: ok
+        finding: 'Full text on the PMC page: Table 3 gives lead I 0.053 +/- 0.011 vs 0.060 +/- 0.012, aVF 0.085
+          +/- 0.018 vs 0.111 +/- 0.036 and V1 0.116 +/- 0.031 vs 0.148 +/- 0.047 mV (mean +/- 1 SD), cutoffs < 0.093
+          and < 0.123 mV. Cohort, Prucka calipers at 10 mm/mV and 200 mm/s, +/-80 ms CS window all match; no filter
+          or sampling rate is given. Pooled means, ratios and cosines are right.'
+        checked_url: https://pmc.ncbi.nlm.nih.gov/articles/PMC6932451/
+        date: '2026-12-11'
+        by: independent verifier agent
+    - name: af_f_frequency_paroxysmal_onset_and_persistent_holter
+      values:
+        paroxysmal_initial_Hz:
+          mean: 5.1
+          sd: 0.7
+          range:
+          - 3.9
+          - 6.9
+        paroxysmal_episodes_under_15min_Hz:
+          mean: 4.8
+          sd: 0.6
+        paroxysmal_episodes_over_15min_Hz:
+          mean: 5.3
+          sd: 0.7
+        longer_episodes_within_5min_of_onset_Hz:
+          mean: 5.8
+          sd: 0.5
+        persistent_baseline_Hz:
+          mean: 6.9
+          sd: 0.4
+        persistent_after_3_to_5_days_antiarrhythmic_Hz:
+          mean: 5.8
+          sd: 0.4
+        correlation_frequency_vs_episode_duration_r: 0.53
+      units: Hz, spectral peak of the QRST-subtracted fibrillatory signal in 1-min Holter segments; mean +/- SD
+      population: '20 patients with AF on Holter ECG: 11 with paroxysmal AF (7 men, 4 women; 62 +/- 10 y; 31 episodes
+        lasting 1-665 min, 115 +/- 175 min) and 9 men with persistent AF (58 +/- 8 y) before cardioversion, later
+        on amiodarone (5), sotalol (3) or flecainide (1); short episodes n = 13, longer episodes n = 18'
+      source:
+        citation: Bollmann A, Sonne K, Esperer HD, Toepffer I, Langberg JJ, Klein HU. Non-invasive assessment of
+          fibrillatory activity in patients with paroxysmal and persistent atrial fibrillation using the Holter
+          ECG. Cardiovasc Res 1999;44(1):60-66 (abstract only)
+        url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=10615390&rettype=abstract&retmode=text
+        pmid: '10615390'
+        evidence: Paroxysmal AF began near 5 Hz; brief episodes stayed flat, while longer ones rose to about 5.8
+          Hz within 5 min. Persistent AF ran near 6.9 Hz, and oral antiarrhythmic loading lowered it to about 5.8
+          Hz.
+      confidence: medium
+      notes: 'For f_hz (paroxysmal vs persistent) and the slow trend part of f_jitter (frequency rising over the
+        first minutes of an episode). Abstract only: Holter lead(s), filter cutoffs and spectral settings are not
+        given; ambulatory recordings; small samples. The abstract does not state whether the 5.8 Hz value covers
+        all 18 longer episodes.'
+      verification:
+        verdict: ok
+        finding: Judged on the abstract only. Initial 5.1 +/- 0.7 Hz (3.9-6.9), short episodes 4.8 +/- 0.6 (n 13)
+          vs longer 5.3 +/- 0.7 (n 18), rise to 5.8 +/- 0.5 within 5 min, persistent 6.9 +/- 0.4 falling to 5.8
+          +/- 0.4 on drugs, R = 0.53, and the patient details all match. The abstract mentions high-pass filtering
+          but gives no cutoff, as the notes say.
+        checked_url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=10615390&rettype=abstract&retmode=text
+        date: '2026-12-11'
+        by: independent verifier agent
+    - name: af_f_frequency_range_and_af_duration_surface_ecg
+      values:
+        between_patient_range_per_min:
+        - 228
+        - 480
+        terminated_within_5min_per_min:
+          mean: 324
+          sd: 36
+        persisted_beyond_5min_per_min:
+          mean: 402
+          sd: 78
+        af_under_3_months_per_min:
+          mean: 336
+          sd: 48
+        af_over_3_months_per_min:
+          mean: 408
+          sd: 60
+        ibutilide_conversion_cutoff_per_min: 360
+        converted_Hz:
+          range:
+          - 3.8
+          - 8.0
+          terminated_within_5min:
+            mean: 5.4
+            sd: 0.6
+          persisted_beyond_5min:
+            mean: 6.7
+            sd: 1.3
+          af_under_3_months:
+            mean: 5.6
+            sd: 0.8
+          af_over_3_months:
+            mean: 6.8
+            sd: 1.0
+          ibutilide_cutoff: 6.0
+      units: fibrillatory frequency in cycles per minute (printed as beats/min); mean +/- SD; converted_Hz = per_min
+        / 60
+      population: 61 patients recorded during AF (Emory University Hospital, Atlanta); spectra compared with right-atrial
+        and coronary-sinus electrograms in 35; 26 patients referred for cardioversion (ibutilide)
+      source:
+        citation: Bollmann A, Kanuru NK, McTeague KK, Walter PF, DeLurgio DB, Langberg JJ. Frequency analysis of
+          human atrial fibrillation using the surface electrocardiogram and its response to ibutilide. Am J Cardiol
+          1998;81(12):1439-45 (abstract only)
+        url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=9645894&rettype=abstract&retmode=text
+        pmid: '9645894'
+        evidence: Each patient showed one spectral peak, but its frequency varied widely between patients; the surface
+          peak agreed closely with intra-atrial frequency (r 0.79-0.98). AF that ended within minutes, or of shorter
+          duration, had a lower frequency; ibutilide converted all patients below 360 per min but only 29% at or
+          above it.
+      confidence: medium
+      notes: 'For f_hz (population spread). Abstract only: leads and filter settings are not stated. The abstract
+        labels both duration groups as chronic AF (under vs over 3 months), as printed. Hz conversions are own arithmetic.'
+      verification:
+        verdict: ok
+        finding: Judged on the abstract only. Range 228-480/min, 324 +/- 36 vs 402 +/- 78, 336 +/- 48 vs 408 +/-
+          60, the 360/min ibutilide split (100% vs 29%), r 0.79-0.98 and n 61/35/26 all match, and the per_min/60
+          conversions are correct. The abstract does call both duration groups chronic AF.
+        checked_url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=9645894&rettype=abstract&retmode=text
+        date: '2026-12-11'
+        by: independent verifier agent
+    - name: af_dominant_atrial_cycle_length_v1_persistent
+      values:
+        dacl_V1_ms:
+          relapse_by_6_weeks:
+            mean: 152
+            sd: 15
+          sinus_at_6_weeks:
+            mean: 155
+            sd: 17
+          converted:
+            mean: 153
+            sd: 15
+          not_converted:
+            mean: 158
+            sd: 21
+        dacl_oesophageal_ms:
+          relapse_by_6_weeks:
+            mean: 147
+            sd: 14
+          sinus_at_6_weeks:
+            mean: 151
+            sd: 18
+        equivalent_Hz_from_mean_cycle_length:
+          V1_relapse: 6.58
+          V1_sinus: 6.45
+          V1_converted: 6.54
+          V1_not_converted: 6.33
+      units: ms, mean +/- SD; Hz = 1000 / mean cycle length (own arithmetic)
+      population: 37 persistent-AF patients before their first DC cardioversion (Lund, Sweden), 34 with analysable
+        spectra; 32 converted, 22 relapsed by 6 weeks, 10 stayed in sinus rhythm; 12-lead ECG digitised at 1 kHz,
+        16 bit, 0.6 uV resolution, with chest lead C6 replaced by an oesophageal electrode; QRST cancellation and
+        FFT peak in 3-12 Hz
+      source:
+        citation: Meurling CJ, Roijer A, Waktare JE, Holmqvist F, Lindholm CJ, Ingemansson MP, Carlson J, Stridh
+          M, Sornmo L, Olsson SB. Prediction of sinus rhythm maintenance following DC-cardioversion of persistent
+          atrial fibrillation - the role of atrial cycle length. BMC Cardiovasc Disord 2006;6:11 (full text read)
+        url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC1431563/fullTextXML
+        pmid: '16533393'
+        evidence: In persistent AF the dominant atrial cycle length in V1 averaged about 150-160 ms and did not
+          differ between patients who kept sinus rhythm and those who relapsed.
+      confidence: medium
+      notes: For f_hz (persistent AF, lead V1). 1000 / mean cycle length slightly understates the mean frequency,
+        since the mean of reciprocals exceeds the reciprocal of the mean (own note). Consistent with the persistent-AF
+        values in the Bollmann 1999 and Zink 2022 entries.
+      verification:
+        verdict: ok
+        finding: DACL V1 152 +/- 15 (relapse) vs 155 +/- 17 (sinus), oesophageal 147 +/- 14 vs 151 +/- 18, converted
+          153 +/- 15 vs not 158 +/- 21 ms match the Results and Table 2 (mean +/- SD per Methods). 37 Lund outpatients,
+          34 analysable spectra, 32 converted, 22 relapsed, 1 kHz/16 bit/0.6 uV, C6 oesophageal and the 3-12 Hz
+          peak are as stated; 1000/CL arithmetic is right.
+        checked_url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC1431563/fullTextXML
+        date: '2026-12-11'
+        by: independent verifier agent
+    - name: af_f_frequency_trend_variability_and_respiratory_modulation
+      values:
+        per_patient_frequency_trend_baseline_Hz:
+          a:
+            mean: 6.84
+            sd: 0.43
+          c:
+            mean: 6.17
+            sd: 0.35
+          d:
+            mean: 6.57
+            sd: 0.43
+          e:
+            mean: 7.68
+            sd: 0.51
+          f:
+            mean: 7.46
+            sd: 0.46
+          h:
+            mean: 7.73
+            sd: 0.43
+        within_recording_sd_range_baseline_Hz:
+        - 0.35
+        - 0.51
+        group_frequency_Hz:
+          baseline:
+            mean: 7.07
+            sd: 0.64
+          controlled_breathing:
+            mean: 6.93
+            sd: 0.73
+          after_atropine:
+            mean: 6.88
+            sd: 0.71
+        respiratory_frequency_modulation_Hz:
+          baseline:
+            mean: 0.15
+            sd: 0.01
+          controlled_breathing:
+            mean: 0.18
+            sd: 0.02
+          after_atropine:
+            mean: 0.17
+            sd: 0.03
+        per_patient_modulation_range_baseline_Hz:
+        - 0.13
+        - 0.16
+        ecg_derived_breathing_rate_baseline_Hz:
+          mean: 0.235
+          sd: 0.043
+          range:
+          - 0.163
+          - 0.308
+        simulation_model_choices_not_measured:
+          f_Hz:
+          - 5
+          - 6
+          - 7
+          respiration_Hz:
+          - 0.1
+          - 0.2
+          - 0.3
+          delta_f_Hz:
+          - 0
+          - 0.1
+          - 0.2
+          signal_sd_uV: 50
+          random_amplitude_sd_fraction_of_mean: 0.2
+          phase_noise_sd:
+          - 0
+          - 0.25
+          - 0.5
+          - 0.75
+          - 1
+          additive_noise_sd_fraction_of_mean_amplitude: 0.1
+          sampling_Hz: 50
+      units: Hz. Per-patient values are the mean +/- SD over time of the f-wave frequency trend within a 5-min recording;
+        group values are mean +/- SD across patients
+      population: 8 pacemaker patients with permanent AF and complete AV block (4 women, 4 men; 61 +/- 5 y; EF 51
+        +/- 7%; AF duration 17 +/- 11 months); three 5-min phases (rest, paced breathing at 0.125 Hz, paced breathing
+        after atropine); standard 12-lead ECG at 1 kHz; f-wave signal from V1 after spatiotemporal QRST cancellation,
+        harmonic model fitted to 0.5-s windows
+      source:
+        citation: Abdollahpur M, Holmqvist F, Platonov PG, Sandberg F. Respiratory induced modulation in f-wave
+          characteristics during atrial fibrillation. Front Physiol 2021;12:653492 (full text read)
+        url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC8060635/fullTextXML
+        pmid: '33897462'
+        evidence: Within each 5-min resting recording the f-wave frequency trend wandered with an SD of roughly
+          0.35-0.5 Hz; the breathing-locked part had a magnitude near 0.15 Hz at rest, a little larger during slow
+          paced breathing.
+      confidence: medium
+      notes: 'For f_jitter, the timescale of frequency wander (breathing rate), and a modelling convention for f_am_depth.
+        The within-recording SD includes estimation noise of the 0.5-s model fits, so true physiological wander
+        may be smaller (my reading). Patient b was excluded (frequent ectopy) and patient g had no valid baseline
+        estimate; the table prints patient e as "fe". ECG-derived breathing rate at rest 0.235 Hz = 14.1 per min
+        (own arithmetic); it also bears on bw_hz. Atypical population (complete AV block, fixed-rate pacing). simulation_model_choices
+        is the authors'' synthetic test-signal design, not a measurement: sawtooth-like harmonics whose amplitude
+        carries white Gaussian variation with SD a/5 (0.2 of the mean amplitude, own arithmetic) sample by sample,
+        so it sets a depth convention but no modulation frequency; the units of the phase-noise SD are not stated.
+        A review opened in this session (Husser et al., Indian Pacing Electrophysiol J 2004, PMC1501079) describes
+        only minor short-term rate variability in persistent AF, larger diurnal changes, a rate rise in the first
+        5 min of paroxysmal episodes, and cites a rate coefficient of variation of about 2.1% for 1-5 min steady-state
+        recordings (secondary; the cited study was not opened).'
+      verification:
+        verdict: ok
+        finding: Per-patient and group values match Table 3 (patient e printed 'fe'; b and g handled as stated)
+          and the breathing rate matches Table 2 (0.235 +/- 0.043, 0.163-0.308). Cohort, 4 s in/4 s out (0.125 Hz),
+          1 kHz, V1 and 0.5-s fits are right; simulation settings match section 2.1. The 2022 companion paper confirms
+          fixed-rate pacing; the Husser 2004 points check.
+        checked_url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC8060635/fullTextXML
+        date: '2026-12-11'
+        by: independent verifier agent
+    - name: af_rate_and_respiratory_f_frequency_variation_population_sample
+      values:
+        afr_Hz:
+          baseline:
+            mean: 6.93
+            sd: 1.18
+          deep_breathing:
+            mean: 6.94
+            sd: 0.66
+        respiratory_f_frequency_variation_Hz:
+          baseline:
+            mean: 0.13
+            sd: 0.042
+            median: 0.13
+            range:
+            - 0.045
+            - 0.26
+          deep_breathing:
+            mean: 0.13
+            sd: 0.034
+            median: 0.13
+            range:
+            - 0.056
+            - 0.23
+        afr_change_with_deep_breathing_percent_range:
+        - -8
+        - 6
+        ecg_derived_respiration_rate_Hz:
+          baseline:
+            mean: 0.2
+            sd: 0.06
+          deep_breathing:
+            mean: 0.1
+            sd: 0.01
+        heart_rate_bpm_baseline:
+          mean: 75.5
+          sd: 22.9
+      units: Hz (AF rate = f-wave frequency); the abstract gives mean +/- SD without naming the unit of analysis
+        (participants or 1-min segments); medians and ranges are across the valid 1-min segments
+      population: 28 participants with AF in the Swedish CArdioPulmonary bioImage Study (SCAPIS); 60.1 +/- 4.0 y
+        (range 50.1-64.9); 82% men; a 5-min baseline and a 1-min deep-breathing phase (5 s in, 5 s out; the order
+        of the two phases is not clearly stated); standard 12-lead ECG at 500 Hz; f-wave signal from V1 after spatiotemporal
+        QRST cancellation, analysed in 1-min segments
+      source:
+        citation: Abdollahpur M, Engstrom G, Platonov PG, Sandberg F. A subspace projection approach to quantify
+          respiratory variations in the f-wave frequency trend. Front Physiol 2022;13:976925 (full text read)
+        url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC9527347/fullTextXML
+        pmid: '36200057'
+        evidence: In this population sample the AF rate averaged about 6.9 Hz and the breathing-related swing of
+          the f-wave frequency about 0.13 Hz; one minute of deep breathing changed neither on average.
+      confidence: medium
+      notes: For f_hz and f_jitter; the respiration rates bear on bw_hz. The results section prints the baseline
+        AF rate as 6.93 (4.65-6.97) Hz, which looks inconsistent as a median and range, so I used the abstract's
+        mean +/- SD. A valid ECG-derived respiration signal was available in 118 of 168 1-min segments; the respiration
+        rates are printed as value +/- spread without naming the unit of analysis (probably those segments, my reading).
+        Individual changes with deep breathing ranged from -8% to +6% for AF rate.
+      verification:
+        verdict: fix
+        finding: 'AF rate 6.93 +/- 1.18 vs 6.94 +/- 0.66 Hz, f-frequency variation 0.130 +/- 0.042 vs 0.130 +/-
+          0.034 Hz, medians/ranges, -8 to +6%, respiration 0.20 vs 0.10 Hz, HR 75.5 +/- 22.9 and Table 1 all match.
+          Two wording errors: the paper does not put baseline before deep breathing (its sentence lists deep breathing
+          first), and the abstract does not say whether its +/- values are across participants or 1-min segments.'
+        checked_url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC9527347/fullTextXML
+        date: '2026-12-11'
+        by: independent verifier agent
+    - name: af_fine_vs_coarse_f_wave_threshold
+      value: 0.1
+      units: mV (fine f-waves = under 1 mm on the paper ECG; 1 mm = 0.1 mV at the standard 10 mm/mV gain, own arithmetic)
+      population: patients with chronic nonvalvular AF (number, lead and gain not given in the abstract)
+      source:
+        citation: Yamamoto S, Suwa M, Ito T, Murakami S, Umeda T, Tokaji Y, Sakai Y, Kitaura Y. Comparison of frequency
+          of thromboembolic events and echocardiographic findings in patients with chronic nonvalvular atrial fibrillation
+          and coarse versus fine electrocardiographic fibrillatory waves. Am J Cardiol 2005;96(3):408-11 (abstract
+          only)
+        url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=16054469&rettype=abstract&retmode=text
+        pmid: '16054469'
+        evidence: The authors called f-waves under 1 mm fine, found f-wave amplitude related to AF duration, and
+          linked fine waves to thromboembolic risk.
+      confidence: low
+      notes: 'A label threshold for choosing f_mv (coarse vs fine), not a distribution. Lead and calibration are
+        not stated in the abstract; the mV value assumes standard gain. Nault et al. 2009 (J Interv Card Electrophysiol
+        26:11-19, abstract opened, PMID 19404588; 90 persistent-AF patients before ablation, maximal and mean f-wave
+        amplitude in V1 and II) used the same 0.1 mV split: f-waves of at least 0.1 mV in II and V1 went with younger
+        age and shorter AF history; a maximal amplitude of at least 0.07 mV predicted termination during ablation;
+        a mean V1 amplitude under 0.05 mV went with more recurrence (43% vs 12%). Park et al. 2019 (full text opened,
+        see the first entry) instead tie the words to rate in a figure caption (coarse = low dominant rate with
+        high RMS, fine = high rate with low RMS), without a threshold.'
+      verification:
+        verdict: ok
+        finding: Judged on the abstract only. Fine f-waves are defined as under 1 mm, amplitude is related to AF
+          duration, and fine waves predict thromboembolism, as stated; the 0.1 mV figure rests on the flagged standard-gain
+          assumption. The Nault 2009 abstract (19404588) supports every number in the notes, and the Park 2019 Fig.
+          2B caption ties coarse/fine to rate and RMS as described.
+        checked_url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=16054469&rettype=abstract&retmode=text
+        date: '2026-12-11'
+        by: independent verifier agent
+    pd: []
+  noise:
+    params:
+    - name: diagnostic_ecg_bandwidth_and_sampling_standard
+      values:
+        high_pass_cutoff_Hz:
+          routine_filters: 0.05
+          zero_phase_linear_digital_filters_up_to: 0.67
+        low_pass_cutoff_Hz:
+          adults_and_adolescents_at_least: 150
+          children_recommended: 250
+        sampling_rate_per_s_for_150Hz_cutoff: 500
+        cutoff_that_invalidates_amplitude_measurements_Hz: 40
+        cse_minimum_recognisable_wave:
+          amplitude_uV: 20
+          duration_ms: 6
+        averaged_complex_noise_achievable_below_uV: 5
+      units: Hz, samples per second, uV
+      population: consensus standard for resting diagnostic 12-lead electrocardiographs (AHA/ACCF/HRS, endorsed
+        by ISCE)
+      source:
+        citation: 'Kligfield P, Gettes LS, Bailey JJ, Childers R, Deal BJ, Hancock EW, van Herpen G, Kors JA, Macfarlane
+          P, Mirvis DM, Pahlm O, Rautaharju P, Wagner GS. Recommendations for the standardization and interpretation
+          of the electrocardiogram: part I: the electrocardiogram and its technology. Circulation 2007;115:1306-1324
+          (full text read)'
+        url: https://www.rigacci.org/wiki/lib/exe/fetch.php/tecnica/misc/ecg90a/standardization-of-electrocardiogram.pdf
+        pmid: '17322457'
+        evidence: Breathing makes the trace wander about the baseline. The statement keeps a 0.05 Hz low-frequency
+          cutoff for routine filters, allows up to 0.67 Hz only for zero-phase linear digital filters, asks for
+          an upper cutoff of at least 150 Hz in adults and adolescents with about 500 samples/s, warns that a 40
+          Hz cutoff spoils amplitude measurements, and notes that skin cleaning and gentle abrasion reduce noise.
+      confidence: high
+      notes: 'For bw_hz and drift handling (what a resting diagnostic ECG passes), and the emg band. These are recommendations,
+        not measurements. Consequence for the simulator (my reading): a standard resting ECG keeps content down
+        to 0.05 Hz, so respiratory wander and slow electrode drift reach the display unless a 0.67 Hz zero-phase
+        filter is emulated. The statement links 0.67 Hz to a heart rate of 40 bpm. Paediatric detail: the recommendation
+        extends the upper cutoff to 250 Hz in children, while the preceding discussion says 150 Hz serves children
+        and 250 Hz suits infants. The 20 uV / 6 ms CSE criterion and the under-5 uV noise of averaged complexes
+        (Zywietz) are secondary statements inside this document. The official ahajournals.org and hrsonline.org
+        copies refused automated access (HTTP 403); the PDF I read carries the ahajournals download stamp and the
+        citation line Circulation 2007;115:1306-1324.'
+      verification:
+        verdict: ok
+        finding: The mirror PDF (ahajournals stamp, Circulation March 13, 2007) gives 0.05 Hz for routine filters
+          and up to 0.67 Hz for zero-phase linear digital filters (40 bpm), at least 150 Hz with 500 samples/s,
+          250 Hz in children, the 40 Hz warning, CSE 20 uV/6 ms, below 5 uV for averaged complexes, and skin abrasion.
+          Pottala 1989 is its reference 41.
+        checked_url: https://www.rigacci.org/wiki/lib/exe/fetch.php/tecnica/misc/ecg90a/standardization-of-electrocardiogram.pdf
+        date: '2026-12-11'
+        by: independent verifier agent
+    - name: electrocardiograph_intrinsic_noise_and_drift_limits
+      values:
+        intrinsic_noise_max_uV_peak_to_peak_in_10s: 35
+        simulated_skin_electrode_impedance:
+          R_kohm: 51
+          C_nF: 47
+          arrangement: parallel
+        baseline_drift_max_mm_in_60s_at_20mm_per_mV: 5
+        baseline_drift_max_mV_in_60s: 0.25
+        time_constant_min_s: 3.2
+        equivalent_high_pass_corner_Hz: 0.05
+        amplitude_response_percent_of_10Hz:
+          from_0.5_to_60Hz:
+          - 90
+          - 105
+          from_60_to_75Hz_or_to_100Hz_if_specified:
+          - 70
+          - 105
+      units: as named in each key
+      population: 'device verification requirements, not patients: intrinsic noise is the largest peak-to-peak excursion
+        in a 10-s trace for each lead-selector position, referred to the input, with the simulated skin-electrode
+        impedance on all inputs; drift is measured with the input connected to neutral after a 1-min warm-up'
+      source:
+        citation: International Organization of Legal Metrology. OIML R 90, Electrocardiographs - metrological characteristics
+          - methods and equipment for verification. Edition 1990 (E) (full text read)
+        url: https://www.oiml.org/en/files/pdf_r/r090-e90.pdf
+        pmid: ''
+        evidence: Input-referred intrinsic noise, taken as the largest peak-to-peak excursion in 10 s with simulated
+          electrode impedance, may not exceed 35 uV; baseline drift over 60 s may not exceed 5 mm at 20 mm/mV; the
+          time constant must exceed 3.2 s; response from 0.5 to 60 Hz must stay within 90-105% of the 10 Hz value.
+      confidence: high
+      notes: 'For the emg_mv floor (amplifier plus electrode-impedance noise only; patient muscle noise adds on
+        top) and drift (instrument drift bound, not skin-electrode drift). Own arithmetic: 5 mm / 20 mm/mV = 0.25
+        mV; 1/(2*pi*3.2 s) = 0.05 Hz. If the noise were Gaussian, a 10-s peak-to-peak of 35 uV would correspond
+        to an SD of very roughly 5-6 uV (own rough arithmetic, assuming the extreme span is about 6 SD). A 1990
+        legal-metrology recommendation; I did not check whether it has been revised or withdrawn. The current IEC
+        60601-2-25 clause could not be opened.'
+      verification:
+        verdict: ok
+        finding: 'OIML R 90 (Edition 1990) sections 5.3.8, 5.3.9, 5.3.14 and 5.3.15 give: noise at most 35 uV peak-to-peak
+          over 10 s with Z1 (51 kOhm parallel 47 nF) on all inputs; drift at most 5 mm in 60 s at 20 mm/mV after
+          1 min warm-up; time constant above 3.2 s; 90-105% from 0.5 to 60 Hz and 70-105% to 75 (or 100) Hz. Arithmetic
+          is right.'
+        checked_url: https://www.oiml.org/en/files/pdf_r/r090-e90.pdf
+        date: '2026-12-11'
+        by: independent verifier agent
+    - name: residual_noise_supine_resting_ecg
+      values:
+        residuum_rmssd_uV:
+          MAC_VU_recorder:
+            mean: 6.27
+            sd: 0.98
+          SEER_MC_ambulatory_multilink_cable:
+            mean: 7.29
+            sd: 1.31
+          SEER_MC_ambulatory_light_cable:
+            mean: 7.17
+            sd: 1.31
+        white_noise_equivalent_sd_uV:
+          MAC_VU_recorder: 4.4
+          SEER_MC_ambulatory_multilink_cable: 5.2
+          SEER_MC_ambulatory_light_cable: 5.1
+      units: uV, root mean square of successive differences of the residuum after subtracting realigned average
+        sinus beats; mean +/- an unlabelled spread as printed in the abstract (probably SD; the abstract says neither
+        the statistic nor whether it is across subjects or across ECGs)
+      population: 10 healthy men aged 22-45 y, supine at rest; serial 10-s ECGs (leads not stated in the abstract)
+        recorded with a MAC VU recorder and with a SEER MC digital ambulatory recorder (two cable types)
+      source:
+        citation: Batchvarov V, Hnatkova K, Malik M. Assessment of noise in digital electrocardiograms. Pacing Clin
+          Electrophysiol 2002;25(4 Pt 1):499-503 (abstract only)
+        url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=11991376&rettype=abstract&retmode=text
+        pmid: '11991376'
+        evidence: After subtracting the average beat, the leftover signal had a successive-difference RMS of about
+          6-7 uV, marginally lower with the MAC VU recorder; the SD of the leftover did not differ between devices
+          (values not given in the abstract).
+      confidence: medium
+      notes: 'For emg_mv (broadband noise of a supine resting ECG). Abstract only: leads, sampling and filters not
+        stated; I assume the two SEER values follow the order in which the cables are listed. RMSSD stresses high
+        frequencies; for white noise RMSSD = sqrt(2) x SD, giving the white_noise_equivalent_sd_uV values (own arithmetic).
+        Real ECG noise is not white and the residuum also holds beat-to-beat biological variation, so treat these
+        as a rough guide to broadband SD.'
+      verification:
+        verdict: fix
+        finding: Judged on the abstract only. RMSSD 6.27 +/- 0.98, 7.29 +/- 1.31 and 7.17 +/- 1.31 uV, ten healthy
+          men aged 22-45, supine, serial 10-s 12-lead ECGs, and the sqrt(2) arithmetic all check. But the abstract
+          labels the +/- neither as SD nor SEM and does not say whether the spread is across subjects or ECGs.
+        checked_url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=11991376&rettype=abstract&retmode=text
+        date: '2026-12-11'
+        by: independent verifier agent
+    - name: beat_noise_healthy_volunteers_10s_segments
+      values:
+        median_beat_noise_uV:
+          female:
+            mean: 16.8
+            sd: 3.0
+          male:
+            mean: 20.1
+            sd: 3.9
+        within_subject_correlation_noise_vs_heart_rate:
+          female:
+            median: 0.464
+            iqr:
+            - 0.398
+            - 0.538
+          male:
+            median: 0.511
+            iqr:
+            - 0.444
+            - 0.569
+      units: uV; each subject's mean of the 10-s median beat noise, then mean +/- SD across subjects
+      population: 523 healthy volunteers (259 women; mean ages 33.4 +/- 9.1 y in women and 33.7 +/- 7.8 y in men)
+        in clinical pharmacology studies at three research sites; no medication on the analysed days; 3-4 repeated
+        12-lead Holter recordings with Mason-Likar electrodes over about 14 waking hours; 642,708 non-overlapping
+        10-s sinus-rhythm segments free of ectopic beats, chosen to span each subject's range of heart rates, analysed
+        at 1000 Hz; only beats correlating above 0.99 with the segment median beat were used
+      source:
+        citation: Toman O, Hnatkova K, Sisakova M, Smetana P, Huster KM, Barthel P, Novotny T, Andrsova I, Schmidt
+          G, Malik M. Short-term beat-to-beat QT variability appears influenced more strongly by recording quality
+          than by beat-to-beat RR variability. Front Physiol 2022;13:863873 (full text read)
+        url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC9011003/fullTextXML
+        pmid: '35431991'
+        evidence: The SD of the difference between each beat and the median beat, taken in windows of +/-100 ms
+          around QRS onset and T end, averaged over the two windows and summarised by the median over the 12 leads,
+          averaged about 17 uV in women and 20 uV in men; it fell with age in men and rose with heart rate within
+          subjects.
+      confidence: medium
+      notes: For emg_mv (upper guide). Ambulatory daytime Holter recordings, not supine resting ECGs. The measure
+        mixes broadband noise with biological beat-to-beat change (the authors name respiration) and alignment error
+        near the steep QRS onset, so it overstates pure broadband noise; the supine resting residuum in residual_noise_supine_resting_ecg
+        is lower. The authors note that median noise well under 20 uV would be practically invisible on standard
+        ECG prints.
+      verification:
+        verdict: fix
+        finding: 16.8 +/- 3.0 vs 20.1 +/- 3.9 uV, the noise-heart rate correlations (0.464 [0.398-0.538], 0.511
+          [0.444-0.569]), age trends and the cohort all match; methods confirm mean +/- SD and median (IQR). But
+          the voltage-difference SDs were taken in windows of +/-100 ms around QRS onset and T offset, i.e. 200
+          ms wide, not 100-ms windows.
+        checked_url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC9011003/fullTextXML
+        date: '2026-12-11'
+        by: independent verifier agent
+    - name: baseline_wander_test_signal
+      values:
+        component_1:
+          frequency_Hz: 0.2
+          amplitude_uV: 400
+        component_2:
+          frequency_Hz: 0.45
+          amplitude_uV: 300
+      units: Hz; uV (the abstract does not say whether amplitude means zero-to-peak or peak-to-peak)
+      population: artificial wander added to cleaned ECGs to test a baseline-wander filter; built to mimic typical
+        wander, not measured in a defined patient group
+      source:
+        citation: Pottala EW, Bailey JJ, Horton MR, Gradwohl JR. Suppression of baseline wander in the ECG using
+          a bilinearly transformed, null-phase filter. J Electrocardiol 1989;22 Suppl:243-7 (abstract only)
+        url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=2614308&rettype=abstract&retmode=text
+        pmid: '2614308'
+        evidence: To test their filter, the authors made artificial wander from sine and cosine waves at 0.20 and
+          0.45 Hz with amplitudes of 400 and 300 uV, intended to resemble typical baseline wander.
+      confidence: low
+      notes: For bw_mv and bw_hz (and a second, faster drift component). An expert test convention, not a measured
+        distribution. 0.20 Hz = 12 per min, a resting breathing rate (own arithmetic); compare the ECG-derived resting
+        breathing rates of 0.20-0.235 Hz in the two Abdollahpur entries. This paper is reference 41 of Kligfield
+        2007 for zero-phase baseline-wander removal.
+      verification:
+        verdict: ok
+        finding: Judged on the abstract only. Artificial wander from sine and cosine waves at 0.20 and 0.45 Hz with
+          amplitudes of 400 and 300 uV, built to mimic typical wander, as stated; the abstract does not define the
+          amplitude convention. It is indeed reference 41 of Kligfield 2007, cited for reverse-time (zero-phase)
+          filtering.
+        checked_url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=2614308&rettype=abstract&retmode=text
+        date: '2026-12-11'
+        by: independent verifier agent
+    - name: resting_ecg_artifact_prevalence
+      values:
+        baseline_drift_flag_percent: 7.36
+        static_noise_flag_percent: 14.94
+        burst_noise_flag_percent: 2.81
+        electrode_problem_flag_percent: 0.14
+        no_quality_flag_percent: 77.01
+      units: percent of records carrying each technical-quality flag
+      population: 21,837 clinical 10-s 12-lead ECGs from 18,885 patients (52% male; ages 0-95, median 62), Schiller
+        devices, October 1989 to June 1996 (PTB, Germany); original sampling 400 Hz, stored at 1 uV per bit
+      source:
+        citation: Wagner P, Strodthoff N, Bousseljot RD, Kreiseler D, Lunze FI, Samek W, Schaeffter T. PTB-XL, a
+          large publicly available electrocardiography dataset. Sci Data 2020;7:154 (full text read)
+        url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC7248071/fullTextXML
+        pmid: '32451379'
+        evidence: A technically trained reviewer flagged baseline drift, static noise, burst noise and electrode
+          problems in a minority of records; about three quarters had no quality flag.
+      confidence: medium
+      notes: 'For drift_ratio and noise-event probabilities: how often a routine resting ECG shows visible drift
+        or noise. Flags are categorical, with no amplitudes or frequencies. The paper words the drift figure as
+        a share of the signal and the other figures as shares of records; I read all as record shares. Clinical
+        routine ECGs, not a supine-relaxed protocol.'
+      verification:
+        verdict: ok
+        finding: Technical Validation gives baseline drift 7.36% (worded as share of the signal), static noise 14.94%,
+          burst noise 2.81%, electrode problems 0.14% and 77.01% unflagged. 21,837 records from 18,885 patients,
+          52% male, ages 0-95 (median 62), Schiller devices Oct 1989 to Jun 1996, 400 Hz original, 1 uV/LSB all
+          match.
+        checked_url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC7248071/fullTextXML
+        date: '2026-12-11'
+        by: independent verifier agent
+    pd: []
