@@ -1,0 +1,500 @@
+# Draft evidence for a left atrioventricular (AV) plane "piston" coupling, a softer left atrium and atrial
+# electromechanical timing (Blueberry Phase A, 2026-12-11). Model values quoted for comparison are from
+# physio/params.py: LA passive P = 0.2173 (exp(0.0979 (V - 20)) - 1) mmHg, so dP/dV = 0.0979 (P + 0.2173), which is
+# 0.80 mmHg/mL (1.24 mL/mmHg) at 8 mmHg and 2.22 mmHg/mL at 22.5 mmHg (own arithmetic); la_ees 0.519 mmHg/mL,
+# la_vd 10 mL; LA contraction starts at P onset (raised cosine, 80 ms rise, 80 ms decay); QRS about 165 ms after P.
+# Every work named in a source.citation field was opened by the extracting agent: PubMed abstracts through NCBI
+# E-utilities, PMC full texts as JATS through E-utilities, Maksuti 2015 on the publisher's open-access page
+# (IOPscience copy, CC BY-NC-ND), the ASE 2009 guideline through the ASE archive PDF text layer. Works named only in
+# notes were also opened (PMID or URL given) unless labelled 'secondary'. Each citation says 'abstract only' or
+# 'full text read'. Evidence fields are paraphrases (<=25 words).
+# range.kind: SD, SEM, IQR, range, '+/- (SD or SEM not stated)', not reported.
+# 'own arithmetic' marks values the extractor derived; an SD derived from an SEM uses SD = SEM x sqrt(n).
+# Excluded because already merged in validation/params/pulm_venous.yaml: Dernellis 1998, Liu (via Tanaka 1986),
+# Nagueh 2025, Chaikijurajai 2026, Kihara 1988, Sasayama 1979, Wang 1998, Goto 1986.
+# Not reached: APS journals (Carlsson 2004 and 2007, Bowman & Kovacs 2003-2005, Wright 2024: HTTP 403, so abstracts
+# only); AHA journals (Melenovsky 2015: abstract only); Cui 2008 full text (PMC holds a scanned PDF behind a bot
+# check; Europe PMC and Wiley HTTP 403); Bukachi 2008 and Abou 2017 full texts (not attempted beyond the abstracts);
+# Korakianitis 2006 and Lisauskas 2001 (AV-interaction models cited by Maksuti 2015; not opened); Europe PMC search
+# API (errors). Broome 2013 (Aplysia model, PMC3751725, full text read) has no AV-plane motion; it lists it as
+# future work. Pironet 2014 (PMC3670859) models the LA with sarcomere mechanics, not AV-plane motion.
+# Gap: no human catheter study giving the timing of the LA a-wave peak relative to P onset or QRS onset was found.
+groups:
+  avplane_kinematics:
+    params:
+    - name: lv_avpd_rest_steding2013
+      value: 14.6
+      range: {kind: SD, spread: 1.53}
+      units: mm
+      population: 26 healthy volunteers (6 women), age 30 +/- 8 y (range 19-59), supine rest, CMR 1.5 T
+      source:
+        citation: 'Steding-Ehrenborg K, Jablonowski R, Arvidsson PM, Carlsson M, Saltin B, Arheden H. Moderate intensity
+          supine exercise causes decreased cardiac volumes and increased outer volume variations: a cardiovascular
+          magnetic resonance study. J Cardiovasc Magn Reson 2013;15:96 (full text read, PMC)'
+        url: https://pmc.ncbi.nlm.nih.gov/articles/PMC4015552/
+        evidence: 'Results: LV AV-plane displacement 14.6 +/- 0.3 mm at rest, 15.3 +/- 0.5 mm in supine exercise; RV 20.9
+          +/- 0.6 mm in both.'
+      confidence: high
+      notes: 'The paper reports group means +/- SEM in the text (subject table is mean +/- SD). SD = 0.3 x sqrt(26) = 1.53
+        mm (own arithmetic). Measured from base to apex in three long-axis views. Other CMR cohorts: Carlsson 2007
+        (n=12 controls) 16 mm and Carlsson 2007b (n=11) 16.4 +/- 0.5 (SEM) mm, both abstract only (PMID 17098822,
+        17307988); Asgeirsson 2017 controls 62 y 15.4 +/- 0.4 (SEM, n=20; PMC5534092, full text); Seemann 2017 healthy
+        controls 14 +/- 3 mm (SD, n=24; PMC5330030, full text). Echo (Keren 1988, n=12): 12.8 +/- 1.4 mm.'
+    - name: rv_avpd_rest_carlsson2007b
+      value: 23.4
+      range: {kind: SD, spread: 2.65}
+      units: mm
+      population: 11 healthy volunteers, CMR at rest with flow measurement in all vessels to and from the heart
+      source:
+        citation: Carlsson M, Ugander M, Heiberg E, Arheden H. The quantitative relationship between longitudinal and radial
+          function in left, right, and total heart pumping in humans. Am J Physiol Heart Circ Physiol 2007;293:H636-44
+          (abstract only)
+        url: https://pubmed.ncbi.nlm.nih.gov/17307988/
+        evidence: 'RV AV-plane displacement 23.4 +/- 0.8 versus LV 16.4 +/- 0.5 mm; longitudinal share of stroke volume 82%
+          (RV) versus 60% (LV).'
+      confidence: medium
+      notes: 'Spread called +/- in the abstract; taken as SEM because the same group reports SEM elsewhere (judgement). SD
+        = 0.8 x sqrt(11) = 2.65 mm (own arithmetic); LV SD 1.66 mm. Centre-of-volume movement 13.0 (RV) and 7.8 mm (LV).
+        Steding-Ehrenborg 2013 (PMC4015552): RV 20.9 +/- 0.6 mm (SEM, n=26; SD 3.1, own arithmetic).'
+    - name: lv_epicardial_short_axis_area_asgeirsson2017
+      value: 40.2
+      range: {kind: SD, spread: 6.3}
+      units: cm2
+      population: 20 healthy controls (12 men), age 62 +/- 2 y, CMR 1.5 T; epicardial area averaged over the two largest
+        basal short-axis slices at end-diastole
+      source:
+        citation: Asgeirsson D, Hedstrom E, Jogi J, Pahlm U, Steding-Ehrenborg K, Engblom H, Arheden H, Carlsson M.
+          Longitudinal shortening remains the principal component of left ventricular pumping in patients with chronic
+          myocardial infarction even when the absolute atrioventricular plane displacement is decreased. BMC Cardiovasc
+          Disord 2017;17:208 (full text read, PMC)
+        url: https://pmc.ncbi.nlm.nih.gov/articles/PMC5534092/
+        evidence: 'Table 2 controls: AVPD 15.4 +/- 0.4 mm, LV epicardial short-axis area 40.2 +/- 1.4 cm2, longitudinal
+          share 64.4 +/- 1.7% of stroke volume.'
+      confidence: medium
+      notes: 'Mean +/- SE in the tables. SD = 1.4 x sqrt(20) = 6.3 cm2 (own arithmetic). Longitudinal stroke volume =
+        AVPD x epicardial area (Lund method, validated against flow), so 1.54 cm x 40.2 cm2 = 62 mL of a 97 mL stroke
+        volume (own arithmetic, consistent with the 64% printed). A piston model needs this ventricular-side area; the
+        atrial-side area is smaller (see av_short_axis_area_difference_maksuti2017).'
+    - name: lv_longitudinal_sv_fraction
+      value: 59
+      range: {kind: SD, spread: 5.1}
+      units: '% of LV stroke volume'
+      population: 26 healthy volunteers, age 30 +/- 8 y, supine rest, CMR
+      source:
+        citation: 'Steding-Ehrenborg K, Jablonowski R, Arvidsson PM, Carlsson M, Saltin B, Arheden H. Moderate intensity
+          supine exercise causes decreased cardiac volumes and increased outer volume variations: a cardiovascular
+          magnetic resonance study. J Cardiovasc Magn Reson 2013;15:96 (full text read, PMC)'
+        url: https://pmc.ncbi.nlm.nih.gov/articles/PMC4015552/
+        evidence: 'LV longitudinal share of stroke volume 59 +/- 1% at rest, 60 +/- 2% in exercise; RV 81 +/- 2% falling to
+          75 +/- 2%.'
+      confidence: high
+      notes: 'SEM in text; SD = 1 x sqrt(26) = 5.1 percentage points (own arithmetic). Agrees with Carlsson 2007 (12
+        controls, 60 +/- 2% SE, SD about 6.9; athletes 57%, dilated cardiomyopathy 67%; PMID 17098822, abstract only) and
+        Asgeirsson 2017 controls 64.4 +/- 1.7% (SE, n=20). Implication for the model: AV-plane descent should move about
+        60% of the stroke volume, which also enlarges the LA by the atrial-side area times the descent.'
+    - name: av_short_axis_area_difference_maksuti2017
+      values:
+        vsa_endo_minus_asa_cm2: 7.7
+        vsa_epi_minus_asa_cm2: 25.4
+        hydraulic_force_endo_n: 1.0
+        hydraulic_force_epi_n: 3.4
+      range: {kind: SD, spread: 'endo 4.4, epi 7.3 cm2 (own arithmetic from SEM)'}
+      units: cm2 (forces in N)
+      population: 10 healthy volunteers (5 women), age 24 +/- 3 y, CMR 1.5 T, areas at mid-diastasis
+      source:
+        citation: Maksuti E, Carlsson M, Arheden H, Kovacs SJ, Broome M, Ugander M. Hydraulic forces contribute to left
+          ventricular diastolic filling. Sci Rep 2017;7:43505 (full text read, PMC)
+        url: https://pmc.ncbi.nlm.nih.gov/articles/PMC5334655/
+        evidence: 'At mid-diastasis the ventricular minus atrial short-axis area was 7.7 +/- 1.4 cm2 (endocardial) and 25.4
+          +/- 2.3 cm2 (epicardial); forces 1.0 and 3.4 N.'
+      confidence: medium
+      notes: 'Mean +/- SEM; SD = SEM x sqrt(10): 4.4 and 7.3 cm2 (own arithmetic). Force = area difference x 10 mmHg (an
+        assumed diastolic pressure, 1333 Pa). The atrial area includes the appendage. The ventricular endocardial area
+        exceeded the atrial area for about 75% of diastole, the epicardial area for all of it. Absolute atrial and
+        ventricular areas are shown only in figures. Steding-Ehrenborg 2021 (PMID 33539261, abstract only): median area
+        difference -4.4 cm2 at diastole onset in 14 controls (atrial area larger then), so the sign depends on phase.'
+    - name: mitral_annulus_motion_keren1988
+      values:
+        systolic_descent_mm: 12.8
+        rise_during_atrial_systole_mm: 2.4
+        return_after_atrial_rise_within_ms: 120
+        recoil_start_after_end_of_ejection_ms: 100
+      range: {kind: '+/- (SD or SEM not stated)', spread: 'descent 1.4 mm, atrial rise 0.7 mm'}
+      units: mm and ms
+      population: 12 normal subjects (pulsed Doppler of the mitral annulus, displacement by integration)
+      source:
+        citation: Keren G, Sonnenblick EH, LeJemtel TH. Mitral anulus motion. Relation to pulmonary venous and transmitral
+          flows in normal subjects and in patients with dilated cardiomyopathy. Circulation 1988;78:621-9 (abstract only)
+        url: https://pubmed.ncbi.nlm.nih.gov/3409500/
+        evidence: 'Annulus descends 12.8 +/- 1.4 mm in systole, recoils about 100 ms after ejection ends, rises 2.4 +/- 0.7
+          mm with atrial contraction.'
+      confidence: medium
+      notes: 'Timing chain for a piston model: descent ends with the end of aortic ejection, rapid recoil starts about 100
+        ms later together with transmitral filling, early diastolic venous inflow peaks about 50 ms after the mitral E
+        peak, and atrial contraction lifts the annulus briefly. In dilated cardiomyopathy annulus motion was reduced or
+        absent. AHA full text not attempted (403 elsewhere in this project).'
+    - name: long_axis_timing_henein1995
+      values:
+        q_to_lateral_long_axis_shortening_onset_ms: 90
+        q_to_septal_long_axis_shortening_onset_ms: 80
+        a2_to_mitral_opening_ms: 60
+        cusp_separation_to_transmitral_flow_onset_ms: 25
+        atrial_share_of_lateral_long_axis_lengthening_pct: 29
+        atrial_share_of_septal_long_axis_lengthening_pct: 33
+      range: {kind: SD, spread: '20, 10, 10, 10, 6 and 8 in the order listed'}
+      units: ms and %
+      population: 21 normal controls of similar age to patients aged 65 +/- 10 y; M-mode of the long axis at the lateral
+        and septal annulus
+      source:
+        citation: Henein MY, Gibson DG. Suppression of left ventricular early diastolic filling by long axis asynchrony.
+          Br Heart J 1995;73:151-7 (abstract only)
+        url: https://pubmed.ncbi.nlm.nih.gov/7696025/
+        evidence: 'Controls: long-axis shortening began 90 (20) ms lateral, 80 (10) ms septal after Q; atrial systole gave
+          29 (6)% and 33 (8)% of lengthening.'
+      confidence: medium
+      notes: 'Mean (SD) as printed for the controls. Places the onset of AV-plane descent at about 80-90 ms after Q, i.e.
+        after mitral closure (about Q + 60 ms, Waider 1975), and gives the share of diastolic long-axis lengthening made
+        during atrial systole in older normals (about 30%). Compare Keren 1988 in younger normals: 2.4 mm rise with
+        atrial contraction against 12.8 mm systolic descent, about 19% (own arithmetic).'
+    - name: total_heart_volume_variation_carlsson2004
+      value: 8.2
+      range: {kind: SD, spread: 2.3}
+      units: '% of maximal total heart volume'
+      population: 8 healthy volunteers at rest, CMR planimetry and flow in all vessels to and from the heart
+      source:
+        citation: Carlsson M, Cain P, Holmqvist C, Stahlberg F, Lundback S, Arheden H. Total heart volume variation
+          throughout the cardiac cycle in humans. Am J Physiol Heart Circ Physiol 2004;287:H243-50 (abstract only)
+        url: https://pubmed.ncbi.nlm.nih.gov/15016625/
+        evidence: 'Total heart volume fell during systole by 8.2 +/- 0.8% (SEM) by planimetry and 8.8 +/- 1.0% by flow; mostly
+          at mid-cardiac level, left-sided.'
+      confidence: medium
+      notes: 'SD = 0.8 x sqrt(8) = 2.3 (own arithmetic); range 4.8-10.6%. Steding-Ehrenborg 2013 (PMC4015552, full text):
+        5.9 +/- 0.5% (SEM, n=26) at rest, 9.7 +/- 0.6% in supine exercise. Bowman & Kovacs 2003 (PMID 12869381,
+        abstract only): pericardial volume constant within 5 +/- 1% in 11 normal volunteers. A piston coupling should
+        therefore keep summed atrial plus ventricular volume within about 5-10% over the cycle (constant-volume pump).'
+    - name: la_reservoir_from_av_descent_estimate
+      value: 37
+      range: {kind: not reported, spread: 'derived; about 32-42 mL for AVPD 1.3-1.7 cm'}
+      units: mL
+      population: derived for a healthy adult (atrial piston area from Maksuti 2015; LV AVPD from CMR cohorts)
+      source:
+        citation: Own arithmetic from Maksuti 2015 Table 1 (atrial-side piston area 25 cm2; full text read, IOPscience
+          open-access copy) and Steding-Ehrenborg 2013 (LV AVPD 1.46 cm; full text read, PMC4015552)
+        url: https://iopscience.iop.org/article/10.1016/j.medengphy.2014.11.002
+        evidence: 'Atrial-side area 25 cm2 times 1.46 cm systolic AV-plane descent gives about 37 mL added to the LA (own
+          arithmetic).'
+      confidence: low
+      notes: 'Compare the CMR LA reservoir volume, 44 mL (SD 8.9; Maceira 2016, n=120; see targets_draft/cv_la_phasic.yaml).
+        If roughly this volume enters the LA because the AV plane descends, most reservoir filling is driven by the
+        ventricle rather than by LA compliance alone, which is the mechanism the model lacks. The 25 cm2 is a modelling
+        choice from in-house images, not a measured population mean.'
+  avplane_piston_models:
+    params:
+    - name: maksuti2015_av_piston_model
+      values:
+        a1_atrial_side_area_cm2: 25
+        a2_ventricular_side_area_cm2: 50
+        piston_inertia_mmhg_cm_s2: 30
+        piston_damping_mmhg_cm_s: 300
+        ventricular_force_peak_mmhg_cm2: 7350
+        atrial_force_peak_mmhg_cm2: -1500
+        ventricular_force_duration_s: 0.35
+        ventricular_force_rise_s: 0.1
+        ventricular_force_fall_s: 0.01
+        atrial_force_duration_s: 0.2
+        atrial_force_rise_s: 0.1
+        atrial_force_fall_s: 0.1
+        period_s: 0.95
+        atrial_compliance_ml_per_mmhg: 0.3
+        ventricular_compliance_ml_per_mmhg: 0.3
+        venous_compliance_ml_per_mmhg: 50
+        venous_resistance_mmhg_s_per_ml: 0.01
+        venous_inertance_mmhg_s2_per_ml: 0.0001
+        mitral_resistance_mmhg_s_per_ml: 0.008
+        mitral_inertance_mmhg_s2_per_ml: 0.008
+        arterial_compliance_ml_per_mmhg: 1.01
+        arterial_r1_mmhg_s_per_ml: 0.08
+        arterial_r2_mmhg_s_per_ml: 1.28
+      range: {kind: not reported, spread: chosen values, no fitting or uncertainty}
+      units: as printed in Tables 1 and 2 (names carry the units)
+      population: 'lumped (0-D) model of the left heart, adult, heart period 0.95 s'
+      source:
+        citation: Maksuti E, Bjallmark A, Broome M. Modelling the heart with the atrioventricular plane as a piston unit.
+          Med Eng Phys 2015;37:87-92 (full text read, open-access copy on IOPscience)
+        url: https://iopscience.iop.org/article/10.1016/j.medengphy.2014.11.002
+        evidence: 'Tables 1-2: piston areas 25 cm2 (atrial side) and 50 cm2 (ventricular side), inertia 30, damping 300;
+          trapezoidal contraction forces 7350 and -1500 mmHg cm2.'
+      confidence: medium
+      notes: 'Structure (own words): a sealed housing holds an atrium above and a ventricle below a movable piston that
+        carries both valves. Piston velocity times each face area is the volume moved out of or into each chamber, and
+        chamber pressure times each face area is the force on the piston (bond-graph transformers with ratios A1 and
+        A2). Net hydraulic force in diastole = A2 x Pv - A1 x Pa, so equal pressures still push the piston toward the
+        atrium. Inputs are a trapezoidal ventricular force pulling the piston apically in systole and a smaller
+        opposite atrial force in late diastole; there is no time-varying elastance. Small constant chamber compliances
+        were added for numerical stability; veins are a compliance with series R and inertance; arteries a 3-element
+        Windkessel. Parameters were chosen from literature, in-house ultrasound/MRI (areas) and echo guidance (valves);
+        nothing was fitted. Outputs: LV 117 to 52 mL (stroke volume 65 mL, EF 55%), LV pressure 8-130 mmHg, LA about 9
+        mmHg, aortic 75-130 mmHg, valve peak flows about 300 mL/s, piston peak velocity about 10 cm/s with s'', e'' and
+        a'' in the right directions; a 30% lower contraction force also lowered diastolic mitral flow. Unit check (own
+        arithmetic): 1 mmHg cm2 = 0.0133 N, so forces are about 98 N and -20 N; inertia 30 mmHg cm s2 is about 40 kg
+        and damping 300 mmHg cm s about 400 N s/m, effective values that absorb blood inertia, not a physical piston
+        mass. The authors flag piston inertia and damping as the least certain parameters.'
+    - name: bowman_kovacs_constant_volume_pump
+      value: 5
+      range: {kind: '+/- (SD or SEM not stated)', spread: 1}
+      units: '% maximal variation of total pericardial volume over the cycle'
+      population: 11 normal volunteers (one further subject without a pericardium), CMR 1.5 T short-axis stack, 20 phases
+      source:
+        citation: Bowman AW, Kovacs SJ. Assessment and consequences of the constant-volume attribute of the four-chambered
+          heart. Am J Physiol Heart Circ Physiol 2003;285:H2027-33 (abstract only)
+        url: https://pubmed.ncbi.nlm.nih.gov/12869381/
+        evidence: 'Total pericardial volume stayed constant within 5 +/- 1% in normal volunteers, supporting the
+          constant-volume model of the four-chambered heart.'
+      confidence: medium
+      notes: 'Follow-ups by the same authors (both abstract only): the small end-systolic departure from constant volume
+        generates the LA conduit volume, and MRI filling rates matched pulmonary-vein S and early D flow rates, r = 0.76
+        (2004, PMID 14751859, 10 normals); the effective pulmonary-vein area varies over the cycle in phase with LA
+        volume (2005, PMID 15358612, 10 normals), so Doppler velocity ratios need not equal volume ratios.'
+    - name: hellevik1999_pulmonary_vein_line
+      values:
+        transit_time_la_to_bed_ms: 150
+        pulmonary_bed_compliance_ml_per_mmhg: 0.4
+        pulmonary_bed_inertance_mmhg_s2_per_ml: 1.1
+        pulmonary_vein_wave_speed_m_per_s: 1
+        pressure_drop_across_bed_mmhg: 6
+      range: {kind: not reported, spread: fitted estimates}
+      units: as named
+      population: patients during coronary bypass surgery (pressure and flow 1 cm upstream of the vein-LA junction)
+      source:
+        citation: Hellevik LR, Segers P, Stergiopulos N, Irgens F, Verdonck P, Thompson CR, Lo K, Miyagishima RT, Smiseth
+          OA. Mechanism of pulmonary venous pressure and flow waves. Heart Vessels 1999;14:67-71 (abstract only)
+        url: https://pubmed.ncbi.nlm.nih.gov/10651182/
+        evidence: 'Vein as lossless line, bed as 3-element model, pulsation from the LA: transit 150 ms, bed compliance 0.4
+          mL/mmHg, inertance 1.1.'
+      confidence: low
+      notes: 'Not an AV-plane model, but a published lumped/line model of how LA pressure events become vein flow waves;
+        a reflected wave returning to the LA matched the late-systolic wave-intensity peak. Smiseth 1999 (PMID 10483963,
+        abstract only, 8 surgical patients) attributes S1 to a backward wave from falling LA pressure and S2 to a forward
+        wave from the right ventricle.'
+  la_passive_human:
+    params:
+    - name: la_reservoir_compliance_healthy_wright2024
+      values:
+        rest_ml_per_mmhg: 6.8
+        exercise_ml_per_mmhg: 4.8
+        rest_x_to_v_pulse_mmhg: 4
+        exercise_x_to_v_pulse_mmhg: 8
+        rest_reservoir_volume_ml: 24
+        exercise_reservoir_volume_ml: 32
+        rest_la_max_ml: 39
+        exercise_la_max_ml: 48
+      range: {kind: SD, spread: 'compliance 3.4 rest, 2.6 exercise; pulse 2 and 4; reservoir 5 and 8; LA max 9 and 9'}
+      units: mL/mmHg (others as named)
+      population: 13 healthy adults (7 M, 6 F), 56 +/- 8 y, semirecumbent; rest and cycling at a heart rate near 100/min
+      source:
+        citation: Wright SP, Goodman JM, Sasson Z, Granton JT, Mak S. Left atrial reservoir pressure-volume relations during
+          exercise in healthy older adults. J Appl Physiol 2024;136:901-907 (abstract only)
+        url: https://pubmed.ncbi.nlm.nih.gov/38420677/
+        evidence: 'LA compliance (reservoir volume over wedge x-to-V rise) 6.8 +/- 3.4 mL/mmHg at rest, 4.8 +/- 2.6 in
+          exercise.'
+      confidence: medium
+      notes: 'Wedge pressure (right-heart catheter) with 2D biplane echo LA volumes, beat by beat. Inverse of the mean rest
+        compliance = 0.15 mmHg/mL (own arithmetic), about 5 times softer than the model at 8 mmHg (0.80 mmHg/mL). Wedge
+        tracings damp the LA pulse, so the true LA x-to-v rise may be larger and the compliance smaller (judgement).
+        The healthy-human value most directly comparable with the model; APS full text returned HTTP 403.'
+    - name: la_operating_stiffness_af_ablation_monzo2026
+      values:
+        bmi_under_25_median: 0.5
+        bmi_under_25_iqr_low: 0.4
+        bmi_under_25_iqr_high: 0.8
+        bmi_35_plus_median: 0.6
+      range: {kind: IQR, spread: 0.4-0.8}
+      units: mmHg/mL
+      population: 179 patients with BMI < 25 among 1040 referred for AF ablation (71% of the cohort in sinus rhythm),
+        transseptal LA pressure under mild sedation, echo volumes
+      source:
+        citation: 'Monzo L, Borlaug BA, Kroupova K, Benes M, Kotrc M, Sevcik A, Singh A, Sedmera D, Sramko M, Stojadinovic
+          P, Peichl P, Kautzner J, Wichterle D, Melenovsky V. Left atrial remodeling and functional maladaptations in
+          obesity: an invasive pressure-volume analysis. Circ Heart Fail 2026;19:e014509 (full text read, PMC)'
+        url: https://pmc.ncbi.nlm.nih.gov/articles/PMC13564062/
+        evidence: 'Table 2: LA stiffness median 0.5 (IQR 0.4-0.8) mmHg/mL in BMI < 25; similar across BMI strata (p =
+          0.78).'
+      confidence: medium
+      notes: 'Stiffness = slope between the (min volume, min pressure) and (max volume, V-wave pressure) points. BMI < 25
+        group: LA max 76 +/- 31 and min 45 +/- 33 mL; LA max pressure 17 +/- 7, min median 2, mean 8 +/- 5 mmHg (Table 2).
+        AF patients, not healthy; even so their chord stiffness is below the model value at 8 mmHg (0.80 mmHg/mL).'
+    - name: la_stiffness_heart_failure_melenovsky2015
+      values:
+        hfpef: 0.79
+        hfref: 0.48
+      range: {kind: not reported, spread: not in abstract}
+      units: mmHg/mL
+      population: 198 patients with advanced heart failure (51% HFpEF, NYHA 3.1) at catheterisation; 40 HF-free controls
+        were studied but their stiffness is not in the abstract
+      source:
+        citation: Melenovsky V, Hwang SJ, Redfield MM, Zakeri R, Lin G, Borlaug BA. Left atrial remodeling and function in
+          advanced heart failure with preserved or reduced ejection fraction. Circ Heart Fail 2015;8:295-303 (abstract only)
+        url: https://pubmed.ncbi.nlm.nih.gov/25593126/
+        evidence: 'At equal mean LA pressure (20 mmHg), HFpEF had higher LA stiffness than HFrEF, 0.79 versus 0.48 mmHg/mL;
+          LA pulsatility 19 versus 13 mmHg.'
+      confidence: low
+      notes: 'Upper anchor only: even advanced HFpEF at a mean LA pressure of 20 mmHg has an operating stiffness (0.79)
+        well below the model value at 22.5 mmHg (2.22 mmHg/mL). AHA full text not reached.'
+  atrial_timing:
+    params:
+    - name: atrial_emd_controls_emiroglu2011
+      values:
+        p_to_a_prime_onset_lateral_ms: 50.2
+        p_to_a_prime_onset_septal_ms: 40.1
+        p_to_a_prime_onset_tricuspid_ms: 37.8
+        interatrial_delay_ms: 12.4
+        intraatrial_delay_ms: 2.3
+      range: {kind: SD, spread: 'lateral 4.3, septal 5.5, interatrial 4.3, intraatrial 1.6; tricuspid not reported'}
+      units: ms
+      population: 80 healthy controls (50 M, 30 F), 50 +/- 12 y, pulsed tissue Doppler, P onset to beginning of A'
+      source:
+        citation: Emiroglu MY, Bulut M, Sahin M, Acar G, Akcakoyun M, Kargin R, Kayancicek H, Karapinar H, Aung SM. Assessment
+          of atrial conduction time in patients with essential hypertension. J Electrocardiol 2011;44:251-6 (abstract only)
+        url: https://pubmed.ncbi.nlm.nih.gov/21353068/
+        evidence: 'Controls: P onset to A'' onset 50.2 +/- 4.3 ms lateral, 40.1 +/- 5.5 ms septal; interatrial 12.4 +/- 4.3,
+          intraatrial 2.3 +/- 1.6 ms.'
+      confidence: medium
+      notes: 'Tricuspid value is own arithmetic: lateral minus interatrial (50.2 - 12.4) and septal minus intraatrial
+        (40.1 - 2.3) both give 37.8 ms. Spread taken as SD (the abstract uses mean +/- without a label; judgement).'
+    - name: atrial_emd_controls_aksu2020
+      values:
+        p_to_a_prime_onset_lateral_median_ms: 68
+        p_to_a_prime_onset_septal_median_ms: 61
+        p_to_a_prime_onset_tricuspid_median_ms: 52.5
+        interatrial_delay_median_ms: 13
+        intraatrial_delay_median_ms: 6
+      range: {kind: IQR, spread: 'lateral 66.25-72, septal 56.5-62.25, tricuspid 48.75-54.75, interatrial 12-18, intraatrial
+          4-7.25'}
+      units: ms
+      population: 30 healthy controls, 34.8 +/- 5.6 y, heart rate 71 +/- 8 /min
+      source:
+        citation: Aksu E, Berk E, Sokmen A, Sokmen G, Celik E. Subclinical cardiac structural and electrical abnormalities
+          in fibromyalgia syndrome. Turk J Med Sci 2020;50:885-893 (full text read, PMC)
+        url: https://pmc.ncbi.nlm.nih.gov/articles/PMC7379451/
+        evidence: 'Table 4 controls: P onset to A'' onset median 68 ms lateral, 61 septal, 52.5 tricuspid; interatrial 13,
+          intraatrial 6 ms.'
+      confidence: medium
+      notes: 'PA defined in the table footnote as P-wave onset to the beginning of the tissue Doppler A wave. Inter-lab
+        spread is large: compare Emiroglu 2011 (50 ms lateral) and Can 2021 (86.5 ms lateral).'
+    - name: atrial_emd_controls_can2021
+      values:
+        p_to_a_prime_onset_lateral_median_ms: 86.5
+        p_to_a_prime_onset_septal_median_ms: 80
+        p_to_a_prime_onset_tricuspid_median_ms: 70
+        interatrial_delay_median_ms: 16
+        right_intraatrial_delay_median_ms: 8
+        left_intraatrial_delay_median_ms: 7
+      range: {kind: range, spread: 'lateral 76-104, septal 70-87, tricuspid 60-76, interatrial 6-31 (min-max)'}
+      units: ms
+      population: 70 healthy controls, 36.6 +/- 8.2 y
+      source:
+        citation: Can G, Ekmen N, Can H, Bayraktar MF, Demirkol ME, Kayhan MA, Sasani H. Is there any link between atrial
+          arrhythmias and inflammatory bowel disease? Saudi J Gastroenterol 2021;27:289-295 (full text read, PMC)
+        url: https://pmc.ncbi.nlm.nih.gov/articles/PMC8555775/
+        evidence: 'Table 3 controls: P onset to A'' onset median 86.5 ms lateral, 80 septal, 70 tricuspid; interatrial delay
+          median 16 ms.'
+      confidence: medium
+      notes: 'Medians (min-max). In controls none of these intervals correlated with age (Table 4). Ozer 2005 (PMID
+        16153519, abstract only, 16 controls 41 +/- 8 y): interatrial delay 40.5 +/- 21.0 ms, an outlier against the
+        three cohorts here.'
+    - name: pa_tdi_peak_abou2017
+      value: 129
+      range: {kind: SD, spread: 27}
+      units: ms
+      population: 386 subjects without structural heart disease referred for echocardiography, mean 58 y (16-91), 49% men
+      source:
+        citation: Abou R, Leung M, Tonsbeek AM, Podlesnikar T, Maan AC, Schalij MJ, Ajmone Marsan N, Delgado V, Bax JJ.
+          Effect of aging on left atrial compliance and electromechanical properties in subjects without structural heart
+          disease. Am J Cardiol 2017;120:140-147 (abstract only)
+        url: https://pubmed.ncbi.nlm.nih.gov/28483208/
+        evidence: 'PA-TDI (P onset to peak lateral A'' velocity) 129 +/- 27 ms overall; longer with age; LA reservoir strain
+          36 +/- 13%.'
+      confidence: medium
+      notes: 'Peak, not onset, of LA lateral wall motion. Merckx 2005 (PMID 16153518, abstract only, 30 sinus-rhythm
+        patients): 151 +/- 19 ms versus signal-averaged P duration 128 +/- 16 ms. Muller 2021 review (PMC8563556, full
+        text): no normal values established; pooled study means 145 +/- 22 ms (Philips) versus 126 +/- 26 ms (GE).
+        Bukachi 2008 (PMID 18490308): peak annular A coincides with peak pulmonary-vein Ar (r = 0.97), so this interval
+        also locates the Ar peak.'
+    - name: late_diastolic_timing_bukachi2008
+      values:
+        late_diastolic_discordance_young_ms: 23
+        late_diastolic_discordance_elderly_ms: 13
+        early_diastolic_discordance_ms: 26
+      range: {kind: SD, spread: 10}
+      units: ms
+      population: 128 healthy subjects aged 25-88 y (Umea General Population Heart Study)
+      source:
+        citation: 'Bukachi F, Waldenstrom A, Morner S, Lindqvist P, Henein MY, Kazzam E. Age dependency in the timing of
+          mitral annular motion in relation to ventricular filling in healthy subjects: Umea General Population Heart
+          Study. Eur J Echocardiogr 2008;9:522-9 (abstract only)'
+        url: https://pubmed.ncbi.nlm.nih.gov/18490308/
+        evidence: 'Mitral A, annular A and vein Ar began together; peak mitral A followed peak annular A by 23 ms (young)
+          and 13 ms (old).'
+      confidence: medium
+      notes: 'Late-diastolic discordance = (P to peak mitral A) minus (P to peak annular A); early-diastolic discordance =
+        (R to peak E) minus (R to peak annular e), about 26 ms at all ages. Because the three onsets coincide, P onset to
+        mitral A onset equals P onset to annular A onset (see p_to_mitral_a_onset_inferred). Absolute intervals are in
+        the full text, not reached.'
+    - name: p_to_mitral_a_onset_inferred
+      values:
+        lower_ms: 40
+        upper_ms: 105
+      range: {kind: not reported, spread: 'own inference spanning three control cohorts'}
+      units: ms
+      population: healthy adults (inferred)
+      source:
+        citation: Own inference from Bukachi 2008 (onsets of mitral A, annular A and Ar coincide; abstract only) and the
+          annular A onset cohorts (Emiroglu 2011 abstract; Aksu 2020 and Can 2021 full text)
+        url: https://pubmed.ncbi.nlm.nih.gov/18490308/
+        evidence: 'Mitral A onset taken as equal to annular A onset, 40-105 ms after P onset across healthy control groups
+          (own inference).'
+      confidence: low
+      notes: 'No opened study reported P onset to mitral A-wave onset in healthy adults directly (Merckx 2005 measured it
+        in patients; value in the full text only). For the model this means LA active force should start roughly 40-105
+        ms after P onset, not at P onset.'
+    - name: mitral_a_duration_ase2009
+      values:
+        age_16_20_ms: 113
+        age_21_40_ms: 127
+        age_41_60_ms: 133
+        age_over_60_ms: 138
+      range: {kind: SD, spread: '17, 13, 13, 19 by age group'}
+      units: ms
+      population: normal subjects pooled from original studies in the guideline table
+      source:
+        citation: Nagueh SF, Appleton CP, Gillebert TC, Marino PN, Oh JK, Smiseth OA, Waggoner AD, Flachskampf FA, Pellikka
+          PA, Evangelista A. Recommendations for the evaluation of left ventricular diastolic function by
+          echocardiography. J Am Soc Echocardiogr 2009;22:107-133 (full text read; ASE archive PDF stamped superseded)
+        url: https://www.asecho.org/wp-content/uploads/2022/10/Archive_2009_LV-Diastolic-Function.pdf
+        evidence: 'Table 1 normal values: mitral A duration 113, 127, 133 and 138 ms for ages 16-20, 21-40, 41-60 and over
+          60 y.'
+      confidence: high
+      notes: 'Proxy for the duration of atrial mechanical systole. Same table, pulmonary-vein Ar duration: 66 +/- 39, 96 +/-
+        33, 112 +/- 15 and 113 +/- 30 ms, so Ar minus A from group means is -47, -31, -21 and -25 ms (own arithmetic):
+        in health Ar is shorter than mitral A. The guideline treats Ar longer than A by 30 ms or more as a sign of raised
+        LV end-diastolic pressure. Keren 1988 (PMID 3409500): annular lift with atrial contraction is over within 120 ms.'
+    - name: q_to_mitral_closure_waider1975
+      value: 60
+      range: {kind: '+/- (SD or SEM not stated)', spread: 3}
+      units: ms
+      population: 49 subjects with audible split S1 or an ejection sound (14 normal); echo-phonocardiography
+      source:
+        citation: Waider W, Craige E. First heart sound and ejection sounds. Echocardiographic and phonocardiographic
+          correlation with valvular events. Am J Cardiol 1975;35:346-56 (abstract only)
+        url: https://pubmed.ncbi.nlm.nih.gov/1114992/
+        evidence: 'M1 coincided with completed mitral closure on echo; Q to M1 averaged 0.06 +/- 0.003 s, 0.10 s in mitral
+          stenosis.'
+      confidence: low
+      notes: 'Group not purely normal (14 of 49), and the spread is probably an SEM: a 3 ms SD is implausibly tight for a
+        timing read from paper traces (judgement). If it is an SEM over the 42-49 subjects without mitral stenosis, the SD
+        is about 19-21 ms (own arithmetic). Smalcelj 1985 (PMID 3986057, abstract only, 25 normals): Q to mitral closure
+        varied considerably between normal subjects and tracked Q to peak apexcardiogram dA/dt. von Bibra 1986 (PMID
+        3964502, abstract only, 21 normals): Q to closure similar in normals and left bundle branch block; in VDD-paced
+        patients the valve closed earlier as the programmed AV delay lengthened. The model currently closes the mitral
+        valve about 60 ms early; with QRS 165 ms after P, closure near Q + 60 ms means about 225 ms after P onset (own
+        arithmetic).'

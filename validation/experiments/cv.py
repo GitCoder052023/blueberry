@@ -222,6 +222,8 @@ def la_pv_features(res, atrial_on: float = 0.02, mv_open: float = 1.0) -> dict:
         "lap_a_wave_mmhg": mean_of([pla[a:b].max() for a, b in a_runs]),
         "lap_v_wave_mmhg": mean_of([pla[a:b].max() for a, b in s_runs]),
         "lap_wave_mean_mmhg": float(pla.mean()),
+        # x trough = lowest LA pressure in ventricular systole (it falls first, then rises to the v wave)
+        "lap_x_trough_mmhg": mean_of([pla[a:b].min() for a, b in s_runs]),
         "pv_s_peak_mls": mean_of([qpv[a:b].max() for a, b in s_runs]),
         "pv_s_min_mls": mean_of([qpv[a:b].min() for a, b in s_runs]),
         "pv_d_peak_mls": mean_of([qpv[a:b].max() for a, b in d_runs]),
@@ -264,6 +266,21 @@ def atrial_volume_features(res, atrial_on: float = 0.02) -> dict:
     return out
 
 
+def heart_volume_features(res, atrial_on: float = 0.02) -> dict:
+    """Sum of the four chamber blood volumes over each complete atrial cycle (onset to onset): mean maximum and mean
+    swing (max - min), mL. The model has no myocardial volume, so this is the blood part of the total heart volume
+    that CMR outlines; NaN without atrial activation."""
+    w = res.wave
+    F = {n: i for i, n in enumerate(cv.WAVE_FIELDS)}
+    ea = w[:, F["e_la"]]
+    tot = w[:, F["v_lv"]] + w[:, F["v_rv"]] + w[:, F["v_la"]] + w[:, F["v_ra"]]
+    on = np.flatnonzero((ea[1:] > atrial_on) & (ea[:-1] <= atrial_on)) + 1
+    mx = [tot[a:b].max() for a, b in zip(on[:-1], on[1:])]
+    sw = [tot[a:b].max() - tot[a:b].min() for a, b in zip(on[:-1], on[1:])]
+    return {"heart_blood_max_ml": float(np.mean(mx)) if mx else float("nan"),
+            "heart_blood_swing_ml": float(np.mean(sw)) if sw else float("nan")}
+
+
 def ra_wave_features(res, atrial_on: float = 0.02, tv_open: float = 1.0) -> dict:
     """Right-atrial a and v waves, labelled like la_pv_features: a wave = peak RA pressure while the atria are
     activated, v wave = peak RA pressure in ventricular systole (atria relaxed, no forward tricuspid flow).
@@ -278,6 +295,54 @@ def ra_wave_features(res, atrial_on: float = 0.02, tv_open: float = 1.0) -> dict
     return {"rap_a_wave_mmhg": float(np.mean(a)) if a else float("nan"),
             "rap_v_wave_mmhg": float(np.mean(v)) if v else float("nan"),
             "rap_wave_mean_mmhg": float(pra.mean())}
+
+
+def atrial_timing_features(res, atrial_on: float = 0.02, mv_open: float = 1.0) -> dict:
+    """Atrial mechanical timing as Doppler and tissue Doppler read it, against P-wave onset (`res.atrial`, the
+    times the ECG layer draws P waves from) and QRS onset (beat `t_onset`, where the ECG draws Q):
+      p_to_a_onset_ms  = P onset to the start of atrial contraction (activation above `atrial_on`), the model's
+                         counterpart of the A' (annular) onset; one activation drives both atria;
+      p_to_a_peak_ms   = P onset to the peak forward mitral flow of atrial systole (A-wave peak);
+      mv_a_duration_ms = start of atrial contraction to the end of forward mitral flow (A-wave duration);
+      q_to_mv_close_ms = QRS onset to the end of the forward mitral flow run in progress at, or last before, it
+                         (negative when inflow stops before Q).
+    Means over complete events; NaN when a phase never occurs."""
+    F = {n: i for i, n in enumerate(cv.WAVE_FIELDS)}
+    w = res.wave
+    t, ea, qmv = w[:, F["t"]], w[:, F["e_la"]], w[:, F["q_mv"]]
+    nan = float("nan")
+    if len(t) < 3:
+        return dict(p_to_a_onset_ms=nan, p_to_a_peak_ms=nan, mv_a_duration_ms=nan, q_to_mv_close_ms=nan)
+    t_lo, t_hi = float(t[0]), float(t[-1])
+    fwd = _runs(qmv > mv_open)
+    on, pk, dur = [], [], []
+    for tp in (res.atrial if res.atrial is not None else []):
+        if tp < t_lo or tp > t_hi - 0.5:
+            continue
+        i0 = int(np.searchsorted(t, tp))
+        act = np.flatnonzero((ea[i0 + 1:] > atrial_on) & (ea[i0:-1] <= atrial_on))   # the next upward crossing
+        if not len(act):
+            continue
+        i_on = i0 + 1 + int(act[0])
+        on.append(1000.0 * (t[i_on] - tp))
+        run = [(a, b) for a, b in fwd if a <= i_on < b]
+        if not run:                      # mitral valve closed when the atrium contracts (no A wave)
+            continue
+        b = run[0][1]
+        dur.append(1000.0 * (t[b] - t[i_on]))
+        pk.append(1000.0 * (t[i_on + int(np.argmax(qmv[i_on:b]))] - tp))
+    qc = []
+    for tq in res.beats[:, cv.B_T_ONSET]:
+        if tq < t_lo + 0.5 or tq > t_hi - 0.5:
+            continue
+        iq = int(np.searchsorted(t, tq))
+        prior = [(a, b) for a, b in fwd if a < iq]
+        if prior:
+            qc.append(1000.0 * (t[prior[-1][1]] - tq))
+
+    def m(v):
+        return float(np.mean(v)) if v else nan
+    return dict(p_to_a_onset_ms=m(on), p_to_a_peak_ms=m(pk), mv_a_duration_ms=m(dur), q_to_mv_close_ms=m(qc))
 
 
 @experiment("cv.la_pv")
@@ -295,6 +360,9 @@ def la_pv(ctx, settle_s: float = 90.0, volume_frac: float = 0.0, **params) -> di
     o = observables(res)
     o.update(la_pv_features(res))
     o.update(atrial_volume_features(res))
+    o.update(atrial_timing_features(res))
+    o.update(heart_volume_features(res))
+    o["la_res_compliance_ml_mmhg"] = o["la_total_ml"] / (o["lap_v_wave_mmhg"] - o["lap_x_trough_mmhg"])
     o["lap_v_minus_mean_mmhg"] = o["lap_v_wave_mmhg"] - o["lap_wave_mean_mmhg"]
     o["pv_systolic_fraction_pct"] = 100.0 * o["pv_s_vol_ml"] / (o["pv_s_vol_ml"] + o["pv_d_vol_ml"])
     return o

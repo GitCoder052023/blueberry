@@ -33,7 +33,8 @@ from validation.cool import DEFAULT_JOBS, background_self  # noqa: E402
 import physio.cv_core as cv  # noqa: E402
 from physio.cvsim import CVSim, calibrate_reflex_reference, observables  # noqa: E402
 from physio.params import DEFAULTS, default_params  # noqa: E402
-from validation.experiments.cv import (as_jet_features, atrial_volume_features, la_pv_features,  # noqa: E402
+from validation.experiments.cv import (as_jet_features, atrial_timing_features, atrial_volume_features,  # noqa: E402
+                                      heart_volume_features, la_pv_features,  # noqa: E402
                                       ra_wave_features, resp_target_metrics, resp_variation,
                                       systolic_intervals)
 
@@ -65,7 +66,10 @@ PARAMS = [
     # 32.5% diameter fall read as one axis, 0.325, or isotropic, 0.544), and the proximal aorta (root resistance,
     # small root compliance) that shapes the ejection pulse
     ("a_emd", 0.0, 0.12, False), ("tc_a", 0.06, 0.14, False), ("tr_a", 0.06, 0.16, False),
-    ("k_avp", 0.0, 0.8, False), ("k_tvp", 0.0, 0.8, False),
+    # k_avp bounded by la_reservoir_from_av_descent_estimate (round 6): AV-plane descent supplies 23-37 mL of LA
+    # reservoir filling, k_avp about 0.22-0.37 with the measured or modelled atrial areas; k_tvp has no source and
+    # stays calibrated to the RA phasic goals
+    ("k_avp", 0.15, 0.40, False), ("k_tvp", 0.0, 0.8, False),
     ("pv_lam", 0.004, 0.03, True), ("pv_p0", 0.5, 8.0, True), ("pv_v0", 40.0, 110.0, False),
     ("pv_orif", 0.325, 0.544, False),
     ("r_ao_sa", 0.008, 0.15, True), ("av_l", 1e-4, 1.5e-3, True),
@@ -145,6 +149,13 @@ GOALS = [
     ("ra_passive_ml", 37.0, 8.0, "c"),       # ra_phasic_volumes_cmr_maceira2016 (men: passive emptying 37 mL)
     ("rap_a_minus_mean", 3.7, 1.5, "c"),     # ra_stiffness_*_controls_wessels2023: a 8.0-8.7 vs mean RAP 4-5
     ("rap_v_minus_mean", 1.2, 1.5, "c"),     # ra_stiffness_*_controls_wessels2023: v 5.5-6.5 vs mean RAP 4-5
+    # round 6: left atrium, AV-plane piston and atrial timing (validation/params/la_avplane.yaml; the scorecard
+    # targets that share a goal's source are bound same_source in validation/bindings/la_phasic.py)
+    ("la_res_compliance", 6.8, 2.5, "c"),    # la_reservoir_compliance_healthy_wright2024 (rest 6.8 mL/mmHg, 56 y)
+    ("p_to_a_onset_ms", 63.5, 12.0, "c"),    # p_to_mitral_a_onset_inferred (group values 40-87 ms)
+    ("la_max_ml", 75.0, 18.0, "c"),          # cv.la_phasic.max_volume_male (CMR, men pooled; 39-111)
+    ("heart_blood_swing_ml", 70.0, 20.0, "c"),  # total_heart_volume_variation_carlsson2004: 8.2 +/- 2.3% of the
+    #                                          male total heart volume, 861 mL (Steding 2013 Table 1, same entry)
 ]
 BREATHING_GOALS = {"rvedv_insp_change_pct", "rvsv_insp_change_pct", "lvedv_exp_change_pct", "lvsv_exp_change_pct",
                    "mpa_flow_insp_change_pct", "ivc_flow_endinsp_change_pct", "svc_vti_insp_exp_ratio",
@@ -227,6 +238,10 @@ def evaluate(overrides: dict, pacing: bool = True, starling: bool = True, breath
              pv_d_cms=la["pv_d_peak_mls"] / area)
     m.update(as_jet_features(wres, s.get_param("av_eoa")))   # cv.as_jet at the normal valve area
     m.update(atrial_volume_features(wres))
+    m.update(heart_volume_features(wres))
+    m["p_to_a_onset_ms"] = atrial_timing_features(wres)["p_to_a_onset_ms"]
+    # LA reservoir compliance read the Wright 2024 way: reservoir volume (max - min) over the x-to-v pressure rise
+    m["la_res_compliance"] = m["la_total_ml"] / (la["lap_v_wave_mmhg"] - la["lap_x_trough_mmhg"])
     ra = ra_wave_features(wres)
     m["rap_a_minus_mean"] = ra["rap_a_wave_mmhg"] - ra["rap_wave_mean_mmhg"]
     m["rap_v_minus_mean"] = ra["rap_v_wave_mmhg"] - ra["rap_wave_mean_mmhg"]
