@@ -22,25 +22,35 @@
 
 ## 1. CURRENT STATE / NEXT ACTION  *(keep this section current)*
 
-- **Last updated:** 2026-12-11, about 11:00 IST.
+- **Last updated:** 2026-12-11, about 11:25 IST. **The user's usage limit was reached; the session paused here.**
   - Fit round 6 is running: all 55 parameters, 63 goals, started 10:34 (see Running). The RA sub-fit ahead of it
     finished at loss 32.0 (from 43.1).
   - The ECG module is committed on verified values (657935e).
   - The LA phasic targets (38) and AV-plane/atrial-timing parameters (23) are verified, merged and bound
     (b1da996). Round 6 has LA goals.
-  - Four agents are working:
-    - an AS-phenotype verifier (the draft has 44 entries);
-    - a heart-lung interaction researcher, on the missing left-side breathing mechanism;
-    - two coronary researchers (flow regulation; ischaemia, infarction and troponin), starting build step A5.
+  - Agents at the pause: the heart-lung researcher **finished** (drafts below). Five agents were **stopped at the
+    usage limit** and must be relaunched from their briefs (Running → Agents): AS-phenotype verifier, heart-lung
+    verifier, coronary flow researcher, ischaemia/troponin researcher, septum/interdependence researcher.
   - Fit-tuned targets now count as same-source (75 bindings, 3e9e3f8).
   - The respiratory layer is parked after a safety stop (Blockers).
-  - `feat/world-core` is merged into `main` (f3360db, 61 tests passed).
+  - `feat/world-core` is merged into `main` (f3360db, 61 tests passed). Since then the branch has 9b54195, 591e9cd
+    and 715a7b8 (not yet merged; see Code).
 - **Phase:** A, building the world. No Claude agent is connected to the world yet (that is Phase B).
 
 ### Code
 
 - `main` holds everything up to the merge **f3360db** (2026-12-11, about 11:00 IST; 61 tests passed), so
   `feat/world-core` and `main` carry the same code. Commits merged in f3360db, oldest first:
+  - **After f3360db, on `feat/world-core` only (head 715a7b8), to merge next:**
+    - 9b54195: `mitral_inflow_features` shared by the fit and `cv.la_pv`; `cv.pv_flow.preload_change_direction`
+      bound. It fails at defaults: E and DT move correctly and D follows E, but vein S falls 455 → 134 mL/s while
+      CO rises with +10% volume.
+    - 591e9cd: two bindings.
+      - `cv.pv_flow.systolic_fraction_high_pcwp`: fails at defaults, 3.6% at LAP ≥ 15 (band 12-72).
+      - `rhythm_ecg.electrolyte.hypokalaemia_u_wave`: new experiment `ecg.potassium_low`; same-source, passes (U/T
+        0.15 → 1.22 from K 4.2 to 2.6).
+    - 715a7b8: `physio/phenotypes.py`, phenotype presets checked by provenance; `reference_sim(seed, phenotype)`.
+      The table is empty until the AS values are verified.
   - 33a1d15: lab layer on 48 verified values (biological variation, analyser CVs, hs-cTnI precision, haemolysis,
     turnaround).
   - 40f1cf2: hepatic-vein, infrahepatic-IVC and pulmonary-vein flows in the waveforms; named breath-phase windows.
@@ -135,14 +145,15 @@
 | respiratory | none bound | parked after a safety stop (Blockers) |
 | pharmacology | parked | user decision |
 
-### Running (2026-12-11, about 10:45 IST)
+### Running (2026-12-11, about 11:25 IST)
 
 - **Fit round 6** (started 10:34; `tools/out/cv_calib_r6.log`, best in `tools/out/cv_calib_r6.json`).
   - All 55 parameters, 63 goals: round 5's goals plus RA phasic volumes and a/v waves, LA reservoir compliance,
     P-to-contraction onset, LA max and the heart blood-volume swing.
   - Starts from `tools/fits/cv_r6_start.json`. DE popsize 4, radius 0.35, 40 generations, 4 workers at background
-    priority. Each evaluation includes the 240-s breathing run, so expect roughly 10-12 min per generation (about
-    8 h in all).
+    priority. Measured: generation 1 (with the initial population) 1201 s, then about 10 min per generation;
+    best loss 132.684 after generation 2 (1789 s), so it should end about 17:30 IST. It is a local process and keeps
+    running through the usage pause.
   - Command (`tools/fits/README.md`): `taskpolicy -b uv run python tools/calibrate_cv.py --start
     tools/fits/cv_r6_start.json --radius 0.35 --maxiter 40 --popsize 4 -j 4 --out tools/out/cv_calib_r6.json`.
   - If the session ends, rerun it from the start file, or from the last best (`--start tools/out/cv_calib_r6.json`).
@@ -165,20 +176,34 @@
   2. RV compliance verifier: **done**; 24 entries merged in 3fb4146.
   3. ECG `pending:` replacement: **done**, committed in 657935e.
   4. Older-adult and chronic severe AS phenotype: **draft done** (`validation/params_draft/as_phenotype.yaml`,
-     44 entries). An independent verifier is running (→ `as_phenotype.verify.yaml`). The draft's warnings:
+     44 entries). Its independent verifier was **stopped at the usage limit**. Its last words: every value it checked was confirmed,
+     and it was applying wording fixes. First check whether `validation/params_draft/as_phenotype.verify.yaml`
+     exists and has a verdict for all 44 entries. If it does, merge it (`tools/merge_verified_params.py as_phenotype`);
+     if not, relaunch the verifier. The draft's warnings:
      - Michail 2020 and Androshchuk feed `cv_aortic` targets, and Petersen 2017 feeds `cardiovascular` targets.
        A preset tuned to those sources makes the matching targets same-source.
      - Aldalati is a preprint.
      - Ees conventions differ (V0 = 0 vs a fitted intercept).
   5. Respiratory research (gas exchange; ventilation control, lung water, oximetry): **stopped**, see Blockers.
-  6. Heart-lung interaction in quiet breathing (running) → `validation/params_draft/heart_lung.yaml` and
+  6. Heart-lung interaction in quiet breathing: **draft done**, 31 parameter entries and 9 targets
+     (`cv.heart_lung.*`), all passing the format checks. Its independent verifier was started and then **stopped at
+     the usage limit**; relaunch it (→ `heart_lung.verify.yaml`, `cv_heart_lung.verify.yaml`). The author's
+     conclusion:
+     - The missing mechanism is the **right-heart inspiratory filling surge**; the model produces about 1/9 of it.
+     - The left-side fall follows from that surge through the pericardium and septum and through series transit.
+     - A fixed pericardial transmission below 1 is not supported and would blunt the surge.
+     - Lung-volume terms are weak in quiet breathing.
+     - So fix venous return first.
+     In the model, the abdominal IVC waterfall cancels the abdominal pump whenever RAP < IAP (zone 2). The fits
+     hold RAP near 0.7 mmHg against a goal of 3, so check this on the round-6 best. Original brief →
+     `validation/params_draft/heart_lung.yaml` and
      `validation/targets_draft/cv_heart_lung.yaml`. Circulation and breathing mechanics only. Its questions:
      - how much of the pleural swing reaches the pericardial space;
      - pulmonary blood volume and extra-alveolar capacitance with tidal breathing;
      - pulmonary-vein flow and LA volume with respiration;
      - the within-breath timing of caval flows and septal motion;
      - how the inspiratory fall in left filling divides among its mechanisms.
-  7. Coronary flow regulation (running) → `validation/params_draft/coronary_flow.yaml` and
+  7. Coronary flow regulation (**stopped at the usage limit early; relaunch**) → `validation/params_draft/coronary_flow.yaml` and
      `validation/targets_draft/coronary_flow.yaml`. It covers:
      - resting flow and its split;
      - phasic flow, zero-flow pressure and the intramyocardial pump;
@@ -188,7 +213,7 @@
      - flow against workload indices.
      The model now has one passive coronary branch (`cor_r`, `cor_k`), with no autoregulation or reserve. Oxygen
      content, extraction and blood gases are out of scope (parked layer).
-  8. Ischaemia, infarction and biomarkers (running) → `validation/params_draft/coronary_ischemia.yaml` and
+  8. Ischaemia, infarction and biomarkers (**stopped at the usage limit at its start; relaunch**) → `validation/params_draft/coronary_ischemia.yaml` and
      `validation/targets_draft/coronary_ischemia.yaml`. It covers:
      - the necrosis wavefront and salvage against time;
      - area at risk by culprit artery;
@@ -197,6 +222,18 @@
      - type 2 MI;
      - early VT/VF hazard.
      Oxygen chemistry is out of scope.
+  9. Septum and ventricular interdependence (**stopped at the usage limit at its start; relaunch**) →
+     `validation/params_draft/septum.yaml` and `validation/targets_draft/cv_interdependence.yaml`.
+     - The model already has a Smith 2004-style septum: `_septum` in `cv_core.py`, `spt_*` in `params.py`, with a
+       symmetric passive curve and Smith's P0 halved.
+     - The agent's job is to verify those values (species, fit, units) and to draft measurable direct-interaction
+       checks:
+       - diastolic ΔLVEDP/ΔRVEDP at fixed LV volume;
+       - systolic LV contribution to RV pressure;
+       - eccentricity index against the transseptal gradient;
+       - RV/LV ratio and LVEDV fall in acute RV pressure overload;
+       - septal shift with breathing.
+     - Mechanics only: no blood loss, LBNP, gases or drugs.
 
 ### Findings that set the next work
 
@@ -290,6 +327,10 @@
 
 ### Next action
 
+0. **On resuming after the usage pause:**
+   - Relaunch the stopped agents (Running → Agents 4, 6-verifier, 7, 8, 9). Each draft then gets an independent
+     verifier before merging.
+   - Merge `feat/world-core` (715a7b8) into `main` after `uv run pytest`.
 1. When fit round 6 ends (or at a good intermediate best):
    - Report all goals (`--report`) and check RA/LA volumes, timing, RAP and the breathing terms.
    - Copy the best parameters into `physio/params.py` as `calibrated:cv fit r6 (...)`; set `pv_area` 6.03
@@ -1092,3 +1133,12 @@ blueberry/
     - a381b40: separate RA/LA activation (`a_ia`, off by default).
   - Two coronary research agents started (A5: flow regulation; ischaemia/infarction/troponin).
   - Merged `feat/world-core` into `main` (f3360db; full suite 61 passed).
+- **2026-12-11 (about 11:25 IST): usage limit reached, session paused.**
+  - `feat/world-core`:
+    - 9b54195: shared mitral reader; preload-direction binding.
+    - 591e9cd: high-PCWP vein systolic fraction; hypokalaemia U wave.
+    - 715a7b8: phenotype presets.
+  - The heart-lung researcher finished: 31 parameters and 9 targets. Its conclusion: the right-heart inspiratory surge
+    is the missing mechanism.
+  - Five agents were stopped at the limit (relaunch from §1 briefs).
+  - Fit round 6 keeps running locally (generation 2 best 132.684).
