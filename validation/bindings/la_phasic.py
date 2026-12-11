@@ -91,6 +91,24 @@ def _(ctx, t):
                 + " -> ".join(f"{x:.0f}" for x in frac) + " %")
 
 
+@bind("cv.pv_flow.preload_change_direction",
+      note="preload lowered and raised by removing or adding 10% of blood volume in every compartment (a stand-in "
+           "for nitroglycerin venodilation and a fluid load); pass = mitral E falls and DT lengthens with less "
+           "preload and the reverse with more, vein D moves with E, and vein S moves with cardiac output")
+def _(ctx, t):
+    lo, mid, hi = (ctx.get(LA_PV, volume_frac=-0.10), ctx.get(LA_PV), ctx.get(LA_PV, volume_frac=0.10))
+    e = [r["e_ms"] for r in (lo, mid, hi)]
+    dt = [r["dt_ms"] for r in (lo, mid, hi)]
+    d = [r["pv_d_peak_mls"] for r in (lo, hi)]
+    s_ = [r["pv_s_peak_mls"] for r in (lo, hi)]
+    co = [r["co_lpm"] for r in (lo, hi)]
+    ok = (e[0] < e[1] < e[2] and dt[0] > dt[1] > dt[2] and (d[1] - d[0]) * (e[2] - e[0]) > 0
+          and (s_[1] - s_[0]) * (co[1] - co[0]) > 0)
+    return ok, ("E " + " -> ".join(f"{x:.2f}" for x in e) + " m/s; DT " + " -> ".join(f"{x:.0f}" for x in dt)
+                + f" ms; vein D {d[0]:.0f} -> {d[1]:.0f} mL/s; vein S {s_[0]:.0f} -> {s_[1]:.0f} mL/s; "
+                  f"CO {co[0]:.2f} -> {co[1]:.2f} L/min (volume -10% -> 0 -> +10%)")
+
+
 # ------------------------------------------------------------------ atrial mechanical timing against the ECG
 # fit round 6 sets the delay with a goal drawn from the same three control groups (p_to_mitral_a_onset_inferred in
 # validation/params/la_avplane.yaml), so these are same-source checks. The lateral and septal mitral annulus follow

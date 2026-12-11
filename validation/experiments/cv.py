@@ -266,6 +266,42 @@ def atrial_volume_features(res, atrial_on: float = 0.02) -> dict:
     return out
 
 
+def mitral_inflow_features(res, mv_area_cm2: float) -> dict:
+    """Mitral inflow Doppler from one waveform record, per beat between ejection onsets: E = peak forward flow in
+    the first 45% of the filling run, A = peak in its last 35%, both as velocity over the valve area (m/s);
+    deceleration time DT = the E-wave down-slope extrapolated to zero from its 80% and 40% points (ms). The same
+    reading the circulation fit uses (tools/calibrate_cv.py)."""
+    F = {n: i for i, n in enumerate(cv.WAVE_FIELDS)}
+    w = res.wave
+    t, q = w[:, F["t"]], w[:, F["q_mv"]]
+    ej = (w[:, F["q_av"]] > 5.0).astype(int)
+    starts = np.where(np.diff(ej) == 1)[0]
+    E, A, DT = [], [], []
+    for a, b in zip(starts[:-1], starts[1:]):
+        qq, tt = q[a:b], t[a:b]
+        pos = np.where(qq > 1.0)[0]
+        if len(pos) < 10:
+            continue
+        i0, i1 = pos[0], pos[-1]
+        n = i1 - i0
+        e_seg = qq[i0:i0 + int(0.45 * n) + 1]
+        a_seg = qq[i0 + int(0.65 * n):i1 + 1]
+        iE = i0 + int(np.argmax(e_seg))
+        Ep, Ap = qq[iE], float(a_seg.max())
+        E.append(Ep / mv_area_cm2 / 100.0)
+        A.append(Ap / mv_area_cm2 / 100.0)
+        after = qq[iE:i0 + int(0.65 * n)]
+        i80 = np.where(after < 0.8 * Ep)[0]
+        i40 = np.where(after < 0.4 * Ep)[0]
+        if len(i80) and len(i40) and i40[0] > i80[0]:
+            t80, t40 = tt[iE + i80[0]], tt[iE + i40[0]]
+            DT.append(1000.0 * ((t80 - tt[iE]) + 2.0 * (t40 - t80)))
+    if not E:
+        return dict(e_ms=float("nan"), a_ms=float("nan"), e_a=float("nan"), dt_ms=float("nan"))
+    return dict(e_ms=float(np.mean(E)), a_ms=float(np.mean(A)), e_a=float(np.mean(E) / np.mean(A)),
+                dt_ms=float(np.mean(DT)) if DT else float("nan"))
+
+
 def heart_volume_features(res, atrial_on: float = 0.02) -> dict:
     """Sum of the four chamber blood volumes over each complete atrial cycle (onset to onset): mean maximum and mean
     swing (max - min), mL. The model has no myocardial volume, so this is the blood part of the total heart volume
@@ -369,6 +405,7 @@ def la_pv(ctx, settle_s: float = 90.0, volume_frac: float = 0.0, **params) -> di
     o.update(atrial_volume_features(res))
     o.update(atrial_timing_features(res))
     o.update(heart_volume_features(res))
+    o.update(mitral_inflow_features(res, s.get_param("mv_eoa")))
     o["la_res_compliance_ml_mmhg"] = o["la_total_ml"] / (o["lap_v_wave_mmhg"] - o["lap_x_trough_mmhg"])
     o["lap_v_minus_mean_mmhg"] = o["lap_v_wave_mmhg"] - o["lap_wave_mean_mmhg"]
     o["pv_systolic_fraction_pct"] = 100.0 * o["pv_s_vol_ml"] / (o["pv_s_vol_ml"] + o["pv_d_vol_ml"])

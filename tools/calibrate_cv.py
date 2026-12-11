@@ -34,7 +34,7 @@ import physio.cv_core as cv  # noqa: E402
 from physio.cvsim import CVSim, calibrate_reflex_reference, observables  # noqa: E402
 from physio.params import DEFAULTS, default_params  # noqa: E402
 from validation.experiments.cv import (as_jet_features, atrial_timing_features, atrial_volume_features,  # noqa: E402
-                                      heart_volume_features, la_pv_features,  # noqa: E402
+                                      heart_volume_features, la_pv_features, mitral_inflow_features,  # noqa: E402
                                       ra_wave_features, resp_target_metrics, resp_variation,
                                       systolic_intervals)
 
@@ -175,39 +175,6 @@ def _measure(s: CVSim, seconds: float, waves: bool = False):
     return o, res
 
 
-def _filling(s: CVSim, res) -> dict:
-    w = res.wave
-    t = w[:, W["t"]]
-    q = w[:, W["q_mv"]]
-    area = s.get_param("mv_eoa")
-    ej = (w[:, W["q_av"]] > 5.0).astype(int)
-    starts = np.where(np.diff(ej) == 1)[0]
-    E, A, DT = [], [], []
-    for a, b in zip(starts[:-1], starts[1:]):
-        qq, tt = q[a:b], t[a:b]
-        pos = np.where(qq > 1.0)[0]
-        if len(pos) < 10:
-            continue
-        i0, i1 = pos[0], pos[-1]
-        n = i1 - i0
-        e_seg = qq[i0:i0 + int(0.45 * n) + 1]
-        a_seg = qq[i0 + int(0.65 * n):i1 + 1]
-        iE = i0 + int(np.argmax(e_seg))
-        Ep, Ap = qq[iE], float(a_seg.max())
-        E.append(Ep / area / 100.0)
-        A.append(Ap / area / 100.0)
-        after = qq[iE:i0 + int(0.65 * n)]
-        i80 = np.where(after < 0.8 * Ep)[0]
-        i40 = np.where(after < 0.4 * Ep)[0]
-        if len(i80) and len(i40) and i40[0] > i80[0]:
-            t80, t40 = tt[iE + i80[0]], tt[iE + i40[0]]
-            DT.append(1000.0 * ((t80 - tt[iE]) + 2.0 * (t40 - t80)))
-    if not E:
-        return dict(e_ms=float("nan"), a_ms=float("nan"), e_a=float("nan"), dt_ms=float("nan"))
-    return dict(e_ms=float(np.mean(E)), a_ms=float(np.mean(A)), e_a=float(np.mean(E) / np.mean(A)),
-                dt_ms=float(np.mean(DT)) if DT else float("nan"))
-
-
 def _v0_eff(s: CVSim, comp: str) -> float:
     if comp == "spl":
         return (s.get_param("spl_v0") + s.y[SI["x_vuspl"]]) * s.get_param("m_vu")
@@ -227,7 +194,7 @@ def evaluate(overrides: dict, pacing: bool = True, starling: bool = True, breath
     o, res = _measure(s, 60.0)              # cv.rest: 60-s window
     m = dict(o)
     _, wres = _measure(s, 8.0, waves=True)
-    m.update(_filling(s, wres))
+    m.update(mitral_inflow_features(wres, s.get_param("mv_eoa")))
     si = systolic_intervals(wres)               # cv.systolic_intervals (8 s here, 20 s in the scorecard)
     m.update(si)
     m["lvet_index"] = si["lvet_ms"] + 1.7 * si["hr_sti_bpm"]
