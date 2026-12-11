@@ -36,3 +36,21 @@ def test_fit_targets_are_bound_and_same_source():
     for tid in FIT_TARGETS:
         assert tid in ids, tid
         assert tid in BINDINGS and BINDINGS[tid].same_source, tid
+
+
+def test_phenotype_overrides_apply_on_top_of_defaults():
+    import numpy as np
+    import pytest
+
+    import physio.cv_core as cv
+    from physio import phenotypes
+    from physio.params import default_params
+    assert np.array_equal(phenotypes.phenotype_params(), default_params())
+    phenotypes.PHENOTYPES["_test"] = {"lv_ees": (9.0, "structural", "test only")}
+    try:
+        p = phenotypes.phenotype_params("_test", a_ia=0.02)
+        assert p[cv.PARAM_NAMES.index("lv_ees")] == 9.0 and p[cv.PARAM_NAMES.index("a_ia")] == 0.02
+        with pytest.raises(KeyError):
+            phenotypes.phenotype_params("no_such_phenotype")
+    finally:
+        del phenotypes.PHENOTYPES["_test"]

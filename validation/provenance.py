@@ -23,6 +23,7 @@ TABLES = {
     "physio.ecg": ["ECG_DEFAULTS", "DOWER_PROVENANCE"],
     "physio.labs": ["LAB_DEFAULTS"],
     "physio.bedside": ["BEDSIDE_DEFAULTS"],
+    "physio.phenotypes": ["PHENOTYPES"],
 }
 
 
@@ -56,7 +57,11 @@ def entries_of(module: str) -> dict[str, str]:
         if isinstance(obj, str):
             out[f"{attr}"] = obj
         else:
-            out.update({k: v[1] for k, v in obj.items()})
+            for k, v in obj.items():
+                if isinstance(v, dict):          # nested table, e.g. phenotype -> {parameter: entry}
+                    out.update({f"{k}.{kk}": vv[1] for kk, vv in v.items()})
+                else:
+                    out[k] = v[1]
     return out
 
 

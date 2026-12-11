@@ -5,22 +5,24 @@ import numpy as np
 
 import physio.cv_core as cv
 from physio.cvsim import CVSim, calibrate_reflex_reference, observables
-from physio.params import default_params
+from physio.phenotypes import phenotype_params
 
 from ..registry import experiment
 
-_REF_SNAP: dict[int, dict] = {}
+_REF_SNAP: dict[tuple, dict] = {}
 
 
-def reference_sim(seed: int = 0) -> CVSim:
-    """A fresh copy of the calibrated, settled reference patient (healthy adult, supine)."""
-    if seed not in _REF_SNAP:
-        s = CVSim(params=default_params(), seed=seed)
+def reference_sim(seed: int = 0, phenotype: str | None = None) -> CVSim:
+    """A fresh copy of the calibrated, settled reference patient (healthy adult, supine), or of a chronic
+    phenotype of it (physio/phenotypes.py), whose baroreflex is referenced to its own resting pressure."""
+    key = (seed, phenotype)
+    if key not in _REF_SNAP:
+        s = CVSim(params=phenotype_params(phenotype), seed=seed)
         calibrate_reflex_reference(s)
         s.settle(60.0)
-        _REF_SNAP[seed] = s.snapshot()
-    s = CVSim(params=default_params(), seed=seed)
-    s.restore(_REF_SNAP[seed])
+        _REF_SNAP[key] = s.snapshot()
+    s = CVSim(params=phenotype_params(phenotype), seed=seed)
+    s.restore(_REF_SNAP[key])
     return s
 
 
