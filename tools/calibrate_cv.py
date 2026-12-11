@@ -147,6 +147,7 @@ GOALS = [
     ("ra_max_ml", 109.0, 15.0, "c"),         # ra_maximal_volume_cmr_stack_maceira2013 (men 109 mL)
     ("ra_total_ml", 59.0, 10.0, "c"),        # ra_phasic_volumes_cmr_maceira2016 (men: total emptying 59 mL)
     ("ra_passive_ml", 37.0, 8.0, "c"),       # ra_phasic_volumes_cmr_maceira2016 (men: passive emptying 37 mL)
+    ("ra_active_ml", 21.0, 6.5, "c"),        # ra_phasic_volumes_cmr_maceira2016 (men: active emptying 21 mL; 6-32)
     ("rap_a_minus_mean", 3.7, 1.5, "c"),     # ra_stiffness_*_controls_wessels2023: a 8.0-8.7 vs mean RAP 4-5
     ("rap_v_minus_mean", 1.2, 1.5, "c"),     # ra_stiffness_*_controls_wessels2023: v 5.5-6.5 vs mean RAP 4-5
     # round 6: left atrium, AV-plane piston and atrial timing (validation/params/la_avplane.yaml; the scorecard
