@@ -1,0 +1,812 @@
+# Verified targets merged from targets_draft/cv_respiration.yaml on 2026-12-11.
+# Do not edit numbers here to make the simulator pass (see CLAUDE.md rule 5).
+- id: cv.cmr.rvedv_male
+  layer: cardiovascular
+  kind: steady_state
+  description: Right ventricular end-diastolic volume by CMR, healthy men
+  population: healthy Caucasian men aged 45-74 y, UK Biobank (n=368); SSFP cine CMR at 1.5 T
+  importance: 2
+  variable: rvedv_ml
+  expected:
+    value: 182
+    band:
+    - 110
+    - 254
+    units: mL
+  source:
+    citation: Petersen SE, Aung N, Sanghvi MM, et al. Reference ranges for cardiac structure and function using
+      cardiovascular magnetic resonance (CMR) in Caucasians from the UK Biobank population cohort. J Cardiovasc
+      Magn Reson. 2017;19:18
+    url: https://pmc.ncbi.nlm.nih.gov/articles/PMC5304550/
+    evidence: 'Table 12 (mean +/- SD): RV end-diastolic volume 182 +/- 36 mL in men (n=368) versus 130 +/- 24 mL
+      in women (n=432).'
+    confidence: high
+  notes: 'Band = mean +/- 2 SD. RV contoured on short-axis stacks; volume below the pulmonary valve counted, smooth-walled
+    inflow tissue left out. Indexed RVEDV 93 +/- 17 mL/m2. RV volumes were smaller in older age groups. Same table:
+    LVEDV 166 +/- 32 mL (cv.cmr.lvedv_male).'
+  verification:
+    verdict: ok
+    finding: 'Citation fields match (J Cardiovasc Magn Reson 2017;19:18). Table 12, whose footnote says mean +/-
+      SD (a between-subject SD, not an SEM): RVEDV 182 +/- 36 mL in 368 men and 130 +/- 24 mL in 432 women. Band
+      182 +/- 72 = 110-254 is right. Population (healthy Caucasians 45-74 y, SSFP at 1.5 T) matches. Notes check
+      out: RV traced on short-axis images, volume below the pulmonary valve included, thin-walled non-trabeculated
+      inflow excluded; indexed 93 +/- 17 mL/m2; RV volumes lower in older age groups; LVEDV 166 +/- 32 mL in the
+      same table. Evidence is a paraphrase; confidence high fits a primary table.'
+    checked_url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC5304550/ (full text, read as the Europe PMC JATS XML
+      of PMC5304550: Methods, Results, Table 12)'
+    date: '2026-12-11'
+    by: independent verifier agent
+- id: cv.cmr.rvesv_male
+  layer: cardiovascular
+  kind: steady_state
+  description: Right ventricular end-systolic volume by CMR, healthy men
+  population: healthy Caucasian men aged 45-74 y, UK Biobank (n=368); SSFP cine CMR at 1.5 T
+  importance: 2
+  variable: rvesv_ml
+  expected:
+    value: 85
+    band:
+    - 41
+    - 129
+    units: mL
+  source:
+    citation: Petersen SE, Aung N, Sanghvi MM, et al. Reference ranges for cardiac structure and function using
+      cardiovascular magnetic resonance (CMR) in Caucasians from the UK Biobank population cohort. J Cardiovasc
+      Magn Reson. 2017;19:18
+    url: https://pmc.ncbi.nlm.nih.gov/articles/PMC5304550/
+    evidence: 'Table 12: RV end-systolic volume 85 +/- 22 mL in healthy men versus 55 +/- 15 mL in women.'
+    confidence: high
+  notes: Band = mean +/- 2 SD. Indexed RVESV 43 +/- 11 mL/m2. RVESV was lower in older age groups in both sexes.
+  verification:
+    verdict: ok
+    finding: 'Table 12: RVESV 85 +/- 22 mL in men and 55 +/- 15 mL in women (between-subject SD). Band 85 +/- 44
+      = 41-129 is right. Indexed 43 +/- 11 mL/m2 confirmed; Results state RV end-systolic volume was lower in older
+      age groups in both sexes.'
+    checked_url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC5304550/ (full text, read as the Europe PMC JATS XML
+      of PMC5304550: Methods, Results, Table 12)'
+    date: '2026-12-11'
+    by: independent verifier agent
+- id: cv.cmr.rvsv_male
+  layer: cardiovascular
+  kind: steady_state
+  description: Right ventricular stroke volume by CMR, healthy men
+  population: healthy Caucasian men aged 45-74 y, UK Biobank (n=368); SSFP cine CMR at 1.5 T
+  importance: 2
+  variable: new:rvsv_ml
+  expected:
+    value: 97
+    band:
+    - 57
+    - 137
+    units: mL
+  source:
+    citation: Petersen SE, Aung N, Sanghvi MM, et al. Reference ranges for cardiac structure and function using
+      cardiovascular magnetic resonance (CMR) in Caucasians from the UK Biobank population cohort. J Cardiovasc
+      Magn Reson. 2017;19:18
+    url: https://pmc.ncbi.nlm.nih.gov/articles/PMC5304550/
+    evidence: 'Table 12: RV stroke volume 97 +/- 20 mL in men; LV stroke volume in the same men 96 +/- 20 mL.'
+    confidence: high
+  notes: 'Band = mean +/- 2 SD. rvsv_ml is not a canonical observable yet, hence the new: prefix (RVSV = RVEDV -
+    RVESV). The authors checked each study for agreement between RV and LV stroke volume. Indexed RVSV 50 +/- 9
+    mL/m2.'
+  verification:
+    verdict: ok
+    finding: 'Table 12: RVSV 97 +/- 20 mL and LVSV 96 +/- 20 mL in men. Band 97 +/- 40 = 57-137 is right; indexed
+      RVSV 50 +/- 9 mL/m2 confirmed. Methods confirm the analysts checked that LV and RV stroke volumes agreed.
+      The new: prefix is appropriate because rvsv_ml is not a canonical observable.'
+    checked_url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC5304550/ (full text, read as the Europe PMC JATS XML
+      of PMC5304550: Methods, Results, Table 12)'
+    date: '2026-12-11'
+    by: independent verifier agent
+- id: cv.cmr.rvef_male
+  layer: cardiovascular
+  kind: steady_state
+  description: Right ventricular ejection fraction by CMR, healthy men
+  population: healthy Caucasian men aged 45-74 y, UK Biobank (n=368); SSFP cine CMR at 1.5 T
+  importance: 2
+  variable: rvef_pct
+  expected:
+    value: 54
+    band:
+    - 42
+    - 66
+    units: '%'
+  source:
+    citation: Petersen SE, Aung N, Sanghvi MM, et al. Reference ranges for cardiac structure and function using
+      cardiovascular magnetic resonance (CMR) in Caucasians from the UK Biobank population cohort. J Cardiovasc
+      Magn Reson. 2017;19:18
+    url: https://pmc.ncbi.nlm.nih.gov/articles/PMC5304550/
+    evidence: 'Table 12: RV ejection fraction 54 +/- 6% in healthy men (n=368), lower than 58 +/- 6% in women.'
+    confidence: high
+  notes: 'Band = mean +/- 2 SD. No age trend in men; RVEF rose weakly with age only in women. Same table: LVEF 58
+    +/- 5% in men (cv.cmr.lvef_male).'
+  verification:
+    verdict: ok
+    finding: 'Table 12: RVEF 54 +/- 6% in men versus 58 +/- 6% in women; band 54 +/- 12 = 42-66 is right. Results:
+      RVEF correlated (weakly) with age in women only, so no age trend in men; LVEF 58 +/- 5% in men confirmed.'
+    checked_url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC5304550/ (full text, read as the Europe PMC JATS XML
+      of PMC5304550: Methods, Results, Table 12)'
+    date: '2026-12-11'
+    by: independent verifier agent
+- id: cv.cmr.rvedv_female
+  layer: cardiovascular
+  kind: steady_state
+  description: Right ventricular end-diastolic volume by CMR, healthy women
+  population: healthy Caucasian women aged 45-74 y, UK Biobank (n=432); SSFP cine CMR at 1.5 T
+  importance: 2
+  variable: rvedv_ml
+  expected:
+    value: 130
+    band:
+    - 82
+    - 178
+    units: mL
+  source:
+    citation: Petersen SE, Aung N, Sanghvi MM, et al. Reference ranges for cardiac structure and function using
+      cardiovascular magnetic resonance (CMR) in Caucasians from the UK Biobank population cohort. J Cardiovasc
+      Magn Reson. 2017;19:18
+    url: https://pmc.ncbi.nlm.nih.gov/articles/PMC5304550/
+    evidence: 'Table 12 (mean +/- SD): RV end-diastolic volume 130 +/- 24 mL in women (n=432) versus 182 +/- 36
+      mL in men.'
+    confidence: high
+  notes: 'Band = mean +/- 2 SD. Indexed RVEDV 77 +/- 13 mL/m2. Smaller in older age groups. Same table: LVEDV 124
+    +/- 21 mL (cv.cmr.lvedv_female).'
+  verification:
+    verdict: ok
+    finding: 'Table 12: RVEDV 130 +/- 24 mL in 432 women; band 130 +/- 48 = 82-178 is right. Indexed 77 +/- 13 mL/m2
+      and LVEDV 124 +/- 21 mL confirmed; RV volumes were lower in older age groups.'
+    checked_url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC5304550/ (full text, read as the Europe PMC JATS XML
+      of PMC5304550: Methods, Results, Table 12)'
+    date: '2026-12-11'
+    by: independent verifier agent
+- id: cv.cmr.rvesv_female
+  layer: cardiovascular
+  kind: steady_state
+  description: Right ventricular end-systolic volume by CMR, healthy women
+  population: healthy Caucasian women aged 45-74 y, UK Biobank (n=432); SSFP cine CMR at 1.5 T
+  importance: 2
+  variable: rvesv_ml
+  expected:
+    value: 55
+    band:
+    - 25
+    - 85
+    units: mL
+  source:
+    citation: Petersen SE, Aung N, Sanghvi MM, et al. Reference ranges for cardiac structure and function using
+      cardiovascular magnetic resonance (CMR) in Caucasians from the UK Biobank population cohort. J Cardiovasc
+      Magn Reson. 2017;19:18
+    url: https://pmc.ncbi.nlm.nih.gov/articles/PMC5304550/
+    evidence: 'Table 12: RV end-systolic volume 55 +/- 15 mL in healthy women versus 85 +/- 22 mL in men.'
+    confidence: high
+  notes: Band = mean +/- 2 SD. Indexed RVESV 33 +/- 9 mL/m2. Lower in older age groups.
+  verification:
+    verdict: ok
+    finding: 'Table 12: RVESV 55 +/- 15 mL in women; band 55 +/- 30 = 25-85 is right; indexed 33 +/- 9 mL/m2 and
+      the lower values with age confirmed.'
+    checked_url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC5304550/ (full text, read as the Europe PMC JATS XML
+      of PMC5304550: Methods, Results, Table 12)'
+    date: '2026-12-11'
+    by: independent verifier agent
+- id: cv.cmr.rvsv_female
+  layer: cardiovascular
+  kind: steady_state
+  description: Right ventricular stroke volume by CMR, healthy women
+  population: healthy Caucasian women aged 45-74 y, UK Biobank (n=432); SSFP cine CMR at 1.5 T
+  importance: 2
+  variable: new:rvsv_ml
+  expected:
+    value: 75
+    band:
+    - 47
+    - 103
+    units: mL
+  source:
+    citation: Petersen SE, Aung N, Sanghvi MM, et al. Reference ranges for cardiac structure and function using
+      cardiovascular magnetic resonance (CMR) in Caucasians from the UK Biobank population cohort. J Cardiovasc
+      Magn Reson. 2017;19:18
+    url: https://pmc.ncbi.nlm.nih.gov/articles/PMC5304550/
+    evidence: 'Table 12: RV stroke volume 75 +/- 14 mL in women, the same as their LV stroke volume (75 +/- 14 mL).'
+    confidence: high
+  notes: 'Band = mean +/- 2 SD. new: prefix as for cv.cmr.rvsv_male. Indexed RVSV 45 +/- 8 mL/m2.'
+  verification:
+    verdict: ok
+    finding: 'Table 12: RVSV 75 +/- 14 mL in women, the same as their LVSV (75 +/- 14 mL); band 75 +/- 28 = 47-103
+      is right; indexed 45 +/- 8 mL/m2 confirmed.'
+    checked_url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC5304550/ (full text, read as the Europe PMC JATS XML
+      of PMC5304550: Methods, Results, Table 12)'
+    date: '2026-12-11'
+    by: independent verifier agent
+- id: cv.cmr.rvef_female
+  layer: cardiovascular
+  kind: steady_state
+  description: Right ventricular ejection fraction by CMR, healthy women
+  population: healthy Caucasian women aged 45-74 y, UK Biobank (n=432); SSFP cine CMR at 1.5 T
+  importance: 2
+  variable: rvef_pct
+  expected:
+    value: 58
+    band:
+    - 46
+    - 70
+    units: '%'
+  source:
+    citation: Petersen SE, Aung N, Sanghvi MM, et al. Reference ranges for cardiac structure and function using
+      cardiovascular magnetic resonance (CMR) in Caucasians from the UK Biobank population cohort. J Cardiovasc
+      Magn Reson. 2017;19:18
+    url: https://pmc.ncbi.nlm.nih.gov/articles/PMC5304550/
+    evidence: 'Table 12: RV ejection fraction 58 +/- 6% in healthy women (n=432) versus 54 +/- 6% in men.'
+    confidence: high
+  notes: Band = mean +/- 2 SD. In women RVEF showed a weak positive correlation with age.
+  verification:
+    verdict: ok
+    finding: 'Table 12: RVEF 58 +/- 6% in women; band 58 +/- 12 = 46-70 is right. Results report a weak positive
+      correlation with age in women (r = 0.1, p < 0.05), as the notes say.'
+    checked_url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC5304550/ (full text, read as the Europe PMC JATS XML
+      of PMC5304550: Methods, Results, Table 12)'
+    date: '2026-12-11'
+    by: independent verifier agent
+- id: cv.cmr.rv_lv_edv_ratio_male
+  layer: cardiovascular
+  kind: steady_state
+  description: Ratio of right to left ventricular end-diastolic volume by CMR, healthy men
+  population: healthy Caucasian men aged 45-74 y, UK Biobank (n=368); SSFP cine CMR at 1.5 T
+  importance: 1
+  variable: new:rv_lv_edv_ratio
+  expected:
+    value: 1.1
+    band:
+    - 0.91
+    - 1.27
+    units: ratio
+  source:
+    citation: Petersen SE, Aung N, Sanghvi MM, et al. Reference ranges for cardiac structure and function using
+      cardiovascular magnetic resonance (CMR) in Caucasians from the UK Biobank population cohort. J Cardiovasc
+      Magn Reson. 2017;19:18
+    url: https://pmc.ncbi.nlm.nih.gov/articles/PMC5304550/
+    evidence: 'Table 12 group means: RVEDV 182 mL and LVEDV 166 mL in men, 130 and 124 mL in women; the paper reports
+      no ratio.'
+    confidence: medium
+  notes: 'Own arithmetic: 182/166 = 1.10 in men (130/124 = 1.05 in women; 154/143 = 1.08 for all 800), a ratio of
+    group means, since Petersen reports no ratio. Band = published normal range (mean +/- 2 SD, 0.906-1.266, no
+    difference between sexes) of the RV/LV end-diastolic volume ratio in 152 controls imaged with SSFP at 1.5 T:
+    Altmayer SP, Patel AR, Addetia K, et al. J Magn Reson Imaging 2016;43(6):1379-1385 (PubMed abstract, PMID 26646199;
+    full text not read, so its contouring rules are unchecked).'
+  verification:
+    verdict: fix
+    finding: 'Citation fields match. Own arithmetic redone: 182/166 = 1.096, 130/124 = 1.048, 154/143 = 1.077, as
+      stated. Petersen reports no ratio and no SD for one, so the 1.0-1.2 band had no source; its lower edge reasons
+      from group means (RV mean above LV mean), but individual ratios spread more widely. A published normal range
+      exists: in 152 controls (SSFP, 1.5 T) Altmayer 2016 found the RV/LV end-diastolic volume ratio at mean +/-
+      2 SD = 0.906-1.266, with no sex difference. Band widened to that range; value 1.1 (Petersen men) kept, close
+      to the Altmayer mean of about 1.09. Only the Altmayer abstract was read, so its contouring rules are unknown;
+      confidence medium stays.'
+    checked_url: 'https://pmc.ncbi.nlm.nih.gov/articles/PMC5304550/ (full text, read as the Europe PMC JATS XML
+      of PMC5304550: Methods, Results, Table 12); Altmayer SP et al., J Magn Reson Imaging 2016;43(6):1379-1385,
+      PubMed abstract via https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=26646199&rettype=abstract&retmode=text
+      (abstract only)'
+    date: '2026-12-11'
+    by: independent verifier agent
+- id: cv.resp.rvedv_insp_change_pct
+  layer: cardiovascular
+  kind: steady_state
+  description: Rise in RV end-diastolic volume from peak expiration to peak inspiration during normal breathing
+  population: 8 healthy men, 29 +/- 5 y, all exercising regularly (6 competitive athletes); real-time ungated SSFP
+    cine CMR at 1.5 T, lying in the scanner (supine implied), regular spontaneous breathing at rest
+  importance: 2
+  variable: new:rvedv_insp_vs_exp_change_pct
+  expected:
+    value: 18
+    band:
+    - 2
+    - 34
+    units: '%'
+  source:
+    citation: 'Claessen G, Claus P, Delcroix M, Bogaert J, La Gerche A, Heidbuchel H. Interaction between respiration
+      and right versus left ventricular volumes at rest and during exercise: a real-time cardiac magnetic resonance
+      study. Am J Physiol Heart Circ Physiol. 2014;306(6):H816-H824'
+    url: https://journals.physiology.org/doi/full/10.1152/ajpheart.00752.2013
+    evidence: 'Abstract and results: from peak expiration to peak inspiration RVEDV rose 18 +/- 8% (P<0.0001) and
+      RVESV 14 +/- 12% (mean +/- SD, n=8).'
+    confidence: high
+  notes: 'Band = mean +/- 2 SD of the individual changes (the paper reports mean +/- SD, so this is a between-subject
+    SD). Statistic: within-subject change from the beat at peak expiration to the beat at peak inspiration. Per
+    the Statistical Analysis section, each change is expressed relative to the subject''s breathing-cycle mean,
+    i.e. the mean of the values at peak inspiration and peak expiration, not relative to the expiratory value. Relative
+    to the expiratory value, 18% corresponds to about 19.8%. Volumes by summation of short-axis disks with trabeculae
+    and papillary muscles counted as blood pool. Trained, mostly athletic men (mean SV about 145 mL), so the percent
+    change, not absolute volume, is the target. RVESV +14 +/- 12% is not targeted separately.'
+  verification:
+    verdict: fix
+    finding: 'Citation fields match (Am J Physiol Heart Circ Physiol 2014;306(6):H816-H824). Eight healthy men,
+      29 +/- 5 y, all exercising (6 competitive athletes), real-time ungated SSFP at 1.5 T while lying in the bore,
+      regular spontaneous breathing: confirmed. RVEDV +18 +/- 8% from peak expiration to peak inspiration (P<0.0001),
+      RVESV +14 +/- 12%. The paper reports mean +/- SD throughout, so the SD is between subjects and 18 +/- 16 =
+      2-34 is right. Sign convention (inspiration versus expiration) agrees across id, description, variable and
+      band. One correction: the percentages are of each subject''s mean of the two phases, not of the expiratory
+      value; 18% of the mean equals about 19.8% relative to expiration. Notes now say so. Trabeculae and papillary
+      muscles counted as blood pool, confirmed.'
+    checked_url: 'https://journals.physiology.org/doi/full/10.1152/ajpheart.00752.2013 (full text, free to read:
+      Methods, Statistical Analysis, Results, Fig 3 to 6 legends)'
+    date: '2026-12-11'
+    by: independent verifier agent
+- id: cv.resp.rvsv_insp_change_pct
+  layer: cardiovascular
+  kind: steady_state
+  description: Rise in RV stroke volume from peak expiration to peak inspiration during normal breathing
+  population: 8 healthy men, 29 +/- 5 y, all exercising regularly (6 competitive athletes); real-time ungated SSFP
+    cine CMR at 1.5 T, lying in the scanner (supine implied), regular spontaneous breathing at rest
+  importance: 2
+  variable: new:rvsv_insp_vs_exp_change_pct
+  expected:
+    value: 21
+    band:
+    - 1
+    - 41
+    units: '%'
+  source:
+    citation: 'Claessen G, Claus P, Delcroix M, Bogaert J, La Gerche A, Heidbuchel H. Interaction between respiration
+      and right versus left ventricular volumes at rest and during exercise: a real-time cardiac magnetic resonance
+      study. Am J Physiol Heart Circ Physiol. 2014;306(6):H816-H824'
+    url: https://journals.physiology.org/doi/full/10.1152/ajpheart.00752.2013
+    evidence: 'Results (n=8, mean +/- SD): RV stroke volume rose 21 +/- 10% from peak expiration to peak inspiration
+      (P=0.001), as a percentage of the two-phase mean; RV ejection fraction unchanged.'
+    confidence: high
+  notes: Band = mean +/- 2 SD of the individual changes; the lower edge near zero means the target mainly checks
+    direction and an upper size. Per the Statistical Analysis section, each change is expressed relative to the
+    subject's breathing-cycle mean, i.e. the mean of the values at peak inspiration and peak expiration, not relative
+    to the expiratory value. Relative to the expiratory beat, 21% corresponds to about 23.5%. Averaged over the
+    breath, LV and RV stroke volumes matched (144 +/- 20 vs 148 +/- 27 mL). An end-inspiratory breath hold lowered
+    RV SV by 9 +/- 10% versus normal breathing.
+  verification:
+    verdict: fix
+    finding: 'Confirmed: RV SV +21 +/- 10% at peak inspiration (P=0.001), RVEF unchanged (P=0.87), breath-averaged
+      LV versus RV SV 144 +/- 20 vs 148 +/- 27 mL, and an end-inspiratory breath hold lowering RV SV by 9 +/- 10%
+      (P=0.046). SD is between subjects; band 21 +/- 20 = 1-41 is right; sign convention consistent. The evidence
+      said RV SV was 21% larger at inspiration than at expiration, but the 21% is relative to the two-phase mean
+      and equals about 23.5% relative to expiration; evidence and notes reworded.'
+    checked_url: 'https://journals.physiology.org/doi/full/10.1152/ajpheart.00752.2013 (full text, free to read:
+      Methods, Statistical Analysis, Results, Fig 3 to 6 legends)'
+    date: '2026-12-11'
+    by: independent verifier agent
+- id: cv.resp.lvedv_exp_change_pct
+  layer: cardiovascular
+  kind: steady_state
+  description: Change in LV end-diastolic volume from peak inspiration to peak expiration during normal breathing
+  population: 8 healthy men, 29 +/- 5 y, all exercising regularly (6 competitive athletes); real-time ungated SSFP
+    cine CMR at 1.5 T, lying in the scanner (supine implied), regular spontaneous breathing at rest
+  importance: 1
+  variable: new:lvedv_exp_vs_insp_change_pct
+  expected:
+    value: 5
+    band:
+    - -9
+    - 19
+    units: '%'
+  source:
+    citation: 'Claessen G, Claus P, Delcroix M, Bogaert J, La Gerche A, Heidbuchel H. Interaction between respiration
+      and right versus left ventricular volumes at rest and during exercise: a real-time cardiac magnetic resonance
+      study. Am J Physiol Heart Circ Physiol. 2014;306(6):H816-H824'
+    url: https://journals.physiology.org/doi/full/10.1152/ajpheart.00752.2013
+    evidence: 'Results: at peak expiration LVEDV was 5 +/- 7% larger than at peak inspiration (P=0.055, not significant);
+      LVESV rose 9 +/- 7% (P=0.002).'
+    confidence: high
+  notes: Band = mean +/- 2 SD. Sign convention follows the paper (expiration relative to inspiration), opposite
+    to the RV targets. Per the Statistical Analysis section, each change is expressed relative to the subject's
+    breathing-cycle mean, i.e. the mean of the values at peak inspiration and peak expiration, not relative to the
+    expiratory value. At this size the choice of denominator hardly matters. RV changes in EDV and SV were significantly
+    larger than the LV changes (P=0.02). In the paper's separate exercise cohort (n=9) LV volumes were consistently
+    larger in expiration, at rest and during exercise.
+  verification:
+    verdict: fix
+    finding: 'Confirmed: at peak expiration LVEDV +5 +/- 7% (P=0.055) and LVESV +9 +/- 7% (P=0.002); RV changes
+      in EDV and SV larger than LV (P=0.02 for both); in the separate exercise cohort (n=9, 8 men) LVEDV, LVESV
+      and LV SV were larger in expiration throughout exercise. Band 5 +/- 14 = -9 to 19 is right (between-subject
+      SD). The expiration-versus-inspiration sign matches id, description and variable. Notes now state the denominator
+      (two-phase mean; the difference from an inspiratory denominator is negligible at 5%).'
+    checked_url: 'https://journals.physiology.org/doi/full/10.1152/ajpheart.00752.2013 (full text, free to read:
+      Methods, Statistical Analysis, Results, Fig 3 to 6 legends)'
+    date: '2026-12-11'
+    by: independent verifier agent
+- id: cv.resp.lvsv_exp_change_pct
+  layer: cardiovascular
+  kind: steady_state
+  description: Change in LV stroke volume from peak inspiration to peak expiration during normal breathing
+  population: 8 healthy men, 29 +/- 5 y, all exercising regularly (6 competitive athletes); real-time ungated SSFP
+    cine CMR at 1.5 T, lying in the scanner (supine implied), regular spontaneous breathing at rest
+  importance: 1
+  variable: new:lvsv_exp_vs_insp_change_pct
+  expected:
+    value: 4
+    band:
+    - -16
+    - 24
+    units: '%'
+  source:
+    citation: 'Claessen G, Claus P, Delcroix M, Bogaert J, La Gerche A, Heidbuchel H. Interaction between respiration
+      and right versus left ventricular volumes at rest and during exercise: a real-time cardiac magnetic resonance
+      study. Am J Physiol Heart Circ Physiol. 2014;306(6):H816-H824'
+    url: https://journals.physiology.org/doi/full/10.1152/ajpheart.00752.2013
+    evidence: 'Results: LV stroke volume was 4 +/- 10% larger at peak expiration than at peak inspiration (P=0.28,
+      not significant; n=8 healthy men).'
+    confidence: high
+  notes: Band = mean +/- 2 SD; it includes zero, so the target only caps the size of LV stroke-volume swings in
+    quiet breathing. Per the Statistical Analysis section, each change is expressed relative to the subject's breathing-cycle
+    mean, i.e. the mean of the values at peak inspiration and peak expiration, not relative to the expiratory value.
+    LVEF did not change with breathing (P=0.22). Sign convention as in cv.resp.lvedv_exp_change_pct.
+  verification:
+    verdict: fix
+    finding: 'Confirmed: LV SV +4 +/- 10% at peak expiration (P=0.28, not significant) and LVEF unchanged with breathing
+      (P=0.22). Band 4 +/- 20 = -16 to 24 is right; sign convention consistent with the LV EDV target. Notes now
+      state the denominator, as for the other three Claessen targets.'
+    checked_url: 'https://journals.physiology.org/doi/full/10.1152/ajpheart.00752.2013 (full text, free to read:
+      Methods, Statistical Analysis, Results, Fig 3 to 6 legends)'
+    date: '2026-12-11'
+    by: independent verifier agent
+- id: cv.resp.mpa_flow_insp_change_pct
+  layer: cardiovascular
+  kind: steady_state
+  description: Change in main pulmonary artery net flow during inspiration relative to end-expiration, free breathing
+  population: 10 healthy adult volunteers, 39.7 +/- 21.6 y, 20% women; free-running respiratory-resolved 5D flow
+    CMR at 1.5 T during free breathing (8.5 min); posture not stated (scanner, presumably supine)
+  importance: 1
+  variable: new:mpa_net_flow_insp_vs_endexp_change_pct
+  expected:
+    value: 6.5
+    band:
+    - 1.5
+    - 11.5
+    units: '%'
+  source:
+    citation: 'Weiss EK, Baraboo J, Rigsby CK, et al. Respiratory-resolved five-dimensional flow cardiovascular
+      magnetic resonance: in-vivo validation and respiratory-dependent flow changes in healthy volunteers and patients
+      with congenital heart disease. J Cardiovasc Magn Reson. 2024;26(2):101077'
+    url: https://pmc.ncbi.nlm.nih.gov/articles/PMC11417305/
+    evidence: 'Figs 3b and 6b (cohort medians, n=10): MPA net flow about 6.5% above end-expiration in the inspiration
+      bin. Section 3.6 gives 6.1% at end-inspiration; section 3.3''s 8.4% fits neither figure.'
+    confidence: medium
+  notes: 'Statistic: cohort median of each subject''s net flow per respiratory bin, normalised to end-expiration
+    (four bins from a self-gating signal; the inspiration bin is the phase before end-inspiration). Value measured
+    in pixels against the axis ticks: Fig 3b 6.6%, Fig 6b 6.4% (four-bin 5D flow). Section 3.3 reports 8.4% (inspiration)
+    and 7.8% (end-inspiration), which match neither figure, whereas section 3.6 gives 6.1% at end-inspiration, matching
+    both, so the figure-consistent value is used. Band spans the plotted error bars at this bin (about 1.6 to 11.4%);
+    the bar type is not stated, so the band is a judgement, not mean +/- 2 SD. The Ginghina 2009 review (Cardiovasc
+    Ultrasound 7:42, https://pmc.ncbi.nlm.nih.gov/articles/PMC2745370/) puts normal respiratory variation of pulmonary
+    outflow velocity below 10%, in line with this target and smaller than cv.resp.rvsv_insp_change_pct.'
+  verification:
+    verdict: fix
+    finding: 'Citation fields match (J Cardiovasc Magn Reson 2024;26(2):101077). Cohort confirmed: 10 volunteers,
+      39.7 +/- 21.6 y, 20% female, 1.5 T, 8.5 min free-running scan, four self-gated respiratory bins; posture not
+      stated. The two differing values: for end-inspiration, section 3.3 gives MPA +7.8% and IVC -18.7%, while section
+      3.6 gives +6.1% and -17.2% for the same four-bin comparison. The Methods define the cohort statistic as the
+      median normalised curve, which Figs 3 and 6 plot. Measured against the axis ticks, those figures show MPA
+      +6.6% and +6.4% in the inspiration bin, +6.2% and +5.9% at end-inspiration, and IVC about -17.0% at end-inspiration
+      in both. Section 3.6 matches the figures; section 3.3, including the 8.4% used here, matches neither, so the
+      entry should use the figure-consistent value, about 6.5% for the inspiration bin. The notes were also wrong
+      that no dispersion is reported: both figures draw error bars (type not stated), about 1.6 to 11.4% at this
+      bin, and the band now spans them. Confidence medium fits.'
+    checked_url: https://pmc.ncbi.nlm.nih.gov/articles/PMC11417305/ (full text via the Europe PMC XML; Fig 3 and
+      Fig 6 images from the PMC CDN, medians and error bars measured in pixels against the axis ticks)
+    date: '2026-12-11'
+    by: independent verifier agent
+- id: cv.resp.ivc_flow_endinsp_change_pct
+  layer: cardiovascular
+  kind: steady_state
+  description: Change in inferior vena cava net flow at end-inspiration relative to end-expiration, free breathing
+  population: 10 healthy adult volunteers, 39.7 +/- 21.6 y, 20% women; free-running respiratory-resolved 5D flow
+    CMR at 1.5 T during free breathing (8.5 min); posture not stated (scanner, presumably supine)
+  importance: 1
+  variable: new:ivc_net_flow_endinsp_vs_endexp_change_pct
+  expected:
+    value: -17.2
+    band:
+    - -28
+    - -9
+    units: '%'
+  source:
+    citation: 'Weiss EK, Baraboo J, Rigsby CK, et al. Respiratory-resolved five-dimensional flow cardiovascular
+      magnetic resonance: in-vivo validation and respiratory-dependent flow changes in healthy volunteers and patients
+      with congenital heart disease. J Cardiovasc Magn Reson. 2024;26(2):101077'
+    url: https://pmc.ncbi.nlm.nih.gov/articles/PMC11417305/
+    evidence: 'Section 3.6 and Figs 3d/6e (cohort medians, n=10): IVC net flow 17.2% below end-expiration at end-inspiration
+      with four respiratory bins; section 3.3''s -18.7% does not match the figures.'
+    confidence: medium
+  notes: 'Statistic as for cv.resp.mpa_flow_insp_change_pct. Both figures put the median near -17.0% with error
+    bars from about -8.6 to -25.6% (bar type not stated); the band is a judgement close to those bars, not mean
+    +/- 2 SD. The Methods do not give the plane level; the Fig 6 legend implies this IVC plane lies above the hepatic
+    veins, and a second plane below them gave -22.5% (section 3.6). No vessel showed a significant change in peak
+    flow versus end-expiration (section 3.3). The fall is opposite in direction to the inspiratory rise in SVC Doppler
+    flow (cv.resp.svc_vti_insp_exp_ratio), so it is kept as its own target. In the same cohort the SVC change was
+    not significant (section 3.3): about +14% in the inspiration bin (read from Fig 3c) and +5% at end-inspiration
+    (section 3.6).'
+  verification:
+    verdict: fix
+    finding: 'Same cohort and statistic as the MPA target. The entry used section 3.3''s -18.7%; section 3.6 gives
+      -17.2% for the same end-inspiration comparison, and Figs 3d and 6e both put the four-bin median at about -17.0%,
+      so -17.2% is the value consistent with the paper''s own figures. Plotted error bars run about -8.6 to -25.6%
+      (type not stated), so the judgement band -28 to -9 is supported and kept. Notes corrected: the Fig 6 legend
+      implies the main IVC plane lies above the hepatic veins (a second plane below them gave -22.5%); the cross-reference
+      to the rejected hepatic-vein target is removed; the SVC remark is completed (no significant SVC change in
+      section 3.3; about +14% in the inspiration bin read from Fig 3c and +5% at end-inspiration in section 3.6).'
+    checked_url: https://pmc.ncbi.nlm.nih.gov/articles/PMC11417305/ (full text via the Europe PMC XML; Fig 3 and
+      Fig 6 images from the PMC CDN, medians and error bars measured in pixels against the axis ticks)
+    date: '2026-12-11'
+    by: independent verifier agent
+- id: cv.resp.svc_vti_insp_exp_ratio
+  layer: cardiovascular
+  kind: steady_state
+  description: Ratio of superior vena cava forward flow velocity integral per beat in inspiration to that in expiration,
+    quiet breathing
+  population: 40 healthy adults aged 22-69 y (mean 41 +/- 11), supine, quiet spontaneous breathing with respiration
+    recorded; pulsed Doppler of the SVC from a supraclavicular window
+  importance: 2
+  variable: new:svc_forward_vti_insp_exp_ratio
+  expected:
+    value: 1.34
+    band:
+    - 1.17
+    - 1.51
+    units: ratio
+  source:
+    citation: Appleton CP, Hatle LK, Popp RL. Superior vena cava and hepatic vein Doppler echocardiography in healthy
+      adults. J Am Coll Cardiol. 1987;10(5):1032-1039
+    url: https://www.jacc.org/doi/epdf/10.1016/S0735-1097(87)80343-1
+    evidence: 'Table 2 (mean +/- SD, n=40): total forward SVC velocity integral 22.50 +/- 3.55 cm on inspiratory
+      beats, 16.75 +/- 4.17 cm expiratory, 19.16 +/- 3.90 cm in apnoea.'
+    confidence: medium
+  notes: 'Own arithmetic: 22.50/16.75 = 1.34 (ratio of group means; the paper gives no paired ratio). Also own arithmetic:
+    inspiration/apnoea 1.17, expiration/apnoea 0.87; Table 1 peak systolic forward velocity 53.2 vs 42.5 cm/s, ratio
+    1.25. Per subject, two inspiratory and two expiratory beats from each of three breaths were averaged. A velocity
+    integral is not volume flow; the authors did not measure SVC area. Band is a judgement (about +/-50% of the
+    rise).'
+  verification:
+    verdict: ok
+    finding: 'Citation fields match (J Am Coll Cardiol 1987;10(5):1032-1039). Population confirmed: 40 healthy adults
+      22-69 y (41 +/- 11), supine, quiet breathing with respiration recorded, pulsed Doppler from a supraclavicular
+      window. Table 2 forward velocity integrals 22.50 +/- 3.55 cm (inspiratory beats), 16.75 +/- 4.17 (expiratory),
+      19.16 +/- 3.90 (apnoea); own arithmetic redone: 1.343, 1.174 and 0.874; Table 1 systolic peak 53.2 vs 42.5
+      cm/s gives 1.25. Beat sampling (two beats per phase from each of three breaths) and the lack of an SVC area
+      measurement confirmed. No SD of a paired ratio exists, so the band is a judgement, as the notes say; it suits
+      a typical adult (the deep-breathing subgroup''s quiet-breathing ratio, about 1.46, falls inside), though the
+      paper mentions a few subjects with almost no or a slightly negative inspiratory rise, so it does not cover
+      every normal person. Confidence medium fits a derived ratio; evidence is a paraphrase.'
+    checked_url: 'https://www.jacc.org/doi/epdf/10.1016/S0735-1097(87)80343-1 (full text PDF in the JACC reader,
+      free access: Methods, Tables 1 and 2, Results)'
+    date: '2026-12-11'
+    by: independent verifier agent
+- id: cv.resp.tricuspid_e_insp_change_pct
+  layer: cardiovascular
+  kind: steady_state
+  description: Change in peak early tricuspid inflow velocity (E) from early expiration to early inspiration, normal
+    breathing
+  population: 17 healthy adults aged 21-48 y (9 men, 8 women), left lateral recumbent, normal breathing monitored
+    with a nasal thermistor; pulsed Doppler with the sample volume at the valve annulus
+  importance: 2
+  variable: new:tricuspid_e_insp_vs_exp_change_pct
+  expected:
+    value: 15
+    band:
+    - 5
+    - 25
+    units: '%'
+  source:
+    citation: Zoghbi WA, Habib GB, Quinones MA. Doppler assessment of right ventricular filling in a normal population.
+      Comparison with left ventricular filling dynamics. Circulation. 1990;82(4):1316-1324
+    url: https://www.ahajournals.org/doi/epdf/10.1161/01.CIR.82.4.1316
+    evidence: 'Table 3 and text (n=17): tricuspid peak E 52 +/- 12 cm/s on the first inspiratory beat versus 45
+      +/- 11 expiratory, a mean 15% rise (p<0.01).'
+    confidence: high
+  notes: 'Statistic: mean change reported by the paper, measured on the first beat after the onset of inspiration
+    or expiration and averaged over five breaths. No SD of the change, so the band is a judgement: lower edge 5%
+    keeps a clear inspiratory rise; upper edge 25% is the normal limit for tricuspid inflow velocity variation in
+    the Ginghina 2009 review (Cardiovasc Ultrasound 7:42, https://pmc.ncbi.nlm.nih.gov/articles/PMC2745370/). Peak
+    A rose 10%.'
+  verification:
+    verdict: ok
+    finding: 'Citation fields match (Circulation 1990;82(4):1316-1324). Confirmed: 17 healthy adults 21-48 y (9
+      men, 8 women), left lateral recumbent, nasal thermistor, sample volume at the annulus, first beat after the
+      start of each phase averaged over five breaths. Table 3: tricuspid E 52 +/- 12 versus 45 +/- 11 cm/s, mean
+      rise 15% (p<0.01); peak A +10%. No SD of the change is published, so the band is a judgement and says so;
+      the 25% upper edge equals the normal limit for tricuspid inflow variation in the Ginghina review (checked
+      in its full text). Sign convention (inspiration versus expiration) is consistent. Confidence high fits primary
+      table data.'
+    checked_url: 'https://www.ahajournals.org/doi/epdf/10.1161/01.CIR.82.4.1316 (full text PDF in the AHA reader:
+      Methods, Table 3, Results); https://pmc.ncbi.nlm.nih.gov/articles/PMC2745370/ (Ginghina 2009, full text) for
+      the limits quoted in the notes'
+    date: '2026-12-11'
+    by: independent verifier agent
+- id: cv.resp.tricuspid_vti_insp_change_pct
+  layer: cardiovascular
+  kind: steady_state
+  description: Change in tricuspid inflow velocity-time integral per beat from early expiration to early inspiration,
+    normal breathing
+  population: 17 healthy adults aged 21-48 y (9 men, 8 women), left lateral recumbent, normal breathing monitored
+    with a nasal thermistor; pulsed Doppler with the sample volume at the valve annulus
+  importance: 1
+  variable: new:tricuspid_vti_insp_vs_exp_change_pct
+  expected:
+    value: 27
+    band:
+    - 14
+    - 40
+    units: '%'
+  source:
+    citation: Zoghbi WA, Habib GB, Quinones MA. Doppler assessment of right ventricular filling in a normal population.
+      Comparison with left ventricular filling dynamics. Circulation. 1990;82(4):1316-1324
+    url: https://www.ahajournals.org/doi/epdf/10.1161/01.CIR.82.4.1316
+    evidence: 'Table 3 and text: total tricuspid inflow TVI 13.1 +/- 3.2 cm in inspiration versus 10.3 +/- 2.7 cm
+      in expiration, a mean 27% rise (p<0.01).'
+    confidence: high
+  notes: The TVI per beat is the Doppler proxy for RV filling volume if annular area is constant. Band is a judgement
+    (about +/-50% of the mean change); no SD of the change is given. Compare the CMR rises of 18 +/- 8% in RVEDV
+    and 21 +/- 10% in RV SV (cv.resp.rvedv_insp_change_pct, cv.resp.rvsv_insp_change_pct), measured differently.
+  verification:
+    verdict: ok
+    finding: 'Table 3: tricuspid velocity-time integral 13.1 +/- 3.2 versus 10.3 +/- 2.7 cm, mean rise 27% (p<0.01);
+      own arithmetic 13.1/10.3 = 1.27. Band 27 +/- 13 (about +/-50%) is a stated judgement, as no SD of the change
+      exists. The cross-references to the Claessen CMR changes are accurate.'
+    checked_url: 'https://www.ahajournals.org/doi/epdf/10.1161/01.CIR.82.4.1316 (full text PDF in the AHA reader:
+      Methods, Table 3, Results); https://pmc.ncbi.nlm.nih.gov/articles/PMC2745370/ (Ginghina 2009, full text) for
+      the limits quoted in the notes'
+    date: '2026-12-11'
+    by: independent verifier agent
+- id: cv.resp.mitral_e_insp_change_pct
+  layer: cardiovascular
+  kind: steady_state
+  description: Change in peak early mitral inflow velocity (E) from early expiration to early inspiration, normal
+    breathing
+  population: 17 healthy adults aged 21-48 y (9 men, 8 women), left lateral recumbent, normal breathing monitored
+    with a nasal thermistor; pulsed Doppler with the sample volume at the valve annulus
+  importance: 2
+  variable: new:mitral_e_insp_vs_exp_change_pct
+  expected:
+    value: -5
+    band:
+    - -15
+    - 0
+    units: '%'
+  source:
+    citation: Zoghbi WA, Habib GB, Quinones MA. Doppler assessment of right ventricular filling in a normal population.
+      Comparison with left ventricular filling dynamics. Circulation. 1990;82(4):1316-1324
+    url: https://www.ahajournals.org/doi/epdf/10.1161/01.CIR.82.4.1316
+    evidence: 'Table 3 and text (n=17): mitral peak E 56 +/- 11 cm/s on the first inspiratory beat versus 59 +/-
+      13 expiratory, a mean 5% fall (p<0.05).'
+    confidence: high
+  notes: 'Statistic as for cv.resp.tricuspid_e_insp_change_pct. Band is a judgement: upper edge 0 keeps the inspiratory
+    fall; lower edge -15% is the normal limit for mitral inflow velocity variation in the Ginghina 2009 review (Cardiovasc
+    Ultrasound 7:42, https://pmc.ncbi.nlm.nih.gov/articles/PMC2745370/). Mitral peak A fell 10%.'
+  verification:
+    verdict: ok
+    finding: 'Table 3: mitral E 56 +/- 11 versus 59 +/- 13 cm/s, mean fall 5% (p<0.05); peak A fell 10%. Judgement
+      band -15 to 0: the upper edge keeps the sign and the lower edge equals the Ginghina normal limit for mitral
+      inflow variation (verified). Sign convention consistent.'
+    checked_url: 'https://www.ahajournals.org/doi/epdf/10.1161/01.CIR.82.4.1316 (full text PDF in the AHA reader:
+      Methods, Table 3, Results); https://pmc.ncbi.nlm.nih.gov/articles/PMC2745370/ (Ginghina 2009, full text) for
+      the limits quoted in the notes'
+    date: '2026-12-11'
+    by: independent verifier agent
+- id: cv.resp.mitral_vti_insp_change_pct
+  layer: cardiovascular
+  kind: steady_state
+  description: Change in mitral inflow velocity-time integral per beat from early expiration to early inspiration,
+    normal breathing
+  population: 17 healthy adults aged 21-48 y (9 men, 8 women), left lateral recumbent, normal breathing monitored
+    with a nasal thermistor; pulsed Doppler with the sample volume at the valve annulus
+  importance: 1
+  variable: new:mitral_vti_insp_vs_exp_change_pct
+  expected:
+    value: -16
+    band:
+    - -24
+    - -8
+    units: '%'
+  source:
+    citation: Zoghbi WA, Habib GB, Quinones MA. Doppler assessment of right ventricular filling in a normal population.
+      Comparison with left ventricular filling dynamics. Circulation. 1990;82(4):1316-1324
+    url: https://www.ahajournals.org/doi/epdf/10.1161/01.CIR.82.4.1316
+    evidence: 'Table 3 and text: total mitral inflow TVI 11.9 +/- 1.7 cm in inspiration versus 14.2 +/- 3.1 cm in
+      expiration, a mean 16% fall (p<0.01).'
+    confidence: high
+  notes: Band is a judgement (about +/-50% of the mean change). The TVI is a proxy for LV filling volume per beat.
+    Larger than the non-significant CMR change in LVEDV (cv.resp.lvedv_exp_change_pct), measured differently; kept
+    separate rather than averaged.
+  verification:
+    verdict: ok
+    finding: 'Table 3: mitral velocity-time integral 11.9 +/- 1.7 versus 14.2 +/- 3.1 cm, mean fall 16% (p<0.01);
+      own arithmetic 11.9/14.2 = 0.84. Band -16 +/- 8 (about +/-50%) is a stated judgement. Comparison with the
+      non-significant CMR LVEDV change is fair.'
+    checked_url: 'https://www.ahajournals.org/doi/epdf/10.1161/01.CIR.82.4.1316 (full text PDF in the AHA reader:
+      Methods, Table 3, Results); https://pmc.ncbi.nlm.nih.gov/articles/PMC2745370/ (Ginghina 2009, full text) for
+      the limits quoted in the notes'
+    date: '2026-12-11'
+    by: independent verifier agent
+- id: cv.resp.ivc_infrarenal_deep_insp_reversal
+  layer: cardiovascular
+  kind: qualitative
+  description: Brief reversal of infrarenal IVC flow during deep spontaneous inspiration
+  population: 11 healthy adults (8 men), 28 +/- 8 y; real-time phase-contrast MRI at 3 T with 50 ms frames, infrarenal
+    IVC; normal and deep breathing; posture not stated (scanner)
+  importance: 1
+  rule: In young healthy adults, voluntary deep inspiration briefly reverses infrarenal IVC flow (mean peak about
+    -21 cm/s) while mean flow over the deep-breathing period stays near its quiet-breathing value; reversal can
+    also appear in quiet breathing (mean peak about -15 cm/s), but how often was not reported.
+  source:
+    citation: Joseph AA, Voit D, Frahm J. Inferior vena cava revisited - Real-time flow MRI of respiratory maneuvers.
+      NMR Biomed. 2020;33(4):e4232
+    url: https://onlinelibrary.wiley.com/doi/full/10.1002/nbm.4232
+    evidence: 'Results and Table 2 (n=11): deep inspiration caused short flow reversal in every subject, mean peak
+      -21 cm/s; mean flow 22.7 versus 23.6 mL/s with normal breathing.'
+    confidence: high
+  notes: 'Plane midway between the renal veins and the iliac bifurcation. Table 2 (mean +/- SD): mean flow 23.6
+    +/- 5.4 mL/s with normal breathing, 22.7 +/- 5.7 deep breathing, 13.3 +/- 7.1 during breath holding; Valsalva
+    abolished flow. By frequency analysis (Table 1), quiet-breathing flow was cardiac-dominated in 4 subjects, mixed
+    in 4 and respiratory in 3; deep breathing shifted several toward the respiratory type. Kollmeier 2022 (Sci Rep
+    12:2568, PMC8850447; 16 healthy adults, supine) likewise saw lumbar IVC flow fall, at times briefly reversing,
+    in paced forced inspiration, with only minor respiratory effects in normal breathing. Duplex data in cv.resp.thoracic_ivc_expiratory_dominance
+    classify quiet-breathing abdominal IVC flow differently; the two targets are kept separate.'
+  verification:
+    verdict: fix
+    finding: 'Citation fields match (NMR Biomed 2020;33(4):e4232). Confirmed: 11 healthy subjects (8 men, 3 women;
+      28 +/- 8 y, range 19-45), 3 T real-time phase-contrast MRI with 50 ms frames, plane midway between the renal
+      veins and the iliac bifurcation; posture is not stated. During 20 s of deep breathing every subject showed
+      brief flow reversal, mean peak -21 cm/s; Table 2 mean flow 23.6 +/- 5.4 (normal), 22.7 +/- 5.7 (deep), 13.3
+      +/- 7.1 mL/s (breath hold); Valsalva stopped flow. For quiet breathing the paper only mentions reversal as
+      something seen at times (mean peak -15 cm/s), with no count of subjects, so the rule''s "only occasional"
+      is replaced by wording that keeps to the source, and "spontaneous" becomes "voluntary deep". Table 1 frequency
+      types in quiet breathing (4 cardiac, 4 mixed, 3 respiratory) now go in the notes because they bear on the
+      conflict with the Raju target. Kollmeier note verified (16 supine volunteers, 10 men; lumbar IVC flow falls
+      and can briefly reverse in paced forced inspiration; only minor respiratory effects in normal breathing).
+      Confidence high fits.'
+    checked_url: 'https://onlinelibrary.wiley.com/doi/full/10.1002/nbm.4232 (open-access full text, served from
+      analyticalsciencejournals.onlinelibrary.wiley.com: Methods, Results, Tables 1 and 2, Discussion); Kollmeier
+      2022 https://pmc.ncbi.nlm.nih.gov/articles/PMC8850447/ (full text via the Europe PMC XML) for the note'
+    date: '2026-12-11'
+    by: independent verifier agent
+- id: cv.resp.thoracic_ivc_expiratory_dominance
+  layer: cardiovascular
+  kind: qualitative
+  description: Thoracic IVC flow is expiration-dominant in healthy volunteers on duplex ultrasound
+  population: 20 healthy volunteers (age and sex only in an online supplement, not reviewed); colour duplex ultrasound
+    with the thoracic IVC sampled at its midpoint, supine and upright; spontaneous breathing, depth not stated
+  importance: 1
+  rule: On colour duplex in healthy volunteers, supine and upright, breathing spontaneously at unstated depth, mid-thoracic
+    IVC flow was phasic and expiration-dominant (higher time-averaged velocity in expiration) in 19 of 20, the illustrated
+    typical pattern having flow only in expiration; the thoracic IVC was narrower in inspiration than in expiration.
+  source:
+    citation: Raju S, Kendrick S, Stone RH, Saleem T. Venous flow phasicity is not caused by the thoracoabdominal
+      pump, but results from luminal deformation of the inferior vena cava caused by respiratory diaphragmatic movement.
+      J Vasc Surg Venous Lymphat Disord. 2026;14(4):102467
+    url: https://pmc.ncbi.nlm.nih.gov/articles/PMC13092680/
+    evidence: 'Results and Fig 4 (n=20 healthy volunteers): thoracic IVC flow phasic and expiration-dominant, supine
+      and upright, in 19 of 20; thoracic IVC significantly narrower in inspiration in both postures.'
+    confidence: medium
+  notes: 'Qualitative categories only: phasic means velocity reached zero between phases, and expiration-dominant
+    means a higher time-averaged velocity in expiration; no thoracic IVC flow values are given, and the table''s
+    diameters (1.6 cm in expiration to 1.1 cm in inspiration, 31% narrowing) come from 55 echocardiography patients.
+    The twentieth volunteer had inspiration-dominant flow and was being investigated for IVC obstruction. Abdominal
+    IVC flow, sampled 4 cm above the iliac confluence (infrarenal in usual anatomy), was also classed phasic and
+    expiration-dominant in all 20, with lower time-averaged velocity upright; this conflicts with the real-time
+    MRI in cv.resp.ivc_infrarenal_deep_insp_reversal, where quiet-breathing infrarenal flow was cardiac-dominated
+    in 4 of 11, so the two are kept separate, not merged. Also at odds with the inspiratory rise in SVC Doppler
+    flow (cv.resp.svc_vti_insp_exp_ratio); agrees in direction with cv.resp.ivc_flow_endinsp_change_pct. Single-centre
+    retrospective data inside a review arguing against the pull-push model; jugular, subclavian and axillary flow
+    showed no respiratory phasicity.'
+  verification:
+    verdict: fix
+    finding: 'Citation fields match (J Vasc Surg Venous Lymphat Disord 2026;14(4):102467; a review that adds new
+      single-centre retrospective data). Confirmed: 20 healthy volunteers scanned by colour duplex supine and upright,
+      breathing depth not stated; thoracic IVC flow, sampled at its midpoint, expiration-dominant in 19 of 20 in
+      both postures (the twentieth, inspiration-dominant, was under investigation for IVC obstruction); thoracic
+      IVC significantly narrower in inspiration in both postures; jugular, subclavian and axillary flow continuous.
+      Phasic means a zero-velocity gap between phases and expiration-dominant means a higher time-averaged velocity
+      in expiration; no thoracic flow values are given, and the table''s diameter numbers come from 55 echocardiography
+      patients, not the volunteers. The old rule spoke for all healthy adults and made "little or none in inspiration"
+      a group finding, whereas the paper shows that only as its illustrated typical pattern; rule, population and
+      evidence now give the count, postures and breathing condition. Notes drop the cross-reference to the rejected
+      hepatic-vein target and spell out the conflict with the Joseph MRI target: Raju''s abdominal site (4 cm above
+      the iliac confluence) is also infrarenal in usual anatomy, yet was classed phasic and expiration-dominant
+      in all 20, while Joseph found cardiac-dominated quiet-breathing flow in 4 of 11. Confidence medium kept.'
+    checked_url: https://pmc.ncbi.nlm.nih.gov/articles/PMC13092680/ (full text via the Europe PMC XML; the online-only
+      demographics supplement, a Word file, was not opened)
+    date: '2026-12-11'
+    by: independent verifier agent

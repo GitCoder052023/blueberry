@@ -26,3 +26,13 @@ def test_norm_err():
     assert norm_err(110, (80, 100), 90) == 1.0
     assert norm_err(70, (80, 100), 90) == 1.0
     assert norm_err(1e9, (80, 100), 90) == 5.0
+
+
+def test_fit_targets_are_bound_and_same_source():
+    import validation.bindings  # noqa: F401  (registers every binding and applies the fit register)
+    from validation.calibration import FIT_TARGETS
+    from validation.registry import BINDINGS
+    ids = {t.id for t in load_targets()[0]}
+    for tid in FIT_TARGETS:
+        assert tid in ids, tid
+        assert tid in BINDINGS and BINDINGS[tid].same_source, tid

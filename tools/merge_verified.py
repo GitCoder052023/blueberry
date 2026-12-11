@@ -28,6 +28,7 @@ from validation.loader import check_target  # noqa: E402
 
 
 def set_path(d: dict, path: str, value) -> None:
+    """Set a dotted path; a null value deletes the key from a mapping (a verifier removing a field)."""
     parts = path.split(".")
     cur = d
     for k in parts[:-1]:
@@ -38,6 +39,8 @@ def set_path(d: dict, path: str, value) -> None:
     last = parts[-1]
     if isinstance(cur, list):
         cur[int(last)] = value
+    elif value is None:
+        cur.pop(last, None)
     else:
         cur[last] = value
 

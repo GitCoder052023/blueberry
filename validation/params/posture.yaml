@@ -1,0 +1,1899 @@
+# Verified parameters merged from params_draft/posture.yaml on 2026-12-11.
+# Do not edit numbers here to make the simulator pass (see CLAUDE.md rule 5).
+groups:
+  geometry:
+    params:
+    - name: hydrostatic_pressure_source_and_tilt_ramp
+      values:
+        pressure_source: P_h = rho * g * h * sin(alpha(t)), one term per vascular compartment
+        effective_height_h: one half of the superior-to-inferior extent of the structures lumped in the compartment
+        tilt_ramp: alpha(t) = alpha_max * 0.5 * (1 - cos(pi * (t - t0) / dt)) for t0 <= t <= t0 + dt; 0 before;
+          alpha_max after; tilt-back mirrors it
+        supine_assumption: all vessels horizontal when supine (alpha = 0)
+      units: P_h in mmHg; h in cm; alpha in degrees from horizontal
+      population: model of a 169 cm, 70 kg man with 5150 mL blood volume and 4813 mL/min cardiac output
+      source:
+        citation: Heldt T. Computational models of cardiovascular response to orthostatic stress. PhD thesis, Harvard-MIT
+          Division of Health Sciences and Technology, MIT, 2004 (full text; eq. 2.3-2.4 and section 2.4.1 checked
+          on the rendered page image, p. 48)
+        url: https://dspace.mit.edu/handle/1721.1/28761
+        pmid: none (thesis); journal version heldt2002, PMID 11842064 (abstract only)
+        evidence: Each compartment carries a hydrostatic pressure term equal to blood density times g times an effective
+          height times the sine of the tilt angle; the angle follows a raised-cosine ramp over the tilt time, and
+          the effective height is taken as half the vertical extent of the compartment.
+      confidence: high
+      notes: Model structure, not a measurement. Heldt applies the same ramp shape to the fall in intrathoracic
+        pressure on tilt and to external pressures in lower body negative pressure. The thesis does not spell out
+        how half-heights add along a chain of compartments; a clean implementation is to give every pressure node
+        a vertical position z (cm, relative to the right atrium) and add rho*g*(z_upstream - z_downstream)*sin(alpha)
+        to each flow. Measured ramp durations are in active_standing (transition_durations_tilt_and_stand).
+      verification:
+        verdict: ok
+        finding: 'Thesis OCR text (page images not seen). p. 48: every segment carries Ph = rho*g*h*sin(alpha(t))
+          (eq. 2.3); the angle follows a raised-cosine ramp over the tilt time (eq. 2.4 is partly garbled, but the
+          1 - cos form and the 0 and alpha_max limits are legible); all vessels are assumed horizontal when supine,
+          tilt-back mirrors the ramp, and h is the effective length, half the vertical extension. p. 49: the intrathoracic
+          pressure change uses the same time course, and eq. 2.5 applies it to LBNP. The model man (169 cm, 70 kg,
+          5150 mL blood, 4813 mL/min output) is confirmed. The Heldt 2002 abstract confirms only the model family.'
+        checked_url: https://dspace.mit.edu/server/api/core/bitstreams/89bb66f0-5b95-4e69-b8ea-bb98b209456b/content
+        date: '2026-12-11'
+        by: independent verifier agent
+    - name: compartment_vertical_lengths_heldt
+      values:
+        arterial_cm:
+          aortic_root_lv_outflow_ascending_aorta: 10
+          brachiocephalic_arteries: 4.5
+          upper_body_head_neck_arms: 20
+          thoracic_descending_aorta: 16
+          abdominal_aorta: 14.5
+          renal: 0
+          splanchnic: 10
+          legs_and_pelvis: 106
+        venous_cm:
+          upper_body_head_neck_arms: 20
+          superior_vena_cava_segment: 14.5
+          renal: 0
+          splanchnic: 0
+          legs_and_pelvis: 106
+          abdominal_inferior_vena_cava: 14.5
+          thoracic_inferior_vena_cava: 6
+      range:
+        arterial_cm:
+          aortic_root_lv_outflow_ascending_aorta:
+          - 9
+          - 11
+          brachiocephalic_arteries:
+          - 4
+          - 5
+          upper_body_head_neck_arms:
+          - 18
+          - 22
+          thoracic_descending_aorta:
+          - 14
+          - 18
+          abdominal_aorta:
+          - 11
+          - 19
+          renal:
+          - 0.0
+          - 0.1
+          splanchnic:
+          - 9
+          - 11
+          legs_and_pelvis:
+          - 94
+          - 118
+        venous_cm:
+          upper_body_head_neck_arms:
+          - 18
+          - 22
+          superior_vena_cava_segment:
+          - 13
+          - 16
+          renal:
+          - 0
+          - 1
+          splanchnic:
+          - 0
+          - 2
+          legs_and_pelvis:
+          - 94
+          - 118
+          abdominal_inferior_vena_cava:
+          - 11
+          - 19
+          thoracic_inferior_vena_cava:
+          - 5
+          - 7
+      range_kind: population range assigned by the thesis (literature range where one existed, otherwise +/-10%
+        of nominal)
+      units: cm, projection of vessel length on the body long axis
+      population: model nominal adult man (169 cm, 70 kg); lengths from anatomy texts, ultrasound and army anthropometry
+      source:
+        citation: Heldt T. Computational models of cardiovascular response to orthostatic stress. PhD thesis, MIT,
+          2004 (full text; Tables 2.2, 2.3, 2.5, 2.6 checked on page images pp. 30, 31, 35, 36)
+        url: https://dspace.mit.edu/handle/1721.1/28761
+        pmid: none (thesis)
+        evidence: Tables list the superior-to-inferior extent of each compartment; legs plus pelvis equal waist
+          height (106 cm), the head-neck-arm bed is given the 20 cm common carotid length, the kidneys 0 cm, and
+          the descending aorta 16 cm so that aorta and thoracic cava reach the diaphragm at the same height.
+      confidence: medium
+      notes: 'Internal inconsistency to resolve before use: splanchnic veins are 0 cm in Table 2.3 (the text assumes
+        a zero effective height because most splanchnic compliance sits in the gut) but 10.0 cm in the h row of
+        Table 2.6; splanchnic arteries are 10 cm in both arterial tables. Own arithmetic (cumulative profile when
+        standing, assuming the ascending-aorta compartment starts at heart level): aortic arch about +10 cm, top
+        of the head-neck bed about +34.5 cm, diaphragm about -6 cm, aortic bifurcation/iliac crest about -20.5 cm,
+        floor about -126.5 cm. Mapping to Blueberry: cer ~ upper body bed, oth ~ legs and pelvis, spl ~ splanchnic,
+        ren ~ renal, vc ~ thoracic IVC plus SVC segment.'
+      verification:
+        verdict: ok
+        finding: 'The OCR of Tables 2.2, 2.3, 2.5 and 2.6 matches every nominal length and range. Arterial: 10,
+          4.5, 20, 16, 14.5, 0, 10 and 106 cm. Venous: 20, 14.5, 0, 0, 106, 14.5 and 6 cm. Where no literature range
+          existed, the range is +/-10%. The splanchnic-vein conflict is real: 0 cm in Table 2.3 against 10.0 cm
+          in the h row of Table 2.6. The cumulative profile recomputes: +10, +14.5 and +34.5 cm upward; then 10
+          - 16 = -6 cm (diaphragm), -20.5 cm (bifurcation) and -126.5 cm (floor). Fig. 2-2 is not legible, so the
+          compartment-index mapping follows the order in the text.'
+        checked_url: https://dspace.mit.edu/server/api/core/bitstreams/89bb66f0-5b95-4e69-b8ea-bb98b209456b/content
+        date: '2026-12-11'
+        by: independent verifier agent
+    - name: leg_column_waist_height
+      value: 105.6
+      range:
+      - 100.6
+      - 110.6
+      range_kind: mean +/- SD (population range 94.2-117.6 also given)
+      units: cm (floor to top of iliac crest, standing)
+      population: 24,469 US Army men (DoD anthropometry handbook DOD-HDBK-743A, 1991)
+      source:
+        citation: Heldt T. Computational models of cardiovascular response to orthostatic stress. PhD thesis, MIT,
+          2004 (full text; page 30 checked on image) - secondary, quoting US Department of Defense, Anthropometry
+          of U.S. military personnel, DOD-HDBK-743A, 1991
+        url: https://dspace.mit.edu/handle/1721.1/28761
+        pmid: none (thesis)
+        evidence: Thesis sets the height of the leg-and-pelvis compartment to waist height, citing a mean of 105.6
+          cm (SD 5.0, range 94.2-117.6) in the army survey, and argues the aortic bifurcation lies at about iliac-crest
+          level.
+      confidence: medium
+      notes: Secondary (the handbook was not opened). Military men only; scale with stature for women and smaller
+        patients. Use as the vertical extent of the oth (leg) bed below the bifurcation; the bed's volume-weighted
+        centre lies well below the iliac crest because calf and thigh veins hold most of the dependent volume.
+      verification:
+        verdict: ok
+        finding: 'Thesis p. 30 (OCR): waist height is 105.6 +/- 5.0 cm (range 94.2-117.6) in 24,469 US Army men
+          (reference [68], DOD-HDBK-743A, 1991), and the aortic bifurcation is placed at iliac-crest level. The
+          +/- is not labelled, but with n = 24,469 it can only be an SD, and the range recomputes to [100.6, 110.6].
+          As the draft says, the handbook itself is secondary and was not opened.'
+        checked_url: https://dspace.mit.edu/server/api/core/bitstreams/89bb66f0-5b95-4e69-b8ea-bb98b209456b/content
+        date: '2026-12-11'
+        by: independent verifier agent
+    - name: lung_vertical_extent
+      values:
+        apex_to_base_cm: 23.6
+        above_left_atrium_cm: 19.3
+        fraction_below_left_atrium_used_in_model: 0.2
+      units: cm
+      population: 15 subjects (Lewis and Christianson, quoted by Heldt)
+      source:
+        citation: Heldt T. Computational models of cardiovascular response to orthostatic stress. PhD thesis, MIT,
+          2004 (full text, section 2.3, p. 45) - secondary, quoting Lewis and Christianson
+        url: https://dspace.mit.edu/handle/1721.1/28761
+        pmid: none (thesis)
+        evidence: Thesis cites a mean apex-to-base lung length of 23.6 cm, 19.3 cm of it above the left atrium,
+          and therefore puts 20% of lung parenchyma below the pulmonary artery and vein in its gravity-dependent
+          pulmonary zone model.
+      confidence: medium
+      notes: Secondary. Needed only if pulmonary West zones are modelled on tilt (Heldt integrates Starling-resistor
+        flow over lung height with rho*g*l*sin(alpha)). van Heusden 2006 (pooling group) found the direct gravity
+        effect on the pulmonary circulation shapes the pressure response in the first ~5 s of tilt.
+      verification:
+        verdict: ok
+        finding: 'Thesis p. 45 (OCR): Lewis and Christianson (reference [109], J Appl Physiol 1978; 15 subjects)
+          give a lung length of 23.6 cm, 19.3 cm of it above the left atrium, and Heldt places 20% of the lung below.
+          Recompute: 19.3/23.6 = 82% above, so about 18% below, rounded to 20%. The van Heusden 2006 abstract supports
+          the remark about the first ~5 s.'
+        checked_url: https://dspace.mit.edu/server/api/core/bitstreams/89bb66f0-5b95-4e69-b8ea-bb98b209456b/content
+        date: '2026-12-11'
+        by: independent verifier agent
+    - name: blood_specific_gravity
+      value: 1.05
+      value_type: approximate
+      units: dimensionless (relative to water)
+      population: human blood and tissue (review statement)
+      source:
+        citation: Wood EH. Some effects of the force environment on the heart, lungs and circulation. Clin Invest
+          Med 1987;10:401-427 (abstract only)
+        url: https://pubmed.ncbi.nlm.nih.gov/3315363/
+        pmid: '3315363'
+        evidence: Abstract contrasts the near-zero specific gravity of alveolar gas with a value of about 1.05 for
+          the surrounding blood and tissue.
+      confidence: medium
+      notes: Own arithmetic gives 0.773 mmHg per cm of vertical blood column (header). The common rule of thumb
+        0.74 mmHg/cm is the water value. Olesen 2014 (cerebral_thoracic group) also uses 1.05 x 10^3 kg/m3. Trudnowski
+        1974 (PMID 4826961, blood specific gravity) has no abstract and was not read.
+      verification:
+        verdict: ok
+        finding: Abstract only. Wood 1987 contrasts the near-zero specific gravity of alveolar gas with about 1.05
+          for the surrounding blood and tissue. 1050 x 9.81 x 0.01 = 103.0 Pa = 0.773 mmHg per cm; water gives 0.736.
+          The Olesen 2014 full text uses rho = 1.05 x 10^3 kg/m3, as does Gisolf 2004 Table 3. Trudnowski 1974 (PMID
+          4826961) has no abstract, as the draft states.
+        checked_url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=3315363&rettype=abstract&retmode=text
+        date: '2026-12-11'
+        by: independent verifier agent
+    - name: ankle_venous_pressure_standing_and_walking
+      values:
+        ankle_venous_pressure_median_mmHg:
+          quiet_standing: 84.0
+          slow_walk_3kmh: 23.5
+          fast_walk_6kmh: 30.4
+          running_10kmh: 29.5
+        calf_volume_slow_phase_slow_walk_pct_per_min: -0.073
+        running_calf_volume_peak_pct: 2.5
+        running_calf_volume_peak_time_min: 7
+        running_slow_phase_pct_per_min: -0.096
+      units: mmHg; % of calf volume; min
+      population: 18 volunteers, treadmill 20 min per condition, strain gauge plethysmography, superficial vein
+        near the ankle
+      source:
+        citation: Stick C, Jaeger H, Witzleb E. Measurements of volume changes and venous pressure in the human
+          lower leg during walking and running. J Appl Physiol 1992;72:2063-2068 (abstract only)
+        url: https://pubmed.ncbi.nlm.nih.gov/1629057/
+        pmid: '1629057'
+        evidence: Median ankle venous pressure was 84.0 mmHg in quiet standing and fell to about 24-30 mmHg during
+          walking or running, while calf volume fell in two phases during slow walking, showing that walking prevents
+          dependent oedema though not only by lowering venous pressure.
+      confidence: high
+      notes: 'Calibration check for the standing hydrostatic column. Own arithmetic: 84.0 / 0.773 = 109 cm of blood
+        between the venous hydrostatic indifference point and the ankle. This is close to the ~110-115 cm implied
+        by the Heldt lengths (diaphragm-level venous HIP about 120 cm above the floor; ankle a few cm above the
+        floor). Stick, Hiedl & Witzleb 1993 (PMID 8330612, abstract read; 10 subjects) found saphenous ankle pressure
+        of 7, 7 and 4 (SEM 1) mmHg supine at 20, 28 and 36 C, and 75-79 mmHg after passive tilt to motionless standing;
+        the rise was slower in the cool room. When cycling began, pressure fell within the first minute to a steady
+        level: 26 (SEM 3) mmHg at 20 C, higher in warmer rooms (the abstract is truncated before those values).
+        The walking values quantify the steady effect of rhythmic muscle pumping (a ward patient walking vs standing
+        still).'
+      verification:
+        verdict: fix
+        finding: 'Abstract only. All values match Stick 1992: 18 volunteers; median 84.0 mmHg standing and 23.5,
+          30.4 and 29.5 mmHg walking or running; slow phases of -0.073 and -0.096 %/min; running peak 2.5% at ~7
+          min. 84.0/0.773 = 108.7 cm recomputes. The notes have two problems. First, Stick, Hiedl & Witzleb 1993
+          (10 subjects: 5 men, 5 women, 19-33 y) report supine values of 7, 7 and 4 mmHg (SEM 1) at 20, 28 and 36
+          C, not 7 throughout. Their 26 (SEM 3) mmHg cycling level is the 20 C value only; it rose with room temperature
+          (the abstract is truncated before the warmer values). Second, Heldt''s lengths put the diaphragm-level
+          venous HIP about 120.5 cm above the floor, so about 110-115 cm above the ankle; the source of the stated
+          ''~100-117 cm'' is unclear.'
+        checked_url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=1629057&rettype=abstract&retmode=text
+        date: '2026-12-11'
+        by: independent verifier agent
+    - name: venous_hydrostatic_indifference_point
+      values:
+        pressure_hip_below_ic4_hut_cm: 7
+        pressure_hip_below_ic4_hdt_cm: 7
+        volume_ip_ivc_ultrasound_hut_cm: 22
+        volume_ip_ivc_ultrasound_hdt_cm: 13
+        volume_ip_admittance_hut_cm: 29
+        volume_ip_admittance_hdt_cm: 20
+        pressure_hip_with_antishock_trousers_hut_cm: 3
+      spread:
+        pressure_hip_below_ic4_hut_cm: 4
+        pressure_hip_below_ic4_hdt_cm: 3
+        volume_ip_ivc_ultrasound_hut_cm: 16
+        volume_ip_ivc_ultrasound_hdt_cm: 7
+        volume_ip_admittance_hut_cm: 9
+        volume_ip_admittance_hdt_cm: 9
+        pressure_hip_with_antishock_trousers_hut_cm: 5
+      range_kind: spread = SD (abstract states mean +/- SD)
+      units: cm below the 4th intercostal space
+      population: 12 healthy men, graded +/-20 degree head-up and head-down tilt
+      source:
+        citation: Petersen LG, Carlsen JF, Nielsen MB, Damgaard M, Secher NH. The hydrostatic pressure indifference
+          point underestimates orthostatic redistribution of blood in humans. J Appl Physiol 2014;116:730-735 (abstract
+          only)
+        url: https://pubmed.ncbi.nlm.nih.gov/24481962/
+        pmid: '24481962'
+        evidence: From central venous pressure the pressure indifference point lay about 7 cm below the 4th intercostal
+          space (diaphragm level), whereas the volume indifference point from caval ultrasound or admittance lay
+          13-29 cm below it, low in the abdomen.
+      confidence: high
+      notes: 'Use the pressure HIP (~diaphragm) as the level where venous pressure is posture-independent, and expect
+        volume to shift around a lower point. Heldt''s model puts its venous HIP between the thoracic and abdominal
+        IVC compartments (thesis p. 78; the thesis cites Gauer and Thron 1965 for a HIP at or slightly below the
+        diaphragm). Own arithmetic: about 6 cm below the heart, using the 6 cm thoracic IVC length. Opened sources
+        that support a low volume point: Perko 1993 (PMID 8352024, abstract read; 8 subjects, 0-60 degree tilt)
+        and Perko 1995 (PMID 8789591, abstract read; same level with the leg muscle pump active) place it between
+        the umbilicus and the iliac crest. Jarvis & Pawelczyk 2009 (PMID 19672616, abstract read) place an electrical-impedance
+        indifferent point, proposed as a surrogate for it, between the xiphoid and the iliac crest at 64.5 +/- 2.6%
+        of body height. Kirsch 1980 (PMID 7190673, abstract read) differs: plethysmography of superficial tissues
+        put its indifference region just below the cardiac apex, in the upper third of the abdominal IVC, near the
+        pressure HIP rather than the volume point. Tilt range here was only +/-20 degrees. For the model, the splanchnic
+        bed sits near the volume point, so most pooling must come from the legs and pelvis.'
+      verification:
+        verdict: fix
+        finding: 'Abstract only. All values match Petersen 2014 (12 men, +/-20 deg tilt, mean +/- SD), in cm below
+          IC4: pressure HIP 7 +/- 4 (HUT) and 7 +/- 3 (HDT); volume point by IVC ultrasound 22 +/- 16 and 13 +/-
+          7; by admittance 29 +/- 9 and 20 +/- 9; HIP with anti-shock trousers 3 +/- 5. Thesis p. 78 (OCR) places
+          the model''s venous HIP between the IVC and abdominal-vein compartments; it cites Gauer & Thron for a
+          HIP at or just below the diaphragm. Perko 1993 and 1995 and Jarvis 2009 support a low volume point. Jarvis''s
+          point is an impedance indifferent point between the xiphoid and the iliac crest, at 64.5 +/- 2.6% of height.
+          Kirsch 1980 does not support it: its superficial-tissue plethysmography placed the indifference region
+          just below the cardiac apex, in the upper third of the abdominal IVC, near the pressure HIP. The notes
+          nevertheless list Kirsch among the sources that agree on a low volume point.'
+        checked_url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=24481962&rettype=abstract&retmode=text
+        date: '2026-12-11'
+        by: independent verifier agent
+    - name: tilt_response_scales_with_sine_of_angle
+      values:
+        hr_rise_supine_to_45deg_hut_bpm: 13.3
+        hr_rise_95ci_bpm:
+        - 7.6
+        - 19.1
+        model_form: response = b0 + b1 * sin(angle) (+ posture term), angle from -45 to +45 degrees
+        sbp_fall_45hut_to_45hdt_mmHg: 4.2
+      spread:
+        hr_rise_supine_to_45deg_hut_bpm: 1.9
+        sbp_fall_45hut_to_45hdt_mmHg: 2.7
+      range_kind: spread as printed (type not stated next to the values); hr_rise_95ci_bpm is a 95% CI
+      units: bpm; mmHg
+      population: 12 healthy men, 26.8 +/- 2.9 y, 45 degree HUT to 45 degree HDT in 15 degree steps, supine and
+        prone
+      source:
+        citation: Whittle RS, Keller N, Hall EA, et al. Gravitational dose-response curves for acute cardiovascular
+          hemodynamics and autonomic responses in a tilt paradigm. J Am Heart Assoc 2022;11:e024175 (full text on
+          PMC)
+        url: https://pmc.ncbi.nlm.nih.gov/articles/PMC9707822/
+        pmid: '35861832'
+        evidence: Mixed models with the sine of tilt angle as predictor described almost every haemodynamic variable;
+          heart rate rose 13.3 +/- 1.9 bpm from supine to 45 degree head-up tilt while systolic pressure changed
+          by only ~4 mmHg (3.3% of seated baseline) across the whole +/-45 degree range.
+      confidence: medium
+      notes: 'Consistent with scaling the hydrostatic load with sin(alpha), but not a test of it. Over +/-45 degrees
+        the angle and its sine differ by under 10%, so the authors chose the sine as predictor following earlier
+        tilt studies; they only hypothesise that the trend stays linear in the sine out to +/-90 degrees (untested).
+        The SBP change across the range is not significant (95% CI -3.1 to 11.5 mmHg). Own arithmetic: 13.3 bpm
+        x sin(60)/sin(45) = ~16 bpm at 60 degrees. That is inside the auto.tilt.hut60.graded_responses band (14-34
+        bpm) but below its 24 bpm centre.'
+      verification:
+        verdict: fix
+        finding: 'Full text. The numbers match: 12 men, 26.8 +/- 2.9 y; 45 deg HUT to 45 deg HDT in 15 deg steps,
+          supine and prone. HR rose 13.3 +/- 1.9 bpm (95% CI 7.6-19.1) from 0 to 45 deg HUT. SBP was 4.2 +/- 2.7
+          mmHg lower at 45 deg HDT than at 45 deg HUT (95% CI -3.1 to 11.5, so not significant), equal to 3.3% of
+          seated baseline. Almost all variables except oxygen uptake depended strongly on angle. The study cannot
+          favour the sine over the angle, however: the authors note the two differ by under 10% over +/-45 deg,
+          chose the sine following earlier studies, and only hypothesise linearity in the sine out to +/-90 deg.
+          The notes therefore overstate, and confidence is lowered. Scaling 13.3 bpm by sine to 60 deg gives ~16
+          bpm, inside the auto.tilt.hut60.graded_responses band (14-34) but below its 24 bpm centre.'
+        checked_url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC9707822/fullTextXML
+        date: '2026-12-11'
+        by: independent verifier agent
+    - name: foot_venous_pressure_sitting
+      values:
+        dorsal_foot_venous_pressure_supine_mmHg: 6.8
+        dorsal_foot_venous_pressure_sitting_mmHg: 53.3
+        lymphatic_capillary_pressure_supine_mmHg: 3.9
+        lymphatic_capillary_pressure_sitting_mmHg: 9.9
+        recordings_with_spontaneous_lymph_pressure_waves_pct:
+          supine: 54
+          sitting: 89
+      spread:
+        dorsal_foot_venous_pressure_supine_mmHg: 3.4
+        dorsal_foot_venous_pressure_sitting_mmHg: 4.1
+        lymphatic_capillary_pressure_supine_mmHg: 4.2
+        lymphatic_capillary_pressure_sitting_mmHg: 3.0
+      range_kind: spread = mean +/- x, SD or SE not stated in the abstract
+      units: mmHg; %
+      population: 12 healthy volunteers, dorsum of the foot, supine vs quiet sitting; lymphatic capillaries punctured
+        with a servo-nulling micropipette
+      source:
+        citation: Franzeck UK, Fischer M, Costanzo U, Herrig I, Bollinger A. Effect of postural changes on human
+          lymphatic capillary pressure of the skin. J Physiol 1996;494:595-600 (abstract only; PMC1160659 is a scanned
+          PDF that could not be fetched)
+        url: https://pubmed.ncbi.nlm.nih.gov/8842016/
+        pmid: '8842016'
+        evidence: On sitting, venous pressure on the back of the foot rose from about 7 to 53 mmHg while skin lymphatic
+          capillary pressure rose only from about 4 to 10 mmHg, with more frequent spontaneous lymphatic pressure
+          waves.
+      confidence: medium
+      notes: 'Sitting geometry, own arithmetic: (53.3 - 6.8) / 0.773 = ~60 cm of blood between heart and dorsal
+        foot when seated. de Graaff 2003 (PMID 12871963, abstract read) measured at the big toe, supine to sitting:
+        venous 26 -> 67 mmHg (+41, ~53 cm), toe systolic arterial 87 -> 144 mmHg (+57, ~74 cm) and systolic capillary
+        39 -> 71 mmHg (+32), i.e. capillaries see much less than the full arterial rise. So the feet sit roughly
+        55-75 cm below the heart when seated, depending on chair and trunk posture (low confidence). The small lymphatic
+        pressure rise is the only tissue-side pressure found for a dependent limb; Murthy 1994 (PMID 7865392, abstract
+        read) gives supine intramuscular pressure of 8 +/- 1 (soleus) and 11 +/- 1 mmHg (tibialis anterior), mean
+        +/- SE.'
+      verification:
+        verdict: ok
+        finding: 'Abstract only. Matches Franzeck 1996: 12 volunteers. Dorsal foot venous pressure was 6.8 +/- 3.4
+          mmHg supine and 53.3 +/- 4.1 mmHg sitting; lymphatic capillary pressure was 3.9 +/- 4.2 and 9.9 +/- 3.0
+          mmHg; pressure waves appeared in 54% and 89% of recordings. The +/- type is unstated, as the draft says.
+          (53.3 - 6.8)/0.773 = 60.2 cm recomputes. de Graaff 2003 (+41 venous, +57 arterial, +32 capillary systolic)
+          and Murthy 1994 (8 +/- 1 and 11 +/- 1 mmHg, SE) match their abstracts.'
+        checked_url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=8842016&rettype=abstract&retmode=text
+        date: '2026-12-11'
+        by: independent verifier agent
+    pd: []
+  pooling:
+    params:
+    - name: regional_blood_shift_on_hut_red_cell_label
+      values:
+        thorax_activity_change_pct: -24
+        thigh_activity_change_pct: 68
+        haematocrit_supine_pct: 43.1
+        haematocrit_tilted_pct: 47.9
+        time_to_presyncope_min: 43
+      spread:
+        thorax_activity_change_pct: 2
+        thigh_activity_change_pct: 10
+        haematocrit_supine_pct: 0.3
+        haematocrit_tilted_pct: 0.6
+        time_to_presyncope_min: 2
+      range_kind: spread = SE (abstract gives mean +/- SE)
+      units: '% change of 99mTc-labelled red cell activity; haematocrit %; min'
+      population: 8 healthy subjects (red cell label and haematocrit), head-up tilt (angle not given in the abstract);
+        presyncope time from 24 experiments
+      source:
+        citation: Matzen S, Perko G, Groth S, Friedman DB, Secher NH. Blood volume distribution during head-up tilt
+          induced central hypovolaemia in man. Clin Physiol 1991;11:411-422 (abstract only)
+        url: https://pubmed.ncbi.nlm.nih.gov/1934937/
+        pmid: '1934937'
+        evidence: Labelled red cell activity over the thorax fell 24% and over the thigh rose 68% at once on tilt,
+          with no further change during sustained tilt, while haematocrit rose from 43.1 to 47.9%.
+      confidence: medium
+      notes: The red-cell shift is immediate and then flat, whereas the slower central hypovolaemia comes from plasma
+        loss (haematocrit rise); this separates pooling from filtration in time. Compare Smith 1994 (thoracic volume
+        down 25-30% at 5-20 min upright) and Taneja 2007 (target auto.tilt.hut70.regional_volumes, -12% thorax by
+        impedance).
+      verification:
+        verdict: ok
+        finding: 'Abstract only. Matches Matzen 1991 (mean +/- SE): thorax -24 +/- 2% and thigh +68 +/- 10% at once,
+          with no further change; haematocrit 43.1 +/- 0.3 to 47.9 +/- 0.6%; presyncope at 43 +/- 2 min (24 experiments).
+          The tilt angle is not stated. The comparison targets exist: auto.tilt.hut70.regional_volumes (Taneja,
+          thorax -12%) and Smith 1994.'
+        checked_url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=1934937&rettype=abstract&retmode=text
+        date: '2026-12-11'
+        by: independent verifier agent
+    - name: thoracic_blood_volume_fall_upright
+      value: 27.5
+      range:
+      - 25
+      - 30
+      range_kind: range of averages quoted by a review
+      units: '% decrease, 5th-20th minute upright'
+      population: healthy adults (review of studies)
+      source:
+        citation: Smith JJ, Porth CM, Erickson M. Hemodynamic response to the upright posture. J Clin Pharmacol
+          1994;34:375-386 (abstract only)
+        url: https://pubmed.ncbi.nlm.nih.gov/8089249/
+        pmid: '8089249'
+        evidence: Review abstract says thoracic blood volume falls steadily with stroke volume over the first 30
+          s and averages about 25-30% lower during the 5th-20th minutes upright.
+      confidence: medium
+      notes: Measurement method not given in the abstract (likely impedance). Whole-body size of the shift, as background
+        statements only - Jarvis & Pawelczyk 2009 (PMID 19672616, abstract read) open with ~700 mL moved to dependent
+        regions on head-up tilt, and Thijs 2010 (PMC2821504, full text) quote 300-1000 mL on standing; together
+        with the auto.tilt.blood_shift_fraction target (~10% of blood volume) this gives a sanity band for pooled
+        volume (legs + pelvis + splanchnic) at 60-90 degrees before filtration. The same review is the source of
+        several auto.tilt targets.
+      value_type: midpoint of the 25-30% range quoted by the review (own arithmetic); score against range
+      verification:
+        verdict: fix
+        finding: Abstract only. In the Smith 1994 review, thoracic blood volume falls steadily with stroke volume
+          over the first 30 s and averages 25-30% lower over the 5th-20th minutes upright; the method is not stated.
+          Jarvis 2009 (~700 mL) and the Thijs 2010 introduction (300-1000 mL) match. Smith 1994 is the cited source
+          of auto.tilt.immediate_time_course and the auto.tilt.steady.* targets. The content is right, but value
+          is null and there is no values mapping, so check_param in tools/merge_verified_params.py would drop the
+          entry (missing value/values). A labelled midpoint is added.
+        checked_url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=8089249&rettype=abstract&retmode=text
+        date: '2026-12-11'
+        by: independent verifier agent
+    - name: calf_volume_rise_hut_free_hanging_legs
+      values:
+        men_total_5min_pct: 2.9
+        men_acute_0_1min_pct: 1.8
+        men_prolonged_1_5min_pct: 1.2
+        women_total_5min_pct: 1.5
+        women_acute_0_1min_pct: 0.6
+        women_prolonged_1_5min_pct: 0.9
+      spread:
+        men_total_5min_pct: 0.2
+        men_acute_0_1min_pct: 0.2
+        men_prolonged_1_5min_pct: 0.1
+        women_total_5min_pct: 0.2
+        women_acute_0_1min_pct: 0.2
+        women_prolonged_1_5min_pct: 0.1
+      range_kind: spread = SEM (table footnote)
+      units: '% of calf volume (strain gauges 10 cm below the tibial tuberosity)'
+      population: 23 healthy controls (14 men, 9 women); 60 degree HUT reached in 12 s; footboard removed and a
+        parachute harness used so the legs hang without muscle tension; 5 min
+      source:
+        citation: Thijs RD, Kamper AM, van Dijk AD, van Dijk JG. Are the orthostatic fluid shifts to the calves
+          augmented in autonomic failure? Clin Auton Res 2010;20:19-25 (full text on PMC, Table 2)
+        url: https://pmc.ncbi.nlm.nih.gov/articles/PMC2821504/
+        pmid: '19830509'
+        evidence: Calf volume rose about 3% in men and 1.5% in women over 5 min of harness tilt; most of the male
+          rise came in the first minute (venous filling), the rest over minutes 1-5 (filtration).
+      confidence: high
+      notes: Two-phase time course for the oth bed. The authors estimate (their arithmetic) that 3% of an average
+        2077 mL male calf is about 62 mL per calf. Patients with autonomic failure did not pool more than controls,
+        so leg veins act passively (little sympathetic venoconstriction). The harness removes the muscle pump and
+        footboard support, so this is near-maximal passive pooling.
+      verification:
+        verdict: ok
+        finding: 'Full text. Table 2 (mean +/- SEM): men (n = 14) 2.9 +/- 0.2, 1.8 +/- 0.2 and 1.2 +/- 0.1%; women
+          (n = 9) 1.5 +/- 0.2, 0.6 +/- 0.2 and 0.9 +/- 0.1%. Protocol as drafted: 60 deg reached in 12 s, gauges
+          10 cm below the tibial tuberosity, a parachute harness so the legs hang without muscle tension, 5 min.
+          The 2,077 mL male calf and 62 mL per calf are the authors'' own estimate (0.03 x 2077 = 62.3). Patients
+          with autonomic failure did not pool more, which the authors relate to the scarce sympathetic innervation
+          of lower-leg veins.'
+        checked_url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC2821504/fullTextXML
+        date: '2026-12-11'
+        by: independent verifier agent
+    - name: leg_volume_rise_standing_biexponential
+      value: 2.48
+      units: '% increase of whole-leg volume after 10 min standing'
+      population: 16 healthy individuals (and 24 with varicose veins, 2.1%), optoelectronic volumetry (Perometer)
+      source:
+        citation: Pannier F, Rabe E. Optoelectric volume measurements to demonstrate volume changes in the lower
+          extremities during orthostasis. Int Angiol 2010;29:395-400 (abstract only)
+        url: https://pubmed.ncbi.nlm.nih.gov/20924340/
+        pmid: '20924340'
+        evidence: Whole-leg volume rose 2.48% over 10 min of standing in healthy veins; the rise fitted a bi-exponential
+          with a fast venous-filling compartment and a slow extravasation compartment.
+      confidence: medium
+      notes: Fitted time constants are not in the abstract. Supports a fast (venous) plus slow (filtration) leg
+        volume model. Kirsch 1980 (PMID 7190673, abstract read) saw the large volume gain in dependent superficial
+        tissue within the first 5 s of tilt, then a slow continuous gain; Truijen 2012 (PMID 22090063, abstract
+        read; 70 degree tilt, n = 7) found small-vessel blood volume by NIRS tracked total leg volume (r2 0.95)
+        with a fast initial phase followed by a gradual rise.
+      verification:
+        verdict: ok
+        finding: 'Abstract only. Pannier 2010: 16 healthy subjects and 24 patients with varicose veins, Perometer,
+          10 min standing. Whole-leg volume rose 2.48% and 2.1%. The rise fits a bi-exponential with a fast compartment
+          (venous pooling) and a slow one (extravasation); the abstract gives no time constants. Kirsch 1980 (large
+          dependent gain within 5 s, then a slow continuous gain) and Truijen 2012 (n = 7, 70 deg, r2 0.95) match
+          their abstracts.'
+        checked_url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=20924340&rettype=abstract&retmode=text
+        date: '2026-12-11'
+        by: independent verifier agent
+    - name: leg_venous_pressure_volume_nonlinear_heldt
+      values:
+        model_form: V(dP) = V0 + (2*Vmax/pi) * arctan(pi*C0*dP / (2*Vmax)) for transmural pressure dP > 0
+        Vmax_mL: 1200
+        C0_mL_per_mmHg: 20
+        V0_venous_mL: 716
+        V0_arterial_mL: 200
+        supine_total_leg_pelvis_buttock_blood_volume_mL: 1112
+      spread:
+        Vmax_mL: 100
+        C0_mL_per_mmHg: 3
+        V0_venous_mL: 50
+        V0_arterial_mL: 20
+      range_kind: spread = the thesis's assigned uncertainty
+      units: mL; mL/mmHg
+      population: model legs-and-pelvis compartment; shape from water-displacement plethysmography of both legs
+        (Henry 1951) and a common iliac vein pressure-volume curve (Ryder 1943), both quoted by Heldt
+      source:
+        citation: Heldt T. Computational models of cardiovascular response to orthostatic stress. PhD thesis, MIT,
+          2004 (full text; equation and values on pp. 32-33, checked on page image)
+        url: https://dspace.mit.edu/handle/1721.1/28761
+        pmid: none (thesis)
+        evidence: Leg-and-pelvis venous volume rises along an arctan curve with 20 mL/mmHg slope at zero transmural
+          pressure and a 1200 mL ceiling on distending volume; of a ~1112 mL supine leg-pelvis-buttock blood volume,
+          716 mL is venous and 200 mL arterial unstressed volume.
+      confidence: medium
+      notes: Model assignment from secondary data. Directly usable for oth (Blueberry's oth_c ~60 mL/mmHg is linear
+        and much larger, so oth would need splitting into a leg part with this curve). Table 2.6 of the same thesis
+        lists a linear leg venous compliance of 27 +/- 3 mL/mmHg, not the same as C0 = 20; flag. The thesis also
+        says pelvic veins hold about a tenth of the leg venous volume and about 4% of its compliance. Own arithmetic,
+        at a standing transmural pressure of ~80 mmHg the curve gives (2*1200/pi)*arctan(pi*20*80/2400) = 764*arctan(2.09)
+        = ~860 mL of distending volume, and the slope falls from 20 to C0/(1+(pi*C0*dP/(2*Vmax))^2) = 20/5.4 = ~3.7
+        mL/mmHg.
+      verification:
+        verdict: ok
+        finding: 'Thesis pp. 32-33 (OCR). Sources: Henry [75], water-displacement plethysmography of both legs (one
+          subject shown), and Ryder [76], the P-V curve of a common iliac vein. Values: Vmax 1200 +/- 100 mL and
+          C0 20 +/- 3 mL/mmHg. Leggett & Williams give 1112 mL for supine legs, pelvis and buttocks; less 160 +
+          36 mL of distending volume, that leaves 916 mL unstressed (arterial 200 +/- 20, venous 716 +/- 50). Pelvic
+          veins hold ~1/10 of leg venous volume and ~4% of its compliance. The arctan equation is garbled in the
+          OCR, but its legible definitions (Vmax = distending-volume limit, C0 = compliance at zero transmural pressure,
+          V0 = unstressed volume) fit the draft''s form. Table 2.6 leg C of 27 +/- 3 is confirmed, so the flag is
+          valid. Arithmetic recomputes: 763.9 x arctan(2.094) = 859.6 mL; 20/(1 + 2.094^2) = 3.71 mL/mmHg. oth_c
+          is 59.84 in physio/params.py.'
+        checked_url: https://dspace.mit.edu/server/api/core/bitstreams/89bb66f0-5b95-4e69-b8ea-bb98b209456b/content
+        date: '2026-12-11'
+        by: independent verifier agent
+    - name: venous_compliances_other_beds_heldt
+      values:
+        splanchnic_venous_C_mL_per_mmHg: 50
+        splanchnic_venous_V0_mL: 1146
+        upper_body_venous_C_mL_per_mmHg: 7
+        upper_body_venous_V0_mL: 645
+        renal_venous_C_mL_per_mmHg: 5
+        renal_venous_V0_mL: 30
+        abdominal_ivc_C_mL_per_mmHg: 1.3
+        thoracic_ivc_C_mL_per_mmHg: 0.5
+        svc_C_mL_per_mmHg: 1.3
+        caval_C_per_length_mL_per_mmHg_per_cm: 0.09
+      spread:
+        splanchnic_venous_C_mL_per_mmHg: 7.5
+        splanchnic_venous_V0_mL: 100
+        upper_body_venous_C_mL_per_mmHg: 2
+        upper_body_venous_V0_mL: 40
+        renal_venous_C_mL_per_mmHg: 1
+        renal_venous_V0_mL: 10
+        abdominal_ivc_C_mL_per_mmHg: 0.1
+        thoracic_ivc_C_mL_per_mmHg: 0.1
+        svc_C_mL_per_mmHg: 0.1
+        caval_C_per_length_mL_per_mmHg_per_cm: 0.01
+      range_kind: spread = the thesis's assigned uncertainty
+      units: mL/mmHg; mL
+      population: model nominal adult man (Table 2.6); splanchnic value from a specific compliance (Rowell) times
+        human tissue data (Leggett & Williams), both quoted by Heldt
+      source:
+        citation: Heldt T. Computational models of cardiovascular response to orthostatic stress. PhD thesis, MIT,
+          2004 (full text; Table 2.6 and pp. 33-34 checked on page images)
+        url: https://dspace.mit.edu/handle/1721.1/28761
+        pmid: none (thesis)
+        evidence: Venous compliances are 50 mL/mmHg for the splanchnic bed, 7 for head-neck-arms, 5 for kidneys
+          and about 1.3, 0.5 and 1.3 mL/mmHg for abdominal IVC, thoracic IVC and SVC, from 0.09 mL/mmHg per cm of
+          cava.
+      confidence: medium
+      notes: Model assignments (the text gives splanchnic V0 1142 and upper-body V0 643 mL; the table 1146 and 645).
+        Heldt treats a dog splanchnic value (1.0 +/- 0.4 mL/mmHg/kg body weight) only as an upper bound for humans.
+        Blueberry's spl_c (~62) is in the same range as 50; vc_c (15) is far above the caval values here because
+        vc lumps more than the cava.
+      verification:
+        verdict: ok
+        finding: 'Table 2.6 and pp. 33-34 (OCR). C: upper body 7 +/- 2, SVC 1.3 +/- 0.1, renal 5 +/- 1, splanchnic
+          50 +/- 7.5, abdominal veins 1.3 +/- 0.1, IVC 0.5 +/- 0.1. V0: 645 +/- 40, 30 +/- 10 and 1146 +/- 100;
+          the text gives 1142 and 643. Caval compliance recomputes: 0.09 +/- 0.01 mL/mmHg/cm x 14.5 = 1.3 and x
+          6 = 0.54. The dog splanchnic value (1.0 +/- 0.4 mL/mmHg/kg) is used only as an upper bound; Rowell and
+          Leggett & Williams are cited. physio/params.py has spl_c 62.36 and vc_c 15.0, as the notes say.'
+        checked_url: https://dspace.mit.edu/server/api/core/bitstreams/89bb66f0-5b95-4e69-b8ea-bb98b209456b/content
+        date: '2026-12-11'
+        by: independent verifier agent
+    - name: calf_venous_compliance_and_age
+      values:
+        calf_venous_compliance_young_mL_per_100mL_per_mmHg: 0.051
+        calf_venous_compliance_old_mL_per_100mL_per_mmHg: 0.029
+        fall_with_age_pct: 45
+        capacitance_response_decline_mL_per_100mL_per_year: 0.015
+        lbnp_transmission_to_subcutis_pct: 92
+        lbnp_transmission_to_muscle_pct: 80
+      units: mL per 100 mL calf tissue per mmHg; %
+      population: healthy humans aged 20-70 y (number not stated in the abstract); lower body negative pressure
+        of 22, 44 and 59 mmHg with strain gauge calf volume
+      source:
+        citation: Olsen H, Lanne T. Reduced venous compliance in lower limbs of aging humans and its importance
+          for capacitance function. Am J Physiol 1998;275:H878-H886 (abstract only)
+        url: https://pubmed.ncbi.nlm.nih.gov/9724292/
+        pmid: '9724292'
+        evidence: Calf venous compliance was 0.051 mL/100 mL/mmHg in the young and about 45% lower (0.029) in the
+          old, and the negative pressure reached muscle tissue less completely (80%) than subcutis (92%).
+      confidence: medium
+      notes: Use to scale leg venous compliance with age - older ward patients pool less volume per mmHg but have
+        weaker reflexes. Own arithmetic, 0.051 x 44 mmHg = ~2.2 mL per 100 mL of calf, the same size as the ~1.8%
+        fast phase of Thijs 2010 at 60 degree tilt. Converting to whole-leg mL/mmHg needs a leg tissue volume, not
+        sourced here. Method caveats (abstracts read) - Halliwill 1999 (PMID 10517791) fits limb pressure-volume
+        data with a quadratic and found sympathetic activation lowered unstressed volume without changing compliance;
+        Skoog 2015 (PMID 25272971) showed ongoing filtration makes cuff-derived calf compliance look too low unless
+        corrected.
+      verification:
+        verdict: ok
+        finding: 'Abstract only. Olsen & Lanne 1998: LBNP of 22, 44 and 59 mmHg; ages 20-70 y; n not stated. Transmission
+          was 92% to subcutis and 80% to muscle. Compliance was 0.051 in the young and 0.029 in the old (-45%);
+          the capacitance response at LBNP 44 fell 0.015 mL/100 mL per year. 0.051 x 44 = 2.24 recomputes, though
+          it ignores the 80-92% transmission. Halliwill 1999 and Skoog 2015 match their abstracts.'
+        checked_url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=9724292&rettype=abstract&retmode=text
+        date: '2026-12-11'
+        by: independent verifier agent
+    - name: deep_vein_share_of_calf_filling
+      values:
+        at_40_mmHg_pct: 90.2
+        at_100_mmHg_pct: 50.6
+      units: '% of calf volume increase attributable to deep venous filling (MRI)'
+      population: 6 normal subjects, venous occlusion at the knee at 20-100 mmHg
+      source:
+        citation: Buckey JC, Peshock RM, Blomqvist CG. Deep venous contribution to hydrostatic blood volume change
+          in the human leg. Am J Cardiol 1988;62:449-453 (abstract only)
+        url: https://pubmed.ncbi.nlm.nih.gov/3414521/
+        pmid: '3414521'
+        evidence: MRI cross-sections showed deep veins accounted for most of the calf volume rise during occlusion,
+          90.2% at 40 mmHg and 50.6% at 100 mmHg.
+      confidence: medium
+      notes: Deep (intramuscular) veins have little sympathetic innervation, so their filling on standing is set
+        by surrounding muscle and tissue pressure; this supports treating leg venous capacitance as mostly passive
+        (no reflex control of leg compliance) and is the substrate the muscle pump empties.
+      verification:
+        verdict: ok
+        finding: 'Abstract only. Buckey 1988: 6 normal subjects, knee occlusion at 20-100 mmHg, MRI. Deep veins
+          accounted for 90.2% of the calf volume rise at 40 mmHg and 50.6% at 100 mmHg. The abstract itself says
+          deep leg veins have little sympathetic innervation and scant smooth muscle, so the notes are supported.'
+        checked_url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=3414521&rettype=abstract&retmode=text
+        date: '2026-12-11'
+        by: independent verifier agent
+    - name: venous_stress_relaxation_slows_pooling_model
+      value: pooling completed within 30 s produces a pressure dip that passive tilt does not show
+      units: qualitative (model study)
+      population: model compared with tilt data (baroreflex plus lumped circulation with viscoelastic veins)
+      source:
+        citation: van Heusden K, Gisolf J, Stok WJ, Dijkstra S, Karemaker JM. Mathematical modeling of gravitational
+          effects on the circulation - importance of the time course of venous pooling and blood volume changes
+          in the lungs. Am J Physiol Heart Circ Physiol 2006;291:H2152-H2165 (abstract only)
+        url: https://pubmed.ncbi.nlm.nih.gov/16632542/
+        pmid: '16632542'
+        evidence: Model paper - without venous pressure-volume dynamics, pooling finished within 30 s and caused
+          a pressure dip absent in tilt data; adding stress relaxation slowed pooling to match impedance measurements,
+          and gravity on the lung circulation mattered in the first ~5 s.
+      confidence: medium
+      notes: Model paper. For Blueberry, a purely elastic leg bed filled through a small venous resistance may pool
+        too fast and create a false tilt dip; the auto.tilt ramp targets (no dip, plateau in 20-30 s) test this.
+        Fix by a slow venous filling element (stress relaxation or a refilling time constant; see the Gamble 1993
+        rapid volume response in the filtration group).
+      verification:
+        verdict: ok
+        finding: 'Abstract only. van Heusden 2006 (model paper): without venous pressure-volume dynamics, pooling
+          ended within 30 s and gave a pressure dip absent from the tilt data. Stress relaxation slowed pooling
+          to match the impedance data, and gravity acting on the lung circulation mattered in the first ~5 s. The
+          auto.tilt.hut_ramp target (plateau in 20-30 s, no dip) exists.'
+        checked_url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=16632542&rettype=abstract&retmode=text
+        date: '2026-12-11'
+        by: independent verifier agent
+    pd: []
+  filtration:
+    params:
+    - name: plasma_volume_fall_quiet_standing_time_course
+      values:
+        t_min:
+        - 3
+        - 5
+        - 8
+        - 10
+        - 15
+        - 35
+        pv_fall_pct:
+        - 8.5
+        - 11.7
+        - 14.3
+        - 16.8
+        - 17.7
+        - 17.4
+        pv_fall_mL:
+        - 328
+        - 466
+        - 568
+        - 671
+        - 707
+        - 691
+        initial_loss_rate_mL_per_min: 125
+        dependent_limb_hydraulic_conductance_mL_per_min_per_100mL_per_mmHg: 0.01
+      spread:
+        pv_fall_pct:
+        - 0.4
+        - 0.4
+        - 0.7
+        - 0.8
+        - 0.8
+        - 0.9
+        pv_fall_mL:
+        - 15
+        - 22
+        - 30
+        - 39
+        - 41
+        - 44
+      range_kind: spread = mean +/- x, SD or SE not stated in the abstract
+      units: '% and mL of plasma volume (Hb/Hct method); mL/min; mL/min/100 mL/mmHg'
+      population: 7 male volunteers, quiet standing for 1.5-35 min
+      source:
+        citation: Lundvall J, Bjerkhoel P, Quittenbaum S, Lindgren P. Rapid plasma volume decline upon quiet standing
+          reflects large filtration capacity in dependent limbs. Acta Physiol Scand 1996;158:161-167 (abstract only)
+        url: https://pubmed.ncbi.nlm.nih.gov/8899063/
+        pmid: '8899063'
+        evidence: Plasma volume fell 8.5% by 3 min, 11.7% by 5 min and about 17-18% (~700 mL) by 10-15 min, with
+          an initial loss near 125 mL/min that had nearly stopped within 10 min; the authors infer a dependent-limb
+          hydraulic conductance of about 0.010 mL/min/100 mL/mmHg.
+      confidence: high
+      notes: Larger and faster than Jacob 1998 (target auto.tilt.plasma_volume_fall_standing, -13% in ~14 min) because
+        this group corrects for poor mixing on standing (see the Lundvall 1995 entry). The conductance is inferred,
+        not measured, and is about 2.3x the supine strain-gauge Kf of Gamble 1993 (own arithmetic ratio 0.010/0.0043).
+        The loss stopping after ~10 min despite unchanged hydrostatic load is the key behaviour - the model needs
+        the oedema safety factors (interstitial pressure rise, protein washout, precapillary constriction) rather
+        than a fixed Kf to stop it. Heldt fitted a single exponential (tau 4.6 +/- 0.4 min, 707 +/- 41 mL) to these
+        data but labels them 85 degree head-up tilt, whereas the abstract says quiet standing - flag.
+      verification:
+        verdict: ok
+        finding: 'Abstract only. Matches Lundvall 1996 (7 men, Hb/Hct). Falls at 3, 5, 8, 10, 15 and 35 min: 8.5
+          +/- 0.4, 11.7 +/- 0.4, 14.3 +/- 0.7, 16.8 +/- 0.8, 17.7 +/- 0.8 and 17.4 +/- 0.9%, or 328, 466, 568, 671,
+          707 and 691 mL (+/- 15-44). The initial loss was ~125 mL/min and was virtually complete within 10 min;
+          the inferred conductance is ~0.010. 0.010/0.00427 = 2.34. The abstract does not say when blood was drawn;
+          the mixing-correction attribution rests on thesis p. 49, which lists this paper among the group''s corrected-method
+          papers. Thesis p. 49 and Fig. 2-17 do label these data an 85 deg HUT (reference [125] is this paper),
+          so the flag is valid. Not in the draft: the abstract adds that plasma volume recovered more slowly the
+          longer the subject had stood.'
+        checked_url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=8899063&rettype=abstract&retmode=text
+        date: '2026-12-11'
+        by: independent verifier agent
+    - name: plasma_volume_loss_15min_standing_and_recovery
+      values:
+        pv_loss_mL: 692
+        pv_loss_pct_study1: 18.1
+        pv_loss_pct_study2: 18.4
+        pv_loss_as_blood_volume_pct: 11
+        recovery_50pct_min: 6
+        recovery_near_complete_min: 20
+        regain_first_min_mL: 70
+      spread:
+        pv_loss_mL: 46
+        pv_loss_pct_study1: 0.6
+        pv_loss_pct_study2: 0.5
+      range_kind: spread = mean +/- x, SD or SE not stated in the abstract
+      units: mL; %; min
+      population: healthy males, two studies (n = 9 and n = 11), 15 min quiet standing then recumbency
+      source:
+        citation: Lundvall J, Bjerkhoel P. Pronounced and rapid plasma volume reduction upon quiet standing as revealed
+          by a novel approach to the determination of the intravascular volume change. Acta Physiol Scand 1995;154:131-142
+          (abstract only)
+        url: https://pubmed.ncbi.nlm.nih.gov/7572209/
+        pmid: '7572209'
+        evidence: Back-extrapolating the mono-exponential refill after lying down gave a plasma loss of about 690
+          mL (18%) at the end of 15 min standing, about 11% of blood volume; half was regained within 6 min and
+          nearly all within 20 min of recumbency.
+      confidence: high
+      notes: Gives the return-to-supine (reabsorption) time course; Heldt assumed loss and refill share one time
+        constant. 50% in 6 min implies a refill time constant of ~8.7 min (own arithmetic, 6/ln 2), slower than
+        the ~4.6 min loss. Sampling caveat from Lundvall & Bjerkhoel 1994 (PMID 7868428, abstract read; 10 men)
+        - arterial Hb drawn during standing rose only 5.9 +/- 0.3% (SE) by 15 min but 9.2 +/- 0.5% in blood drawn
+        60 s after lying down (implied plasma loss 511 +/- 27 mL), because dependent and upper-body blood mix poorly
+        while upright. For scoring a model plasma volume (a true total) use corrected values; a model 'lab' haematocrit
+        drawn while standing should show a smaller apparent rise.
+      verification:
+        verdict: ok
+        finding: 'Abstract only. Lundvall & Bjerkhoel 1995 (two studies, 9 and 11 men): 692 +/- 46 mL (18.1 +/-
+          0.6 and 18.4 +/- 0.5%), about 11% of blood volume, back-extrapolated from a mono-exponential supine refill.
+          Half was back within 6 min, 70 mL in the first minute, and recovery was virtually complete by 20 min.
+          6/ln 2 = 8.66 min; the first-minute regain implies ~9.4 min, consistent. Thesis p. 52 confirms the shared
+          loss/refill assumption. Heldt bases it on comparing the Lundvall 1996 loss curve (Fig. 2-17) with a single
+          subject''s refill curve from this paper (Fig. 2-18). Lundvall 1994 matches: 10 men; arterial Hb +5.9 +/-
+          0.3% (SE) while standing vs +9.2 +/- 0.5% 60 s after lying down; 511 +/- 27 mL.'
+        checked_url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=7572209&rettype=abstract&retmode=text
+        date: '2026-12-11'
+        by: independent verifier agent
+    - name: plasma_volume_fall_standing_hagan
+      values:
+        pv_fall_pct: 16.2
+        blood_volume_fall_pct: 9.5
+        fluid_efflux_mL: 593
+        hct_rise_pct: 10.3
+        hb_rise_pct: 10.8
+        plasma_protein_rise_pct: 20.8
+        supine_35min_pv_expansion_mL: 440
+      units: '%; mL'
+      population: 7 male subjects; red cell mass by the CO method; standing after 35 min supine
+      source:
+        citation: Hagan RD, Diaz FJ, Horvath SM. Plasma volume changes with movement to supine and standing positions.
+          J Appl Physiol 1978;45:414-417 (abstract only)
+        url: https://pubmed.ncbi.nlm.nih.gov/701126/
+        pmid: '701126'
+        evidence: After 35 min supine (plasma +440 mL), standing again moved about 590 mL of fluid out, lowering
+          plasma volume 16.2% and blood volume 9.5%, while red cell mass did not change.
+      confidence: high
+      notes: Standing duration is not given in the abstract (Heldt's thesis quotes a 7.8 min time constant from
+        these data - secondary). The supine expansion is the mirror process (reabsorption on lying down) and sets
+        the reference state; a model started from an ambulatory state should expand plasma by a few hundred mL over
+        the first ~30 min supine.
+      verification:
+        verdict: ok
+        finding: 'Abstract only. Hagan 1978: 7 men. 35 min supine expanded plasma by 440 mL. On standing, Hct rose
+          10.3%, Hb 10.8% and plasma protein 20.8%; a 593 mL efflux lowered blood volume by 9.5% and plasma volume
+          by 16.2%. Red cell mass (CO method) was unchanged. The standing duration is not given. Thesis p. 49 quotes
+          a 7.8 min time constant for these data (secondary).'
+        checked_url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=701126&rettype=abstract&retmode=text
+        date: '2026-12-11'
+        by: independent verifier agent
+    - name: plasma_volume_fall_hut_and_filtrate_protein
+      values:
+        stepwise_to_90deg_within_2h_pv_fall_pct: 18
+        repeated_70deg_45min_pv_fall_pct: 14
+        filtrate_density_g_per_L: 1008.3
+        filtrate_protein_equivalent_g_per_L: 30
+      units: '%; g/L'
+      population: euhydrated healthy humans, mass-density method
+      source:
+        citation: Hinghofer-Szalkay H, Moser M. Fluid and protein shifts after postural changes in humans. Am J
+          Physiol 1986;250:H68-H75 (abstract only)
+        url: https://pubmed.ncbi.nlm.nih.gov/3942238/
+        pmid: '3942238'
+        evidence: A stepwise climb to 90 degree tilt over 2 h cost 18% of plasma volume, 45 min at 70 degrees about
+          14%, and the fluid leaving (or re-entering) the vessels had the density of a ~30 g/L protein solution,
+          like lymph.
+      confidence: high
+      notes: Protein leaves with the filtrate, so plasma oncotic pressure rises less than a protein-free filtrate
+        would predict; the model's revised-Starling layer should move protein with orthostatic filtrate. Plasma
+        and blood density rose almost linearly with tilt angle. That is linear in the angle itself and does not
+        by itself support sin(angle) scaling of the loss (the two differ most at intermediate angles). Heldt's thesis
+        (p. 49, secondary) quotes 16.8% at 70 degrees for this paper, versus the abstract's 14% for repeated 45-min
+        tilts.
+      verification:
+        verdict: fix
+        finding: Abstract only. Values match Hinghofer-Szalkay & Moser 1986. The shifted fluid had a density of
+          1008.3 g/L (~30 g/L protein, like lymph), the same for outward and inward shifts. A stepwise climb to
+          90 deg within 2 h cost 18% of plasma volume; repeated 45-min tilts to 70 deg cost 14%. However, the abstract
+          says plasma and blood density rose almost linearly with tilt angle, i.e. linearly in the angle itself,
+          not its sine. The two differ at intermediate angles (at 45 deg, sine 0.71 vs angle fraction 0.50), so
+          this does not support sine scaling as the notes claim. Thesis p. 49 quotes 16.8% at 70 deg for this paper,
+          not the abstract's 14%.
+        checked_url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=3942238&rettype=abstract&retmode=text
+        date: '2026-12-11'
+        by: independent verifier agent
+    - name: orthostatic_plasma_loss_model_heldt
+      values:
+        tau_min: 4.6
+        Vmax_mL_at_85deg: 700
+        angle_scaling: Vmax(alpha) = 700 mL * sin(alpha_max) / sin(85 deg)
+        loss_and_refill: same time constant assumed
+        distribution: split among dependent compartments according to their hydrostatic heads
+      spread:
+        tau_min: 0.4
+        Vmax_mL_at_85deg: 41
+      range_kind: spread = thesis-assigned uncertainty taken from the Lundvall fit
+      units: min; mL
+      population: model, parameters fitted to Lundvall 1996
+      source:
+        citation: Heldt T. Computational models of cardiovascular response to orthostatic stress. PhD thesis, MIT,
+          2004 (full text, section 2.4.1, pp. 49-52)
+        url: https://dspace.mit.edu/handle/1721.1/28761
+        pmid: none (thesis)
+        evidence: Plasma loss is modelled as a single RC element driven by the tilt profile, with a 4.6 min time
+          constant and a 700 mL ceiling scaled by the sine of the tilt angle relative to 85 degrees, removed from
+          the dependent compartments by their share of hydrostatic head.
+      confidence: medium
+      notes: 'Phenomenological; Blueberry already has a Starling capillary layer, so these numbers are targets for
+        its emergent behaviour rather than parameters to copy. The thesis also quotes (secondary) Tarazi 1970 (-4.1
+        +/- 0.8% over 20 min at 50 degrees, tau 12.2 min) and Jacob 1998 (tau 4.0 min) to show the spread between
+        studies. The shared loss/refill time constant is an assumption: Heldt bases it on comparing the group loss
+        curve with a single subject''s refill curve (thesis Figs. 2-17 and 2-18). Lundvall''s own data argue against
+        it: Lundvall & Bjerkhoel 1995 found a refill half-time of 6 min (tau ~8.7 min), and Lundvall 1996 found
+        slower recovery after longer standing. The thesis quotes 707 +/- 41 mL for the Lundvall data (p. 49) but
+        uses 700 +/- 41 mL in the scaling law (p. 52).'
+      verification:
+        verdict: fix
+        finding: 'Thesis OCR, pp. 49-52. A single RC interstitial compartment, with analytical solutions for ramp-up,
+          plateau, ramp-down and recovery. Loss and leak current are shared among dependent compartments by hydrostatic
+          head, and parameters come from Lundvall [125]: Vmax = (700 +/- 41) mL x sin(alpha_max)/sin(85 deg); tau
+          = 4.6 +/- 0.4 min, independent of angle; loss and refill are assumed to share dynamics. Tarazi (4.1 +/-
+          0.8% over 20 min at 50 deg; tau 12.2 +/- 0.3 min) and Jacob (tau 4.0 min) are confirmed on p. 49. Three
+          corrections: the scaling law, tau and the shared-dynamics assumption are on p. 52, outside the cited pp.
+          49-51; p. 49 quotes 707 +/- 41 mL for the data but p. 52 uses 700; and the shared time constant is contradicted
+          by the same group''s data (refill tau ~8.7 min in 1995; slower recovery after longer standing in 1996),
+          which the notes should say.'
+        checked_url: https://dspace.mit.edu/server/api/core/bitstreams/89bb66f0-5b95-4e69-b8ea-bb98b209456b/content
+        date: '2026-12-11'
+        by: independent verifier agent
+    - name: calf_capillary_filtration_coefficient_supine
+      values:
+        Kf_mL_per_min_per_100g_per_mmHg: 0.00427
+        isovolumetric_venous_pressure_mmHg: 21.5
+        resting_venous_pressure_mmHg: 9.11
+        rapid_volume_response_tau_9_5mmHg_step_s: 15.5
+        rapid_volume_response_tau_50mmHg_step_s: 77.3
+      spread:
+        Kf_mL_per_min_per_100g_per_mmHg: 0.00018
+        isovolumetric_venous_pressure_mmHg: 0.81
+        resting_venous_pressure_mmHg: 0.94
+        rapid_volume_response_tau_9_5mmHg_step_s: 1.1
+        rapid_volume_response_tau_50mmHg_step_s: 11.6
+      range_kind: spread = SEM (abstract)
+      units: mL/min/100 g/mmHg; mmHg; s
+      population: 35 studies on the legs of 23 supine control subjects, venous congestion strain-gauge plethysmography
+      source:
+        citation: Gamble J, Gartside IB, Christ F. A reassessment of mercury in silastic strain gauge plethysmography
+          for microvascular permeability assessment in man. J Physiol 1993;464:407-422 (abstract only; PMC1175393
+          is a scanned PDF that could not be fetched)
+        url: https://pubmed.ncbi.nlm.nih.gov/8229810/
+        pmid: '8229810'
+        evidence: Leg filtration coefficient was 4.27 x 10^-3 mL/min/100 g/mmHg with an isovolumetric venous pressure
+          of 21.5 mmHg; the rapid (venous filling) volume response had a 15.5 s time constant for ~10 mmHg steps
+          and 77 s for ~50 mmHg steps.
+      confidence: high
+      notes: Pvi ~21 mmHg means net filtration starts only when venous pressure exceeds ~20 mmHg - on standing it
+        is ~75-85 mmHg at the ankle. The authors suggest the slower filling with large steps reflects a smooth-muscle
+        mechanism such as the venoarteriolar reflex; this rapid response is also a measured time constant for the
+        model's venous filling of the leg bed. Arms and legs did not differ.
+      verification:
+        verdict: ok
+        finding: 'Abstract only (the scanned PMC PDF was not fetched). Gamble 1993: 35 studies on the legs of 23
+          supine controls, mean +/- SEM. The rapid volume response had tau 15.54 +/- 1.14 s for 9.53 +/- 0.45 mmHg
+          steps and 77.3 +/- 11.6 s for 49.8 +/- 1.1 mmHg steps. Kf was 4.27 +/- 0.18 x 10^-3 mL/min/100 g/mmHg,
+          Pvi 21.50 +/- 0.81 mmHg and Pv 9.11 +/- 0.94 mmHg. Arms and legs did not differ. The authors suggest a
+          smooth-muscle mechanism such as the veni-arteriolar reflex for the slower response to large steps. All
+          as drafted.'
+        checked_url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=8229810&rettype=abstract&retmode=text
+        date: '2026-12-11'
+        by: independent verifier agent
+    - name: toe_capillary_pressure_standing
+      values:
+        heart_level_capillary_pressure_mean_cmH2O: 43
+        heart_level_capillary_pressure_range_cmH2O:
+        - 7
+        - 70
+        arterial_limb_mean_cmH2O: 49
+        venous_limb_mean_cmH2O: 34
+        plasma_colloid_osmotic_pressure_cmH2O:
+        - 33
+        - 34
+        standing_toe_capillary_minus_venous_max_cmH2O: 10
+      units: cmH2O (43 cmH2O = 31.6 mmHg; 10 cmH2O = 7.4 mmHg, own arithmetic)
+      population: 2 subjects (the authors), direct micropuncture of nailfold capillaries; 14 standing toe measurements
+      source:
+        citation: Levick JR, Michel CC. The effects of position and skin temperature on the capillary pressures
+          in the fingers and toes. J Physiol 1978;274:97-109 (abstract only; PMC1282479 is a scanned PDF that could
+          not be fetched)
+        url: https://pubmed.ncbi.nlm.nih.gov/625016/
+        pmid: '625016'
+        evidence: With the foot lowered, capillary pressure rose less than local arterial and venous pressures,
+          and in standing subjects toe capillary pressure was never more than 10 cmH2O above venous pressure, implying
+          a rise in the pre- to post-capillary resistance ratio.
+      confidence: medium
+      notes: n = 2. Mechanism for dependent-oedema protection - precapillary constriction keeps capillary pressure
+        close to venous pressure, so in a dependent bed filtration pressure is set mainly by venous (hydrostatic)
+        pressure, not by the arterial column. de Graaff 2003 (PMID 12871963, abstract read) found the same in the
+        big toe on sitting (capillary systolic +32 vs arterial +57 mmHg).
+      verification:
+        verdict: ok
+        finding: 'Abstract only (the scanned PMC PDF was not fetched). Levick & Michel 1978: two subjects, the authors
+          themselves. At heart level, nailfold capillary pressure ranged 7-70 cmH2O, mean 43 in both fingers and
+          toes; arterial limb 49, venous limb 34. Plasma colloid osmotic pressure was 33 and 34 cmH2O. In 14 standing
+          toe measurements, capillary pressure was at most 10 cmH2O above venous pressure, which the authors read
+          as a rise in the pre/post-capillary resistance ratio. Conversions recompute: 43 x 0.7356 = 31.6 and 10
+          x 0.7356 = 7.4 mmHg. de Graaff 2003 matches its abstract.'
+        checked_url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=625016&rettype=abstract&retmode=text
+        date: '2026-12-11'
+        by: independent verifier agent
+    - name: postural_vasoconstriction_dependent_foot
+      values:
+        dependent_foot_skin_flow_change_pct: -79
+        horizontal_foot_skin_flow_change_pct: -18
+        dependent_foot_flow_change_under_local_nerve_block_pct: -19
+        dependency_below_heart_cm: 50
+      units: '% change of laser Doppler skin blood flow; cm'
+      population: healthy subjects (102 in the whole study; 45 in the one-foot-lowered protocol, 19 with local nerve
+        block, 10 patients with lumbar epidural block)
+      source:
+        citation: Hassan AA, Tooke JE. Mechanism of the postural vasoconstrictor response in the human foot. Clin
+          Sci 1988;75:379-387 (abstract only, truncated)
+        url: https://pubmed.ncbi.nlm.nih.gov/3197372/
+        pmid: '3197372'
+        evidence: Lowering one foot 50 cm below the heart cut its skin flow by 79% and the other, horizontal foot's
+          flow by 18%; local nerve block nearly abolished the dependent fall (a 19% fall remained), so the response
+          is mainly a local neurogenic reflex with a small myogenic part, plus a central sympathetic component.
+      confidence: medium
+      notes: Skin only. Okazaki 2005 (PMID 16002554, abstract read; 12 supine subjects, limb 23-37 cm below heart)
+        estimated that in calf skin about 45% of the non-baroreflex constriction on dependency is the venoarteriolar
+        reflex and 55% myogenic; Imadojemu 2001 (PMID 11406505, abstract read) found leg vascular resistance rose
+        2.5x more than arm resistance at 40 degree tilt despite similar sympathetic nerve activity. For the model
+        - add a local (non-baroreflex) rise in oth arteriolar resistance driven by local venous/transmural pressure;
+        it lowers dependent capillary pressure and so limits filtration, and adds to the reflex resistance rise.
+        Magnitude for whole-leg (mostly muscle) flow is not sourced here; calibrate.
+      verification:
+        verdict: ok
+        finding: 'Abstract only, truncated at 250 words. Hassan & Tooke 1988: 102 subjects. In 45, one foot was
+          lowered 50 cm below the heart: skin flow fell 79% in the dependent foot and 18% in the horizontal one
+          (a central component). Lumbar epidural block in 10 patients removed the horizontal-foot fall but left
+          most of the dependent fall. Local nerve block in 19 nearly abolished it, leaving a 19% fall (a minor myogenic
+          part). Okazaki 2005 (12 subjects, 23-37 cm, 45/55%) and Imadojemu 2001 (40 deg; leg resistance rose 2.5
+          times as much as arm resistance, with similar MSNA) match their abstracts.'
+        checked_url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=3197372&rettype=abstract&retmode=text
+        date: '2026-12-11'
+        by: independent verifier agent
+    - name: plasma_volume_and_foot_swelling_prolonged_sitting
+      values:
+        pv_loss_first_4h_pct: 6.3
+        foot_volume_rise_first_4h_pct: 3.5
+        foot_volume_rise_first_4h_walking_day_pct: 2.2
+        foot_interstitial_volume_rise_first_4h_pct: 4.0
+        foot_vascular_volume_change_first_4h_pct_of_foot: -0.5
+        foot_volume_rise_hours_4_to_8_pct: 1.9
+      units: '% (plasma volume from haematocrit; foot volume method not stated in the abstract)'
+      population: 7 healthy subjects, 8 h of seated work without leg movement; reference day with intermittent walking
+      source:
+        citation: Winkel J, Jorgensen K. Swelling of the foot, its vascular volume and systemic hemoconcentration
+          during long-term constrained sitting. Eur J Appl Physiol Occup Physiol 1986;55:162-166 (abstract only)
+        url: https://pubmed.ncbi.nlm.nih.gov/3699002/
+        pmid: '3699002'
+        evidence: Over the first 4 h of still sitting the foot swelled 3.5% (2.2% on an active day), its interstitial
+          volume rose 4.0% and plasma volume fell 6.3%; haemoconcentration stabilised early, while the foot kept
+          swelling in the last 4 h.
+      confidence: medium
+      notes: 'Only sitting filtration data found. Own comparison, to be treated as rough: 6.3% here vs ~17-18% in
+        Lundvall 1996 (about a third) mixes methods and durations. This PV change is from haematocrit alone, with
+        sampling conditions not given, and haematocrit drawn while upright understates the loss (Lundvall & Bjerkhoel
+        1994); Lundvall used a mixing-corrected Hb/Hct method, and over 10-15 min rather than 4 h. So the true sitting/standing
+        ratio is uncertain, though a smaller loss than standing is expected from the shorter hydrostatic column
+        (feet ~55-75 cm below the heart; see foot_venous_pressure_sitting). Baseline posture for the 6.3% is not
+        stated in the abstract. Local foot oedema keeps growing for hours after the plasma loss has levelled off,
+        so a ward patient in a chair should show slowly rising leg interstitial volume.'
+      verification:
+        verdict: fix
+        finding: 'Abstract only. Values match Winkel & Jorgensen 1986: 7 subjects, 8 h of seated work without leg
+          movement. In the first 4 h the foot swelled 3.5% (2.2% on the walking day), vascular volume fell by 0.5%
+          of foot volume, interstitial volume rose 4.0%, and PV fell 6.3% (from haematocrit). In the last 4 h the
+          foot swelled a further 1.9%; haemoconcentration was stable early. 6.3/17.7 = 0.36, but the ''about a third
+          of standing'' comparison is not like for like. Winkel''s PV comes from haematocrit alone, with sampling
+          conditions not given; Lundvall''s group showed that upright sampling understates the loss, while Lundvall
+          1996 used a mixing-corrected Hb/Hct method. The durations also differ (4 h vs 10-15 min).'
+        checked_url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=3699002&rettype=abstract&retmode=text
+        date: '2026-12-11'
+        by: independent verifier agent
+    pd: []
+  active_standing:
+    params:
+    - name: active_standing_vs_passive_tilt_first_30s
+      values:
+        mean_bp_change_active_mmHg: -39
+        mean_bp_change_tilt60_mmHg: -16
+        hr_change_active_bpm: 35
+        hr_change_tilt60_bpm: 12
+        cardiac_output_change_active_pct: 37
+        cardiac_output_change_tilt60_pct: 0
+        tpr_change_active_pct: -58
+        tpr_change_tilt60_pct: -16
+        intra_abdominal_pressure_rise_active_mmHg: 43
+      spread:
+        mean_bp_change_active_mmHg: 10
+        mean_bp_change_tilt60_mmHg: 7
+        hr_change_active_bpm: 8
+        hr_change_tilt60_bpm: 7
+        cardiac_output_change_active_pct: 24
+        cardiac_output_change_tilt60_pct: 15
+        tpr_change_active_pct: 11
+        tpr_change_tilt60_pct: 17
+        intra_abdominal_pressure_rise_active_mmHg: 22
+      range_kind: spread = mean +/- x, SD or SE not stated in the abstract
+      units: mmHg; bpm; %
+      population: 7 healthy subjects aged 24-41 y; Finapres and beat-to-beat suprasternal Doppler stroke volume;
+        intra-abdominal pressure (measured as rectal pressure according to Heldt's thesis, pp. 53 and 78; the abstract
+        does not name the method); passive tilt to 60 degrees
+      source:
+        citation: Tanaka H, Sjoberg BJ, Thulesius O. Cardiac output and blood pressure during active and passive
+          standing. Clin Physiol 1996;16:157-170 (abstract only)
+        url: https://pubmed.ncbi.nlm.nih.gov/8964133/
+        pmid: '8964133'
+        evidence: In the first 30 s, active standing lowered mean pressure more (-39 vs -16 mmHg), raised heart
+          rate and cardiac output more, and cut peripheral resistance far more (-58 vs -16%) than tilt; a sharp
+          ~43 mmHg rise in abdominal pressure occurred only on active rising; later responses (1-7 min) did not
+          differ.
+      confidence: high
+      notes: 'Core numbers for the active-standing mechanism: a transient CO surge (venous return squeezed from
+        legs and abdomen) plus a large resistance fall, versus neither on passive tilt. The finger-pressure fall
+        here (-39 mmHg) is larger than the intra-arterial fall in Sprangers 1991 (target auto.stand.initial_fall,
+        -23 mmHg). Neither abstract explains the gap, which may come from the measurement site, the speed and style
+        of rising, or the subjects. The authors attribute the vasodilation to cardiopulmonary reflex activation
+        by the rapid central shift of splanchnic and muscle blood.'
+      verification:
+        verdict: fix
+        finding: 'Abstract only. Values match Tanaka 1996: 7 subjects aged 24-41 (mean 30) y, Finapres finger pressure,
+          suprasternal Doppler stroke volume, 60 deg tilt. In the first 30 s, active vs passive: mean BP -39 +/-
+          10 vs -16 +/- 7 mmHg; HR +35 +/- 8 vs +12 +/- 7 bpm; CO +37 +/- 24 vs 0 +/- 15%; TPR -58 +/- 11 vs -16
+          +/- 17%. Abdominal pressure rose 43 +/- 22 mmHg on active rising only; responses did not differ at 1-7
+          min; the vasodilation is attributed to cardiopulmonary reflexes driven by splanchnic and muscle blood
+          shifts. Two attribution problems. The abstract says intra-abdominal pressure without naming the method;
+          ''rectal pressure'' comes from the Heldt thesis (pp. 53, 78). And the claim that finger pressure exaggerates
+          the fall relative to intra-arterial Sprangers 1991 appears in neither abstract; the gap (-39 vs -23 mmHg)
+          could equally reflect protocol or subjects.'
+        checked_url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=8964133&rettype=abstract&retmode=text
+        date: '2026-12-11'
+        by: independent verifier agent
+    - name: initial_fall_mechanism_resistance_and_right_atrial_pressure
+      values:
+        stand_tpr_fall_pct: 36
+        stand_map_fall_mmHg: 23
+        stand_map_fall_pct: 25
+        cycling_3s_tpr_fall_pct: 41
+        cycling_3s_map_fall_mmHg: 18
+        right_atrial_pressure_rise_on_standing_mmHg:
+        - 10
+        - 15
+        hut_plateau_s:
+        - 20
+        - 30
+      units: '%; mmHg; s'
+      population: 8 healthy men, intra-arterial pressure and pulse-contour output; right atrial and oesophageal
+        pressure in 2 of them
+      source:
+        citation: Sprangers RL, Wesseling KH, Imholz AL, Imholz BP, Wieling W. Initial blood pressure fall on stand
+          up and exercise explained by changes in total peripheral resistance. J Appl Physiol 1991;70:523-530 (abstract
+          only)
+        url: https://pubmed.ncbi.nlm.nih.gov/2022542/
+        pmid: '2022542'
+        evidence: Standing and a 3-s bout of cycling both produced a transient pressure fall from a ~36-41% resistance
+          fall; right atrial pressure rose 10-15 mmHg on standing and cycling without an oesophageal pressure change,
+          while tilt changed haemodynamics gradually over 20-30 s.
+      confidence: high
+      notes: Stand MAP and TPR are already targets (auto.stand.initial_fall); listed here for the mechanism - the
+        exercise analogue shows the resistance fall follows muscle contraction, and the RAP rise (more venous return)
+        is what a model's muscle pump should reproduce. The authors favour a cardiopulmonary reflex but cannot exclude
+        local metabolic or central-command vasodilation.
+      verification:
+        verdict: ok
+        finding: 'Abstract only. Sprangers 1991: 8 healthy men, intra-arterial pressure, pulse-contour SV, CO and
+          TPR. Standing gave a transient 25% (23 mmHg) MAP fall from a 36% TPR fall; 3-s cycling gave 17% (18 mmHg)
+          and 41%; tilt changed gradually to a plateau in 20-30 s. In 2 subjects RAP rose 10-15 mmHg with no change
+          in oesophageal pressure. The authors favour the cardiopulmonary reflex but cannot exclude local metabolic
+          or central-command cholinergic vasodilation. All as drafted; auto.stand.initial_fall exists.'
+        checked_url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=2022542&rettype=abstract&retmode=text
+        date: '2026-12-11'
+        by: independent verifier agent
+    - name: leg_vasodilation_explains_initial_hypotension
+      values:
+        map_nadir_observed_mmHg:
+          squat_10s: -17.1
+          squat_1min: -22.0
+          squat_5min: -28.3
+        map_nadir_predicted_from_leg_conductance_mmHg:
+          squat_10s: -18.3
+          squat_1min: -25.3
+          squat_5min: -29.2
+        peak_rise_leg_vascular_conductance_mL_min_mmHg:
+          squat_10s: 50.0
+          squat_1min: 54.7
+          squat_5min: 67.4
+        peak_rise_total_vascular_conductance_mL_min_mmHg:
+          squat_10s: 44.3
+          squat_1min: 50.5
+          squat_5min: 58.8
+      spread:
+        map_nadir_observed_mmHg:
+          squat_10s: 2.1
+          squat_1min: 3.8
+          squat_5min: 4.0
+        map_nadir_predicted_from_leg_conductance_mmHg:
+          squat_10s: 5.5
+          squat_1min: 4.9
+          squat_5min: 6.7
+        peak_rise_leg_vascular_conductance_mL_min_mmHg:
+          squat_10s: 12.4
+          squat_1min: 9.2
+          squat_5min: 13.7
+        peak_rise_total_vascular_conductance_mL_min_mmHg:
+          squat_10s: 5.0
+          squat_1min: 4.5
+          squat_5min: 3.9
+      range_kind: spread = SE (abstract states means +/- SE)
+      units: mmHg; mL/min/mmHg
+      population: 17 young healthy subjects (2 men, 15 women, 22.5 y), rising from squat; femoral Doppler flow,
+        Finometer
+      source:
+        citation: Tschakovsky ME, Matusiak K, Vipond C, McVicar L. Lower limb-localized vascular phenomena explain
+          initial orthostatic hypotension upon standing from squat. Am J Physiol Heart Circ Physiol 2011;301:H2102-H2112
+          (abstract only)
+        url: https://pubmed.ncbi.nlm.nih.gov/21856921/
+        pmid: '21856921'
+        evidence: On rising from a squat, mean pressure fell 17-28 mmHg despite a rise in cardiac output, and the
+          fall predicted from the rise in leg vascular conductance matched the observed fall in every condition.
+      confidence: high
+      notes: Supports implementing the active-standing dip as a brief contraction-induced fall in leg (oth) arteriolar
+        resistance, not a reflex alone. Squat-to-stand, with quiet standing before the squat as baseline; not supine-to-stand.
+        The conductance values are peak increases above that baseline (the abstract's wording), not absolute conductances.
+        Leg conductance comes from right common femoral artery flow; the abstract does not say whether it was scaled
+        to both legs, or define 'total' further, so check before use. The authors also allow a minor role for a
+        raised leg arterio-venous pressure gradient.
+      verification:
+        verdict: fix
+        finding: 'Abstract only. Tschakovsky 2011: 17 subjects (2 men, 15 women, 22.5 +/- 1.0 y) rose from a 10-s,
+          1-min or 5-min squat; Finometer and right common femoral Doppler; means +/- SE; quiet standing before
+          the squat as baseline. MAP nadirs, observed vs predicted from leg conductance, match the draft: -17.1
+          +/- 2.1 vs -18.3 +/- 5.5, -22.0 +/- 3.8 vs -25.3 +/- 4.9, and -28.3 +/- 4.0 vs -29.2 +/- 6.7. But the
+          abstract calls the conductance numbers peak increases above that baseline (leg vs total: 50.0 +/- 12.4
+          vs 44.3 +/- 5.0, 54.7 +/- 9.2 vs 50.5 +/- 4.5, 67.4 +/- 13.7 vs 58.8 +/- 3.9). They are not peak conductances,
+          so the keys and notes mislabel them; the keys are renamed.'
+        checked_url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=21856921&rettype=abstract&retmode=text
+        date: '2026-12-11'
+        by: independent verifier agent
+    - name: initial_heart_rate_response_active_vs_tilt
+      values:
+        first_hr_peak_after_standing_s: 3
+        second_rise_starts_s: 5
+        max_hr_after_standing_s: 12
+        rapid_hr_fall_window_s:
+        - 12
+        - 20
+        duration_of_active_vs_passive_difference_s: 20
+      units: s
+      population: 43 healthy subjects; free standing vs 70 degree head-up tilt, handgrip, abdominal and leg muscle
+        contraction
+      source:
+        citation: Borst C, Wieling W, van Brederode JF, Hond A, de Rijk LG, Dunning AJ. Mechanisms of initial heart
+          rate response to postural change. Am J Physiol 1982;243:H676-H681 (abstract only)
+        url: https://pubmed.ncbi.nlm.nih.gov/7137360/
+        pmid: '7137360'
+        evidence: Standing briskly gives a large two-peaked heart rate rise lasting ~20 s. A first peak at ~3 s
+          comes from the exercise reflex. A baroreflex-driven rise then reaches a maximum near 12 s, followed by
+          a quick fall at 12-20 s that accompanies the fall, recovery and sometimes overshoot of arterial pressure.
+          70 degree tilt gives only a gradual rise.
+      confidence: high
+      notes: 'Mechanism behind the 30:15 targets (auto.stand). Ewing 1980 (PMID 7429902, abstract read) showed in
+        9 subjects that the pattern is vagal: atropine turned it into a small gradual R-R shortening with no rebound,
+        while propranolol alone left it unchanged. The response was reproducible in 23 subjects. In 4 subjects the
+        rebound R-R lengthening appeared after slow or fast standing but not after slow or fast tilt, so it depends
+        on the muscle work of rising, not its speed. Model implications: (1) an immediate, non-baroreflex vagal
+        withdrawal at the start of active rising, lasting a few seconds (central command / muscle afferents); (2)
+        the baroreflex then acts on the contraction-induced pressure dip; (3) the rapid heart rate fall at 12-20
+        s follows the pressure recovery (with an overshoot in some subjects), which passive tilt does not produce.
+        The peak was larger and later after longer supine rest.'
+      verification:
+        verdict: fix
+        finding: 'Abstract only. Borst 1982 values match: 43 subjects; a bimodal HR rise of ~20 s on standing vs
+          a gradual rise with 70 deg tilt. The first peak at ~3 s comes from the exercise reflex; a second rise
+          after 5 s reaches its maximum near 12 s, then HR falls rapidly at ~12-20 s; the maximum was larger and
+          later after rest. Two overstatements. The abstract pairs the 12-20 s HR fall with a pressure fall, recovery
+          and only sometimes an overshoot, so the evidence''s ''recovers and overshoots'' and notes item (3), ''needs
+          the pressure overshoot'', go beyond it. And for Ewing 1980, the drug analysis used 9 subjects, the reproducibility
+          check 23, and the stand-vs-tilt comparison only 4. ''Near beat 30'' is not in that abstract; atropine
+          left a small gradual shortening over 30 beats with no rebound.'
+        checked_url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=7137360&rettype=abstract&retmode=text
+        date: '2026-12-11'
+        by: independent verifier agent
+    - name: initial_systolic_pressure_sequence_active_standing
+      values:
+        immediate_sbp_rise_mmHg: 29
+        sbp_nadir_vs_control_mmHg: -28
+        sbp_nadir_time_s: 7
+        sbp_overshoot_vs_control_mmHg: 22
+        sbp_overshoot_time_s: 22
+        overshoot_above_tilt_level_mmHg: 17
+      spread:
+        immediate_sbp_rise_mmHg: 6
+        sbp_nadir_vs_control_mmHg: 2
+        sbp_overshoot_vs_control_mmHg: 2
+      range_kind: spread = SEM (abstract states mean +/- SEM)
+      units: mmHg; s
+      population: healthy subjects after 20 min supine rest (number not stated in the abstract); first 30 s of active
+        standing vs 70 degree head-up tilt
+      source:
+        citation: Borst C, van Brederode JF, Wieling W, van Montfrans GA, Dunning AJ. Mechanisms of initial blood
+          pressure response to postural change. Clin Sci 1984;67:321-327 (abstract only)
+        url: https://pubmed.ncbi.nlm.nih.gov/6467836/
+        pmid: '6467836'
+        evidence: After 20 min supine, standing up first raised systolic pressure ~29 mmHg, then dropped it ~28
+          mmHg below control at ~7 s and overshot ~22 mmHg above control at ~22 s; tilt lacked the initial rise
+          and showed only small changes, and 1 min of prior rest shrank the later swings.
+      confidence: medium
+      notes: Shape target for a simulated active stand (rise - dip near 7 s - overshoot near 20-25 s). The authors
+        explain the first rise by compression of arteries in contracting postural muscles and the dip mainly as
+        a reflex response to that rise plus a thoracic blood shift from ~5 s; this differs from the later local-vasodilation
+        explanation (Sprangers 1991, Tschakovsky 2011), so treat the mechanism as contested and the time course
+        as the usable part. The dependence on prior rest duration fits the supine plasma expansion in Hagan 1978.
+      verification:
+        verdict: ok
+        finding: Abstract only. Borst 1984 matches (mean +/- SEM; n not stated). After 20 min supine, SBP rose +29
+          +/- 6 mmHg at once, fell to -28 +/- 2 below control at 7 s, and overshot +22 +/- 2 at 22 s, 17 mmHg above
+          the post-tilt level. After 1 min of rest the immediate rise was unchanged but the later swings were smaller;
+          tilt lacked the immediate rise. The mechanisms (arterial compression by postural muscles, a reflex fall,
+          thoracic blood shift from ~5 s) are as drafted. The link to Hagan 1978 in the notes is the extractor's
+          conjecture and is worded as one.
+        checked_url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=6467836&rettype=abstract&retmode=text
+        date: '2026-12-11'
+        by: independent verifier agent
+    - name: transition_durations_tilt_and_stand
+      values:
+        rapid_tilt_to_75deg_s: 2
+        slow_tilt_to_75deg_s: 50
+        supine_to_standing_s: 3
+        mode_differences_confined_to_first_s:
+        - 20
+        - 30
+        hr_rise_rest_to_140s_bpm:
+          rapid_tilt: 13.0
+          slow_tilt: 14.6
+          stand: 13.9
+        map_finger_rest_and_140s_mmHg:
+          rapid_tilt:
+          - 69.3
+          - 73.3
+          slow_tilt:
+          - 70.7
+          - 75.5
+          stand:
+          - 70.5
+          - 75.7
+      spread:
+        hr_rise_rest_to_140s_bpm:
+          rapid_tilt: 1.5
+          slow_tilt: 1.8
+          stand: 1.5
+      range_kind: spread = SEM (chapter 7)
+      units: s; bpm; mmHg
+      population: 10 healthy volunteers (5 men, 5 women, 28.7 +/- 1.2 y), each manoeuvre twice, 3 min upright; Finapres
+        with the hand held at sternal-angle level
+      source:
+        citation: Heldt T. Computational models of cardiovascular response to orthostatic stress. PhD thesis, MIT,
+          2004 (full text, chapter 7, Table 7.2, pp. 120-128)
+        url: https://dspace.mit.edu/handle/1721.1/28761
+        pmid: none (thesis)
+        evidence: Rapid tilt took 2 s, slow tilt about 50 s and standing under 3 s; heart rate and pressure 140
+          s after reaching the upright posture did not depend on the mode, differences being confined to the first
+          20-30 s, and slow tilt lacked the initial transient.
+      confidence: high
+      notes: Use these as the ramp durations dt in the tilt_ramp formula. A small pilot (2 subjects, 6 trials each)
+        found that lifting the feet for under 3 s just before a rapid tilt reproduced the stand-up transient, i.e.
+        muscle contraction rather than the speed of transition drives the difference. Systolic pressure did not
+        change significantly in any mode.
+      verification:
+        verdict: ok
+        finding: 'Thesis ch. 7 (OCR). 10 volunteers (5 men, 5 women, 28.7 +/- 1.2 y; mean +/- SEM throughout the
+          chapter), each manoeuvre twice, 3 min upright, Finapres with the hand at sternal-angle level. Rapid tilt
+          to 75 deg was done by hand over 2 s, slow motor tilt over ~50 s, and standing usually took under 3 s.
+          Table 7.2 (rest = 50 s before, head-up = 140 s after): HR rose 13.0 +/- 1.5, 14.6 +/- 1.8 and 13.9 +/-
+          1.5 bpm; MAP 69.3/73.3, 70.7/75.5 and 70.5/75.7 mmHg; SAP did not change significantly. Stand and rapid
+          tilt differed only in the first ~20 s (p. 127 says 20-30 s), and slow tilt joined the others after ~50
+          s. The pilot used 2 volunteers, with 6 feet-lift rapid tilts and 6 stands. OCR caveat: the table''s slow-tilt
+          MAP difference reads 5.7, although 75.5 - 70.7 = 4.8; this could not be resolved without the page image.'
+        checked_url: https://dspace.mit.edu/server/api/core/bitstreams/89bb66f0-5b95-4e69-b8ea-bb98b209456b/content
+        date: '2026-12-11'
+        by: independent verifier agent
+    - name: muscle_pump_and_abdominal_pressure_inputs_heldt
+      values:
+        posterior_tibial_vein_single_contraction_rise_mean_mmHg: 75
+        posterior_tibial_vein_range_mmHg:
+        - 53
+        - 158
+        great_saphenous_rise_mean_mmHg: 34
+        great_saphenous_range_mmHg:
+        - 21
+        - 66
+        popliteal_rise_mean_mmHg: 29
+        popliteal_range_mmHg:
+        - 15
+        - 45
+        rhythmic_exercise_posterior_tibial_swing_mmHg:
+          contraction: 100
+          relaxation: -50
+        simulated_abdominal_pressure_pulse_mmHg: 18
+        simulated_abdominal_pulse_duration_s: 3
+        measured_abdominal_pressure_rise_mmHg: 43
+        pleural_transient_on_sitting_up_one_tracing_mmHg: 4.5
+      range_kind: venous ranges are min-max across subjects as quoted
+      units: mmHg above resting (near-erect) pressure; s
+      population: healthy subjects in the nearly erect position (Arnoldi 1965, quoted); model stand-test inputs
+        (Heldt); abdominal value from Tanaka 1996; pleural tracing from Mead & Gaensler 1959 (one subject)
+      source:
+        citation: Heldt T. Computational models of cardiovascular response to orthostatic stress. PhD thesis, MIT,
+          2004 (full text, pp. 53-54, 78 and 83) - secondary for the measured values, quoting Arnoldi CC, Acta Chir
+          Scand 1965;130:570-583 and Mead J, Gaensler EA, J Appl Physiol 1959;14:81-83
+        url: https://dspace.mit.edu/handle/1721.1/28761
+        pmid: none (thesis); Arnoldi 1965 and Mead & Gaensler 1959 have no PubMed abstract
+        evidence: A forceful calf contraction raised deep posterior tibial vein pressure by ~75 mmHg (53-158), more
+          than saphenous (~34) or popliteal (~29) veins; to simulate standing Heldt adds brief external pressures
+          on leg, abdominal and thoracic vessels, choosing an 18 mmHg, ~3 s abdominal pulse (below the measured
+          ~43 mmHg rise).
+      confidence: low
+      notes: Secondary for the venous pressures (Arnoldi not read). Heldt models the muscle pump as external pressure
+        pulses on the leg compartment with outflow valves; the leg pulse amplitude in his stand test is shown only
+        in a figure (Fig. 2-24) that is not legible in the scan. Primary support for large calf pressures - Ballard
+        1998 (PMID 9609792, abstract read; 10 volunteers) recorded soleus intramuscular pressure peaks of 181 +/-
+        69 mmHg (SE) when walking. The one-subject pleural rise was not seen in oesophageal pressure, nor by Sprangers
+        1991, so a thoracic pulse is optional. For Blueberry - a single 1-3 s external pressure pulse on oth (tens
+        of mmHg) with valved outflow, plus a short abdominal pulse on spl, should give the CO surge and RAP rise
+        of the active stand.
+      verification:
+        verdict: ok
+        finding: 'Thesis OCR. p. 53, Arnoldi: one forceful calf contraction raised posterior tibial vein pressure
+          by a mean 75 mmHg (53-158), great saphenous 34 (21-66), popliteal 29 (15-45); Tanaka measured rectal pressure,
+          +43 +/- 22 mmHg over the first ~5 s. p. 54: in one subject Mead & Gaensler saw a ~4.5 mmHg pleural rise
+          on sitting up, absent from oesophageal pressure; Sprangers saw no transient in 2 subjects. p. 78: Heldt
+          used 18 mmHg for ~3 s (the measured rise lasted ~2 s). p. 83: rhythmic exercise gives +100 and about -50
+          mmHg. Fig. 2-24 is not legible in the OCR either. The OCR text does not mention valves in the model''s
+          leg compartment, and the circuit figure is unreadable, so ''with outflow valves'' could not be checked.
+          Ballard 1998 (10 volunteers, soleus 181 +/- 69 mmHg SE when walking) matches.'
+        checked_url: https://dspace.mit.edu/server/api/core/bitstreams/89bb66f0-5b95-4e69-b8ea-bb98b209456b/content
+        date: '2026-12-11'
+        by: independent verifier agent
+    - name: calf_muscle_pump_ejection_tiptoe
+      values:
+        ejected_volume_single_tiptoe_mL: 80.6
+        ejection_fraction_single_tiptoe_pct: 64.5
+        residual_volume_after_10_tiptoes_mL: 28.2
+        residual_volume_fraction_pct: 22.8
+      units: mL per lower leg; %
+      population: 10 healthy volunteers with normal venous capacitance and no reflux; air plethysmography of the
+        lower leg, voluntary tiptoe contractions while standing
+      source:
+        citation: Faghri PD, Votto JJ, Hovorka CF. Venous hemodynamics of the lower extremities in response to electrical
+          stimulation. Arch Phys Med Rehabil 1998;79:842-848 (abstract only)
+        url: https://pubmed.ncbi.nlm.nih.gov/9685103/
+        pmid: '9685103'
+        evidence: A single voluntary tiptoe ejected about 81 mL (65% of the lower-leg venous volume), and after
+          ten tiptoes about 28 mL (23%) remained.
+      confidence: low
+      notes: Upper bound on the venous volume one calf contraction returns. Suehiro 2023 (PMID 37236778, abstract
+        read; 20 legs) found the tiptoe volume trace contains ~49-59 mL of motion artefact (leg shape change), so
+        true venous ejection may be nearer 20-40 mL per leg (own arithmetic, 80.6 minus ~50, low confidence). Calf
+        only; thigh and abdominal squeeze on rising add more. Christopoulos 1989 (PMID 2814817, abstract read) defines
+        the same air plethysmography indices but gives no normal values in the abstract.
+      verification:
+        verdict: ok
+        finding: 'Abstract only. Faghri 1998: 10 volunteers; one tiptoe ejected 80.6 mL (64.5%), and 28.2 mL (22.8%)
+          remained after 10 tiptoes. Suehiro 2023 (right legs of 20 participants) found the tiptoe-minus-refill
+          difference was 59 mL supine and 49 mL standing, and read it as motion artefact. Exact subtraction gives
+          80.6 - 59 to 80.6 - 49 = 22-32 mL, inside the draft''s looser 20-40 mL. The two studies differ in subjects
+          and setup, so low confidence is right. Christopoulos 1989 gives no normal values in its abstract, as stated.'
+        checked_url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=9685103&rettype=abstract&retmode=text
+        date: '2026-12-11'
+        by: independent verifier agent
+    pd: []
+  cerebral_thoracic:
+    params:
+    - name: central_venous_pressure_supine_vs_standing
+      values:
+        supine_mmHg: 2
+        standing_mmHg: -2
+        mca_flow_velocity_supine_cm_s: 76
+        mca_flow_velocity_standing_cm_s: 66
+        jugular_area_supine_cm2: 0.8
+        jugular_area_standing_cm2: 0.14
+        arm_bp_supine_mmHg:
+        - 120
+        - 74
+        arm_bp_standing_mmHg:
+        - 120
+        - 84
+      spread:
+        supine_mmHg: 1
+        standing_mmHg: 2
+        mca_flow_velocity_supine_cm_s: 4
+        mca_flow_velocity_standing_cm_s: 4
+        jugular_area_supine_cm2: 0.11
+        jugular_area_standing_cm2: 0.03
+      range_kind: spread = SEM (paper states means +/- s.e.m.)
+      units: mmHg (transducer in the mid-axillary line at right-atrial level); cm/s; cm2; arm BP as [systolic, diastolic]
+      population: 10 healthy young adults (4 women, 27 +/- 6 y) with an SVC catheter via the basilic vein; jugular
+        ultrasound and arm BP in a separate group of 6 (3 women, 31 +/- 2 y)
+      source:
+        citation: Gisolf J, van Lieshout JJ, van Heusden K, Pott F, Stok WJ, Karemaker JM. Human cerebral venous
+          outflow pathway depends on posture and central venous pressure. J Physiol 2004;560:317-327 (full text
+          on PMC, Table 1)
+        url: https://pmc.ncbi.nlm.nih.gov/articles/PMC1665206/
+        pmid: '15284348'
+        evidence: CVP referenced to the right atrium was about 2 mmHg supine and -2 mmHg standing; MCA velocity
+          fell from 76 to 66 cm/s and the internal jugular vein lumen shrank about six-fold when upright.
+      confidence: high
+      notes: RA-level CVP falls by ~4 mmHg on standing (to slightly sub-atmospheric). The jugular veins collapse
+        above heart level, so cerebral venous pressure decouples from CVP when upright. In Gisolf's model the most
+        cranial jugular segment is ~27 cm above heart level when standing (a -21 mmHg correction) and the vein is
+        10 segments of 1.5 cm (own arithmetic, so its lower end is ~12 cm above the heart).
+      verification:
+        verdict: ok
+        finding: 'Full text from the PMC page (Europe PMC XML gave HTTP 500). Table 1, mean +/- SEM: CVP 2 +/- 1
+          mmHg supine and -2 +/- 2 mmHg standing (basilic-vein catheter, transducer at RA level in the mid-axillary
+          line); MCA velocity 76 +/- 4 to 66 +/- 4 cm/s; jugular area 0.80 +/- 0.11 to 0.14 +/- 0.03 cm2; arm BP
+          120/74 and 120/84. Groups: 10 (4 women, 27 +/- 6 y) and 6 (3 women, 31 +/- 2 y). Model: 10 jugular segments
+          of 1.5 cm with 12 < h < 27 cm. The most cranial segment, ~27 cm above the heart, gets a -21 mmHg correction;
+          this figure is printed in the paper (27 x 0.773 = 20.9).'
+        checked_url: https://pmc.ncbi.nlm.nih.gov/articles/PMC1665206/
+        date: '2026-12-11'
+        by: independent verifier agent
+    - name: central_pressures_and_stroke_volume_hut70
+      values:
+        cvp_mmHg:
+        - 3.6
+        - 0.9
+        mean_pulmonary_artery_pressure_mmHg:
+        - 13.9
+        - 9.3
+        pulmonary_wedge_pressure_mmHg:
+        - 8.8
+        - 0.7
+        stroke_volume_mL:
+        - 112
+        - 65
+        stroke_volume_20_50min_mL: 48
+        thoracic_admittance_mS:
+        - 30.8
+        - 26.7
+      spread:
+        cvp_mmHg:
+        - 0.9
+        - 1.4
+        mean_pulmonary_artery_pressure_mmHg:
+        - 2.7
+        - 3.8
+        pulmonary_wedge_pressure_mmHg:
+        - 3.4
+        - 3.3
+        stroke_volume_mL:
+        - 18
+        - 24
+        stroke_volume_20_50min_mL: 21
+        thoracic_admittance_mS:
+        - 7.1
+        - 6.8
+      range_kind: pairs are [supine, 70 degree HUT]; spread = SD (abstract)
+      units: mmHg; mL; mS
+      population: 9 healthy humans, right-heart catheter, 70 degree head-up tilt for up to 50 min
+      source:
+        citation: van Lieshout JJ, Harms MP, Pott F, Jenstrup M, Secher NH. Stroke volume of the heart and thoracic
+          fluid content during head-up and head-down tilt in humans. Acta Anaesthesiol Scand 2005;49:1287-1292 (abstract
+          only)
+        url: https://pubmed.ncbi.nlm.nih.gov/16146465/
+        pmid: '16146465'
+        evidence: At 70 degree tilt CVP fell from 3.6 to 0.9 mmHg and wedge pressure from 8.8 to 0.7 mmHg while
+          stroke volume fell from 112 to 65 mL and kept falling to 48 mL over 20-50 min with no further pressure
+          change.
+      confidence: high
+      notes: Transducer reference level not stated in the abstract. The continued stroke volume fall at constant
+        central pressures fits ongoing plasma loss and thoracic volume loss (thoracic admittance fell); a model's
+        SV should keep drifting down over 20-50 min of tilt. Wedge falling ~8 mmHg is a strong check for the pulmonary
+        venous side of the model.
+      verification:
+        verdict: ok
+        finding: 'Abstract only. van Lieshout 2005: 9 healthy humans, mean +/- SD. At 70 deg HUT: SV 112 +/- 18
+          to 65 +/- 24 mL; CVP 3.6 +/- 0.9 to 0.9 +/- 1.4 mmHg; MPAP 13.9 +/- 2.7 to 9.3 +/- 3.8 mmHg; PAWP 8.8
+          +/- 3.4 to 0.7 +/- 3.3 mmHg; thoracic admittance 30.8 +/- 7.1 to 26.7 +/- 6.8 mS. From 20 to 50 min SV
+          fell further to 48 +/- 21 mL with no further pressure change. The reference level is not stated, as the
+          notes say.'
+        checked_url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=16146465&rettype=abstract&retmode=text
+        date: '2026-12-11'
+        by: independent verifier agent
+    - name: intracranial_and_cerebral_perfusion_pressure_by_posture
+      values:
+        icp_hdt20_mmHg: 19
+        icp_hdt10_mmHg: 14.3
+        icp_supine_mmHg: 9.4
+        icp_hut10_mmHg: 4.8
+        icp_hut20_mmHg: 1.3
+        icp_standing_mmHg: -2.4
+        cpp_all_positions_mmHg: 77
+      spread:
+        icp_hdt20_mmHg: 4.7
+        icp_hdt10_mmHg: 4.7
+        icp_supine_mmHg: 3.8
+        icp_hut10_mmHg: 3.6
+        icp_hut20_mmHg: 3.6
+        icp_standing_mmHg: 4.2
+        cpp_all_positions_mmHg: 7
+      range_kind: spread = SD (abstract states means +/- SD)
+      units: mmHg
+      population: 9 neurosurgical patients judged as normal as possible (5 women, 44 +/- 20 y), parenchymal (7)
+        or ventricular (2) ICP probe, Nexfin arterial pressure
+      source:
+        citation: Petersen LG, Petersen JC, Andresen M, Secher NH, Juhler M. Postural influence on intracranial
+          and cerebral perfusion pressure in ambulatory neurosurgical patients. Am J Physiol Regul Integr Comp Physiol
+          2016;310:R100-R104 (abstract only)
+        url: https://pubmed.ncbi.nlm.nih.gov/26468260/
+        pmid: '26468260'
+        evidence: ICP fell from about 9 mmHg supine to about -2 mmHg standing, while cerebral perfusion pressure
+          stayed near 77 mmHg in every position; upright, the ICP fall was smaller than a heart-referenced column
+          predicts because a separate column forms from the skull base, where neck veins collapse.
+      confidence: high
+      notes: For a cer compartment with hydrostatics, perfusion pressure = arterial pressure at brain level minus
+        a venous/ICP back-pressure that falls on standing; the two falls roughly cancel, so CPP is ~constant. Head-down,
+        ICP followed a column referenced just below the heart (the venous HIP). The level at which MAP was referenced
+        is not stated in the abstract. Patients, not volunteers.
+      verification:
+        verdict: ok
+        finding: 'Abstract only. Petersen 2016: 9 patients judged ''as normal as possible'' (5 women, 44 +/- 20
+          y, mean +/- SD), parenchymal (7) or ventricular (2) probe, Nexfin. ICP was 19 +/- 4.7 and 14.3 +/- 4.7
+          mmHg at 20 and 10 deg HDT, 9.4 +/- 3.8 supine, 4.8 +/- 3.6 and 1.3 +/- 3.6 at 10 and 20 deg HUT, and -2.4
+          +/- 4.2 standing. CPP was 77 +/- 7 mmHg in all positions. Head-down, the gradient was referenced just
+          below the heart; upright, to the skull base.'
+        checked_url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=26468260&rettype=abstract&retmode=text
+        date: '2026-12-11'
+        by: independent verifier agent
+    - name: brain_level_pressures_sitting_vs_supine
+      values:
+        icp_sitting90_mmHg: 4
+        icp_supine_mmHg: 15
+        cvp_sitting90_mmHg: 2
+        cvp_rise_on_lying_down_mmHg: 4.4
+        map_at_ear_level_sitting_mmHg: 74
+        map_at_ear_level_supine_mmHg: 84
+        cpp_sitting_mmHg: 70
+        cpp_supine_mmHg: 66
+        map_at_heart_level_fall_on_lying_down_mmHg: 13
+      spread:
+        icp_sitting90_mmHg: 1
+        icp_supine_mmHg: 2
+        cvp_sitting90_mmHg: 3
+        cvp_rise_on_lying_down_mmHg: 3.5
+        map_at_ear_level_sitting_mmHg: 18
+        map_at_ear_level_supine_mmHg: 16
+        cpp_sitting_mmHg: 18
+        cpp_supine_mmHg: 18
+        map_at_heart_level_fall_on_lying_down_mmHg: 7.1
+      range_kind: spread = mean +/- x, SD or SE not stated in the text read
+      units: mmHg (ICP referenced to the external auditory meatus, CVP to the right atrium)
+      population: 8 adults (5 men, 3 women) with Ommaya reservoirs placed for past CNS chemotherapy, free of malignancy
+        for at least 1 y; 90 degree seated vs supine
+      source:
+        citation: Lawley JS, Petersen LG, Howden EJ, et al. Effect of gravity and microgravity on intracranial pressure.
+          J Physiol 2017;595:2115-2127 (full text on PMC, study 1)
+        url: https://pmc.ncbi.nlm.nih.gov/articles/PMC5350445/
+        pmid: '28092926'
+        evidence: Seated upright, ICP was ~4 mmHg and CVP ~2 mmHg; lying down raised CVP ~4 mmHg and ICP to ~15
+          mmHg, while pressure at ear level rose from 74 to 84 mmHg so cerebral perfusion pressure stayed ~66-70
+          mmHg.
+      confidence: medium
+      notes: 'Sitting-posture central pressures. Own arithmetic (rough): heart-level MAP was ~13 mmHg higher when
+        sitting, so if supine heart- and ear-level MAP are equal (~84), sitting heart-level MAP is ~97 and the ear-level
+        74 implies a ~23 mmHg drop, ~30 cm of blood column between heart and ear when seated - low confidence; compare
+        the measured ~25 cm in Olesen 2014. The text also prints a supine-minus-sitting ICP difference of 1.1 +/-
+        2.5 mmHg, which cannot be squared with its own 15 vs 4 mmHg values; the extractor treats it as a reporting
+        slip and uses the posture values.'
+      verification:
+        verdict: ok
+        finding: 'Full text from the PMC page (Europe PMC XML gave HTTP 500), study 1: 8 adults (5 men, 3 women)
+          with Ommaya reservoirs. ICP 4 +/- 1 mmHg seated vs 15 +/- 2 supine; seated CVP 2 +/- 3, rising 4.4 +/-
+          3.5 mmHg on lying down; heart-level BP 13 +/- 7.1 mmHg lower supine; ear-level MAP 74 +/- 18 vs 84 +/-
+          16; CPP 70 +/- 18 vs 66 +/- 18. ICP is referenced to the external acoustic meatus, CVP to the RA. No SD/SE
+          statement was found. As the notes say, the printed ICP difference of 1.1 +/- 2.5 mmHg conflicts with 15
+          vs 4 (probably 11). Own arithmetic recomputes: 84 + 13 = 97; 97 - 74 = 23 mmHg; 23/0.773 = 29.8 cm.'
+        checked_url: https://pmc.ncbi.nlm.nih.gov/articles/PMC5350445/
+        date: '2026-12-11'
+        by: independent verifier agent
+    - name: heart_to_brain_distance_and_jugular_pressure_seated
+      values:
+        heart_to_brain_vertical_distance_seated_cm: 25
+        hydrostatic_difference_heart_to_brain_mmHg: 19
+        ijv_pressure_supine_mmHg: 9
+        ijv_pressure_seated_mmHg: 3
+        ijv_pressure_seated_negative_range_mmHg:
+        - -2
+        - -1
+        map_supine_mmHg: 85
+        map_seated_mmHg: 91
+        hr_supine_bpm: 61
+        hr_seated_bpm: 83
+        estimated_cpp_supine_mmHg: 76
+        estimated_cpp_seated_mmHg: 80
+        mca_vmean_supine_cm_s: 64
+        mca_vmean_seated_cm_s: 61
+      spread:
+        ijv_pressure_supine_mmHg: 1
+        ijv_pressure_seated_mmHg: 1
+        map_supine_mmHg: 2
+        map_seated_mmHg: 3
+        hr_supine_bpm: 4
+        hr_seated_bpm: 4
+        estimated_cpp_supine_mmHg: 2
+        estimated_cpp_seated_mmHg: 3
+        mca_vmean_supine_cm_s: 4
+        mca_vmean_seated_cm_s: 3
+      range_kind: spread = SE (paper gives mean +/- SE); negative IJV range seen in 5 of 11
+      units: cm; mmHg; bpm; cm/s
+      population: 12 young healthy men (22 +/- 1 y, 185 +/- 2 cm) - 11 controls plus one who became presyncopal
+        when seated; supine and seated at rest on a cycle ergometer, internal jugular catheter
+      source:
+        citation: Olesen ND, van Lieshout JJ, Fisher JP, Seifert T, Nielsen HB, Secher NH. Case report - (pre)syncopal
+          symptoms associated with a negative internal jugular venous pressure. Front Physiol 2014;5:317 (full text
+          on PMC)
+        url: https://pmc.ncbi.nlm.nih.gov/articles/PMC4139713/
+        pmid: '25191276'
+        evidence: The authors measured about 25 cm between heart and brain in their seated subjects (~19 mmHg of
+          column); internal jugular pressure fell from 9 to 3 mmHg on sitting up and stayed near zero, showing the
+          vein collapses, whereas the one subject whose jugular stayed open reached -17 mmHg and felt faint.
+      confidence: medium
+      notes: The only measured heart-to-brain vertical distance found (seated, tall young men; the measurement method
+        is not described further). Own arithmetic, 25 x 0.773 = 19.3 mmHg. Their CPP is an estimate (brain-level
+        MAP minus an ICP assumed ~10 mmHg below jugular pressure when upright). For the model - cer inflow pressure
+        = aortic pressure minus ~19-25 mmHg x posture factor, with the cer outflow back-pressure held near 0 mmHg
+        where the column would make it negative (jugular collapse).
+      verification:
+        verdict: ok
+        finding: 'Full text. 12 healthy men (22 +/- 1 y, 185 +/- 2 cm, mean +/- SE): 11 controls plus the presyncopal
+          case. A heart-to-brain distance of ~25 cm was measured with subjects seated on the ergometer, giving ~19
+          mmHg with rho = 1.05 x 10^3 kg/m3. Supine to seated: MAP 85 to 91, HR 61 to 83, IJV 9 to 3 mmHg (negative
+          in 5), estimated CPP 76 to 80, MCA Vmean 64 to 61. CPP assumes ICP ~10 mmHg below IJV pressure when upright,
+          as the notes say. 25 x 0.773 = 19.3 recomputes.'
+        checked_url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC4139713/fullTextXML
+        date: '2026-12-11'
+        by: independent verifier agent
+    - name: pleural_pressure_change_upright
+      values:
+        transpulmonary_pressure_at_relaxation_upright_cmH2O: 3.7
+        transpulmonary_pressure_at_relaxation_supine_cmH2O: -3.3
+        share_of_difference_from_lower_supine_lung_volume_pct: 58
+        residual_supine_artefact_cmH2O: 2.9
+        suggested_supine_correction_cmH2O: 3
+        suggested_supine_correction_95ci_cmH2O:
+        - -1
+        - 7
+      spread:
+        transpulmonary_pressure_at_relaxation_upright_cmH2O: 2.0
+        transpulmonary_pressure_at_relaxation_supine_cmH2O: 3.2
+      range_kind: spread = SD (abstract)
+      units: cmH2O (oesophageal balloon; transpulmonary = airway minus oesophageal pressure)
+      population: 10 healthy subjects, upright, supine, prone and lateral postures
+      source:
+        citation: Washko GR, O'Donnell CR, Loring SH. Volume-related and volume-independent effects of posture on
+          esophageal and transpulmonary pressures in healthy subjects. J Appl Physiol 2006;100:753-758 (abstract
+          only)
+        url: https://pubmed.ncbi.nlm.nih.gov/16306256/
+        pmid: '16306256'
+        evidence: At relaxed end-expiration the transpulmonary pressure was about +3.7 cmH2O upright and -3.3 cmH2O
+          supine; about 58% of that difference came from the smaller supine lung volume and the remaining ~2.9 cmH2O
+          matched a known supine oesophageal artefact.
+      confidence: medium
+      notes: 'Own arithmetic: at relaxation airway pressure is 0, so oesophageal pressure = minus transpulmonary
+        pressure - about -3.7 cmH2O (-2.7 mmHg) upright vs +3.3 cmH2O (+2.4 mmHg) supine, a 7.0 cmH2O (5.2 mmHg)
+        difference of which ~4.1 cmH2O (~3.0 mmHg) is the volume-related, real pleural change. This agrees with
+        the values Heldt uses (thesis pp. 47 and 49, secondary) - supine intrathoracic pressure -3.0 +/- 0.5 mmHg
+        (Daly & Bondurant 1963), falling 3.1 +/- 1.0 mmHg on sitting up (Mead & Gaensler 1959) and 3.5 +/- 0.7 mmHg
+        at 90 degree tilt (Ferris 1959), on the same ramp as the tilt angle. Blueberry pit0 is -3.7 mmHg (calibrated);
+        a posture term of about -3 mmHg x sin(alpha) on pit0 is the implied implementation.'
+      verification:
+        verdict: ok
+        finding: 'Abstract only. Washko 2006: 10 healthy subjects in four postures. Relaxed transpulmonary pressure
+          was 3.7 (SD 2.0) cmH2O upright and -3.3 (SD 3.2) supine; ~58% of the difference came from the lower supine
+          relaxation volume, and the remaining 2.9 cmH2O matches a presumed postural artefact; suggested correction
+          +3 cmH2O (95% CI -1 to +7). Own arithmetic recomputes: 2.72, 2.43 and 5.15 mmHg; 0.58 x 7.0 = 4.06 cmH2O
+          = 2.99 mmHg. Thesis p. 47 (Daly & Bondurant, -3.0 +/- 0.5 mmHg) and p. 49 (Mead & Gaensler 3.1 +/- 1.0
+          on sitting up; Ferris 3.5 +/- 0.7 at 90 deg; same ramp) are confirmed. pit0 is -3.7 mmHg (calibrated)
+          in physio/params.py.'
+        checked_url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=16306256&rettype=abstract&retmode=text
+        date: '2026-12-11'
+        by: independent verifier agent
+    - name: intra_abdominal_pressure_sitting_standing
+      values:
+        sitting_mmHg: 16.7
+        standing_mmHg: 20
+        cough_peak_mmHg: 107.6
+        jump_peak_mmHg: 171
+      units: mmHg (transurethral bladder catheter)
+      population: 20 healthy non-obese young adults (10 men, 10 women, 22.7 y, BMI 24.6)
+      source:
+        citation: Cobb WS, Burns JM, Kercher KW, Matthews BD, Norton HJ, Heniford BT. Normal intraabdominal pressure
+          in healthy adults. J Surg Res 2005;129:231-235 (abstract only)
+        url: https://pubmed.ncbi.nlm.nih.gov/16140336/
+        pmid: '16140336'
+        evidence: Mean bladder pressure was 16.7 mmHg sitting and 20 mmHg standing, far above usual supine values,
+          with coughing and jumping giving the highest peaks.
+      confidence: medium
+      notes: No supine value in the abstract; zero reference level not stated. Upright bladder pressure includes
+        the hydrostatic column of abdominal contents above the bladder, so it is a low-abdomen value; abdominal
+        pressure rises with depth below the diaphragm when upright. For the model's waterfall (iap0), an upright
+        IAP that grows with depth partly cancels the hydrostatic rise in splanchnic venous pressure, consistent
+        with the small splanchnic share of pooling (volume indifference point low in the abdomen). Interpretation
+        is the extractor's.
+      verification:
+        verdict: ok
+        finding: 'Abstract only. Cobb 2005: 20 healthy non-obese adults (10 men, 10 women, 22.7 y, range 18-30;
+          BMI 24.6, range 18.4-31.9), transurethral Foley catheter. IAP was 16.7 mmHg sitting and 20 standing; coughing
+          gave 107.6 and jumping 171 mmHg. As noted, the abstract gives no supine value and no zero reference.'
+        checked_url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=16140336&rettype=abstract&retmode=text
+        date: '2026-12-11'
+        by: independent verifier agent
+    - name: intra_abdominal_pressure_head_of_bed_elevation
+      values:
+        normal_supine_iap_mmHg:
+        - 5
+        - 7
+        morbidly_obese_supine_iap_mmHg:
+        - 9
+        - 14
+        rise_at_hob_30deg_mmHg: 4
+        rise_at_hob_45deg_mmHg: 9
+      units: mmHg (bladder pressure, referenced to the supine standard)
+      population: review of published measurements (patients and volunteers)
+      source:
+        citation: De Keulenaer BL, De Waele JJ, Powell B, Malbrain ML. What is normal intra-abdominal pressure and
+          how is it affected by positioning, body mass and positive end-expiratory pressure? Intensive Care Med
+          2009;35:969-976 (abstract only)
+        url: https://pubmed.ncbi.nlm.nih.gov/19242675/
+        pmid: '19242675'
+        evidence: The review puts normal supine abdominal pressure at about 5-7 mmHg (9-14 in morbid obesity) and
+          finds that raising the head of the bed to 30 and 45 degrees adds on average about 4 and 9 mmHg.
+      confidence: medium
+      notes: Directly relevant to ward patients nursed semi-recumbent. Part of the rise is the measurement reference
+        moving (hydrostatic column above the bladder), part real; the abstract does not split them. Blueberry iap0
+        (1.877 mmHg) is a placeholder well below this normal range; a head-of-bed angle input could raise IAP by
+        ~4-9 mmHg and feed the abdominal venous waterfall.
+      verification:
+        verdict: ok
+        finding: 'Abstract only. De Keulenaer 2009 review: normal IAP is about 5-7 mmHg, and about 9-14 mmHg in
+          morbid obesity; supine bladder measurement is the standard. Raising the head of the bed to 30 and 45 deg
+          raises it on average by 4 and 9 mmHg; the abstract does not separate the reference shift from a real change.
+          iap0 is 1.87715 mmHg in physio/params.py, where it is described as a placeholder.'
+        checked_url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=19242675&rettype=abstract&retmode=text
+        date: '2026-12-11'
+        by: independent verifier agent
+    pd: []

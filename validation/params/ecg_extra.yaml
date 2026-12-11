@@ -1,0 +1,141 @@
+# Verified parameters merged from params_draft/ecg_extra.yaml on 2026-12-11.
+# Do not edit numbers here to make the simulator pass (see CLAUDE.md rule 5).
+groups:
+  t_wave_shape:
+    params:
+    - name: t_wave_morphology_v5_healthy
+      values:
+        male:
+          t_amplitude_uV: 444
+          t_area_mV_ms: 48.4
+          tpeak_tend_ms: 94
+          max_descending_slope_uV_per_ms: -5.15
+          skewness: -0.24
+          kurtosis: -0.36
+        female:
+          t_amplitude_uV: 317
+          t_area_mV_ms: 33.2
+          tpeak_tend_ms: 92
+          max_descending_slope_uV_per_ms: -3.69
+          skewness: -0.22
+          kurtosis: -0.35
+      units: as named, lead V5; the abstract does not say whether the values are means or medians
+      population: 1081 healthy subjects (83% men, aged 17-81 y), 10-s digital 12-lead ECGs
+      source:
+        citation: Haarmark C, Graff C, Andersen MP, Hardahl T, Struijk JJ, Toft E, Xue J, Rowlandson GI, Hansen
+          PR, Kanters JK. Reference values of electrocardiogram repolarization variables in a healthy population.
+          J Electrocardiol 2010;43(1):31-39 (abstract only)
+        url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=19740481&rettype=abstract&retmode=text
+        pmid: '19740481'
+        evidence: In V5, men against women, the T wave measured 444 vs 317 uV in amplitude and 48.4 vs 33.2 mV*ms
+          in area, with Tpeak-Tend 94 vs 92 ms and a steepest downslope of -5.15 vs -3.69 uV/ms; Tpeak-Tend, skewness
+          and kurtosis barely depended on age, sex or heart rate (r2 below 0.05).
+      confidence: medium
+      notes: 'Abstract only: the statistic, the T-onset and T-end methods and the area window are not stated there.
+        For the model T wave (two-sided Gaussian, T end at peak + 2 SD of the descending limb, so Tpeak-Tend = 2
+        SD): 94 ms means a descending SD of 47 ms, t_desc_frac about 0.12 at QT 400 ms; and a Gaussian limb is steepest
+        at amplitude x 0.607 / SD, so 444 uV and -5.15 uV/ms give a descending SD near 52 ms (own arithmetic). Because
+        Tpeak-Tend did not depend on heart rate, a descending SD fixed in ms may fit better than a fraction of QT
+        (structural choice to consider). Area / amplitude is 109 ms in men (own arithmetic); a two-sided Gaussian
+        has area = amplitude x 1.2533 x (SD ascending + SD descending), so about 87 ms in total if the area window
+        covered the whole wave, against 123 ms in the current model (t_desc_frac 0.11, t_asc_ratio 2.0 at QT 371
+        ms). The negative skewness says the ascending limb is the longer one, so the area window probably starts
+        at T onset, after the ST segment.'
+      verification:
+        verdict: ok
+        finding: Abstract only (closed Elsevier text, no open copy found). The abstract gives exactly these V5 values
+          for men and women (444/317 uV, 48.4/33.2 mV*ms, 94/92 ms, -5.15/-3.69 uV/ms, skewness -0.24/-0.22, kurtosis
+          -0.36/-0.35), the cohort (1081, 83% men, 17-81 y, 10-s ECGs) and r2 < 0.05. Own arithmetic checks (47,
+          52, 109, 87 ms; the model's 123 ms is 122.4 with the stated inputs).
+        checked_url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=19740481&rettype=abstract&retmode=text
+        date: '2026-12-11'
+        by: independent verifier agent
+    - name: spatial_ventricular_gradient_and_qrs_t_angle_young_adults
+      values:
+        male:
+          svg_mV_ms:
+            mean: 110
+            sd: 29
+          svg_normal_range_mV_ms:
+          - 59
+          - 187
+          qrs_t_angle_deg:
+            mean: 80
+            sd: 24
+          qrs_t_angle_normal_range_deg:
+          - 30
+          - 130
+          svg_median_mV_ms: 107
+          qrs_integral_mV_ms:
+            mean: 46.5
+            sd: 15.6
+          t_integral_mV_ms:
+            mean: 91.4
+            sd: 24.4
+        female:
+          svg_mV_ms:
+            mean: 81
+            sd: 23
+          svg_normal_range_mV_ms:
+          - 39
+          - 143
+          qrs_t_angle_deg:
+            mean: 66
+            sd: 23
+          qrs_t_angle_normal_range_deg:
+          - 20
+          - 116
+          svg_median_mV_ms: 79
+          qrs_integral_mV_ms:
+            mean: 34.8
+            sd: 11.3
+          t_integral_mV_ms:
+            mean: 60.8
+            sd: 19.0
+        earlier_frank_vcg_male_svg_mV_ms:
+          mean: 79
+          sd: 28
+      units: mV*ms; degrees
+      population: 660 Leiden medical students aged 18-29 y (449 women, 211 men; mean age about 20 y), heart rate
+        50-100/min, ECGs normal by Minnesota code; 10-s 12-lead ECGs, averaged beat; VCG synthesised by the inverse
+        Dower transform (LEADS software, 2-ms steps)
+      source:
+        citation: Scherptong RW, Henkens IR, Man SC, Le Cessie S, Vliegen HW, Draisma HH, Maan AC, Schalij MJ, Swenne
+          CA. Normal limits of the spatial QRS-T angle and ventricular gradient in 12-lead electrocardiograms of
+          young adults - dependence on sex and heart rate. J Electrocardiol 2008;41(6):648-655 (drafted from the
+          abstract; verified against the full text reprinted as chapter 11 of the first author's 2013 Leiden thesis,
+          hdl 1887/20556)
+        url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=18817923&rettype=abstract&retmode=text
+        pmid: '18817923'
+        evidence: With inverse-Dower VCGs, the spatial ventricular gradient was 110 +/- 29 mV*ms in men (normal
+          59-187) and 81 +/- 23 in women (39-143), and the spatial QRS-T angle 80 +/- 24 and 66 +/- 23 deg; the
+          male gradient was larger than an earlier Frank-VCG value of 79 +/- 28 mV*ms.
+      confidence: medium
+      notes: 'Normal ranges are the 2nd and 98th percentiles. Definition: in the averaged beat, the inverse-Dower
+        X, Y and Z leads are summed with sign in 2-ms steps from QRS onset to the J point (QRS integral) and from
+        the J point to the global T end (T integral, so the ST segment counts); the gradient is the vector sum of
+        the two, in mV*ms. In men the T integral (91.4) is about twice the QRS integral (46.5). The gradient falls
+        with heart rate (log10 of the gradient = 2.38 - 0.00489 x HR in men, 2.18 - 0.00395 x HR in women) and,
+        per earlier work the paper cites, with age. The Frank-VCG comparison value (79 +/- 28) comes from Pipberger''s
+        518 hospitalised men without heart disease. Comparison with Rijnbeek 2014 (normalecg.org model-based table:
+        same inverse Dower transform, unit printed as mV*ms, gradient not defined): its 16-19-y medians and 2nd/98th
+        percentiles are almost exactly half of these in both sexes (men 53.1 [30.2-95.5] against 107 [59-187]; women
+        39.7 [19.1-73.2] against 79 [39-143]; ratio about 2.0, own arithmetic), and the ratio is 2.2-2.5 against
+        its 20-29-y band. A near-constant factor of 2 points to a scaling or window difference in the Rijnbeek software
+        (for example a sum over 2-ms samples without the 2-ms factor), not to the transform; neither source says
+        which. Rijnbeek''s own spatial T amplitudes in young men (0.54-0.62 mV), times the T area/amplitude ratio
+        of about 109 ms in Haarmark''s V5 data, suggest a T integral alone of about 60-70 mV*ms, above its gradient
+        of about 50, which fits the halving reading (my inference). Read on this paper''s scale, Rijnbeek''s 38.5
+        for men aged 40-49 is about 77 mV*ms, so a model gradient near 105-112 mV*ms fits young men, not middle
+        age. The gradient constrains the T-wave time course (t_desc_frac, t_asc_ratio) together with the QRS area.'
+      verification:
+        verdict: fix
+        finding: Full text (Leiden thesis reprint) confirms every value; ranges are 2nd-98th percentiles, medians
+          107 and 79. Gradient = vector sum of signed inverse-Dower X/Y/Z integrals (2-ms steps) from QRS onset
+          to J and from J to global T end (ST included), in mV*ms. Rijnbeek uses the same transform and unit but
+          no stated definition; its 16-19-y medians and percentiles are almost exactly half these, so the gap is
+          a scale factor near 2, not the transform.
+        checked_url: https://scholarlypublications.universiteitleiden.nl/download/1887/20556/17?col=81522199220002711
+        date: '2026-12-11'
+        by: independent verifier agent
+    pd: []

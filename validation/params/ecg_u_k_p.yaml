@@ -1,0 +1,2180 @@
+# Verified parameters merged from params_draft/ecg_u_k_p.yaml on 2026-12-11.
+# Do not edit numbers here to make the simulator pass (see CLAUDE.md rule 5).
+groups:
+  u_wave:
+    params:
+    - name: u_t_amplitude_bspm_healthy
+      values:
+        u_amplitude_uV:
+          mean: 73
+          sd: 29
+        t_amplitude_uV:
+          mean: 751
+          sd: 219
+        u_over_t_ratio_of_group_means: 0.097
+        u_integral_ms_uV:
+          mean: 2688
+          sd: 1625
+        u_integral_normalised_as_printed:
+          mean: 30
+          sd: 11
+      units: uV for amplitudes (each subject's largest value over 64 torso leads); ms*uV for the U integral (mean
+        over all leads of each subject); normalised integral = integral divided by the subject's largest single-lead
+        integral, scale as printed; ratio dimensionless
+      population: 20 healthy volunteers (age 49 +/- 15 y, heart rate 66 +/- 8 bpm, BMI 25 +/- 6, LVEF > 65%; normal
+        ECG, no cardiovascular history, no medication); 64-lead body surface potential maps (modified Amsterdam
+        layout), about 100 beats averaged per subject, mean residual noise 0.7 uV; Vienna
+      source:
+        citation: Fereniec M, Stix G, Kania M, Mroczka T, Maniewski R. An analysis of the U-wave and its relation
+          to the T-wave in body surface potential maps for healthy subjects and MI patients. Ann Noninvasive Electrocardiol
+          2014;19(2):145-56 (full text read)
+        url: https://pmc.ncbi.nlm.nih.gov/articles/PMC6932608/
+        pmid: '24191849'
+        evidence: In healthy subjects the largest U deflection on the torso averaged 73 uV against a largest T of
+          751 uV; a U wave (a separate hump or one merged with the T downslope) was found in every healthy subject,
+          and the positive T and U maxima lay at or very near the V2 site.
+      confidence: medium
+      notes: For u_ratio. Ratio of group means 73/751 = 0.097 (own arithmetic); per-subject U/T ratios were not
+        published. Because both maxima sit near V2, the amplitudes approximate V2-V3 values of a standard ECG, but
+        the averaged high-resolution recording also captures U waves too small to see on a routine tracing. Small
+        n. MI patients had similar U amplitudes (69 +/- 48 uV without VT; 54 +/- 25 uV with VT in the table, 53
+        +/- 26 in the text).
+      verification:
+        verdict: ok
+        finding: Table 3 (mean and SD) gives U 73 +/- 29 and T 751 +/- 219 uV, U integral 2688 +/- 1625 ms*uV and
+          normalised integral 30 +/- 11 for the 20 healthy subjects. Table 1, methods and discussion confirm the
+          cohort, the per-subject maxima over all leads, the lead-mean integral, a U in every healthy subject and
+          T/U maxima near V2. 73/751 = 0.097.
+        checked_url: https://pmc.ncbi.nlm.nih.gov/articles/PMC6932608/
+        date: '2026-12-11'
+        by: independent verifier agent
+    - name: u_timing_bspm_healthy
+      values:
+        tend_to_upeak_ms:
+          mean: 72
+          sd: 12
+        u_duration_ms:
+          mean: 228
+          sd: 35
+          min: 160
+          max: 300
+        t_duration_ms:
+          mean: 315
+          sd: 28
+        tpeak_to_tend_ms:
+          mean: 114
+          sd: 13
+        qrs_ms:
+          mean: 99
+          sd: 9
+        qt_ms:
+          mean: 414
+          sd: 27
+        qu_ms:
+          mean: 641
+          sd: 51
+        heart_rate_bpm:
+          mean: 66
+          sd: 8
+      units: ms; intervals timed on the RMS signal of the 64 leads (SVD-based onset/offset detection)
+      population: same 20 healthy volunteers as u_t_amplitude_bspm_healthy
+      source:
+        citation: Fereniec M, Stix G, Kania M, Mroczka T, Maniewski R. An analysis of the U-wave and its relation
+          to the T-wave in body surface potential maps for healthy subjects and MI patients. Ann Noninvasive Electrocardiol
+          2014;19(2):145-56 (full text read)
+        url: https://pmc.ncbi.nlm.nih.gov/articles/PMC6932608/
+        pmid: '24191849'
+        evidence: In healthy subjects the U peak came on average 72 ms after T end, and the U wave lasted 228 ms
+          on average (160 ms in a subject at 69 bpm up to 300 ms in subjects at 54 and 60 bpm).
+      confidence: medium
+      notes: 'For u_delay_ms (U peak 72 ms after T end) and u_sd_ms (U duration). QU minus QT = 227 ms, equal to
+        the U duration, so U onset was effectively placed at T end (own arithmetic). On these means U rises for
+        ~72 ms and decays for ~156 ms, i.e. it is right-skewed (own arithmetic). A symmetric Gaussian cannot match
+        both: setting the 72 ms rise to about 2 SD gives SD ~36 ms, setting the whole 228 ms to about 4 SD gives
+        ~57 ms (own arithmetic; the 2-SD and 4-SD choices are my assumptions); a skewed kernel would honour both.
+        Duration was longest at the slowest rates; the authors add that in precordial leads U can run on to P onset.'
+      verification:
+        verdict: ok
+        finding: Table 3 matches every interval (Tend-Upeak 72 +/- 12, U 228 +/- 35, T 315 +/- 28, Tpeak-Tend 114
+          +/- 13, QRS 99 +/- 9, QT 414 +/- 27, QU 641 +/- 51 ms) and Table 1 the heart rate; the 160-300 ms range
+          and the U-to-P-onset remark are in the text. The RMS signal is built from the first three SVD components.
+          Arithmetic is right.
+        checked_url: https://pmc.ncbi.nlm.nih.gov/articles/PMC6932608/
+        date: '2026-12-11'
+        by: independent verifier agent
+    - name: u_amplitude_routine_ecg_before_methadone
+      values:
+        u_amplitude_uV:
+          mean: 51.2
+          dispersion_as_printed: 4.0
+        u_integral_v3_mV_ms:
+          mean: 7.7
+          dispersion_as_printed: 0.6
+      units: uV and mV*ms; the +/- values are printed without a label (probably SEM, see notes)
+      population: 41 adults with opioid-use disorder in the prespecified subset of ECG pairs with heart rate < 85
+        bpm (the paper does not say whether the limit applied to the baseline ECG or to both; subset of 77 paired
+        ECGs; patients median age 33 y, IQR 28-44; 44% women; 1% coronary disease); supine 12-lead, 10.6 s at 500
+        Hz (0.5-150 Hz band-pass), mean beat per lead; MAPS study, Denver Health, Colorado
+      source:
+        citation: 'Klein MG, Krantz MJ, Fatima N, Watters A, Colon-Sanchez D, Geiger RM, Goldstein RE, Solhjoo S,
+          Mehler PS, Flagg TP, Haigney MC. Methadone blockade of cardiac inward rectifier K+ current augments membrane
+          instability and amplifies U waves on surface ECGs: a translational study. J Am Heart Assoc 2022;11(11):e023482
+          (full text read)'
+        url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC9238736/fullTextXML
+        pmid: '35658478'
+        evidence: Before methadone, U waves were largest in V2 and V3; in ECGs with heart rate under 85 bpm the
+          U amplitude averaged about 51 uV and the V3 U integral about 7.7 mV*ms (both rose after methadone).
+      confidence: low
+      notes: For u_ratio (absolute U size in V2/V3). The +/- values are tiny for n = 41 (and QTcF is 416.6 +/- 2.1
+        for n = 77), so they are almost surely SEM (my reading); if so the SD is about 4.0 x sqrt(41) = 26 uV (own
+        arithmetic). The table names V3 only for the integral row, not for amplitude. Post-methadone U is printed
+        as 60.0 with a change of 9.1, while 60.0 - 51.2 = 8.8 (own arithmetic). U was obtained by fitting a decaying
+        exponential (T tail) plus a bell-shaped logistic-derivative term; integral / amplitude of the group means
+        is about 150 ms (own arithmetic; leads may differ), an equivalent width that a Gaussian would reach with
+        SD ~60 ms (own arithmetic, 150/sqrt(2*pi)). Not healthy volunteers (opioid use; positive toxicology for
+        illicit QT-prolonging drugs was more common at baseline).
+      verification:
+        verdict: fix
+        finding: Table 1 matches (51.2 +/- 4.0 uV; V3 integral 7.7 +/- 0.6 mV*ms; post 60.0, change printed 9.1);
+          the +/- is unlabelled and SEM is a fair reading. Cohort, 500 Hz, 0.5-150 Hz band-pass, 10.6-s mean beat,
+          the fitted function and the arithmetic check. But the paper limits ECG pairs to heart rate < 85 bpm; it
+          never says the pre-methadone ECG alone.
+        checked_url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC9238736/fullTextXML
+        date: '2026-12-11'
+        by: independent verifier agent
+    - name: u_amplitude_sinus_rhythm_paf_patients
+      values:
+        u_amplitude_sinus_uV:
+          mean: 37
+          sd: 28
+          n: 22
+        u_amplitude_af_uV:
+          mean: 55
+          sd: 39
+          n: 22
+        no_visible_sinus_u_but_u_in_af: 3 of 25 (outside the 22 analysed; the authors think the next P wave probably
+          hid the U at fast sinus rates)
+      units: uV, beat-averaged
+      population: 25 patients with paroxysmal AF having both sinus-rhythm and AF recordings, 22 analysed (14 recordings
+        from the PhysioNet PAF Prediction Challenge database, 2 unspecified leads at 128 Hz; 11 routine 12-lead
+        recordings at 1953 Hz from electrophysiology studies, Castle Hill Hospital, Hull UK); lead V4, or the lead
+        with the most prominent U when V4 was absent
+      source:
+        citation: Al-Karadi MS, Wilkinson AJ, Caldwell J, Langley P. Validation of an algorithm to reveal the U
+          wave in atrial fibrillation. Sci Rep 2018;8(1):11946 (full text read)
+        url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC6085295/fullTextXML
+        pmid: '30093703'
+        evidence: In sinus rhythm the averaged U wave measured 37 uV on average (SD 28) in the analysed lead and
+          was larger during AF (55 uV, SD 39); all 22 analysed patients showed a U in both rhythms. In 3 further
+          patients no U was visible in sinus rhythm although one appeared in AF; the authors judge it likely that
+          the next P wave hid it at their fast sinus rates.
+      confidence: low
+      notes: Cross-check for u_ratio absolute scale (V4-type lead). Patient group, not healthy; small n; mixed leads
+        and sampling rates. The 3 patients without a visible sinus U give only qualitative support for U being lost
+        under the next P at fast rates (the authors' likely explanation, not a measured finding); no prevalence-by-heart-rate
+        numbers were found (see skipped list).
+      verification:
+        verdict: fix
+        finding: '37 (28) vs 55 (39) uV, mean (s.d.), n 22, the 14 PhysioNet (128 Hz, 2 leads) plus 11 Castle Hill
+          (1953 Hz, 12-lead) recordings and the V4-or-most-prominent-U lead all match; all 22 showed U in both rhythms.
+          But the other 3 are not described as dropped for a proven hidden U: no U was visible in their sinus recordings,
+          and the authors only judge it likely that the next P hid it.'
+        checked_url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC6085295/fullTextXML
+        date: '2026-12-11'
+        by: independent verifier agent
+    - name: u_height_rule_and_hypokalaemic_u
+      values:
+        physiologic_u_over_t_upper: 0.25
+        hypokalaemic_u_over_t: '>= 1 (U about equal to or taller than T, no isoelectric T-U junction)'
+      units: ratio of wave heights
+      population: narrative review (physiologic U at normal potassium versus pathologic U in hypokalaemia); no new
+        data
+      source:
+        citation: 'Hlaing T, DiMino T, Kowey PR, Yan GX. ECG repolarization waves: their genesis and clinical implications.
+          Ann Noninvasive Electrocardiol 2005;10(2):211-23 (full text read; secondary for this point)'
+        url: https://pmc.ncbi.nlm.nih.gov/articles/PMC6931934/
+        pmid: '15842434'
+        evidence: The review describes the normal U as a small wave after T, usually under a quarter of T height
+          with the T-U junction near baseline, and contrasts the hypokalaemic U, which is about as tall as or taller
+          than T and joined to it without a baseline gap.
+      confidence: low
+      notes: 'For u_ratio (upper bound at normal K) and for the end-point of U growth in severe hypokalaemia. Secondary:
+        the statement cites Surawicz B, J Cardiovasc Electrophysiol 1998;9:1117-28 (not opened). The review puts
+        the hypokalaemic ''U'' in quotation marks and argues that the apparent T-U complex in hypokalaemia is a
+        single bifid T wave whose rising limb is interrupted (the second hump marking full epicardial repolarisation),
+        not a separate U; the visible shape is the same either way. Consistent with the Fereniec mean ratio of ~0.1.'
+      verification:
+        verdict: fix
+        finding: The U-wave section gives the physiologic U as generally under one fourth of T height with the T-U
+          junction at or near baseline, and the hypokalaemic 'U' as similar to or larger than T with no isoelectric
+          line between; it cites Surawicz 1998 (ref 74, 9:1117-28). The notes miss that the review then calls the
+          hypokalaemic T-U complex a bifid T wave.
+        checked_url: https://pmc.ncbi.nlm.nih.gov/articles/PMC6931934/
+        date: '2026-12-11'
+        by: independent verifier agent
+    - name: u_wave_presence_by_k_hypokalaemia
+      values:
+        k_band_mmol_L:
+        - 3.0-3.4
+        - 2.5-2.9
+        - <2.5
+        k_median_mmol_L:
+        - 3.2
+        - 2.7
+        - 2.2
+        k_iqr_as_printed:
+        - 0.2
+        - 0.3
+        - 0.325
+        n:
+        - 41
+        - 39
+        - 20
+        u_wave_present_pct:
+        - 7.3
+        - 35.9
+        - 80
+        heart_rate_bpm:
+          mean:
+          - 91.8
+          - 98.1
+          - 98.4
+          sd:
+          - 18.8
+          - 25.8
+          - 24.8
+      units: percent of patients in each potassium band; K in mEq/L (= mmol/L)
+      population: 100 adult inpatients (medical wards and ICU) with K < 3.5 mEq/L, Chennai, India, March-May 2025;
+        excluded ECG abnormality from intrinsic heart disease or drugs, thyroid disorders and other electrolyte
+        disorders; ECG taken when hypokalaemia was found; how the ECGs were read is not described (they were digitised
+        and anonymised with the PMCardio app)
+      source:
+        citation: Ramadurai S, Varadarajan V, Harini S S, T T, V K, Varadarajan S. Electrocardiographic changes
+          in patients with hypokalemia and their correlation with serum potassium levels. Cureus 2025;17(9):e91922
+          (full text read)
+        url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12510615/fullTextXML
+        pmid: '41080383'
+        evidence: Visible U waves rose from 3 of 41 patients at K 3.0-3.4 to 14 of 39 at 2.5-2.9 and 16 of 20 below
+          2.5.
+      confidence: low
+      notes: For U amplitude as a function of K (presence only; no U amplitudes were measured). Mean heart rates
+        of 92-98 bpm will have hidden some U waves; no normokalaemic control group; single centre; IQR printed as
+        one number. Author names follow PubMed's rendering.
+      verification:
+        verdict: fix
+        finding: Table 1 matches the bands, K medians and printed IQRs, n 41/39/20, U in 3/14/16 (7.3/35.9/80%)
+          and heart rate mean (SD); setting, dates, inclusion and exclusions check. But the paper never says the
+          ECGs were read visually; it does not describe how they were read, only that they were digitised and anonymised
+          with the PMCardio app.
+        checked_url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12510615/fullTextXML
+        date: '2026-12-11'
+        by: independent verifier agent
+    - name: hypokalaemic_index_st_depression_plus_u
+      values:
+        corrected_index_k_below_2_0: '> 4.0'
+        corrected_index_k_2_1_to_2_6: 1.5 to 3.5 in 8 of 9 patients
+        corrected_index_k_above_2_6: < 1.5 in all patients
+      units: index = (ST depression + U amplitude, summed over leads II and V3) during hypokalaemia minus the same
+        sum during normokalaemia in the same patient; the abstract states no unit (probably mm at 10 mm/mV; unverified)
+      population: 36 hypokalaemic patients (serum K 1.0-3.5 mmol/L)
+      source:
+        citation: Johansson BW, Larsson C. A hypokalemic index ECG as a predictor of hypokalemia. Acta Med Scand
+          1982;212(1-2):29-31 (abstract only)
+        url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=7124458&rettype=abstract&retmode=text
+        pmid: '7124458'
+        evidence: A within-patient index adding ST depression and U amplitude in II and V3 exceeded 4.0 when K was
+          below 2.0, lay between 1.5 and 3.5 for most patients at 2.1-2.6, and stayed below 1.5 above 2.6.
+      confidence: low
+      notes: For U amplitude vs K in hypokalaemia and for k_st_dep_mv (the two are summed, not separable). Abstract
+        only. If the unit is mm at standard gain, the combined ST+U change over the two leads is > 0.4 mV below
+        K 2.0 and 0.15-0.35 mV at K 2.1-2.6 (own arithmetic under that unverified unit assumption). The Pilia 2020
+        review (APL Bioeng, PMC7532940, read) describes this cohort as 22 patients, against 36 in the abstract.
+      verification:
+        verdict: ok
+        finding: Judged on the abstract only. 36 hypokalaemic patients (K 1.0-3.5), the summed ST depression and
+          U amplitude in II and V3 corrected by the same patient's normokalaemic value, > 4.0 below K 2.0, 1.5-3.5
+          in 8 of 9 at 2.1-2.6 and < 1.5 above 2.6 all match; no unit is given. The Pilia 2020 review (PMC7532940)
+          does say 22 patients.
+        checked_url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=7124458&rettype=abstract&retmode=text
+        date: '2026-12-11'
+        by: independent verifier agent
+    pd: []
+  potassium_extra:
+    params:
+    - name: k_st_depression_prevalence_by_k_hypokalaemia
+      values:
+        k_band_mmol_L:
+        - 3.0-3.4
+        - 2.5-2.9
+        - <2.5
+        k_median_mmol_L:
+        - 3.2
+        - 2.7
+        - 2.2
+        n:
+        - 41
+        - 39
+        - 20
+        st_depression_ge_1mm_pct:
+        - 9.75
+        - 38.5
+        - 75
+        t_flattening_or_inversion_pct:
+        - 20
+        - 39
+        - 60
+        qtc_prolonged_pct:
+        - 41.5
+        - 61.5
+        - 80
+        qrs_over_110ms_pct:
+        - 2.4
+        - 10.3
+        - 20
+      units: percent of patients per potassium band; ST threshold 1 mm (0.1 mV at standard gain); QTc (Bazett) prolonged
+        at >= 440 ms in men and >= 460 ms in women
+      population: 100 adult inpatients with K < 3.5 mEq/L, Chennai, India (same cohort as u_wave_presence_by_k_hypokalaemia)
+      source:
+        citation: Ramadurai S, Varadarajan V, Harini S S, T T, V K, Varadarajan S. Electrocardiographic changes
+          in patients with hypokalemia and their correlation with serum potassium levels. Cureus 2025;17(9):e91922
+          (full text read)
+        url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12510615/fullTextXML
+        pmid: '41080383'
+        evidence: ST depression of at least 1 mm was seen in 4 of 41 patients at K 3.0-3.4, 15 of 39 at 2.5-2.9
+          and 15 of 20 below 2.5.
+      confidence: low
+      notes: 'For k_st_dep_mv: gives the share of patients beyond 0.1 mV, not the depth. The 50% point, where a
+        typical patient''s ST depression reaches 0.1 mV, lies between the K 2.7 and 2.2 groups (my reading of the
+        percentages; no fitting done). The discussion gives 70% for the < 2.5 band against 15/20 = 75% in the table.
+        In the mildest band all T changes were flattening, not inversion. QRS > 110 ms in 2.4/10.3/20% did not reach
+        significance (p = 0.075).'
+      verification:
+        verdict: ok
+        finding: Table 1 matches ST depression of at least 1 mm in 4/15/15 patients (9.75/38.5/75%), T flattening
+          or inversion 20/39/60%, QTc (Bazett; >= 440 ms men, >= 460 ms women) 41.5/61.5/80% and QRS > 110 ms 2.4/10.3/20%
+          (p = 0.075). The discussion's 70% for the < 2.5 band and the flattening-only mild band are as the notes
+          say.
+        checked_url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12510615/fullTextXML
+        date: '2026-12-11'
+        by: independent verifier agent
+    - name: k_ecg_abnormality_prevalence_hypokalaemia_ed
+      values:
+        any_abnormality_pct: 40
+        t_flattening_pct: 27
+        st_depression_pct: 16
+        qtc_prolongation_pct: 14
+      units: percent of hypokalaemic patients (K < 3.5 mmol/L)
+      population: 79,599 adult emergency-department patients with an arrival ECG and K < 4.4 mmol/L (four EDs in
+        Denmark and Sweden); computerised ECG measurements; ECG variables vs K modelled with cubic splines
+      source:
+        citation: 'Kildegaard H, Brabrand M, Forberg JL, Platonov P, Lassen AT, Ekelund U. Prevalence and prognostic
+          value of electrocardiographic abnormalities in hypokalemia: a multicenter cohort study. J Intern Med 2024;295(4):544-556
+          (abstract only)'
+        url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=38098171&rettype=abstract&retmode=text
+        pmid: '38098171'
+        evidence: 'Among patients below 3.5 mmol/L, 40% had some ECG abnormality: T flattening 27%, ST depression
+          16%, QTc prolongation 14%; every ECG variable studied changed progressively as K fell.'
+      confidence: medium
+      notes: 'For k_st_dep_mv (prevalence anchor in a large unselected ED sample). Abstract only: the ST-depression
+        threshold, the number of hypokalaemic patients, their K distribution and the spline curves (including QRS
+        duration vs K) are in the full text, which I did not read.'
+      verification:
+        verdict: ok
+        finding: Judged on the abstract only. 79,599 adult ED patients with an arrival ECG and K < 4.4 at four Danish
+          and Swedish EDs, computerised measurements and cubic splines match, as do 40% with any abnormality below
+          K 3.5 and T flattening 27%, ST depression 16%, QTc prolongation 14%; all ECG variables rose as K fell.
+        checked_url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=38098171&rettype=abstract&retmode=text
+        date: '2026-12-11'
+        by: independent verifier agent
+    - name: k_qrs_pr_qt_slopes_population_range
+      values:
+        qrs_ms_per_mmol_L:
+          minimally_adjusted: -1.6
+          ci_99_75:
+          - -1.9
+          - -1.3
+          n: 97283
+          studies: 26
+          fully_adjusted: -1.3
+          ci_99_75_full:
+          - -1.7
+          - -1.0
+          n_full: 65576
+        pr_ms_per_mmol_L:
+          minimally_adjusted: -1.7
+          ci_99_75:
+          - -2.4
+          - -1.1
+          fully_adjusted: -1.6
+          ci_99_75_full:
+          - -2.3
+          - -0.8
+        qt_ms_per_mmol_L:
+          minimally_adjusted: -2.8
+          ci_99_75:
+          - -3.5
+          - -2.0
+          fully_adjusted: -2.8
+          ci_99_75_full:
+          - -3.6
+          - -1.9
+        jt_ms_per_mmol_L:
+          minimally_adjusted: -1.0
+          ci_99_75:
+          - -1.8
+          - -0.3
+          fully_adjusted: -1.2
+          ci_99_75_full:
+          - -2.1
+          - -0.3
+        serum_k_mmol_L:
+          mean: 4.23
+          sd: 0.37
+        qrs_ms:
+          mean: 92.7
+          sd: 12.9
+      units: ms change per 1 mmol/L higher serum K (linear regression beta, 99.75% CI); K mmol/L
+      population: meta-analysis of 33 population cohorts (5 ancestries), 153,014 individuals (54.4% women, mean
+        age 55.1 +/- 12.1 y); 129,464 with serum K; minimal model adjusts for age, sex, RR and cohort covariates,
+        full model adds BMI, diabetes, hypertension and log creatinine
+      source:
+        citation: Noordam R, Young WJ, Salman R, Kanters JK, et al. Effects of calcium, magnesium, and potassium
+          concentrations on ventricular repolarization in unselected individuals. J Am Coll Cardiol 2019;73(24):3118-3131
+          (full text read)
+        url: https://pmc.ncbi.nlm.nih.gov/articles/PMC13087735/
+        pmid: '31221261'
+        evidence: Across the population range, each 1 mmol/L higher potassium went with a 1.6 ms shorter QRS, 1.7
+          ms shorter PR and 2.8 ms shorter QT; the potassium associations were carried mainly by users of antihypertensive
+          drugs.
+      confidence: high
+      notes: 'For k_qrs_widen, as the below-threshold baseline: within the normal range QRS gets slightly shorter,
+        not wider, as K rises, so QRS widening should start only in the hyperkalaemic range (my reading). Linear
+        fits over a narrow, mostly normal K distribution; no hyperkalaemic slope. Drug users were defined as taking
+        antihypertensives or digoxin; in non-users the QT slope was only -0.9 ms per mmol/L (vs -5.5 in users);
+        the stratified QRS values are in an online table I did not open. PMC copy is the author manuscript.'
+      verification:
+        verdict: ok
+        finding: Table 2 matches every potassium slope and 99.75% CI (QRS -1.6, n 97,283 in 26 studies, full -1.3,
+          n 65,576; PR -1.7/-1.6; QT -2.8/-2.8; JT -1.0/-1.2), and Table 1 K 4.23 +/- 0.37 and QRS 92.7 +/- 12.9
+          (mean +/- SD). Cohort, models, drug-user definition and the -5.5 vs -0.9 QT split check; the copy is an
+          NIH author manuscript.
+        checked_url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pmc&id=13087735
+        date: '2026-12-11'
+        by: independent verifier agent
+    - name: k_hyperkalaemia_ed_correlations_and_band_frequencies
+      values:
+        serum_k_mmol_L:
+          mean: 6.5
+          sd: 0.6
+          min: 5.6
+          max: 9.0
+        pearson_r_k_vs_qrs_duration: 0.361
+        pearson_r_k_vs_pr_interval: 0.283
+        pearson_r_k_vs_peaked_t_present: 0.242
+        pearson_r_k_vs_qtc: 0.123
+        k_band_mmol_L:
+        - 5.5-5.9
+        - 6.0-6.4
+        - '>=6.5'
+        n:
+        - 7
+        - 27
+        - 33
+        p_flattening_pct:
+        - 14.3
+        - 7.4
+        - 12.1
+        p_absent_pct:
+        - 0.0
+        - 3.7
+        - 3.0
+        qrs_over_120ms_pct:
+        - 14.3
+        - 7.4
+        - 15.2
+        peaked_t_pct:
+        - 14.3
+        - 0.0
+        - 21.2
+      units: Pearson r (dimensionless); percent of patients per band
+      population: 67 adult ED patients with K >= 5.5 mmol/L, enrolled prospectively July 2019 to March 2020 at a
+        tertiary hospital in Irbid, Jordan (mean age 63.9 +/- 15.1 y, 58% women, 64% chronic kidney disease, 24%
+        (16 of 67) on regular dialysis per Table 1, although the discussion says about one third); ECG at presentation
+        before treatment, read by a cardiologist and an emergency physician blinded to laboratory values
+      source:
+        citation: 'Raffee LA, Alawneh KZ, Ababneh MJ, Hijazi HH, Al Abdi RM, Aboozour MM, Alghzawi FA, Al-Mistarehi
+          AH. Clinical and electrocardiogram presentations of patients with high serum potassium concentrations
+          within emergency settings: a prospective study. Int J Emerg Med 2022;15(1):23 (full text read)'
+        url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC9137132/fullTextXML
+        pmid: '35619089'
+        evidence: Within the hyperkalaemic range K correlated weakly and positively with QRS duration, PR interval
+          and the presence of peaked T; P flattening, absent P and QRS over 120 ms were each seen in only a few
+          patients in every band.
+      confidence: low
+      notes: 'For k_qrs_widen (r only; no slope or mean QRS by band was reported), k_p_wide (frequency of P flattening
+        and loss only; P duration not measured) and T peaking (peaked T: tall, narrow, symmetric, > 1 large square
+        in limb or > 2 in chest leads). Small bands; heavy CKD/dialysis share blunts ECG change. The abstract gives
+        the K SD as 0.7, the full text as 0.6; the moderate band label is misprinted in the table. Which reader''s
+        calls fill the band table is not stated in the parts I read.'
+      verification:
+        verdict: fix
+        finding: Table 3 matches the band counts and percentages (moderate label misprinted '66.4'), Table 5 the
+          Pearson r values (peaked T coded 0/1), and the text K 6.5 +/- 0.6 (abstract 0.7), 5.6-9.0, the cohort,
+          blinded readers and peaked-T definition. But Table 1 puts 16 of 67 (23.9%) on regular dialysis, not about
+          a third; only the discussion says one third.
+        checked_url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC9137132/fullTextXML
+        date: '2026-12-11'
+        by: independent verifier agent
+    - name: k_wide_qrs_peaked_t_by_k_band
+      values:
+        group:
+        - normokalaemia
+        - K 6.0-7.0
+        - K > 7.0
+        n:
+        - 170
+        - 97
+        - 38
+        wide_qrs_over_110ms_pct:
+        - 8.2
+        - 13.4
+        - 31.6
+        peaked_t_pct:
+        - 4.7
+        - 6.2
+        - 18.4
+        first_degree_av_block_pct:
+        - 7.1
+        - 4.1
+        - 18.4
+        bradycardia_pct:
+        - 6.5
+        - 10.3
+        - 18.4
+        cardiac_arrest_pct:
+        - 0.0
+        - 3.1
+        - 13.2
+      units: percent of patients per group; K mmol/L
+      population: '305 randomly selected adult ED patients from 2013 (Kaposvar, Hungary) with an ECG within 1 h
+        of the K sample: 170 normokalaemic and 135 hyperkalaemic (29.6% of them with CKD); ECGs read independently
+        by two emergency physicians blinded to K'
+      source:
+        citation: Varga C, Kalman Z, Szakall A, Drubits K, Koch M, Banhegyi R, Olah T, Pozsgai E, Fulop N, Betlehem
+          J. ECG alterations suggestive of hyperkalemia in normokalemic versus hyperkalemic patients. BMC Emerg
+          Med 2019;19(1):33 (full text read)
+        url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC6814982/fullTextXML
+        pmid: '31151388'
+        evidence: QRS over 110 ms was found in 8% of normokalaemic, 13% of moderately and 32% of severely hyperkalaemic
+          patients; peaked T in 5%, 6% and 18%.
+      confidence: medium
+      notes: For k_qrs_widen and T peaking (frequency of crossing a threshold per K band, no QRS means). Peaked
+        T was a reader's judgement (symmetric and tall). The normokalaemic range is given as 3.4-5.1 mmol/L in the
+        methods but 3.4-5.9 in the results. 29% of the severe group had no hyperkalaemia-type ECG change, while
+        24% of normokalaemic patients had at least one. P-wave changes were not tabulated.
+      verification:
+        verdict: ok
+        finding: Table 2 matches n 170/97/38 and wide QRS (> 110 ms) 8.2/13.4/31.6%, peaked T 4.7/6.2/18.4%, first-degree
+          AV block 7.1/4.1/18.4%, bradycardia 6.5/10.3/18.4% and arrest 0/3.1/13.2%. The 2013 Kaposvar ED sample,
+          1-h ECG window, two blinded readers, 29.6% CKD, the 3.4-5.1 vs 3.4-5.9 ranges and the 29% and 24% figures
+          all check.
+        checked_url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC6814982/fullTextXML
+        date: '2026-12-11'
+        by: independent verifier agent
+    - name: k_t_amplitude_weak_correlation_routine_ecgs
+      values:
+        t_amplitude_mV_normal_subgroup:
+          II:
+          - 0.24
+          - 0.1
+          V3:
+          - 0.42
+          - 0.23
+          V4:
+          - 0.39
+          - 0.2
+          V5:
+          - 0.37
+          - 0.17
+          V6:
+          - 0.32
+          - 0.14
+        pearson_r_t_amp_vs_k_all:
+          II: 0.08
+          V3: 0.18
+          V4: 0.17
+          V5: 0.17
+          V6: 0.13
+          largest_t_lead: 0.19
+        pearson_r_t_amp_vs_k_normal_subgroup:
+          II: 0.05
+          V3: 0.15
+          V4: 0.15
+          V5: 0.15
+          V6: 0.11
+          largest_t_lead: 0.16
+        serum_k_mmol_L_as_printed:
+          all:
+          - 4.17
+          - 0.39
+          normal_subgroup:
+          - 4.35
+          - 0.59
+      units: mV [mean, sd]; Pearson r; K mmol/L [mean, sd]
+      population: '330 hospital ECGs (Ajou University Hospital, Korea, MUSE archive 1994-2017) recorded within 5
+        min of a serum K sample: 500 drawn at random and measured by two evaluators, 330 kept after dropping discrepant
+        measurements (age 47.6 +/- 17.2 y, 42% men); 231 read as normal or otherwise normal'
+      source:
+        citation: Yoon D, Lim HS, Jeong JC, Kim TY, Choi JG, Jang JH, Jeong E, Park CM. Quantitative evaluation
+          of the relationship between T-wave-based features and serum potassium level in real-world clinical practice.
+          Biomed Res Int 2018;2018:3054316 (full text read)
+        url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC6312577/fullTextXML
+        pmid: '30662906'
+        evidence: T amplitude was largest in V3; its correlation with serum K was positive but weak in every lead
+          (r up to about 0.2), and the downslope features correlated weakly and negatively.
+      confidence: medium
+      notes: 'Context for T-wave amplitude vs K: outside clear hyperkalaemia the T-K coupling is weak, so inter-subject
+        T scatter dominates. Not a hyperkalaemic dose-response. The printed K SDs are internally impossible (a 70%
+        subgroup cannot have SD 0.59 when the whole sample has 0.39: 0.7 x 0.59^2 = 0.244 > 0.39^2 = 0.152, own
+        arithmetic); the columns may be swapped. The abstract''s pooled r range (-0.22 to 0.02) disagrees with the
+        T-amplitude values in Table 2 (0.08 to 0.19). V3 T of 0.42 mV x U/T 0.097 gives ~41 uV U (own arithmetic),
+        close to the Klein V2/V3 value.'
+      verification:
+        verdict: ok
+        finding: Tables 1 and 2 match the normal-subgroup T amplitudes, all r values (Pt is the lead with the largest
+          T) and the printed K (4.17 +/- 0.39 all, 4.35 +/- 0.59 subgroup); cohort, 5-min window, two evaluators
+          and 330 of 500 check. The abstract does give -0.22 to 0.02 across the three features, and the SD-impossibility
+          and U-size arithmetic is right.
+        checked_url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC6312577/fullTextXML
+        date: '2026-12-11'
+        by: independent verifier agent
+    pd: []
+  p_wave_orientation:
+    params:
+    - name: p_amplitude_positive_i_ii_v1_v2
+      values:
+        i_positive_mV:
+          male:
+            16-19:
+            - 0.07
+            - 0.12
+            20-29:
+            - 0.07
+            - 0.13
+            30-39:
+            - 0.07
+            - 0.12
+            40-49:
+            - 0.07
+            - 0.12
+            50-59:
+            - 0.07
+            - 0.12
+            60-69:
+            - 0.07
+            - 0.12
+            70-79:
+            - 0.07
+            - 0.13
+            80-89:
+            - 0.07
+            - 0.19
+          female:
+            16-19:
+            - 0.08
+            - 0.13
+            20-29:
+            - 0.08
+            - 0.13
+            30-39:
+            - 0.07
+            - 0.12
+            40-49:
+            - 0.07
+            - 0.12
+            50-59:
+            - 0.08
+            - 0.13
+            60-69:
+            - 0.08
+            - 0.13
+            70-79:
+            - 0.08
+            - 0.14
+            80-89:
+            - 0.07
+            - 0.13
+        ii_positive_mV:
+          male:
+            16-19:
+            - 0.14
+            - 0.25
+            20-29:
+            - 0.12
+            - 0.24
+            30-39:
+            - 0.13
+            - 0.24
+            40-49:
+            - 0.14
+            - 0.26
+            50-59:
+            - 0.13
+            - 0.24
+            60-69:
+            - 0.13
+            - 0.23
+            70-79:
+            - 0.12
+            - 0.23
+            80-89:
+            - 0.11
+            - 0.2
+          female:
+            16-19:
+            - 0.12
+            - 0.22
+            20-29:
+            - 0.11
+            - 0.21
+            30-39:
+            - 0.12
+            - 0.22
+            40-49:
+            - 0.13
+            - 0.22
+            50-59:
+            - 0.13
+            - 0.22
+            60-69:
+            - 0.12
+            - 0.22
+            70-79:
+            - 0.12
+            - 0.2
+            80-89:
+            - 0.1
+            - 0.23
+        v1_positive_mV:
+          male:
+            16-19:
+            - 0.07
+            - 0.15
+            20-29:
+            - 0.05
+            - 0.11
+            30-39:
+            - 0.04
+            - 0.1
+            40-49:
+            - 0.04
+            - 0.1
+            50-59:
+            - 0.04
+            - 0.1
+            60-69:
+            - 0.04
+            - 0.09
+            70-79:
+            - 0.04
+            - 0.1
+            80-89:
+            - 0.04
+            - 0.1
+          female:
+            16-19:
+            - 0.05
+            - 0.11
+            20-29:
+            - 0.04
+            - 0.09
+            30-39:
+            - 0.04
+            - 0.09
+            40-49:
+            - 0.04
+            - 0.09
+            50-59:
+            - 0.04
+            - 0.09
+            60-69:
+            - 0.04
+            - 0.09
+            70-79:
+            - 0.05
+            - 0.11
+            80-89:
+            - 0.05
+            - 0.1
+        v2_positive_mV:
+          male:
+            16-19:
+            - 0.08
+            - 0.14
+            20-29:
+            - 0.07
+            - 0.13
+            30-39:
+            - 0.07
+            - 0.13
+            40-49:
+            - 0.06
+            - 0.12
+            50-59:
+            - 0.06
+            - 0.12
+            60-69:
+            - 0.06
+            - 0.11
+            70-79:
+            - 0.05
+            - 0.13
+            80-89:
+            - 0.05
+            - 0.14
+          female:
+            16-19:
+            - 0.07
+            - 0.13
+            20-29:
+            - 0.06
+            - 0.12
+            30-39:
+            - 0.06
+            - 0.12
+            40-49:
+            - 0.06
+            - 0.12
+            50-59:
+            - 0.06
+            - 0.11
+            60-69:
+            - 0.06
+            - 0.11
+            70-79:
+            - 0.06
+            - 0.12
+            80-89:
+            - 0.06
+            - 0.12
+      units: mV; [median, p98] by sex and age band (years)
+      population: 13,354 normal adult ECGs aged 16-89 y (count from the site's normal-value-estimation page); 12-lead
+        resting ECGs (>= 500 Hz) processed by MEANS on one averaged beat, visually checked
+      source:
+        citation: Rijnbeek PR, van Herpen G, Bots ML, Man S, Verweij N, Hofman A, Hillege H, Numans ME, Swenne CA,
+          Witteman JC, Kors JA. Normal values of the electrocardiogram for ages 16-90 years. J Electrocardiol 2014;47(6):914-21
+          (result table on normalecg.org read from table image; journal text not read)
+        url: http://www.normalecg.org/images/normal/adult/tables/adult-ppamp-large.png
+        pmid: '25194872'
+        evidence: Positive P amplitude in V1 has a median of 0.04 mV (98th percentile 0.10) in men aged 40-49 and
+          0.04 (0.09) in women; lead II medians are 0.14 and 0.13 mV and lead I medians 0.07 mV.
+      confidence: high
+      notes: For the right-atrial (anterior) P component and its size relative to the whole P. Table linked from
+        http://www.normalecg.org/index.php/2012-08-21-08-28-40; read from the full-size PNG and enlarged crops.
+        Medians include zeros where the component is absent (site's estimation page), and P+ and P- medians are
+        separate marginal distributions, not paired values.
+      verification:
+        verdict: ok
+        finding: Every I, II, V1 and V2 median (p98) by sex and age band matches the PNG. The site confirms 13,354
+          normal adults, >= 500 Hz, MEANS on one averaged beat with visual checks, zeros counted for absent components,
+          and that page 2012-08-21-08-28-40 links this table; the PubMed abstract also gives 13,354, ages 16-90.
+        checked_url: http://www.normalecg.org/images/normal/adult/tables/adult-ppamp-large.png
+        date: '2026-12-11'
+        by: independent verifier agent
+    - name: p_amplitude_negative_v1_v2
+      values:
+        v1_negative_mV:
+          male:
+            16-19:
+            - 0.0
+            - 0.09
+            20-29:
+            - 0.03
+            - 0.11
+            30-39:
+            - 0.03
+            - 0.1
+            40-49:
+            - 0.04
+            - 0.11
+            50-59:
+            - 0.04
+            - 0.1
+            60-69:
+            - 0.04
+            - 0.1
+            70-79:
+            - 0.04
+            - 0.11
+            80-89:
+            - 0.05
+            - 0.1
+          female:
+            16-19:
+            - 0.0
+            - 0.08
+            20-29:
+            - 0.03
+            - 0.09
+            30-39:
+            - 0.04
+            - 0.09
+            40-49:
+            - 0.04
+            - 0.1
+            50-59:
+            - 0.04
+            - 0.1
+            60-69:
+            - 0.04
+            - 0.09
+            70-79:
+            - 0.04
+            - 0.1
+            80-89:
+            - 0.05
+            - 0.11
+        v2_negative_mV:
+          male:
+            16-19:
+            - 0.0
+            - 0.06
+            20-29:
+            - 0.0
+            - 0.05
+            30-39:
+            - 0.0
+            - 0.05
+            40-49:
+            - 0.0
+            - 0.06
+            50-59:
+            - 0.0
+            - 0.06
+            60-69:
+            - 0.0
+            - 0.06
+            70-79:
+            - 0.0
+            - 0.06
+            80-89:
+            - 0.0
+            - 0.06
+          female:
+            16-19:
+            - 0.0
+            - 0.03
+            20-29:
+            - 0.0
+            - 0.04
+            30-39:
+            - 0.0
+            - 0.05
+            40-49:
+            - 0.0
+            - 0.05
+            50-59:
+            - 0.0
+            - 0.05
+            60-69:
+            - 0.0
+            - 0.05
+            70-79:
+            - 0.0
+            - 0.06
+            80-89:
+            - 0.0
+            - 0.06
+      units: mV, depth of the negative P component as a positive number; [median, p98] by sex and age band (years)
+      population: same as p_amplitude_positive_i_ii_v1_v2
+      source:
+        citation: Rijnbeek PR, van Herpen G, Bots ML, Man S, Verweij N, Hofman A, Hillege H, Numans ME, Swenne CA,
+          Witteman JC, Kors JA. Normal values of the electrocardiogram for ages 16-90 years. J Electrocardiol 2014;47(6):914-21
+          (result table on normalecg.org read from table image; journal text not read)
+        url: http://www.normalecg.org/images/normal/adult/tables/adult-npamp-large.png
+        pmid: '25194872'
+        evidence: The terminal negative P in V1 has a median depth of 0.04 mV (98th percentile 0.11) in men aged
+          40-49 and 0.04 (0.10) in women; under 20 years the median is zero; in V2 the median is zero at every age.
+      confidence: high
+      notes: For the left-atrial (posterior) P component. In men 40-49 the V1 P+ and P- medians are equal (0.04
+        mV), i.e. the typical V1 P is biphasic with similar positive and negative parts (my reading of the two marginal
+        tables). A median of 0.00 means fewer than half had any negative component (zeros are counted, per the site's
+        estimation page). The negative component grows with age, matching the backward swing of the horizontal P
+        axis (p_axes_model_vcg) and the rise of Havmoller Type 2 morphology after 50.
+      verification:
+        verdict: ok
+        finding: All V1 and V2 negative-P medians (p98) by sex and age band match the PNG, including the zero V1
+          medians under 20 and zero V2 medians at every age. The site's estimation page says absent components count
+          as zero, so a zero median means fewer than half had one, as the notes say.
+        checked_url: http://www.normalecg.org/images/normal/adult/tables/adult-npamp-large.png
+        date: '2026-12-11'
+        by: independent verifier agent
+    - name: p_axes_model_vcg
+      values:
+        p_axis_frontal_deg:
+          male:
+            16-19:
+            - 61
+            - -16
+            - 77
+            20-29:
+            - 57
+            - 2
+            - 73
+            30-39:
+            - 57
+            - -4
+            - 73
+            40-49:
+            - 58
+            - 16
+            - 72
+            50-59:
+            - 57
+            - 17
+            - 71
+            60-69:
+            - 58
+            - 10
+            - 73
+            70-79:
+            - 58
+            - 4
+            - 75
+            80-89:
+            - 57
+            - -103
+            - 79
+          female:
+            16-19:
+            - 55
+            - 0
+            - 72
+            20-29:
+            - 55
+            - -24
+            - 72
+            30-39:
+            - 56
+            - -21
+            - 72
+            40-49:
+            - 58
+            - 8
+            - 71
+            50-59:
+            - 56
+            - 13
+            - 70
+            60-69:
+            - 56
+            - 15
+            - 70
+            70-79:
+            - 55
+            - 10
+            - 70
+            80-89:
+            - 54
+            - -46
+            - 78
+        p_axis_horizontal_deg:
+          male:
+            16-19:
+            - 28
+            - -12
+            - 68
+            20-29:
+            - 19
+            - -23
+            - 54
+            30-39:
+            - 17
+            - -26
+            - 49
+            40-49:
+            - 10
+            - -32
+            - 42
+            50-59:
+            - 7
+            - -34
+            - 41
+            60-69:
+            - 3
+            - -42
+            - 35
+            70-79:
+            - 2
+            - -39
+            - 50
+            80-89:
+            - -5
+            - -120
+            - 22
+          female:
+            16-19:
+            - 25
+            - -7
+            - 52
+            20-29:
+            - 19
+            - -18
+            - 49
+            30-39:
+            - 17
+            - -20
+            - 47
+            40-49:
+            - 11
+            - -27
+            - 42
+            50-59:
+            - 7
+            - -31
+            - 41
+            60-69:
+            - 6
+            - -31
+            - 38
+            70-79:
+            - 7
+            - -38
+            - 44
+            80-89:
+            - 4
+            - -83
+            - 47
+        p_axis_sagittal_deg:
+          male:
+            16-19:
+            - 73
+            - -35
+            - 94
+            20-29:
+            - 77
+            - 9
+            - 106
+            30-39:
+            - 79
+            - -7
+            - 106
+            40-49:
+            - 83
+            - 32
+            - 108
+            50-59:
+            - 86
+            - 29
+            - 110
+            60-69:
+            - 88
+            - 29
+            - 115
+            70-79:
+            - 89
+            - 8
+            - 113
+            80-89:
+            - 92
+            - -113
+            - 115
+          female:
+            16-19:
+            - 73
+            - -2
+            - 96
+            20-29:
+            - 76
+            - -40
+            - 100
+            30-39:
+            - 78
+            - -30
+            - 103
+            40-49:
+            - 83
+            - 15
+            - 107
+            50-59:
+            - 85
+            - 32
+            - 111
+            60-69:
+            - 86
+            - 26
+            - 110
+            70-79:
+            - 85
+            - 17
+            - 113
+            80-89:
+            - 86
+            - -78
+            - 130
+      units: degrees; [median, p2, p98] by sex and age band (years)
+      population: same as p_amplitude_positive_i_ii_v1_v2
+      source:
+        citation: Rijnbeek PR, van Herpen G, Bots ML, Man S, Verweij N, Hofman A, Hillege H, Numans ME, Swenne CA,
+          Witteman JC, Kors JA. Normal values of the electrocardiogram for ages 16-90 years. J Electrocardiol 2014;47(6):914-21
+          (result table on normalecg.org read from table image; journal text not read)
+        url: http://www.normalecg.org/images/normal/adult/tables/adult-modvcg-large.png
+        pmid: '25194872'
+        evidence: From model-based (inverse Dower) VCG leads, the mean P vector in men aged 40-49 has median axes
+          of 58 deg frontal, 10 deg horizontal and 83 deg sagittal; the horizontal P axis falls steadily with age
+          (28 to -5 deg in men).
+      confidence: high
+      notes: 'For the out-of-plane direction of the net P vector. Transform = inverse Dower (Edenbrandt and Pahlm,
+        J Electrocardiol 1988;21:361-7, per the table footnote; not opened); axes come from net wave areas (site''s
+        ECG processing page); table linked from http://www.normalecg.org/index.php/axes1. The sign convention of
+        the horizontal and sagittal angles is not stated on the pages I read. The three planes are mutually consistent
+        if horizontal angles run from +X toward one sagittal direction and sagittal angles run from that same direction
+        toward inferior (men 40-49: P 58/10 deg -> 84 deg vs table 83; QRS 45/-41 -> 131 vs 129; T 32/43 -> 34 vs
+        34; women: 83 vs 83, 132 vs 129, 42 vs 40; own arithmetic). Taking that direction as anterior fits the usual
+        adult pattern (QRS posterior, T anterior) and the age trend here (axis falling while V1 negativity grows),
+        so in the simulator frame anterior = -Z (my inference, to be confirmed in the paper or MEANS documentation).
+        The net vector hides the two atrial phases; see orthogonal_p_wave_components_healthy for those.'
+      verification:
+        verdict: ok
+        finding: Every P-axis median (p2, p98) matches the PNG (checked on enlarged crops); the footnote names inverse
+          Dower (Edenbrandt and Pahlm 1988), the processing page says axes use net areas, and page axes1 links the
+          table. The plane-consistency arithmetic checks (58/10 -> 84; 45/-41 -> 131; 32/43 -> 34). No sign convention
+          is stated, as noted.
+        checked_url: http://www.normalecg.org/images/normal/adult/tables/adult-modvcg-large.png
+        date: '2026-12-11'
+        by: independent verifier agent
+    - name: qrs_t_axes_model_vcg
+      values:
+        qrs_axis_frontal_deg:
+          male:
+            16-19:
+            - 40
+            - 1
+            - 90
+            20-29:
+            - 37
+            - -2
+            - 79
+            30-39:
+            - 40
+            - -10
+            - 83
+            40-49:
+            - 45
+            - -13
+            - 88
+            50-59:
+            - 37
+            - -33
+            - 85
+            60-69:
+            - 31
+            - -82
+            - 87
+            70-79:
+            - 24
+            - -87
+            - 78
+            80-89:
+            - 14
+            - -95
+            - 108
+          female:
+            16-19:
+            - 39
+            - 6
+            - 96
+            20-29:
+            - 34
+            - -4
+            - 67
+            30-39:
+            - 35
+            - -8
+            - 72
+            40-49:
+            - 38
+            - 1
+            - 74
+            50-59:
+            - 33
+            - -28
+            - 70
+            60-69:
+            - 28
+            - -48
+            - 66
+            70-79:
+            - 19
+            - -81
+            - 62
+            80-89:
+            - 20
+            - -98
+            - 80
+        qrs_axis_horizontal_deg:
+          male:
+            16-19:
+            - -41
+            - -90
+            - 17
+            20-29:
+            - -34
+            - -84
+            - 21
+            30-39:
+            - -35
+            - -86
+            - 17
+            40-49:
+            - -41
+            - -91
+            - 17
+            50-59:
+            - -34
+            - -89
+            - 20
+            60-69:
+            - -34
+            - -102
+            - 26
+            70-79:
+            - -32
+            - -95
+            - 22
+            80-89:
+            - -28
+            - -97
+            - 26
+          female:
+            16-19:
+            - -36
+            - -97
+            - 15
+            20-29:
+            - -28
+            - -73
+            - 12
+            30-39:
+            - -31
+            - -77
+            - 7
+            40-49:
+            - -35
+            - -77
+            - 12
+            50-59:
+            - -34
+            - -78
+            - 9
+            60-69:
+            - -32
+            - -80
+            - 19
+            70-79:
+            - -30
+            - -90
+            - 22
+            80-89:
+            - -35
+            - -105
+            - 25
+        qrs_axis_sagittal_deg:
+          male:
+            16-19:
+            - 134
+            - 55
+            - 171
+            20-29:
+            - 130
+            - -24
+            - 169
+            30-39:
+            - 127
+            - -129
+            - 169
+            40-49:
+            - 129
+            - -149
+            - 168
+            50-59:
+            - 127
+            - -165
+            - 173
+            60-69:
+            - 127
+            - -169
+            - 174
+            70-79:
+            - 122
+            - -176
+            - 178
+            80-89:
+            - 114
+            - -170
+            - 180
+          female:
+            16-19:
+            - 131
+            - 61
+            - 173
+            20-29:
+            - 127
+            - -94
+            - 170
+            30-39:
+            - 128
+            - -151
+            - 170
+            40-49:
+            - 129
+            - 37
+            - 171
+            50-59:
+            - 131
+            - -169
+            - 174
+            60-69:
+            - 131
+            - -172
+            - 174
+            70-79:
+            - 128
+            - -175
+            - 178
+            80-89:
+            - 128
+            - -173
+            - 175
+        t_axis_frontal_deg:
+          male:
+            16-19:
+            - 24
+            - -3
+            - 49
+            20-29:
+            - 27
+            - 3
+            - 52
+            30-39:
+            - 30
+            - 2
+            - 53
+            40-49:
+            - 32
+            - 2
+            - 56
+            50-59:
+            - 29
+            - -3
+            - 61
+            60-69:
+            - 29
+            - -7
+            - 60
+            70-79:
+            - 29
+            - -10
+            - 73
+            80-89:
+            - 28
+            - -148
+            - 174
+          female:
+            16-19:
+            - 26
+            - 5
+            - 43
+            20-29:
+            - 30
+            - 5
+            - 51
+            30-39:
+            - 32
+            - 7
+            - 54
+            40-49:
+            - 36
+            - 8
+            - 61
+            50-59:
+            - 33
+            - 4
+            - 63
+            60-69:
+            - 34
+            - 0
+            - 72
+            70-79:
+            - 37
+            - 5
+            - 100
+            80-89:
+            - 33
+            - -149
+            - 158
+        t_axis_horizontal_deg:
+          male:
+            16-19:
+            - 47
+            - 15
+            - 73
+            20-29:
+            - 45
+            - 8
+            - 74
+            30-39:
+            - 44
+            - 2
+            - 73
+            40-49:
+            - 43
+            - 1
+            - 74
+            50-59:
+            - 45
+            - 3
+            - 81
+            60-69:
+            - 47
+            - 3
+            - 81
+            70-79:
+            - 48
+            - 5
+            - 87
+            80-89:
+            - 48
+            - -11
+            - 100
+          female:
+            16-19:
+            - 36
+            - 6
+            - 63
+            20-29:
+            - 36
+            - 1
+            - 65
+            30-39:
+            - 37
+            - -2
+            - 68
+            40-49:
+            - 39
+            - 0
+            - 73
+            50-59:
+            - 40
+            - -2
+            - 78
+            60-69:
+            - 42
+            - -4
+            - 84
+            70-79:
+            - 46
+            - -13
+            - 94
+            80-89:
+            - 48
+            - 0
+            - 133
+        t_axis_sagittal_deg:
+          male:
+            16-19:
+            - 23
+            - -1
+            - 62
+            20-29:
+            - 28
+            - 4
+            - 75
+            30-39:
+            - 32
+            - 1
+            - 87
+            40-49:
+            - 34
+            - 2
+            - 89
+            50-59:
+            - 28
+            - -2
+            - 86
+            60-69:
+            - 27
+            - -3
+            - 86
+            70-79:
+            - 26
+            - -5
+            - 85
+            80-89:
+            - 24
+            - -9
+            - 106
+          female:
+            16-19:
+            - 34
+            - 6
+            - 79
+            20-29:
+            - 38
+            - 5
+            - 88
+            30-39:
+            - 38
+            - 6
+            - 93
+            40-49:
+            - 40
+            - 4
+            - 90
+            50-59:
+            - 38
+            - 3
+            - 95
+            60-69:
+            - 36
+            - 0
+            - 95
+            70-79:
+            - 38
+            - 3
+            - 102
+            80-89:
+            - 29
+            - -7
+            - 69
+        qrs_t_angle_deg:
+          male:
+            16-19:
+            - 78
+            - 21
+            - 127
+            20-29:
+            - 70
+            - 18
+            - 117
+            30-39:
+            - 67
+            - 18
+            - 118
+            40-49:
+            - 70
+            - 21
+            - 123
+            50-59:
+            - 70
+            - 20
+            - 134
+            60-69:
+            - 74
+            - 22
+            - 136
+            70-79:
+            - 75
+            - 19
+            - 140
+            80-89:
+            - 74
+            - 24
+            - 142
+          female:
+            16-19:
+            - 65
+            - 22
+            - 114
+            20-29:
+            - 57
+            - 19
+            - 110
+            30-39:
+            - 59
+            - 18
+            - 112
+            40-49:
+            - 62
+            - 19
+            - 110
+            50-59:
+            - 64
+            - 21
+            - 123
+            60-69:
+            - 68
+            - 19
+            - 126
+            70-79:
+            - 72
+            - 18
+            - 142
+            80-89:
+            - 82
+            - 17
+            - 162
+      units: degrees; [median, p2, p98] by sex and age band (years)
+      population: same as p_amplitude_positive_i_ii_v1_v2
+      source:
+        citation: Rijnbeek PR, van Herpen G, Bots ML, Man S, Verweij N, Hofman A, Hillege H, Numans ME, Swenne CA,
+          Witteman JC, Kors JA. Normal values of the electrocardiogram for ages 16-90 years. J Electrocardiol 2014;47(6):914-21
+          (result table on normalecg.org read from table image; journal text not read)
+        url: http://www.normalecg.org/images/normal/adult/tables/adult-modvcg-large.png
+        pmid: '25194872'
+        evidence: In men aged 40-49 the model-based VCG gives median horizontal axes of -41 deg for QRS and 43 deg
+          for T (women -35 and 39), with sagittal medians of 129 deg (QRS) and 34 deg (T; women 129 and 40).
+      confidence: high
+      notes: Reference frame for the P axes and for the T-oriented U wave (the U is drawn along the T vector). Same
+        table and convention caveat as p_axes_model_vcg. QRS sagittal p2/p98 straddle the +/-180 deg wrap (e.g.
+        men 40-49 p2 = -149), so they are not usable as linear percentiles; the women 40-49 QRS sagittal p2 is printed
+        as 37 while neighbouring bands sit near -150 to -170, so it may be a misprint in the source table. The J-axis
+        rows of the same table were not extracted.
+      verification:
+        verdict: ok
+        finding: All QRS, T and QRS-T angle values match the PNG on enlarged crops, including the women 40-49 QRS
+          sagittal p2 printed as 37 among neighbours near -150 to -170, and the sagittal percentiles that wrap past
+          +/-180 deg. The J-axis rows are present and were not extracted, as noted.
+        checked_url: http://www.normalecg.org/images/normal/adult/tables/adult-modvcg-large.png
+        date: '2026-12-11'
+        by: independent verifier agent
+    - name: spatial_p_t_amplitude_model_vcg
+      values:
+        spatial_p_max_mV:
+          male:
+            16-19:
+            - 0.11
+            - 0.05
+            - 0.21
+            20-29:
+            - 0.1
+            - 0.05
+            - 0.2
+            30-39:
+            - 0.1
+            - 0.05
+            - 0.2
+            40-49:
+            - 0.12
+            - 0.05
+            - 0.22
+            50-59:
+            - 0.11
+            - 0.06
+            - 0.2
+            60-69:
+            - 0.1
+            - 0.05
+            - 0.19
+            70-79:
+            - 0.1
+            - 0.05
+            - 0.19
+            80-89:
+            - 0.1
+            - 0.06
+            - 0.16
+          female:
+            16-19:
+            - 0.1
+            - 0.05
+            - 0.17
+            20-29:
+            - 0.09
+            - 0.04
+            - 0.17
+            30-39:
+            - 0.1
+            - 0.04
+            - 0.18
+            40-49:
+            - 0.1
+            - 0.05
+            - 0.19
+            50-59:
+            - 0.1
+            - 0.05
+            - 0.18
+            60-69:
+            - 0.1
+            - 0.05
+            - 0.17
+            70-79:
+            - 0.1
+            - 0.05
+            - 0.16
+            80-89:
+            - 0.09
+            - 0.05
+            - 0.18
+        spatial_t_max_mV:
+          male:
+            16-19:
+            - 0.62
+            - 0.29
+            - 1.11
+            20-29:
+            - 0.54
+            - 0.21
+            - 1.0
+            30-39:
+            - 0.51
+            - 0.2
+            - 0.95
+            40-49:
+            - 0.47
+            - 0.2
+            - 0.91
+            50-59:
+            - 0.43
+            - 0.18
+            - 0.8
+            60-69:
+            - 0.41
+            - 0.16
+            - 0.79
+            70-79:
+            - 0.38
+            - 0.16
+            - 0.71
+            80-89:
+            - 0.35
+            - 0.09
+            - 0.87
+          female:
+            16-19:
+            - 0.45
+            - 0.2
+            - 0.77
+            20-29:
+            - 0.39
+            - 0.18
+            - 0.72
+            30-39:
+            - 0.37
+            - 0.16
+            - 0.72
+            40-49:
+            - 0.36
+            - 0.15
+            - 0.68
+            50-59:
+            - 0.33
+            - 0.13
+            - 0.63
+            60-69:
+            - 0.31
+            - 0.13
+            - 0.6
+            70-79:
+            - 0.3
+            - 0.1
+            - 0.61
+            80-89:
+            - 0.33
+            - 0.11
+            - 0.77
+      units: mV, maximum spatial vector magnitude; [median, p2, p98] by sex and age band (years)
+      population: same as p_amplitude_positive_i_ii_v1_v2
+      source:
+        citation: Rijnbeek PR, van Herpen G, Bots ML, Man S, Verweij N, Hofman A, Hillege H, Numans ME, Swenne CA,
+          Witteman JC, Kors JA. Normal values of the electrocardiogram for ages 16-90 years. J Electrocardiol 2014;47(6):914-21
+          (result table on normalecg.org read from table image; journal text not read)
+        url: http://www.normalecg.org/images/normal/adult/tables/adult-modspat-large.png
+        pmid: '25194872'
+        evidence: The largest spatial P vector from model-based VCG leads has a median of 0.12 mV in men aged 40-49
+          (2nd-98th percentile 0.05-0.22) and 0.10 mV in women; the corresponding spatial T maxima are 0.47 and
+          0.36 mV.
+      confidence: high
+      notes: For the overall size of the summed atrial vectors (RA + LA) and as a T scale for u_ratio. Table linked
+        from http://www.normalecg.org/index.php/vcg (inverse Dower leads, per footnote). Same table also gives spatial
+        QRS and J amplitudes and the ventricular gradient (not extracted).
+      verification:
+        verdict: ok
+        finding: Spatial P and T maxima, median (p2, p98), match the PNG for every sex and age band (checked on
+          enlarged crops); the footnote names inverse Dower and page vcg links the table. The same image also holds
+          spatial QRS, J and ventricular-gradient rows, as noted.
+        checked_url: http://www.normalecg.org/images/normal/adult/tables/adult-modspat-large.png
+        date: '2026-12-11'
+        by: independent verifier agent
+    - name: orthogonal_p_wave_components_healthy
+      values:
+        all_n120:
+          p_duration_ms:
+          - 123
+          - 12
+          x_max_uV:
+          - 51
+          - 15
+          x_max_time_ms:
+          - 65
+          - 10
+          y_max_uV:
+          - 80
+          - 30
+          y_max_time_ms:
+          - 60
+          - 10
+          z_min_uV:
+          - -30
+          - 10
+          z_min_time_ms:
+          - 41
+          - 7
+          z_zero_cross_time_ms:
+          - 65
+          - 13
+          z_max_uV:
+          - 20
+          - 10
+          z_max_time_ms:
+          - 86
+          - 15
+        men_n60:
+          p_duration_ms:
+          - 127
+          - 11
+          x_max_uV:
+          - 51
+          - 10
+          x_max_time_ms:
+          - 67
+          - 10
+          y_max_uV:
+          - 74
+          - 21
+          y_max_time_ms:
+          - 60
+          - 8
+          z_min_uV:
+          - -32
+          - 11
+          z_min_time_ms:
+          - 43
+          - 7
+          z_zero_cross_time_ms:
+          - 65
+          - 12
+          z_max_uV:
+          - 25
+          - 10
+          z_max_time_ms:
+          - 89
+          - 15
+        women_n60:
+          p_duration_ms:
+          - 121
+          - 12
+          x_max_uV:
+          - 52
+          - 18
+          x_max_time_ms:
+          - 64
+          - 10
+          y_max_uV:
+          - 87
+          - 35
+          y_max_time_ms:
+          - 59
+          - 10
+          z_min_uV:
+          - -29
+          - 9
+          z_min_time_ms:
+          - 39
+          - 6
+          z_zero_cross_time_ms:
+          - 64
+          - 13
+          z_max_uV:
+          - 19
+          - 11
+          z_max_time_ms:
+          - 85
+          - 15
+        age_40_49_n20:
+          p_duration_ms:
+          - 121
+          - 13
+          x_max_uV:
+          - 52
+          - 12
+          x_max_time_ms:
+          - 64
+          - 9
+          y_max_uV:
+          - 95
+          - 26
+          y_max_time_ms:
+          - 61
+          - 8
+          z_min_uV:
+          - -27
+          - 10
+          z_min_time_ms:
+          - 38
+          - 8
+          z_zero_cross_time_ms:
+          - 67
+          - 22
+          z_max_uV:
+          - 18
+          - 11
+          z_max_time_ms:
+          - 82
+          - 22
+      units: '[mean, sd]; amplitudes in uV, times in ms from P onset; X, Y, Z = inverse-Dower orthogonal leads of
+        a P-triggered signal-averaged 6-min 12-lead ECG (1 kHz)'
+      population: 120 healthy volunteers, 10 men and 10 women per decade from 20 to 79 y (men 50 +/- 17 y, women
+        50 +/- 16 y; no cardiovascular disease or hypertension, no medication, normal resting 12-lead ECG); Lund,
+        Sweden
+      source:
+        citation: Havmoller R, Carlson J, Holmqvist F, Herreros A, Meurling CJ, Olsson B, Platonov P. Age-related
+          changes in P wave morphology in healthy subjects. BMC Cardiovasc Disord 2007;7:22 (full text read)
+        url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC1949837/fullTextXML
+        pmid: '17662128'
+        evidence: In healthy adults the orthogonal P is positive in X and Y, peaking about 60-65 ms after onset;
+          Z dips negative first (about -30 uV at ~41 ms), crosses zero near 65 ms and, when biphasic, ends positive
+          (about +20 uV near 86 ms). The authors read an all-negative Z as posterior-to-anterior activation and
+          attribute the late positive Z phase to left-atrial activation.
+      confidence: medium
+      notes: 'For the RA and LA sub-vectors: early phase anterior (-Z in the simulator frame, whose +Z points back)
+        and late (LA) phase posterior (+Z). That the early anterior phase is mainly right-atrial is my inference;
+        the authors only assign the terminal Z phase to the LA. Timing template: early Z peak ~41 ms (Z min), Z
+        crossover ~65 ms, LA peak ~86 ms, total ~123 ms. Z amplitudes, early vs late: about -30 vs +20 uV (all)
+        or -27 vs +18 uV (age 40-49); the Z max mean includes Type 1 subjects whose Z is negative throughout, so
+        the posterior phase in biphasic (Type 2) subjects is probably larger than 20 uV (my inference). X and Y
+        peaks combine to ~95 uV (own arithmetic, sqrt(51^2 + 80^2)), in line with the Rijnbeek spatial P median
+        of 0.10-0.12 mV. P duration from averaged orthogonal leads (123 ms) is longer than the routine-ECG maximum
+        P duration in ptfv1_healthy_adults (~106 ms), so the method matters. Men had larger late Z (25 vs 19 uV,
+        p = 0.003) and longer P.'
+      verification:
+        verdict: ok
+        finding: Table 2 (mean +/- SD per Statistics) matches every value for all, men, women and age 40-49; methods
+          confirm 6-min 1-kHz 12-lead ECGs, inverse Dower, P-triggered averaging and 10 men plus 10 women per decade
+          free of disease, hypertension and medication. The discussion ties Type 1 to posterior-to-anterior activation
+          and terminal Z to LA. sqrt(51^2+80^2) = 95.
+        checked_url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC1949837/fullTextXML
+        date: '2026-12-11'
+        by: independent verifier agent
+    - name: p_morphology_type_lead_z_by_age
+      values:
+        type1_type2_atypical_counts:
+          all:
+          - 45
+          - 73
+          - 2
+          men:
+          - 18
+          - 42
+          - 0
+          women:
+          - 27
+          - 31
+          - 2
+          20-29:
+          - 12
+          - 8
+          - 0
+          30-39:
+          - 10
+          - 10
+          - 0
+          40-49:
+          - 12
+          - 8
+          - 0
+          50-59:
+          - 1
+          - 18
+          - 1
+          60-69:
+          - 5
+          - 14
+          - 1
+          70-79:
+          - 2
+          - 18
+          - 0
+        type2_fraction:
+          all: 0.61
+          under_50: 0.43
+          over_50: 0.83
+      units: counts (Type 1 / Type 2 / atypical) and fractions; Type 1 = X+, Y+, Z negative only; Type 2 = X+, Y+,
+        Z biphasic negative-then-positive
+      population: same 120 healthy volunteers as orthogonal_p_wave_components_healthy
+      source:
+        citation: Havmoller R, Carlson J, Holmqvist F, Herreros A, Meurling CJ, Olsson B, Platonov P. Age-related
+          changes in P wave morphology in healthy subjects. BMC Cardiovasc Disord 2007;7:22 (full text read)
+        url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC1949837/fullTextXML
+        pmid: '17662128'
+        evidence: About a third of healthy subjects had an all-negative Z (Type 1) and about two thirds a negative-to-positive
+          Z (Type 2); Type 2 rose from 26 of 60 subjects under 50 to 50 of 60 over 50; in 92% of subjects only one
+          P morphology group appeared during the 6-min recording.
+      confidence: medium
+      notes: 'For whether a posterior (LA, +Z) terminal phase is present, and how often, by age. Fractions are own
+        arithmetic (73/120, 26/60, 50/60). The source is internally inconsistent: the ''all'' and sex rows and the
+        results text give 45 Type 1, 73 Type 2 and 2 atypical, but the six age-band rows sum to 42, 76 and 2, and
+        the text''s 26 + 50 Type 2 under and over 50 also make 76 (own arithmetic), so the by-age fractions carry
+        an uncertainty of about 3 subjects. The authors explain Type 1 by interatrial conduction over posterior
+        routes and Type 2 by conduction over the anterior Bachmann''s bundle. The oldest band is labelled over 70
+        in the table; each decade had 20 subjects. A reference patient aged 40-49 is Type 2 in 8 of 20 (40%).'
+      verification:
+        verdict: fix
+        finding: 'All counts match Table 2, the 92% single-group figure and the Bachmann''s-bundle reading are in
+          the text, and 73/120, 26/60 and 50/60 are right. But the source is internally inconsistent: the age-band
+          rows sum to 42/76/2 (as do the text''s 26 + 50 Type 2), against 45/73/2 in the ''all'' and sex rows and
+          the results text. The notes should say so.'
+        checked_url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC1949837/fullTextXML
+        date: '2026-12-11'
+        by: independent verifier agent
+    - name: ptfv1_healthy_adults
+      values:
+        ptfv1_uV_ms:
+          mean: 2399.17
+          sd: 1140.19
+          n: 38
+        ptfv1_uV_ms_men:
+          mean: 2447.72
+          sd: 1128.75
+          n: 26
+        ptfv1_uV_ms_women:
+          mean: 2293.96
+          sd: 1208.11
+          n: 12
+        ptfv1_at_least_4000_pct: 5.3
+        p_amplitude_lead_ii_mV:
+          mean: 0.12
+          sd: 0.04
+        max_p_duration_ms:
+          mean: 105.76
+          sd: 7.15
+      units: uV*ms (duration x depth of the negative P phase in V1); mV; ms
+      population: 38 healthy volunteers age- and sex-matched to ultramarathon runners (age 44.8 +/- 9.6 y, 68% men,
+        heart rate 82 +/- 12 bpm; had never run > 2 h or > 20 km; echocardiography excluded structural heart disease);
+        resting 12-lead at 25 mm/s and 10 mm/mV, measured on the stored tracings with EP Caliper software; Chiang
+        Mai, Thailand, 2023-2024
+      source:
+        citation: Prasertwitayakij N, Tungsuk P, Namwongprom S, Nantsupawat T, Gunaparn S, Phrommintikul A, Wongcharoen
+          W. Comparison of P wave indices between ultramarathon athletes and general population. Physiol Rep 2026;14(4):e70766
+          (full text read)
+        url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12910118/fullTextXML
+        pmid: '41699866'
+        evidence: Healthy controls averaged a V1 terminal force of about 2400 uV*ms (SD about 1140), similar in
+          men and women; 5.3% (2 of 38, own arithmetic) reached 4000 uV*ms or more.
+      confidence: medium
+      notes: For the size of the LA (posterior) component as seen in V1. Small single-centre Asian sample, but age-matched
+        to the reference patient. At the Rijnbeek median V1 negative depth of 0.04 mV this PTFV1 implies a negative
+        phase of ~60 ms (own arithmetic, 2399/40). The methods call > 4000 abnormal, the results >= 4000. Ultramarathon
+        runners in the same paper averaged 5796 +/- 3212 uV*ms (not a reference value). Leads with ambiguous or
+        low-amplitude P were excluded from measurement; how a V1 P with no negative phase was scored is not stated.
+      verification:
+        verdict: ok
+        finding: Tables 1-3 match PTFV1 2399.17 +/- 1140.19 (n 38), the men and women values, 2 of 38 (5.3%) at
+          >= 4000, lead II P 0.12 +/- 0.04 and maximum P duration 105.76 +/- 7.15 (mean +/- SD). Control criteria,
+          matching, 10 mm/mV at 25 mm/s, EP Caliper, Chiang Mai 2023-24 and the > vs >= 4000 wording check; 2399/40
+          = 60.
+        checked_url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12910118/fullTextXML
+        date: '2026-12-11'
+        by: independent verifier agent
+    pd: []

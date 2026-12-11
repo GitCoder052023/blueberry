@@ -56,4 +56,5 @@ def test_signal_returns_to_zero_and_snapshot(base):
 def test_renal_clearance_follows_gfr(base):
     pt = fresh(base)
     assert pt.module("fluid_renal").gfr_rel() == pytest.approx(
-        pt.observe()["gfr_mlmin"] / FluidRenal().P["gfr0_ml_min"], rel=1e-6)
+        pt.observe()["gfr_mlmin"] / (FluidRenal().P["gfr0_ml_min_173"] * FluidRenal().P["bsa_ref_m2"] / 1.73),
+        rel=1e-6)

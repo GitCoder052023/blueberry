@@ -207,10 +207,57 @@ def salt_step(ctx, na_from: float = 100.0, na_to: float = 200.0, days: float = 7
     return run(pt, days * 1440.0, [(0.0, setsig(**diet(na_to)))], every=30.0, coarse=True)
 
 
+BALANCE_KEYS = (("po_water_ml_min", "urine_output_ml_cumulative", "diet_water_ml_day", None),
+                ("po_na_mmol_min", "urine_na_mmol_cumulative", "diet_na_mmol_day", "gut_na_loss_frac"),
+                ("po_cl_mmol_min", "urine_cl_mmol_cumulative", "diet_cl_mmol_day", "gut_na_loss_frac"),
+                ("po_k_mmol_min", "urine_k_mmol_cumulative", "diet_k_mmol_day", "stool_k_frac"))
+
+
+def balance_events(pt: Patient, minutes: float, every: float = 60.0) -> list:
+    """Events that keep the patient in water and electrolyte balance (a 'keep even' fluid plan): each `every` min
+    the oral intake of water, Na, Cl and K is set to the diet plus the change in urinary loss rate over the last
+    interval against the first interval, so body water and electrolyte content stay near baseline. The absorbed
+    fraction of each intake is accounted for; intake never goes below zero."""
+    P = pt.module("fluid_renal").P
+    last, base = {"o": pt.observe()}, {}
+
+    def fn(pt):
+        o = pt.observe()
+        sig = {}
+        for sig_key, cum_key, diet_key, loss_key in BALANCE_KEYS:
+            rate = (o[cum_key] - last["o"][cum_key]) / every
+            base.setdefault(cum_key, rate)
+            absorbed = 1.0 - (P[loss_key] if loss_key else 0.0)
+            sig[sig_key] = max(P[diet_key] / 1440.0 + (rate - base[cum_key]) / absorbed, 0.0)
+        pt.signals.update(sig)
+        last["o"] = o
+    return [(t, fn) for t in np.arange(every, minutes, every)]
+
+
+def clearance_clamp(start: float, minutes: float, remaining: float, every: float = 5.0) -> list:
+    """Hold filtration at `remaining` x its value just before `start`: the targets define a fixed fall in
+    creatinine clearance (secretion scales with filtration here). A cut in filtration capacity alone (gfr_mult) is
+    partly undone within the hour by tubuloglomerular feedback (10% -> about 14%), so the multiplier is re-scaled
+    every `every` min."""
+    st = {}
+
+    def fn(pt):
+        g = pt.observe()["gfr_mlmin"]
+        if "g0" not in st:
+            st["g0"], st["m"] = g, remaining
+        else:
+            st["m"] *= remaining * st["g0"] / max(g, 1e-6)
+        pt.signals["gfr_mult"] = st["m"]
+    return [(t, fn) for t in np.arange(start, minutes, every)]
+
+
 @experiment("fluid.gfr_drop")
 def gfr_drop(ctx, remaining: float = 0.1, hours: float = 72.0, waikar: bool = False) -> list[dict]:
     """Sudden sustained fall of filtration to `remaining` x baseline (creatinine kinetics).
-    waikar=True: patient matched to waikar2009's no-CKD assumptions (see WAIKAR)."""
+    waikar=True: patient matched to waikar2009's no-CKD assumptions (see WAIKAR), including its fixed clearance
+    fall (clearance_clamp) and constant distribution volume: a baseline hour first, then intake matched hourly to
+    urinary losses (balance_events), because with less filtration the model's kidney retains salt and water and
+    the growing ECF dilutes creatinine (known-limits register)."""
     if not waikar:
         pt = make_patient(ctx)
         return run(pt, hours * 60.0, [(0.0, setsig(gfr_mult=remaining))], every=30.0, coarse=True)
@@ -218,7 +265,11 @@ def gfr_drop(ctx, remaining: float = 0.1, hours: float = 72.0, waikar: bool = Fa
     cl0 = probe.observe()["gfr_mlmin"] * (1.0 + probe.module("fluid_renal").P["cr_secretion"])
     nf = WAIKAR["clearance_ml_min"] / cl0
     pt = make_patient(ctx, nephron_frac=nf, overrides=WAIKAR["overrides"])   # starts at creatinine steady state
-    return run(pt, hours * 60.0, [(0.0, setsig(gfr_mult=remaining))], every=30.0, coarse=True)
+    minutes = hours * 60.0 + 60.0
+    smp = run(pt, minutes, clearance_clamp(60.0, minutes, remaining) + balance_events(pt, minutes), every=30.0,
+              coarse=True)
+    out = [dict(s, t_min=s["t_min"] - 60.0) for s in smp if s["t_min"] >= 60.0 - 1e-9]
+    return out
 
 
 @experiment("fluid.k_free")
@@ -253,8 +304,12 @@ def np_decay(ctx, which: str = "bnp", hours: float = 6.0) -> list[dict]:
 @experiment("fluid.autoreg")
 def autoreg(ctx, mult: float) -> dict:
     """Change systemic arteriolar tone (splanchnic + other beds) by `mult` to move renal perfusion
-    pressure; renal flow and GFR after 20 min."""
+    pressure; renal flow and GFR after 20 min. Baroreflex effectors held at their resting values (open loop):
+    the target describes the kidney's own (myogenic and tubuloglomerular) autoregulation, which perfusion-clamp
+    studies measure with renal pressure set mechanically, and with the reflex closed the sweep cannot raise renal
+    perfusion pressure past about 115 mmHg."""
     pt = make_patient(ctx)
+    pt.set_abs("br_on", 0.0, "experiment")
     pt.set_effect("spl_ra", "experiment", mult)
     pt.set_effect("oth_ra", "experiment", mult)
     pt.advance(1200, mode="fast")

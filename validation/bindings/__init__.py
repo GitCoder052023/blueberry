@@ -11,3 +11,9 @@ for _m in pkgutil.iter_modules(_experiments.__path__):
     importlib.import_module(f"{_experiments.__name__}.{_m.name}")
 for _m in pkgutil.iter_modules(__path__):
     importlib.import_module(f"{__name__}.{_m.name}")
+
+# targets the circulation fit is tuned to count as same-source (validation/calibration.py)
+from .. import calibration as _calibration  # noqa: E402
+from ..registry import BINDINGS as _BINDINGS  # noqa: E402
+
+_calibration.apply(_BINDINGS)

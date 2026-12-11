@@ -80,6 +80,8 @@ STATE_NAMES = [
     # His-Purkinje: countdown from His to ventricular activation (s, -1 idle) and time since its last
     # excitation (s). t_avn above is the time since the AV node last conducted (its recovery time).
     "hv_timer", "t_his",
+    # LV and RV volumes at the last ventricular activation (end-diastole; reference for AV-plane descent)
+    "avp_ref_lv", "avp_ref_rv",
 ]
 N_DYN = 18
 for _i, _n in enumerate(STATE_NAMES):
@@ -119,9 +121,12 @@ PARAM_NAMES = [
     "pa_c", "pa_v0", "r_pa_pc", "pc_c", "pc_v0", "r_pc_pv", "pv_c", "pv_v0", "r_pv_la",
     # thorax / respiration mechanics; abdominal pressure rises when the diaphragm descends
     "pit0", "pit_amp", "resp_rate", "k_abd",
-    # breath shape: inspiratory fraction of the breath (0 = legacy symmetric cosine breath) and the time
-    # constant of passive expiration (s)
-    "resp_ti", "resp_tau_e",
+    # breath shape: inspiratory fraction of the breath (0 = legacy symmetric cosine breath) and the point of
+    # expiration (fraction of expiratory time) where expiratory flow peaks
+    "resp_ti", "resp_te_peak",
+    # lung time constant (lung resistance x compliance, s): pleural pressure falls with lung volume plus the
+    # flow-resistive drop, so it leads the volume curve
+    "lung_tau",
     # baroreflex (Ursino 1998 structure)
     "br_on", "br_pn", "br_ka", "br_fmin", "br_fmax", "br_tauz", "br_taup",
     "br_fes0", "br_fesinf", "br_kes", "br_fev0", "br_fevinf", "br_fcs0", "br_kev", "br_fesmin",
@@ -168,6 +173,20 @@ PARAM_NAMES = [
     # with the drug/disease multiplier m_avn.
     "pa_t", "ah_min", "avn_alpha", "avn_tau", "avn_theta", "hv_t", "hp_erp", "hp_jit", "avn_kv", "avn_ks",
     "m_avn",
+    # atrial electromechanical delay: atrial depolarisation onset (P onset) to the start of atrial contraction
+    "a_emd",
+    # atrioventricular-plane coupling: fraction of the volume a ventricle has ejected since end-diastole that
+    # is added to its atrium's capacity (the AV plane descends in systole and returns in diastole)
+    "k_avp", "k_tvp",
+    # pulmonary veins: exponential pressure-volume relation when pv_lam > 0 (compliance falls as pressure rises),
+    # P = pv_p0 (exp(pv_lam (V - pv_v0)) - 1); linear with pv_c when pv_lam = 0
+    "pv_lam", "pv_p0",
+    # pulmonary-vein ostia: total ostial area (cm2; 0 = purely resistive inflow) and the fractional fall in that
+    # area at peak atrial activation (the veins' myocardial sleeves narrow the ostia while the atrium contracts)
+    "pv_area", "pv_orif",
+    # interatrial electromechanical delay: the left atrium starts contracting this long after the right (s; 0 = both
+    # together). The sinus impulse reaches the left atrium last, so its contraction lags the right atrium's.
+    "a_ia",
 ]
 for _i, _n in enumerate(PARAM_NAMES):
     globals()["P_" + _n.upper()] = _i
@@ -223,7 +242,14 @@ WAVE_FIELDS = ["t", "p_sa", "p_ao", "p_lv", "p_la", "p_ra", "p_rv", "p_pa", "v_l
                # venous return into the thoracic great veins, split into the superior (head and the upper
                # share of the 'other' bed) and inferior (kidney, splanchnic, lower 'other') caval inflows;
                # great veins to right atrium; tricuspid forward flow (all mL/s)
-               "q_svc", "q_ivc", "q_vc_ra", "q_tv", "q_pv"]
+               "q_svc", "q_ivc", "q_vc_ra", "q_tv", "q_pv",
+               # splanchnic (hepatic-vein) outflow; IVC below the hepatic veins (renal plus the lower share
+               # of the 'other' bed); pulmonary veins to left atrium (all mL/s)
+               "q_hv", "q_ivc_infra", "q_pvein",
+               # left- and right-atrial volumes (mL)
+               "v_la", "v_ra",
+               # right-atrial activation (e_la is the left atrium's; they differ by a_ia)
+               "e_ra"]
 N_WAVE = len(WAVE_FIELDS)
 
 MMHG_V2 = 3.98e-4  # Bernoulli coefficient (see module docstring)
@@ -245,27 +271,53 @@ def _act(t, tc, tr):
 
 
 @njit(cache=True)
-def _inflation(ph, ti, taur):
+def _inflation(ph, ti, th):
     """Lung inflation over one breath, 0 at end-expiration and 1 at end-inspiration; pleural pressure is
     pit0 - pit_amp * inflation. ti <= 0: legacy symmetric raised-cosine breath. Otherwise inspiration
-    (phase 0..ti) is a half-cosine rise and expiration a passive exponential emptying with time constant
-    taur (fraction of the breath period), rescaled to reach 0 at the end of the breath, so the pressure
-    returns to its end-expiratory level and stays there through the expiratory pause."""
+    (phase 0..ti) is a half-cosine rise (half-sine flow) and expiration a braked emptying: with s the
+    fraction of expiratory time, the exhaled fraction is 1 - (1 + s/th) exp(-s/th), rescaled to 1 at s = 1.
+    Expiratory flow is then zero at the start of expiration (inspiratory muscles still brake it), peaks at
+    s = th and decays, and the pressure is back at its end-expiratory level when the next breath starts."""
     if ti <= 0.0:
         return 0.5 * (1.0 - math.cos(2.0 * math.pi * ph))
     if ph < ti:
         return 0.5 * (1.0 - math.cos(math.pi * ph / ti))
-    e_end = math.exp(-(1.0 - ti) / taur)
-    return (math.exp(-(ph - ti) / taur) - e_end) / (1.0 - e_end)
+    u = (ph - ti) / ((1.0 - ti) * th)
+    big_u = 1.0 / th
+    return 1.0 - (1.0 - (1.0 + u) * math.exp(-u)) / (1.0 - (1.0 + big_u) * math.exp(-big_u))
 
 
 @njit(cache=True)
-def _inflation_mean(ti, taur):
-    """Mean of _inflation over a breath."""
+def _inflation_rate(ph, ti, th):
+    """d(_inflation)/d(phase): the airflow shape, positive in inspiration and negative in expiration."""
+    if ti <= 0.0:
+        return math.pi * math.sin(2.0 * math.pi * ph)
+    if ph < ti:
+        return 0.5 * math.pi / ti * math.sin(math.pi * ph / ti)
+    a = (1.0 - ti) * th
+    u = (ph - ti) / a
+    big_u = 1.0 / th
+    return -u * math.exp(-u) / (a * (1.0 - (1.0 + big_u) * math.exp(-big_u)))
+
+
+@njit(cache=True)
+def _pleural_fall(ph, ti, th, tau_hz):
+    """Fall of pleural pressure below its end-expiratory level, in units of the elastic swing pit_amp:
+    lung volume (elastic recoil) plus the flow-resistive part, lung time constant x airflow.
+    tau_hz = lung_tau x breaths per second (airflow is d(inflation)/d(phase) x breaths per second)."""
+    return _inflation(ph, ti, th) + tau_hz * _inflation_rate(ph, ti, th)
+
+
+@njit(cache=True)
+def _inflation_mean(ti, th):
+    """Mean of _inflation over a breath (closed form of the expiratory integral)."""
     if ti <= 0.0:
         return 0.5
-    e_end = math.exp(-(1.0 - ti) / taur)
-    return 0.5 * ti + taur - (1.0 - ti) * e_end / (1.0 - e_end)
+    big_u = 1.0 / th
+    e = math.exp(-big_u)
+    f1 = 1.0 - (1.0 + big_u) * e
+    mean_f = 1.0 - th * (2.0 - (2.0 + big_u) * e)
+    return 0.5 * ti + (1.0 - ti) * (1.0 - mean_f / f1)
 
 
 @njit(cache=True)
@@ -387,13 +439,15 @@ def _septum(v_lv, v_rv, e, p, mult_l, mult_r, vs, out):
 
 
 @njit(cache=True)
-def _derivs(y, p, eff, e_lv, e_rv, e_la, e_ra, pit, dy, pr, fl, vs_ws, v_eff):
+def _derivs(y, p, eff, e_lv, e_rv, e_la, e_ra, pit, pel, dy, pr, fl, vs_ws, v_eff):
     """Time derivatives of the N_DYN integrated states.
+    pit: pleural pressure; pel: its elastic (lung-volume) fall below end-expiration, which the diaphragm's
+    descent and so the abdominal pressure swing follow.
     eff: effective (reflex/drug-modified) values
          [elv_mult, erv_mult, r_spl, r_oth, r_ren, r_cer, vu_spl, vu_oth]
     pr: scratch for pressures (15); fl: scratch for flows (16)."""
     # temporarily apply reflex-modified unstressed volumes / elastance multipliers
-    _pressures_eff(y, p, eff, e_lv, e_rv, e_la, e_ra, pit, pr, vs_ws, v_eff)
+    _pressures_eff(y, p, eff, e_lv, e_rv, e_la, e_ra, pit, pel, pr, vs_ws, v_eff)
     p_la, p_lv, p_ra, p_rv = pr[0], pr[1], pr[2], pr[3]
     p_ao, p_sa = pr[4], pr[5]
     p_cer, p_ren, p_spl, p_oth = pr[6], pr[7], pr[8], pr[9]
@@ -413,18 +467,32 @@ def _derivs(y, p, eff, e_lv, e_rv, e_la, e_ra, pit, dy, pr, fl, vs_ws, v_eff):
     # The abdominal inferior vena cava is collapsible: when thoracic great-vein pressure falls below
     # intra-abdominal pressure it behaves as a Starling resistor (vascular waterfall), so abdominal
     # venous return stops rising as right atrial pressure falls further.
-    p_abd = p[P_IAP0] + p[P_K_ABD] * (p[P_PIT0] - pit) + p[P_IAP_EXT]
+    p_abd = p[P_IAP0] + p[P_K_ABD] * pel + p[P_IAP_EXT]
     p_ivc = _smax(p_vc, p_abd, 0.3)
     f_ivc = p[P_IVC_OTH_FRAC]
     q_cer_v = (p_cer - p_vc) / p[P_CER_RV]
     q_ren_v = (p_ren - p_ivc) / p[P_REN_RV]
     q_spl_v = (p_spl - p_ivc) / p[P_SPL_RV]
-    q_oth_v = (p_oth - (f_ivc * p_ivc + (1.0 - f_ivc) * p_vc)) / p[P_OTH_RV]
+    # 'other' bed drains through two parallel paths with the same total resistance: share f_ivc into the
+    # abdominal IVC (behind the waterfall), the rest straight into the thoracic great veins
+    q_oth_ivc = f_ivc * (p_oth - p_ivc) / p[P_OTH_RV]
+    q_oth_svc = (1.0 - f_ivc) * (p_oth - p_vc) / p[P_OTH_RV]
+    q_oth_v = q_oth_ivc + q_oth_svc
     q_cor = (p_ao - p_ra) / (p[P_COR_R] * (1.0 + p[P_COR_K] * e_lv))
     q_vc_ra = (p_vc - p_ra) / p[P_R_VC_RA]
     q_pa_pc = (p_pa - p_pc) / p[P_R_PA_PC]
     q_pc_pv = (p_pc - p_pv) / p[P_R_PC_PV]
-    q_pv_la = (p_pv - p_la) / p[P_R_PV_LA]
+    # vein-to-atrium inflow: viscous resistance plus, when an ostial area is set, a Bernoulli (orifice) loss over the
+    # ostia, whose area narrows while the atrium contracts; |dP| = r q + k q^2 solved for q (stable root form)
+    dp_pvla = p_pv - p_la
+    if p[P_PV_AREA] > 0.0:
+        a_o = p[P_PV_AREA] * (1.0 - p[P_PV_ORIF] * e_la)
+        k_o = MMHG_V2 / (a_o * a_o)
+        x_o = abs(dp_pvla)
+        q_o = 2.0 * x_o / (p[P_R_PV_LA] + math.sqrt(p[P_R_PV_LA] * p[P_R_PV_LA] + 4.0 * k_o * x_o))
+        q_pv_la = q_o if dp_pvla >= 0.0 else -q_o
+    else:
+        q_pv_la = dp_pvla / p[P_R_PV_LA]
 
     dy[0] = q_pv_la - (q_mv + q_mvreg)
     dy[1] = (q_mv + q_mvreg) - (q_av + q_avreg)
@@ -457,30 +525,44 @@ def _derivs(y, p, eff, e_lv, e_rv, e_la, e_ra, pit, dy, pr, fl, vs_ws, v_eff):
     fl[9] = q_avreg
     fl[10] = q_tvreg
     fl[11] = q_pvreg
-    fl[12] = q_cer_v + (1.0 - f_ivc) * q_oth_v
-    fl[13] = q_ren_v + q_spl_v + f_ivc * q_oth_v
+    fl[12] = q_cer_v + q_oth_svc
+    fl[13] = q_ren_v + q_spl_v + q_oth_ivc
+    fl[14] = q_spl_v
+    fl[15] = q_ren_v + q_oth_ivc
+    fl[16] = q_pv_la
 
 
 @njit(cache=True)
-def _pressures_eff(y, p, eff, e_lv, e_rv, e_la, e_ra, pit, out, vs_ws, v_eff):
+def _pressures_eff(y, p, eff, e_lv, e_rv, e_la, e_ra, pit, pel, out, vs_ws, v_eff):
     v_heart = y[0] + y[1] + y[2] + y[3]
     p_peri = _ped(v_heart + v_eff, p[P_PERI_P0], p[P_PERI_LAM], p[P_PERI_V0])
     ext = p_peri + pit
-    out[0] = _chamber_p(y[0], e_la, p[P_LA_EES] * p[P_M_ELA], p[P_LA_VD], p[P_LA_P0], p[P_LA_LAM], p[P_LA_V0]) + ext
-    out[2] = _chamber_p(y[2], e_ra, p[P_RA_EES] * p[P_M_ERA], p[P_RA_VD], p[P_RA_P0], p[P_RA_LAM], p[P_RA_V0]) + ext
+    v_la, v_ra = y[0], y[2]
+    if eff[8] > 0.0:
+        v_la = v_la - p[P_K_AVP] * (eff[8] - y[1])
+    if eff[9] > 0.0:
+        v_ra = v_ra - p[P_K_TVP] * (eff[9] - y[3])
+    out[0] = _chamber_p(v_la, e_la, p[P_LA_EES] * p[P_M_ELA], p[P_LA_VD], p[P_LA_P0], p[P_LA_LAM], p[P_LA_V0]) + ext
+    out[2] = _chamber_p(v_ra, e_ra, p[P_RA_EES] * p[P_M_ERA], p[P_RA_VD], p[P_RA_P0], p[P_RA_LAM], p[P_RA_V0]) + ext
     _septum(y[1], y[3], e_lv, p, eff[0], eff[1], vs_ws, out[15:18])
     out[1] = out[15] + ext
     out[3] = out[16] + ext
     out[4] = (y[4] - p[P_AO_V0]) / p[P_AO_C] + pit
     out[5] = (y[5] - p[P_SA_V0]) / p[P_SA_C]
     out[6] = (y[6] - p[P_CER_V0]) / p[P_CER_C]
-    out[7] = (y[7] - p[P_REN_V0]) / p[P_REN_C] + p[P_IAP_EXT]
-    out[8] = (y[8] - eff[6]) / p[P_SPL_C] + p[P_K_ABD] * (p[P_PIT0] - pit) + p[P_IAP_EXT]
+    # kidneys (retroperitoneal) and splanchnic bed both sit inside the abdomen: each feels the respiratory
+    # swing of abdominal pressure and any external intra-abdominal pressure
+    p_abd_swing = p[P_K_ABD] * pel
+    out[7] = (y[7] - p[P_REN_V0]) / p[P_REN_C] + p_abd_swing + p[P_IAP_EXT]
+    out[8] = (y[8] - eff[6]) / p[P_SPL_C] + p_abd_swing + p[P_IAP_EXT]
     out[9] = (y[9] - eff[7]) / p[P_OTH_C]
     out[10] = (y[10] - p[P_VC_V0]) / p[P_VC_C] + pit
     out[11] = (y[11] - p[P_PA_V0]) / p[P_PA_C] + pit
     out[12] = (y[12] - p[P_PC_V0]) / p[P_PC_C] + pit
-    out[13] = (y[13] - p[P_PV_V0]) / p[P_PV_C] + pit
+    if p[P_PV_LAM] > 0.0:
+        out[13] = _ped(y[13], p[P_PV_P0], p[P_PV_LAM], p[P_PV_V0]) + pit
+    else:
+        out[13] = (y[13] - p[P_PV_V0]) / p[P_PV_C] + pit
     out[14] = p_peri
 
 
@@ -532,8 +614,8 @@ def integrate_chunk(y, p, hist, u, dt, nsteps, acc, beats, wave, wave_every, bt,
     k4 = np.zeros(N_DYN)
     ytmp = np.zeros(N_DYN)
     pr = np.zeros(18)
-    fl = np.zeros(14)
-    eff = np.zeros(8)
+    fl = np.zeros(17)
+    eff = np.zeros(10)
 
     nb = 0
     nw = 0
@@ -603,6 +685,8 @@ def integrate_chunk(y, p, hist, u, dt, nsteps, acc, beats, wave, wave_every, bt,
         eff[5] = p[P_CER_RA] * p[P_M_RCER]
         eff[6] = (p[P_SPL_V0] + y[S_X_VUSPL]) * p[P_M_VU]
         eff[7] = (p[P_OTH_V0] + y[S_X_VUOTH]) * p[P_M_VU]
+        eff[8] = y[S_AVP_REF_LV]
+        eff[9] = y[S_AVP_REF_RV]
         if eff[2] < 0.05:
             eff[2] = 0.05
         if eff[3] < 0.05:
@@ -761,6 +845,8 @@ def integrate_chunk(y, p, hist, u, dt, nsteps, acc, beats, wave, wave_every, bt,
                 y[S_DH_T2] = p[P_V_TAU2] * s
                 y[S_DH_K] = _dhill_norm(y[S_DH_T1], y[S_DH_T2], p[P_V_M1], p[P_V_M2])
             y[S_T_V] = 0.0
+            y[S_AVP_REF_LV] = y[S_V_LV]
+            y[S_AVP_REF_RV] = y[S_V_RV]
             b_t0 = y[S_TIME]
             b_edv = y[S_V_LV]
             b_edv_rv = y[S_V_RV]
@@ -814,9 +900,10 @@ def integrate_chunk(y, p, hist, u, dt, nsteps, acc, beats, wave, wave_every, bt,
         ph = y[S_RESP_PHASE]
         rr_dt = dt * p[P_RESP_RATE] / 60.0
         r_ti = p[P_RESP_TI]
-        r_taur = p[P_RESP_TAU_E] * p[P_RESP_RATE] / 60.0
-        if r_taur < 1e-3:
-            r_taur = 1e-3
+        r_taur = p[P_RESP_TE_PEAK]          # expiratory peak-flow point, fraction of expiratory time
+        if r_taur < 0.02:
+            r_taur = 0.02
+        tau_hz = p[P_LUNG_TAU] * p[P_RESP_RATE] / 60.0
         for stage in range(4):
             if stage == 0:
                 h = 0.0
@@ -825,26 +912,28 @@ def integrate_chunk(y, p, hist, u, dt, nsteps, acc, beats, wave, wave_every, bt,
             else:
                 h = 0.5 * dt
             e_v = _vact(tv + h, tcv, trv, ash, dh1, dh2, vm1, vm2, dhk) * vt_scale
-            e_a = _act(ta + h, p[P_TC_A], p[P_TR_A])
+            e_ra = _act(ta + h - p[P_A_EMD], p[P_TC_A], p[P_TR_A])
+            e_a = _act(ta + h - p[P_A_EMD] - p[P_A_IA], p[P_TC_A], p[P_TR_A])
             php = ph + (h / dt) * rr_dt
             php = php - 1.0 if php >= 1.0 else php
-            pit = p[P_PIT0] - p[P_PIT_AMP] * _inflation(php, r_ti, r_taur)
+            pel = p[P_PIT_AMP] * _inflation(php, r_ti, r_taur)
+            pit = p[P_PIT0] - pel - p[P_PIT_AMP] * tau_hz * _inflation_rate(php, r_ti, r_taur)
             if stage == 0:
                 for i in range(N_DYN):
                     ytmp[i] = y[i]
-                _derivs(ytmp, p, eff, e_v, e_v, e_a, e_a, pit, k1, pr, fl, vs_ws, v_eff)
+                _derivs(ytmp, p, eff, e_v, e_v, e_a, e_ra, pit, pel, k1, pr, fl, vs_ws, v_eff)
             elif stage == 1:
                 for i in range(N_DYN):
                     ytmp[i] = y[i] + 0.5 * dt * k1[i]
-                _derivs(ytmp, p, eff, e_v, e_v, e_a, e_a, pit, k2, pr, fl, vs_ws, v_eff)
+                _derivs(ytmp, p, eff, e_v, e_v, e_a, e_ra, pit, pel, k2, pr, fl, vs_ws, v_eff)
             elif stage == 2:
                 for i in range(N_DYN):
                     ytmp[i] = y[i] + 0.5 * dt * k2[i]
-                _derivs(ytmp, p, eff, e_v, e_v, e_a, e_a, pit, k3, pr, fl, vs_ws, v_eff)
+                _derivs(ytmp, p, eff, e_v, e_v, e_a, e_ra, pit, pel, k3, pr, fl, vs_ws, v_eff)
             else:
                 for i in range(N_DYN):
                     ytmp[i] = y[i] + dt * k3[i]
-                _derivs(ytmp, p, eff, e_v, e_v, e_a, e_a, pit, k4, pr, fl, vs_ws, v_eff)
+                _derivs(ytmp, p, eff, e_v, e_v, e_a, e_ra, pit, pel, k4, pr, fl, vs_ws, v_eff)
         for i in range(N_DYN):
             y[i] += dt / 6.0 * (k1[i] + 2.0 * k2[i] + 2.0 * k3[i] + k4[i])
         for i in range(14, 18):
@@ -857,9 +946,11 @@ def integrate_chunk(y, p, hist, u, dt, nsteps, acc, beats, wave, wave_every, bt,
 
         # ---------------- outputs at end of step --------------------------------
         e_v = _vact(y[S_T_V], tcv, trv, ash, dh1, dh2, vm1, vm2, dhk) * vt_scale
-        e_a = _act(y[S_T_A], p[P_TC_A], p[P_TR_A])
-        pit = p[P_PIT0] - p[P_PIT_AMP] * _inflation(y[S_RESP_PHASE], r_ti, r_taur)
-        _derivs(y, p, eff, e_v, e_v, e_a, e_a, pit, k1, pr, fl, vs_ws, v_eff)
+        e_ra = _act(y[S_T_A] - p[P_A_EMD], p[P_TC_A], p[P_TR_A])
+        e_a = _act(y[S_T_A] - p[P_A_EMD] - p[P_A_IA], p[P_TC_A], p[P_TR_A])
+        pel = p[P_PIT_AMP] * _inflation(y[S_RESP_PHASE], r_ti, r_taur)
+        pit = p[P_PIT0] - pel - p[P_PIT_AMP] * tau_hz * _inflation_rate(y[S_RESP_PHASE], r_ti, r_taur)
+        _derivs(y, p, eff, e_v, e_v, e_a, e_ra, pit, pel, k1, pr, fl, vs_ws, v_eff)
         y[S_V_SPT] = pr[17]
         p_la, p_lv, p_ra, p_rv = pr[0], pr[1], pr[2], pr[3]
         p_ao, p_sa = pr[4], pr[5]
@@ -957,6 +1048,12 @@ def integrate_chunk(y, p, hist, u, dt, nsteps, acc, beats, wave, wave_every, bt,
             wave[nw, 18] = fl[6]
             wave[nw, 19] = y[S_Q_TV]
             wave[nw, 20] = y[S_Q_PV]
+            wave[nw, 21] = fl[14]
+            wave[nw, 22] = fl[15]
+            wave[nw, 23] = fl[16]
+            wave[nw, 24] = y[S_V_LA]
+            wave[nw, 25] = y[S_V_RA]
+            wave[nw, 26] = e_ra
             nw += 1
 
         # ---------------- baroreflex (explicit Euler) ---------------------------
@@ -1025,6 +1122,16 @@ def integrate_chunk(y, p, hist, u, dt, nsteps, acc, beats, wave, wave_every, bt,
             y[S_X_TS] += dt / p[P_TAU_TS] * (p[P_G_TS] * sig - y[S_X_TS])
             fv = _hist_get(hist, ptr, 1, p[P_D_TV])
             y[S_X_TV] += dt / p[P_TAU_TV] * (p[P_G_TV] * fv - y[S_X_TV])
+        else:
+            # open loop (br_on 0): the effectors keep their values, and the reported efferent firing is the
+            # firing that would hold the heart-period effectors where they are, so modules that read f_es
+            # (renin release) see no change when the loop is opened
+            sig_h = y[S_X_TS] / p[P_G_TS] if p[P_G_TS] != 0.0 else p[P_BR_SIGREF]
+            if sig_h < 0.0:
+                sig_h = 0.0
+            acc[A_F_ES] += (p[P_BR_FESMIN] + math.exp(sig_h) - 1.0) * dt
+            acc[A_F_EV] += (y[S_X_TV] / p[P_G_TV] if p[P_G_TV] != 0.0 else 0.0) * dt
+            acc[A_SIG] += sig_h * dt
 
     bt[BT_VALID] = 1.0
     bt[BT_T0] = b_t0

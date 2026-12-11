@@ -1,0 +1,950 @@
+# Draft targets: left atrial (LA) phasic volumes and function, atrioventricular (AV) plane motion, pulmonary venous
+# systolic inflow and atrial electromechanical timing (added 2026-12-11 for the planned AV-plane "piston" coupling and
+# a softer LA). Model failures these address: pulmonary-vein S/D 0.77, an Ar that is too large and too short, systolic
+# vein inflow that vanishes when blood volume is raised, and LA contraction that starts exactly at P onset.
+# Needs an independent verifier's verdicts (cv_la_phasic.verify.yaml) before it moves to validation/targets/.
+# Each citation says 'full text read' or 'abstract only'. PubMed abstracts were read through NCBI E-utilities; PMC full
+# texts as JATS through E-utilities; the ASE 2009 guideline through the text layer of the ASE archive PDF. Evidence
+# fields are paraphrases, not quotations. Bands are mean +/- 2 SD where the source gives an SD; an SD derived from an
+# SEM uses SD = SEM x sqrt(n) (own arithmetic). Other bands are judgement and the notes say why. 'own arithmetic'
+# marks values the extractor derived; ANIMAL marks animal data quoted only in notes.
+# LA phasic definitions (Maceira 2016, used throughout): reservoir (total emptying) volume = max - min; passive
+# emptying volume = max - pre-A; active (booster) emptying volume = pre-A - min; conduit volume = LV stroke volume -
+# reservoir volume; total and passive emptying fractions divide by max, the active fraction by pre-A. LA max is the
+# last frame before mitral opening, LA min the first after mitral closure, pre-A the frame before atrial contraction.
+# Not reached: APS journal full texts (Carlsson 2004 and 2007, Bowman & Kovacs 2003-2005, Wright 2024: HTTP 403); AHA
+# full texts (Keren 1985 and 1988, Kuecherer 1990; not attempted after repeated 403s); Steding-Ehrenborg 2013 in Clin
+# Physiol Funct Imaging (Wiley, abstract only); de Marchi 2001 full text (PMC bot-check page, BMJ 403), so absolute
+# pulmonary-vein S and D velocity-time integrals by age were not found in an opened source; Klein 1994 full text (not
+# attempted).
+# Gaps: no human catheter study timing the LA a-wave peak against P onset or QRS onset was found; no opened study gave
+# LA volumes during saline loading, leg raise or lower-body negative pressure (head-up tilt is used instead).
+- id: cv.la_phasic.max_volume_male
+  layer: cardiovascular
+  kind: steady_state
+  description: Maximal LA volume (end-systole, last frame before mitral opening) in healthy adult men by CMR
+  population: healthy adult men pooled from 3 cohorts (n=322), bSSFP CMR, short-axis (Simpson) method with the LA
+    appendage included
+  importance: 2
+  variable: la_vol_max_ml
+  expected:
+    value: 75
+    band:
+    - 39
+    - 111
+    units: mL
+  source:
+    citation: 'Kawel-Boehm N, Hetzel SJ, Ambale-Venkatesh B, Captur G, Chin CWL, Francois CJ, Jerosch-Herold M, Luu JM,
+      Raisi-Estabragh Z, Starekova J, Taylor M, van Hout M, Bluemke DA. Society for Cardiovascular Magnetic Resonance
+      reference values ("normal values") in cardiovascular magnetic resonance: 2025 update. J Cardiovasc Magn Reson
+      2025;27:101853 (full text read, PMC)'
+    url: https://pmc.ncbi.nlm.nih.gov/articles/PMC12159681/
+    evidence: 'Table 13, Simpson method with appendage: maximal LA volume 75 +/- 18 mL in 322 men; table limits 40-111
+      mL.'
+    confidence: high
+  notes: 'Band = mean +/- 2 SD. Indexed 40 +/- 8 mL/m2. The method matters: the bi-plane area-length method without the
+    appendage gives 68 +/- 22 mL (n=13,969) and 2D echo less again (Wright 2024, 13 adults aged 56 y: 39 +/- 9 mL;
+    abstract only, PMID 38420677), so a whole-chamber model LA volume is best compared with this Simpson value.'
+- id: cv.la_phasic.max_volume_female
+  layer: cardiovascular
+  kind: steady_state
+  description: Maximal LA volume (end-systole, last frame before mitral opening) in healthy adult women by CMR
+  population: healthy adult women pooled from 3 cohorts (n=367), bSSFP CMR, short-axis (Simpson) method with the LA
+    appendage included
+  importance: 2
+  variable: la_vol_max_ml
+  expected:
+    value: 65
+    band:
+    - 37
+    - 93
+    units: mL
+  source:
+    citation: 'Kawel-Boehm N, Hetzel SJ, Ambale-Venkatesh B, Captur G, Chin CWL, Francois CJ, Jerosch-Herold M, Luu JM,
+      Raisi-Estabragh Z, Starekova J, Taylor M, van Hout M, Bluemke DA. Society for Cardiovascular Magnetic Resonance
+      reference values ("normal values") in cardiovascular magnetic resonance: 2025 update. J Cardiovasc Magn Reson
+      2025;27:101853 (full text read, PMC)'
+    url: https://pmc.ncbi.nlm.nih.gov/articles/PMC12159681/
+    evidence: 'Table 13, Simpson method with appendage: maximal LA volume 65 +/- 14 mL in 367 women; table limits 38-93
+      mL.'
+    confidence: high
+  notes: 'Band = mean +/- 2 SD. Indexed 41 +/- 8 mL/m2, the same as in men once indexed to body surface area. Bi-plane
+    area-length without the appendage: 60 +/- 17 mL (n=15,563).'
+- id: cv.la_phasic.min_volume_male
+  layer: cardiovascular
+  kind: steady_state
+  description: Minimal LA volume (end-diastole, first frame after mitral closure) in healthy adult men by CMR
+  population: healthy adult men pooled from 2 cohorts (n=262), bSSFP CMR, short-axis (Simpson) method with the LA
+    appendage included
+  importance: 2
+  variable: new:la_vol_min_ml
+  expected:
+    value: 32
+    band:
+    - 14
+    - 50
+    units: mL
+  source:
+    citation: 'Kawel-Boehm N, Hetzel SJ, Ambale-Venkatesh B, Captur G, Chin CWL, Francois CJ, Jerosch-Herold M, Luu JM,
+      Raisi-Estabragh Z, Starekova J, Taylor M, van Hout M, Bluemke DA. Society for Cardiovascular Magnetic Resonance
+      reference values ("normal values") in cardiovascular magnetic resonance: 2025 update. J Cardiovasc Magn Reson
+      2025;27:101853 (full text read, PMC)'
+    url: https://pmc.ncbi.nlm.nih.gov/articles/PMC12159681/
+    evidence: 'Table 13, Simpson method with appendage: minimal LA volume 32 +/- 9 mL in 262 men; LA stroke volume 47 +/-
+      13 mL (n=196).'
+    confidence: high
+  notes: 'Band = mean +/- 2 SD (table limits 15-50 mL). Same table: indexed minimum 18 +/- 4 mL/m2; LA ejection fraction
+    57 +/- 9% (n=262).'
+- id: cv.la_phasic.min_volume_female
+  layer: cardiovascular
+  kind: steady_state
+  description: Minimal LA volume (end-diastole, first frame after mitral closure) in healthy adult women by CMR
+  population: healthy adult women pooled from 2 cohorts (n=307), bSSFP CMR, short-axis (Simpson) method with the LA
+    appendage included
+  importance: 2
+  variable: new:la_vol_min_ml
+  expected:
+    value: 26
+    band:
+    - 10
+    - 42
+    units: mL
+  source:
+    citation: 'Kawel-Boehm N, Hetzel SJ, Ambale-Venkatesh B, Captur G, Chin CWL, Francois CJ, Jerosch-Herold M, Luu JM,
+      Raisi-Estabragh Z, Starekova J, Taylor M, van Hout M, Bluemke DA. Society for Cardiovascular Magnetic Resonance
+      reference values ("normal values") in cardiovascular magnetic resonance: 2025 update. J Cardiovasc Magn Reson
+      2025;27:101853 (full text read, PMC)'
+    url: https://pmc.ncbi.nlm.nih.gov/articles/PMC12159681/
+    evidence: 'Table 13, Simpson method with appendage: minimal LA volume 26 +/- 8 mL in 307 women; LA stroke volume 39 +/-
+      10 mL (n=238).'
+    confidence: high
+  notes: 'Band = mean +/- 2 SD (table limits 11-41 mL). Same table: indexed minimum 17 +/- 5 mL/m2; LA ejection fraction
+    59 +/- 7% (n=307).'
+- id: cv.la_phasic.pre_a_volume
+  layer: cardiovascular
+  kind: steady_state
+  description: LA volume just before atrial contraction (pre-A, at the ECG P wave) in healthy adults by CMR
+  population: 135 healthy Chinese adults (66 men), 49.9 +/- 17.1 y, 3.0 T SSFP, short-axis method
+  importance: 1
+  variable: new:la_vol_pre_a_ml
+  expected:
+    value: 48.9
+    band:
+    - 22.7
+    - 75.1
+    units: mL
+  source:
+    citation: Li W, Wan K, Han Y, Liu H, Cheng W, Sun J, Luo Y, Yang D, Chung YC, Chen Y. Reference value of left and
+      right atrial size and phasic function by SSFP CMR at 3.0 T in healthy Chinese adults. Sci Rep 2017;7:3196 (full
+      text read, PMC)
+    url: https://pmc.ncbi.nlm.nih.gov/articles/PMC5466635/
+    evidence: 'Table 3, short-axis method: pre-contraction LA volume 48.9 +/- 13.1 mL (limits 22.7-75.1); maximal 67.6 +/-
+      14.2, minimal 30.2 +/- 8.0 mL.'
+    confidence: high
+  notes: 'Band = mean +/- 2 SD (the paper''s own limits). Men 51.9 +/- 13.8, women 46.0 +/- 11.8 mL (Table 4).
+    Cross-check: Maceira 2016 active emptying volume 18 mL over active emptying fraction 0.36 gives a pre-A volume of
+    about 50 mL (own arithmetic). Short-axis volumes here exceed bi-plane area-length volumes (appendage and veins
+    excluded) by 7.4 mL on average.'
+- id: cv.la_phasic.reservoir_volume
+  layer: cardiovascular
+  kind: steady_state
+  description: LA reservoir (total emptying) volume, maximal minus minimal LA volume, in healthy adults by CMR
+  population: 120 healthy normotensive volunteers (10 men and 10 women per decade from 20 to 79 y), 1.5 T SSFP
+    short-axis stack with appendage included, veins excluded and AV-plane descent tracked
+  importance: 2
+  variable: new:la_reservoir_volume_ml
+  expected:
+    value: 44
+    band:
+    - 26.2
+    - 61.8
+    units: mL
+  source:
+    citation: Maceira AM, Cosin-Sales J, Prasad SK, Pennell DJ. Characterization of left and right atrial function in
+      healthy volunteers by cardiovascular magnetic resonance. J Cardiovasc Magn Reson 2016;18:64 (full text read, PMC)
+    url: https://pmc.ncbi.nlm.nih.gov/articles/PMC5056480/
+    evidence: 'Table 1: LA total emptying volume 44 mL (SD 8.9; reference 27-62); men 46, women 42 mL; no age effect.'
+    confidence: high
+  notes: 'Band = mean +/- 2 SD. This is the volume the LA takes in while the mitral valve is shut. SCMR 2025 (Simpson,
+    appendage included): LA stroke volume (max - min) 47 +/- 13 mL in men, 39 +/- 10 mL in women. 2D echo gives less
+    (Wright 2024, biplane, 24 +/- 5 mL in 13 adults aged 56 y; abstract only).'
+- id: cv.la_phasic.passive_emptying_volume
+  layer: cardiovascular
+  kind: steady_state
+  description: LA passive emptying volume (maximal minus pre-A volume, early-diastolic emptying) in healthy adults by CMR
+  population: 120 healthy normotensive volunteers (10 men and 10 women per decade from 20 to 79 y), 1.5 T SSFP
+    short-axis stack
+  importance: 1
+  variable: new:la_passive_emptying_volume_ml
+  expected:
+    value: 27
+    band:
+    - 14.2
+    - 39.8
+    units: mL
+  source:
+    citation: Maceira AM, Cosin-Sales J, Prasad SK, Pennell DJ. Characterization of left and right atrial function in
+      healthy volunteers by cardiovascular magnetic resonance. J Cardiovasc Magn Reson 2016;18:64 (full text read, PMC)
+    url: https://pmc.ncbi.nlm.nih.gov/articles/PMC5056480/
+    evidence: 'Table 1: passive emptying volume 27 mL (SD 6.4); Table 2: 33 mL at 20-29 y falling to 21 mL at 70-79 y.'
+    confidence: high
+  notes: Band = mean +/- 2 SD (all ages pooled).
+- id: cv.la_phasic.active_emptying_volume
+  layer: cardiovascular
+  kind: steady_state
+  description: LA active (booster) emptying volume (pre-A minus minimal volume) in healthy adults by CMR
+  population: 120 healthy normotensive volunteers (10 men and 10 women per decade from 20 to 79 y), 1.5 T SSFP
+    short-axis stack
+  importance: 1
+  variable: new:la_active_emptying_volume_ml
+  expected:
+    value: 18
+    band:
+    - 8.6
+    - 27.4
+    units: mL
+  source:
+    citation: Maceira AM, Cosin-Sales J, Prasad SK, Pennell DJ. Characterization of left and right atrial function in
+      healthy volunteers by cardiovascular magnetic resonance. J Cardiovasc Magn Reson 2016;18:64 (full text read, PMC)
+    url: https://pmc.ncbi.nlm.nih.gov/articles/PMC5056480/
+    evidence: 'Table 1: active emptying volume 18 mL (SD 4.7); Table 2: 13 mL at 20-29 y rising to 22 mL at 70-79 y.'
+    confidence: high
+  notes: Band = mean +/- 2 SD (all ages pooled). The active-to-passive emptying ratio rises with age, from 0.35 at 20-29
+    y to 1.10 at 70-79 y (Table 2).
+- id: cv.la_phasic.conduit_volume
+  layer: cardiovascular
+  kind: steady_state
+  description: LA conduit volume (blood passing from the veins through the LA while the mitral valve is open) in healthy
+    adults by CMR
+  population: 120 healthy normotensive volunteers (10 men and 10 women per decade from 20 to 79 y), 1.5 T SSFP
+    short-axis stack
+  importance: 1
+  variable: new:la_conduit_volume_ml
+  expected:
+    value: 49
+    band:
+    - 29.8
+    - 68.2
+    units: mL
+  source:
+    citation: Maceira AM, Cosin-Sales J, Prasad SK, Pennell DJ. Characterization of left and right atrial function in
+      healthy volunteers by cardiovascular magnetic resonance. J Cardiovasc Magn Reson 2016;18:64 (full text read, PMC)
+    url: https://pmc.ncbi.nlm.nih.gov/articles/PMC5056480/
+    evidence: 'Table 1: conduit volume 49 mL (SD 9.6), men 56, women 42 mL; Table 2: 54 at 20-29 y, 44 mL at 70-79 y.'
+    confidence: medium
+  notes: Band = mean +/- 2 SD. The paper defines conduit volume in words only; the usual formula is LV stroke volume minus
+    LA reservoir volume, which is what a model can compute.
+- id: cv.la_phasic.total_emptying_fraction
+  layer: cardiovascular
+  kind: steady_state
+  description: LA total emptying fraction ((max - min) / max) in healthy adults by CMR
+  population: 120 healthy normotensive volunteers (10 men and 10 women per decade from 20 to 79 y), 1.5 T SSFP
+    short-axis stack
+  importance: 2
+  variable: new:la_total_emptying_fraction_pct
+  expected:
+    value: 59
+    band:
+    - 47.4
+    - 70.6
+    units: '%'
+  source:
+    citation: Maceira AM, Cosin-Sales J, Prasad SK, Pennell DJ. Characterization of left and right atrial function in
+      healthy volunteers by cardiovascular magnetic resonance. J Cardiovasc Magn Reson 2016;18:64 (full text read, PMC)
+    url: https://pmc.ncbi.nlm.nih.gov/articles/PMC5056480/
+    evidence: 'Table 1: LA total emptying fraction 59% (SD 5.8); Table 2: 62% at 20-29 y to 55% at 70-79 y.'
+    confidence: high
+  notes: 'Band = mean +/- 2 SD. SCMR 2025 (Simpson): LA ejection fraction 57 +/- 9% in men, 59 +/- 7% in women.'
+- id: cv.la_phasic.passive_emptying_fraction
+  layer: cardiovascular
+  kind: steady_state
+  description: LA passive emptying fraction ((max - pre-A) / max) in healthy adults by CMR
+  population: 120 healthy normotensive volunteers (10 men and 10 women per decade from 20 to 79 y), 1.5 T SSFP
+    short-axis stack
+  importance: 1
+  variable: new:la_passive_emptying_fraction_pct
+  expected:
+    value: 35
+    band:
+    - 23
+    - 47
+    units: '%'
+  source:
+    citation: Maceira AM, Cosin-Sales J, Prasad SK, Pennell DJ. Characterization of left and right atrial function in
+      healthy volunteers by cardiovascular magnetic resonance. J Cardiovasc Magn Reson 2016;18:64 (full text read, PMC)
+    url: https://pmc.ncbi.nlm.nih.gov/articles/PMC5056480/
+    evidence: 'Table 1: LA passive emptying fraction 35% (SD 6.0); Table 2: 44% at 20-29 y falling to 27% at 70-79 y.'
+    confidence: high
+  notes: 'Band = mean +/- 2 SD. Li 2017 (3.0 T, short-axis): conduit (passive) emptying fraction 28 +/- 9%.'
+- id: cv.la_phasic.active_emptying_fraction
+  layer: cardiovascular
+  kind: steady_state
+  description: LA active (booster) emptying fraction ((pre-A - min) / pre-A) in healthy adults by CMR
+  population: 120 healthy normotensive volunteers (10 men and 10 women per decade from 20 to 79 y), 1.5 T SSFP
+    short-axis stack
+  importance: 1
+  variable: new:la_active_emptying_fraction_pct
+  expected:
+    value: 36
+    band:
+    - 22.4
+    - 49.6
+    units: '%'
+  source:
+    citation: Maceira AM, Cosin-Sales J, Prasad SK, Pennell DJ. Characterization of left and right atrial function in
+      healthy volunteers by cardiovascular magnetic resonance. J Cardiovasc Magn Reson 2016;18:64 (full text read, PMC)
+    url: https://pmc.ncbi.nlm.nih.gov/articles/PMC5056480/
+    evidence: 'Table 1: LA active emptying fraction 36% (SD 6.8); Table 2: 32% at 20-29 y rising to 39% at 70-79 y.'
+    confidence: high
+  notes: 'Band = mean +/- 2 SD. Li 2017 (3.0 T, short-axis): booster emptying fraction 37 +/- 10%.'
+- id: cv.la_phasic.reservoir_fraction_of_lv_sv
+  layer: cardiovascular
+  kind: steady_state
+  description: LA reservoir volume as a fraction of LV stroke volume (share of each beat's LV filling that the LA stores
+    during ventricular systole) in healthy adults
+  population: 120 healthy normotensive volunteers aged 20-79 y, CMR (derived)
+  importance: 2
+  variable: new:la_reservoir_to_lv_sv_ratio
+  expected:
+    value: 0.47
+    band:
+    - 0.35
+    - 0.7
+    units: ratio
+  source:
+    citation: Maceira AM, Cosin-Sales J, Prasad SK, Pennell DJ. Characterization of left and right atrial function in
+      healthy volunteers by cardiovascular magnetic resonance. J Cardiovasc Magn Reson 2016;18:64 (full text read, PMC)
+    url: https://pmc.ncbi.nlm.nih.gov/articles/PMC5056480/
+    evidence: 'Table 1: reservoir 44 mL and conduit 49 mL; reservoir as a share of their sum, the LV stroke volume, is 0.47
+      (own arithmetic).'
+    confidence: medium
+  notes: 'Assumes conduit volume = LV stroke volume - reservoir volume; men 46/102 = 0.45, women 42/84 = 0.50 (own
+    arithmetic). Arakawa 1994 (23 patients with mixed heart disease, sinus rhythm; abstract only, PMID 7943935): LA
+    storage volume over LV stroke volume 0.58 +/- 0.12 by cineangiography; the Doppler estimate S VTI/(S + D VTI) gave
+    0.64 +/- 0.08, larger. Band is judgement, from about the CMR value minus one Arakawa SD to Arakawa''s mean plus one
+    SD. Both atria together fill by about 68% of total stroke volume during ventricular systole
+    (cv.avplane.biatrial_systolic_filling_fraction). A model in which almost no vein blood enters the LA in systole has a
+    ratio near zero.'
+- id: cv.la_phasic.tilt_preload_reduction
+  layer: cardiovascular
+  kind: response
+  description: Fall in LA volumes, with LA emptying fraction kept, when preload is cut by 80-degree head-up tilt in healthy
+    young adults
+  population: 25 healthy volunteers (13 men), 31 +/- 2 y, 3D echocardiography on a tilt table
+  importance: 2
+  protocol:
+    patient: healthy young adult; supine (0 degrees) 3D LA max, pre-A and min volume index 28.7 +/- 6.0, 16.1 +/- 3.7 and
+      9.8 +/- 2.6 mL/m2, LA emptying fraction 65.7 +/- 6.4%, heart rate 69 /min
+    intervention: head-up tilt from 0 to 40 and then 80 degrees; t=0 is arrival at 80 degrees (time spent at 40 degrees
+      not stated); images taken within 2 min of reaching each angle
+  observations:
+  - variable: new:la_vol_max_index_ml_m2
+    t_min: 2
+    value: 13.8
+    band:
+    - 7.2
+    - 20.4
+    units: mL/m2
+  - variable: new:la_vol_pre_a_index_ml_m2
+    t_min: 2
+    value: 7.6
+    band:
+    - 3.4
+    - 11.8
+    units: mL/m2
+  - variable: new:la_vol_min_index_ml_m2
+    t_min: 2
+    value: 4.9
+    band:
+    - 1.7
+    - 8.1
+    units: mL/m2
+  - variable: new:la_total_emptying_fraction_pct
+    t_min: 2
+    value: 64.4
+    band:
+    - 49.8
+    - 79.0
+    units: '%'
+  source:
+    citation: Genovese D, Singh A, Volpato V, Kruse E, Weinert L, Yamat M, Mor-Avi V, Addetia K, Lang RM. Load dependency
+      of left atrial strain in normal subjects. J Am Soc Echocardiogr 2018;31:1221-1228 (full text read, PMC)
+    url: https://pmc.ncbi.nlm.nih.gov/articles/PMC7147871/
+    evidence: 'Table 1, 3D echo: LA max, pre-A and min volume index 28.7, 16.1 and 9.8 supine; 13.8, 7.6 and 4.9 mL/m2 at 80
+      degrees.'
+    confidence: high
+  notes: 'Bands = 80-degree mean +/- 2 SD. Relative to supine (own arithmetic): max -52%, pre-A -53%, min -50%, while the
+    3D LA emptying fraction did not change (65.7, 62.4, 64.4%; p = 0.16). 3D LV end-diastolic volume index fell 28% (51.3
+    to 37.1 mL/m2), heart rate rose 69 to 80 /min, blood pressure unchanged. At 40 degrees: max 19.1 +/- 4.8, pre-A 11.0
+    +/- 3.2, min 7.1 +/- 2.2 mL/m2. Supine 3D echo max (28.7 mL/m2) is about 30% below the CMR value of about 40 mL/m2
+    (own arithmetic), so compare relative changes or index the model with an assumed body surface area. A Mueller manoeuvre (-30 cmH2O for 15 s) also cut LA max volume by 5
+    +/- 5 mL and LV stroke volume by 10 +/- 4 mL in 19 young adults (Wright 2023; abstract only, PMID 37737735).'
+- id: cv.la_phasic.chronic_severe_primary_mr_lavi
+  layer: cardiovascular
+  kind: population
+  description: Maximal LA volume index in chronic severe primary mitral regurgitation (before surgery), CMR
+  population: 30 patients with chronic severe primary MR listed for surgical repair, 67 +/- 11 y, 80% men, body surface
+    area 1.9 m2, MR regurgitant fraction 50 +/- 10% by CMR, 53% with atrial fibrillation
+  importance: 2
+  variable: new:la_vol_max_index_ml_m2
+  expected:
+    value: 94
+    band:
+    - 32
+    - 156
+    units: mL/m2
+  source:
+    citation: 'Craven TP, Chew PG, Dobson LE, Gorecka M, Parent M, Brown LAE, Saunderson CED, Das A, Chowdhary A, Jex N,
+      Higgins DM, Dall''Armellina E, Levelt E, Schlosshan D, Swoboda PP, Plein S, Greenwood JP. Cardiac reverse remodeling
+      in primary mitral regurgitation: mitral valve replacement vs. mitral valve repair. J Cardiovasc Magn Reson
+      2023;25:43 (full text read, PMC)'
+    url: https://pmc.ncbi.nlm.nih.gov/articles/PMC10373289/
+    evidence: 'Table 2 baseline CMR: LA volume index 94 +/- 31 mL/m2 (repair group), 107 +/- 36 (replacement);
+      regurgitant fraction 50-52%.'
+    confidence: medium
+  notes: 'Band = mean +/- 2 SD. Maximal LA volume by CMR bi-plane area-length; the normal for that method is 36 +/- 10
+    (men) and 36 +/- 9 mL/m2 (women) (SCMR 2025 Table 13), so about 2.6 times normal (own arithmetic); 94 mL/m2 x 1.9 m2
+    is about 179 mL. Atrial fibrillation (53%) also enlarges the LA. Echo cohorts in or mostly in sinus rhythm show about
+    twice normal: Le Tourneau 2010 (492 organic MR, all sinus rhythm, regurgitant volume 68 +/- 42 mL; abstract only, PMID
+    20688212) 55 +/- 26 mL/m2 against 27 +/- 6 in 100 normals by the same Mayo method (Messika-Zeitoun 2007; abstract
+    only, PMID 17562673); Altes 2024 (420 prolapse patients referred for surgery, 21% with past AF; full text,
+    PMC11312794) median 56 (IQR 45-73) mL/m2. Watchful-waiting MR patients in Craven 2023 (regurgitant fraction 39 +/-
+    13%): 85 +/- 23 mL/m2.'
+- id: cv.avplane.lv_avpd_rest
+  layer: cardiovascular
+  kind: steady_state
+  description: Left AV-plane (mitral annular) systolic displacement toward the apex at rest in healthy adults by CMR
+  population: 26 healthy volunteers (6 women), 30 +/- 8 y, supine rest, CMR 1.5 T
+  importance: 2
+  variable: new:lv_avpd_mm
+  expected:
+    value: 14.6
+    band:
+    - 11.5
+    - 17.7
+    units: mm
+  source:
+    citation: 'Steding-Ehrenborg K, Jablonowski R, Arvidsson PM, Carlsson M, Saltin B, Arheden H. Moderate intensity
+      supine exercise causes decreased cardiac volumes and increased outer volume variations: a cardiovascular magnetic
+      resonance study. J Cardiovasc Magn Reson 2013;15:96 (full text read, PMC)'
+    url: https://pmc.ncbi.nlm.nih.gov/articles/PMC4015552/
+    evidence: 'Results: LV AV-plane displacement 14.6 +/- 0.3 mm (mean +/- SEM) at rest and 15.3 +/- 0.5 mm in supine
+      exercise.'
+    confidence: high
+  notes: 'SD = 0.3 x sqrt(26) = 1.53 mm (own arithmetic); band = mean +/- 2 SD. Other CMR cohorts: Carlsson 2007, 12
+    controls, 16 +/- 0 mm (SE; abstract only, PMID 17098822); Asgeirsson 2017, 20 controls aged 62 y, 15.4 +/- 0.4 mm (SE;
+    full text, PMC5534092); Seemann 2017, 24 controls, 14 +/- 3 mm (SD; full text, PMC5330030). Echo (Keren 1988, 12
+    normals): 12.8 +/- 1.4 mm. Dilated cardiomyopathy halves it (7 +/- 1 mm, Carlsson 2007).'
+- id: cv.avplane.longitudinal_sv_fraction
+  layer: cardiovascular
+  kind: steady_state
+  description: Share of LV stroke volume produced by AV-plane (longitudinal) motion at rest in healthy adults by CMR
+  population: 26 healthy volunteers (6 women), 30 +/- 8 y, supine rest, CMR 1.5 T
+  importance: 2
+  variable: new:lv_longitudinal_sv_fraction_pct
+  expected:
+    value: 59
+    band:
+    - 48.8
+    - 69.2
+    units: '%'
+  source:
+    citation: 'Steding-Ehrenborg K, Jablonowski R, Arvidsson PM, Carlsson M, Saltin B, Arheden H. Moderate intensity
+      supine exercise causes decreased cardiac volumes and increased outer volume variations: a cardiovascular magnetic
+      resonance study. J Cardiovasc Magn Reson 2013;15:96 (full text read, PMC)'
+    url: https://pmc.ncbi.nlm.nih.gov/articles/PMC4015552/
+    evidence: 'LV longitudinal share of stroke volume stayed about 60%: 59 +/- 1% (SEM) at rest, 60 +/- 2% in exercise.'
+    confidence: high
+  notes: 'SD = 1 x sqrt(26) = 5.1 points (own arithmetic); band = mean +/- 2 SD. Longitudinal stroke volume = AVPD x mean
+    LV epicardial short-axis area of the largest basal slices at end-diastole; the rest is radial. Carlsson 2007 (abstract
+    only): 60 +/- 2% (SE) in 12 controls, 57% in athletes, 67% in dilated cardiomyopathy despite AVPD halving. Asgeirsson
+    2017: 64.4 +/- 1.7% (SE, 20 controls). RV share about 80% (81 +/- 2% here).'
+- id: cv.avplane.rv_avpd_rest
+  layer: cardiovascular
+  kind: steady_state
+  description: Right AV-plane (tricuspid annular) systolic displacement at rest in healthy adults by CMR
+  population: 26 healthy volunteers (6 women), 30 +/- 8 y, supine rest, CMR 1.5 T
+  importance: 1
+  variable: new:rv_avpd_mm
+  expected:
+    value: 20.9
+    band:
+    - 14.8
+    - 27.0
+    units: mm
+  source:
+    citation: 'Steding-Ehrenborg K, Jablonowski R, Arvidsson PM, Carlsson M, Saltin B, Arheden H. Moderate intensity
+      supine exercise causes decreased cardiac volumes and increased outer volume variations: a cardiovascular magnetic
+      resonance study. J Cardiovasc Magn Reson 2013;15:96 (full text read, PMC)'
+    url: https://pmc.ncbi.nlm.nih.gov/articles/PMC4015552/
+    evidence: 'Results: RV AV-plane displacement 20.9 +/- 0.6 mm (mean +/- SEM) both at rest and in exercise.'
+    confidence: high
+  notes: 'SD = 0.6 x sqrt(26) = 3.06 mm (own arithmetic); band = mean +/- 2 SD. Carlsson 2007b (11 volunteers; abstract
+    only, PMID 17307988): RV 23.4 +/- 0.8 versus LV 16.4 +/- 0.5 mm. Seemann 2017 (24 controls): 20 +/- 4 mm (SD).'
+- id: cv.avplane.total_heart_volume_variation
+  layer: cardiovascular
+  kind: steady_state
+  description: Fall in total (epicardial) heart volume from its maximum during ventricular systole, a measure of how
+    nearly constant the heart's outer volume stays, at rest in healthy adults by CMR
+  population: 26 healthy volunteers (6 women), 30 +/- 8 y, supine rest, CMR 1.5 T
+  importance: 1
+  variable: new:total_heart_volume_variation_pct
+  expected:
+    value: 5.9
+    band:
+    - 0.8
+    - 11.0
+    units: '% of maximal total heart volume'
+  source:
+    citation: 'Steding-Ehrenborg K, Jablonowski R, Arvidsson PM, Carlsson M, Saltin B, Arheden H. Moderate intensity
+      supine exercise causes decreased cardiac volumes and increased outer volume variations: a cardiovascular magnetic
+      resonance study. J Cardiovasc Magn Reson 2013;15:96 (full text read, PMC)'
+    url: https://pmc.ncbi.nlm.nih.gov/articles/PMC4015552/
+    evidence: 'Abstract: total heart volume variation rose from 5.9 +/- 0.5% (SEM) at rest to 9.7 +/- 0.6% in supine
+      exercise (n=26).'
+    confidence: medium
+  notes: 'SD = 0.5 x sqrt(26) = 2.55 (own arithmetic); band = mean +/- 2 SD. Total heart volume 861 +/- 145 mL in the 20
+    men (Table 1), so 5.9% is about 51 mL, against LV plus RV stroke volume of about 219 mL: most of the blood ejected is
+    replaced at once by atrial filling (own arithmetic). Carlsson 2004 (8 volunteers; abstract only, PMID 15016625): 8.2
+    +/- 0.8% (SEM; range 4.8-10.6%). Bowman & Kovacs 2003 (11 normals; abstract only, PMID 12869381): pericardial volume
+    constant within 5 +/- 1%. To test it a model needs the summed four-chamber blood volume plus a constant myocardial
+    volume.'
+- id: cv.avplane.biatrial_systolic_filling_fraction
+  layer: cardiovascular
+  kind: steady_state
+  description: Atrial filling during ventricular systole (both atria) as a share of total (LV plus RV) stroke volume in
+    healthy adults by CMR
+  population: 64 healthy subjects (32 athletes and 32 non-athletes, 16 women in each group), CMR at rest
+  importance: 1
+  variable: new:atrial_systolic_filling_fraction_pct
+  expected:
+    value: 68
+    band:
+    - 52
+    - 84
+    units: '% of total stroke volume'
+  source:
+    citation: Steding-Ehrenborg K, Carlsson M, Stephensen S, Arheden H. Atrial aspiration from pulmonary and caval veins
+      is caused by ventricular contraction and secures 70% of the total stroke volume independent of resting heart rate
+      and heart size. Clin Physiol Funct Imaging 2013;33:233-40 (abstract only)
+    url: https://pubmed.ncbi.nlm.nih.gov/23522018/
+    evidence: 'Atrial filling was 68 +/- 8% of total stroke volume in ventricular systole and 29 +/- 10% in diastole,
+      regardless of heart rate.'
+    confidence: medium
+  notes: 'Spread taken as SD (an SEM of 8% with n=64 would imply an SD of 64 points; own inference); band = mean +/- 2 SD.
+    Includes the right atrium, whose ventricle relies more on longitudinal pumping, so the LA-only share is lower
+    (cv.la_phasic.reservoir_fraction_of_lv_sv, about 0.47).'
+- id: cv.avplane.systolic_filling_tracks_longitudinal_pumping
+  layer: cardiovascular
+  kind: relationship
+  description: Systolic atrial filling scales with ventricular longitudinal (AV-plane) pumping across healthy people
+  population: 64 healthy subjects (athletes and non-athletes), CMR at rest
+  importance: 1
+  rule: Across healthy people the volume that enters the atria during ventricular systole rises with the stroke volume
+    produced by AV-plane descent (R = 0.76) and does not depend on heart rate or total heart volume.
+  source:
+    citation: Steding-Ehrenborg K, Carlsson M, Stephensen S, Arheden H. Atrial aspiration from pulmonary and caval veins
+      is caused by ventricular contraction and secures 70% of the total stroke volume independent of resting heart rate
+      and heart size. Clin Physiol Funct Imaging 2013;33:233-40 (abstract only)
+    url: https://pubmed.ncbi.nlm.nih.gov/23522018/
+    evidence: Systolic atrial filling correlated strongly with longitudinal ventricular pumping (R = 0.76); no differences
+      by heart rate or total heart volume group.
+    confidence: medium
+  notes: 'Model test (own inference): lowering AV-plane descent should lower LA reservoir filling and pulmonary-vein
+    systolic inflow in proportion. Supporting: Keren 1988 (abstract only): in dilated cardiomyopathy annulus motion was
+    reduced or absent and vein flow markedly altered. ANIMAL: Barbier 1999 (pigs; abstract only, PMID 10421605): late
+    reservoir filling depended on LV base descent; Barbier 2000 (pigs; abstract only, PMID 10841248): systolic vein VTI
+    rose with LV stroke volume and fell with LA v pressure. Caution: Kuecherer 1991 (abstract only) found that annulus
+    descent did not alter the link between vein flow and wedge pressure; Basnight 1991 (50 catheterised patients;
+    abstract only, PMID 1760176): systolic vein velocity related to LA minimal volume and LA emptying fraction, not to LV
+    ejection fraction.'
+- id: cv.avplane.descent_timing
+  layer: cardiovascular
+  kind: qualitative
+  description: Timing of mitral annular (AV-plane) motion relative to ejection, transmitral filling and pulmonary-vein
+    inflow in healthy adults
+  population: 12 normal subjects, pulsed Doppler of the mitral annulus with transmitral and pulmonary-vein Doppler
+  importance: 1
+  rule: The AV plane descends toward the apex throughout ejection, while systolic pulmonary-vein inflow runs, and stops at
+    the end of aortic ejection; about 100 ms later it recoils quickly toward the atria as transmitral filling begins;
+    diastolic vein inflow peaks about 50 ms after the mitral E peak; atrial contraction lifts the annulus briefly.
+  source:
+    citation: Keren G, Sonnenblick EH, LeJemtel TH. Mitral anulus motion. Relation to pulmonary venous and transmitral
+      flows in normal subjects and in patients with dilated cardiomyopathy. Circulation 1988;78:621-9 (abstract only)
+    url: https://pubmed.ncbi.nlm.nih.gov/3409500/
+    evidence: Annulus descent accompanied systolic vein inflow and ended with aortic ejection; rapid recoil about 100 ms
+      later matched transmitral filling onset.
+    confidence: medium
+  notes: 'Henein 1995 (21 normal controls; abstract only, PMID 7696025): long-axis shortening starts 80-90 ms after the Q
+    wave, i.e. after mitral closure (about Q + 60 ms), and mitral opening comes 60 ms after A2.'
+- id: cv.avplane.atrial_systole_upward_motion
+  layer: cardiovascular
+  kind: steady_state
+  description: Movement of the mitral annulus toward the atrium during atrial contraction in healthy adults
+  population: 12 normal subjects, pulsed Doppler of the mitral annulus (displacement by integration)
+  importance: 1
+  variable: new:avplane_atrial_systole_rise_mm
+  expected:
+    value: 2.4
+    band:
+    - 1.0
+    - 3.8
+    units: mm
+  source:
+    citation: Keren G, Sonnenblick EH, LeJemtel TH. Mitral anulus motion. Relation to pulmonary venous and transmitral
+      flows in normal subjects and in patients with dilated cardiomyopathy. Circulation 1988;78:621-9 (abstract only)
+    url: https://pubmed.ncbi.nlm.nih.gov/3409500/
+    evidence: During atrial contraction the annulus moved 2.4 +/- 0.7 mm toward the atrium and returned within 120 ms,
+      matching the mitral A wave.
+    confidence: medium
+  notes: 'Band = mean +/- 2 x 0.7 mm, taking the unlabelled spread as an SD (judgement). Systolic descent in the same
+    subjects 12.8 +/- 1.4 mm, so the atrial lift is about 19% of it (own arithmetic). Henein 1995 (abstract only): atrial
+    systole provides 29 +/- 6% (lateral) and 33 +/- 8% (septal) of diastolic long-axis lengthening in older normal
+    controls.'
+- id: cv.pv_flow.systolic_fraction_under_50
+  layer: cardiovascular
+  kind: steady_state
+  description: Pulmonary-vein systolic fraction (systolic share of forward velocity-time integral, S/(S+D)) in healthy
+    adults younger than 50 y
+  population: 61 healthy volunteers younger than 50 y (Mayo Clinic), transthoracic pulsed Doppler
+  importance: 2
+  variable: new:pv_systolic_fraction_pct
+  expected:
+    value: 55
+    band:
+    - 39
+    - 71
+    units: '%'
+  source:
+    citation: Klein AL, Burstow DJ, Tajik AJ, Zachariah PK, Bailey KR, Seward JB. Effects of age on left ventricular
+      dimensions and filling dynamics in 117 normal persons. Mayo Clin Proc 1994;69:212-24 (abstract only)
+    url: https://pubmed.ncbi.nlm.nih.gov/8133658/
+    evidence: Percentage of forward vein flow in systole was 55 +/- 8% under 50 y and 65 +/- 7% at 50 y or older.
+    confidence: medium
+  notes: 'Band = mean +/- 2 SD. The spread must be an SD (an SEM of 8 with n=61 would mean an SD of about 62 points; own
+    inference). Same group: peak S 48 +/- 9, D 50 +/- 10, Ar 19 +/- 4 cm/s. Doppler fractions overstate the volumetric
+    fraction a little because the vein area changes over the cycle (Arakawa 1994; Bowman 2005, abstract only, PMID
+    15358612). Gentile 1997 (143 normals; abstract only, PMID 9049527): systolic fraction rises with age (r = 0.68). The
+    model currently has almost no systolic inflow.'
+- id: cv.pv_flow.systolic_fraction_50_plus
+  layer: cardiovascular
+  kind: steady_state
+  description: Pulmonary-vein systolic fraction (S/(S+D) of forward velocity-time integral) in healthy adults aged 50 y
+    or older
+  population: 56 healthy volunteers aged 50 y or older (Mayo Clinic), transthoracic pulsed Doppler
+  importance: 2
+  variable: new:pv_systolic_fraction_pct
+  expected:
+    value: 65
+    band:
+    - 51
+    - 79
+    units: '%'
+  source:
+    citation: Klein AL, Burstow DJ, Tajik AJ, Zachariah PK, Bailey KR, Seward JB. Effects of age on left ventricular
+      dimensions and filling dynamics in 117 normal persons. Mayo Clin Proc 1994;69:212-24 (abstract only)
+    url: https://pubmed.ncbi.nlm.nih.gov/8133658/
+    evidence: Percentage of forward vein flow in systole was 65 +/- 7% at 50 y or older and 55 +/- 8% under 50 y.
+    confidence: medium
+  notes: 'Band = mean +/- 2 SD. Same group: peak S 71 +/- 9, D 38 +/- 9, Ar 23 +/- 4 cm/s. Transoesophageal Doppler in
+    12 normal subjects: 68 +/- 6% (SD; Kuecherer 1991, abstract only).'
+- id: cv.pv_flow.systolic_fraction_high_pcwp
+  layer: cardiovascular
+  kind: steady_state
+  description: Pulmonary-vein systolic fraction when wedge pressure is 15 mmHg or more (systolic inflow reduced, not
+    abolished)
+  population: intraoperative patients with coronary artery disease and PCWP of 15 mmHg or more (a subgroup of 27),
+    transoesophageal pulsed Doppler
+  importance: 2
+  variable: new:pv_systolic_fraction_pct
+  expected:
+    value: 42
+    band:
+    - 12
+    - 72
+    units: '%'
+  source:
+    citation: 'Kuecherer HF, Kusumoto F, Muhiudeen IA, Cahalan MK, Schiller NB. Pulmonary venous flow patterns by
+      transesophageal pulsed Doppler echocardiography: relation to parameters of left ventricular systolic and diastolic
+      function. Am Heart J 1991;122:1683-93 (abstract only)'
+    url: https://pubmed.ncbi.nlm.nih.gov/1957763/
+    evidence: Systolic fraction was 68 +/- 6% (SD) in 12 normal subjects and 42 +/- 15% in patients with PCWP of 15 mmHg
+      or more.
+    confidence: medium
+  notes: 'Band = mean +/- 2 SD (SD stated). Subgroup size is not in the abstract. Use with a raised-volume or raised-LA
+    pressure model state: the current model loses nearly all systolic inflow when blood volume is raised. Rossvoll 1993
+    (45 patients; abstract only, PMID 8496538): systolic fraction below 0.4 in every patient with LV pre-A pressure above
+    18 mmHg.'
+- id: cv.pv_flow.systolic_fraction_falls_with_lap
+  layer: cardiovascular
+  kind: relationship
+  description: Pulmonary-vein systolic fraction falls as mean LA pressure rises
+  population: 47 consecutive patients during cardiovascular surgery, transoesophageal Doppler with LA or pulmonary artery
+    catheters
+  importance: 2
+  rule: The pulmonary-vein systolic fraction falls as mean LA pressure rises, both across patients and within a patient
+    when pressure changes; it is still well above zero at moderately raised pressure.
+  source:
+    citation: Kuecherer HF, Muhiudeen IA, Kusumoto FM, Lee E, Moulinier LE, Cahalan MK, Schiller NB. Estimation of mean
+      left atrial pressure from transesophageal pulsed Doppler echocardiography of pulmonary venous flow. Circulation
+      1990;82:1127-39 (abstract only)
+    url: https://pubmed.ncbi.nlm.nih.gov/2401056/
+    evidence: Systolic fraction correlated with mean LA pressure (r = -0.88); changes in it correlated with pressure
+      changes (r = -0.78).
+    confidence: medium
+  notes: 'Numbers for the raised-pressure state are in cv.pv_flow.systolic_fraction_high_pcwp. Kuecherer 1991 (abstract
+    only): LV fractional shortening also affected the relation. Nishimura 1990 (19 operating-room patients; abstract
+    only, PMID 2110034): the change in vein systolic velocity was proportional to the change in cardiac output (r = 0.60).'
+- id: cv.pv_flow.s1_s2_origin
+  layer: cardiovascular
+  kind: qualitative
+  description: Mechanism of the two systolic pulmonary-vein flow waves (S1 and S2)
+  population: 8 patients during coronary surgery with vein flow probe, velocity and micromanometer pressure
+  importance: 1
+  rule: Early systolic vein flow (S1) is drawn in by the fall in LA pressure as the atrium relaxes after contracting;
+    late systolic flow (S2) is pushed by the right ventricular pressure pulse travelling across the lungs. Without atrial
+    contraction and relaxation the early systolic wave is much smaller.
+  source:
+    citation: Smiseth OA, Thompson CR, Lohavanichbutr K, Ling H, Abel JG, Miyagishima RT, Lichtenstein SV, Bowering J. The
+      pulmonary venous systolic flow pulse - its origin and relationship to left atrial pressure. J Am Coll Cardiol
+      1999;34:802-9 (abstract only)
+    url: https://pubmed.ncbi.nlm.nih.gov/10483963/
+    evidence: Wave-intensity analysis showed S1 acceleration as a backward wave from falling atrial pressure and S2 as a
+      forward wave from the right ventricle.
+    confidence: medium
+  notes: 'Keren 1985 (13 normals; abstract only, PMID 3995706): the first systolic peak comes with atrial relaxation and
+    is greatly reduced in atrial fibrillation and sinoatrial standstill. Keren 1988: systolic inflow runs during annulus
+    descent. ANIMAL: Barbier 2000 (pigs): LA relaxation set the early systolic peak; LA maximal area and the RV-to-LA
+    pressure difference set the late systolic integral. Hellevik 1999 vein-line model: see params_draft/la_avplane.yaml.'
+- id: cv.pv_flow.ar_minus_a_duration_normal
+  layer: cardiovascular
+  kind: steady_state
+  description: Pulmonary-vein Ar duration minus mitral A duration in healthy adults aged 41-60 y
+  population: healthy adults aged 41-60 y, pulsed Doppler (normal values pooled in the 2009 ASE/EAE guideline)
+  importance: 2
+  variable: new:pv_ar_minus_a_duration_ms
+  expected:
+    value: -21
+    band:
+    - -61
+    - 19
+    units: ms
+  source:
+    citation: Nagueh SF, Appleton CP, Gillebert TC, Marino PN, Oh JK, Smiseth OA, Waggoner AD, Flachskampf FA, Pellikka
+      PA, Evangelista A. Recommendations for the evaluation of left ventricular diastolic function by echocardiography.
+      J Am Soc Echocardiogr 2009;22:107-133 (full text read; ASE archive PDF stamped superseded)
+    url: https://www.asecho.org/wp-content/uploads/2022/10/Archive_2009_LV-Diastolic-Function.pdf
+    evidence: 'Table 1 normal values at 41-60 y: pulmonary-vein Ar duration 112 +/- 15 ms and mitral A duration 133 +/- 13
+      ms.'
+    confidence: medium
+  notes: 'Value = 112 - 133 = -21 ms (own arithmetic). Band = +/- 2 x sqrt(15^2 + 13^2) = +/- 40 ms, treating the two SDs
+    as independent; Ar and A durations correlate within a person, so this band is wider than the true one (judgement).
+    Other ages from group means: -47 (16-20 y), -31 (21-40 y), -25 ms (over 60 y). The guideline treats Ar exceeding A by
+    30 ms or more as a sign of raised LV end-diastolic pressure; Rossvoll 1993 (abstract only): Ar longer than A
+    predicted LV end-diastolic pressure above 15 mmHg (sensitivity 0.85, specificity 0.79).'
+- id: cv.pv_flow.preload_change_direction
+  layer: cardiovascular
+  kind: qualitative
+  description: Direction of mitral and pulmonary-vein flow changes when preload is lowered (nitroglycerin) or raised
+    (fluid)
+  population: 19 anaesthetised patients in the operating room, transoesophageal Doppler with haemodynamics
+  importance: 1
+  rule: Lowering preload with nitroglycerin lowers mitral E and lengthens its deceleration time; giving fluid raises E
+    and shortens deceleration. Pulmonary-vein diastolic flow changes with mitral E, and the change in vein systolic
+    velocity follows the change in cardiac output.
+  source:
+    citation: Nishimura RA, Abel MD, Hatle LK, Tajik AJ. Relation of pulmonary vein to mitral flow velocities by
+      transesophageal Doppler echocardiography. Effect of different loading conditions. Circulation 1990;81:1488-97
+      (abstract only)
+    url: https://pubmed.ncbi.nlm.nih.gov/2110034/
+    evidence: Vein diastolic velocity changes tracked mitral E (r = 0.61) and deceleration time (r = 0.84); systolic
+      velocity changes tracked cardiac output (r = 0.60).
+    confidence: medium
+  notes: Wedge pressure correlated best with the vein Ar velocity (r = 0.81). Phenylephrine had variable effects that
+    depended on LV filling pressure.
+- id: cv.la_phasic.timing_p_to_lateral_a_prime_onset
+  layer: cardiovascular
+  kind: steady_state
+  description: Atrial electromechanical delay, P-wave onset to onset of the late-diastolic tissue Doppler wave (A') at
+    the lateral mitral annulus, in healthy adults
+  population: healthy control groups of three tissue Doppler studies (30 adults aged 35 y; 70 aged 37 y; 80 aged 50 y)
+  importance: 1
+  variable: new:p_to_lateral_a_prime_onset_ms
+  expected:
+    value: 68
+    band:
+    - 41
+    - 105
+    units: ms
+  source:
+    citation: Aksu E, Berk E, Sokmen A, Sokmen G, Celik E. Subclinical cardiac structural and electrical abnormalities in
+      fibromyalgia syndrome. Turk J Med Sci 2020;50:885-893 (full text read, PMC)
+    url: https://pmc.ncbi.nlm.nih.gov/articles/PMC7379451/
+    evidence: 'Table 4, 30 controls: P onset to lateral A'' onset median 68 ms (IQR 66.25-72).'
+    confidence: medium
+  notes: 'Band is judgement spanning three control groups whose centres differ by laboratory: Emiroglu 2011 (80 controls
+    aged 50 y; abstract only, PMID 21353068) 50.2 +/- 4.3 ms, mean - 2 SD = 41.6; Can 2021 (70 controls aged 37 y; full
+    text, PMC8555775) median 86.5 ms, range 76-104. Value = median of the three centres (own arithmetic). Mitral A,
+    annular A'' and vein Ar start together (Bukachi 2008), so this also times the mitral A onset. The model starts LA
+    contraction at P onset (0 ms); these data put the mechanical onset about 40-105 ms later.'
+- id: cv.la_phasic.timing_p_to_septal_a_prime_onset
+  layer: cardiovascular
+  kind: steady_state
+  description: P-wave onset to onset of the A' tissue Doppler wave at the septal mitral annulus in healthy adults
+  population: healthy control groups of three tissue Doppler studies (30 adults aged 35 y; 70 aged 37 y; 80 aged 50 y)
+  importance: 1
+  variable: new:p_to_septal_a_prime_onset_ms
+  expected:
+    value: 61
+    band:
+    - 29
+    - 87
+    units: ms
+  source:
+    citation: Aksu E, Berk E, Sokmen A, Sokmen G, Celik E. Subclinical cardiac structural and electrical abnormalities in
+      fibromyalgia syndrome. Turk J Med Sci 2020;50:885-893 (full text read, PMC)
+    url: https://pmc.ncbi.nlm.nih.gov/articles/PMC7379451/
+    evidence: 'Table 4, 30 controls: P onset to septal A'' onset median 61 ms (IQR 56.5-62.25).'
+    confidence: medium
+  notes: 'Band is judgement spanning three control groups: Emiroglu 2011 (abstract only) 40.1 +/- 5.5 ms, mean - 2 SD =
+    29.1; Can 2021 (full text) median 80 ms, range 70-87. Value = median of the three centres (own arithmetic).'
+- id: cv.la_phasic.timing_p_to_tricuspid_a_prime_onset
+  layer: cardiovascular
+  kind: steady_state
+  description: P-wave onset to onset of the A' tissue Doppler wave at the lateral tricuspid annulus (right atrial
+    mechanical onset) in healthy adults
+  population: healthy control groups of three tissue Doppler studies (30 adults aged 35 y; 70 aged 37 y; 80 aged 50 y)
+  importance: 1
+  variable: new:p_to_tricuspid_a_prime_onset_ms
+  expected:
+    value: 52.5
+    band:
+    - 30
+    - 76
+    units: ms
+  source:
+    citation: Aksu E, Berk E, Sokmen A, Sokmen G, Celik E. Subclinical cardiac structural and electrical abnormalities in
+      fibromyalgia syndrome. Turk J Med Sci 2020;50:885-893 (full text read, PMC)
+    url: https://pmc.ncbi.nlm.nih.gov/articles/PMC7379451/
+    evidence: 'Table 4, 30 controls: P onset to tricuspid A'' onset median 52.5 ms (IQR 48.75-54.75).'
+    confidence: medium
+  notes: 'Band is judgement: Emiroglu 2011 implies 37.8 ms (lateral 50.2 minus interatrial 12.4, or septal 40.1 minus
+    intra-atrial 2.3; own arithmetic; no SD), so the lower edge is set about 8 ms below it; Can 2021 median 70 ms, range
+    60-76 sets the upper edge. Value = median of the three centres (own arithmetic).'
+- id: cv.la_phasic.timing_interatrial_emd
+  layer: cardiovascular
+  kind: steady_state
+  description: Interatrial electromechanical delay (lateral mitral minus tricuspid A' onset; LA starts after RA) in
+    healthy adults
+  population: healthy control groups of three tissue Doppler studies (30 adults aged 35 y; 70 aged 37 y; 80 aged 50 y)
+  importance: 1
+  variable: new:interatrial_emd_ms
+  expected:
+    value: 13
+    band:
+    - 4
+    - 31
+    units: ms
+  source:
+    citation: Aksu E, Berk E, Sokmen A, Sokmen G, Celik E. Subclinical cardiac structural and electrical abnormalities in
+      fibromyalgia syndrome. Turk J Med Sci 2020;50:885-893 (full text read, PMC)
+    url: https://pmc.ncbi.nlm.nih.gov/articles/PMC7379451/
+    evidence: 'Table 4, 30 controls: interatrial delay median 13 ms (IQR 12-18); intra-atrial (septal minus tricuspid)
+      median 6 ms.'
+    confidence: medium
+  notes: 'Band is judgement: Emiroglu 2011 12.4 +/- 4.3 ms (mean - 2 SD = 3.8; intra-atrial 2.3 +/- 1.6); Can 2021 median
+    16 ms, range 6-31 (right intra-atrial 8, left 7 ms). Ozer 2005 (16 controls; abstract only, PMID 16153519) reported
+    40.5 +/- 21.0 ms, an outlier against these three groups.'
+- id: cv.la_phasic.timing_p_to_peak_lateral_a_prime
+  layer: cardiovascular
+  kind: steady_state
+  description: PA-TDI interval, P-wave onset to peak lateral LA wall (A') tissue velocity, in adults without structural
+    heart disease
+  population: 386 subjects without structural heart disease referred for echocardiography, mean 58 y (16-91), 49% men
+  importance: 1
+  variable: new:p_to_peak_lateral_a_prime_ms
+  expected:
+    value: 129
+    band:
+    - 75
+    - 183
+    units: ms
+  source:
+    citation: Abou R, Leung M, Tonsbeek AM, Podlesnikar T, Maan AC, Schalij MJ, Ajmone Marsan N, Delgado V, Bax JJ.
+      Effect of aging on left atrial compliance and electromechanical properties in subjects without structural heart
+      disease. Am J Cardiol 2017;120:140-147 (abstract only)
+    url: https://pubmed.ncbi.nlm.nih.gov/28483208/
+    evidence: PA-TDI, from P onset to the peak of the lateral A' velocity, was 129 +/- 27 ms overall and lengthened with
+      age.
+    confidence: medium
+  notes: 'Band = mean +/- 2 SD. Merckx 2005 (30 sinus-rhythm patients; abstract only, PMID 16153518): 151 +/- 19 ms
+    against signal-averaged P duration 128 +/- 16 ms. Muller 2021 review (full text, PMC8563556): no normal range
+    established; pooled study means 145 +/- 22 ms (Philips) and 126 +/- 26 ms (GE) scanners. Peak A'' coincides with peak
+    vein Ar (Bukachi 2008), so this also times the Ar peak.'
+- id: cv.la_phasic.timing_a_onsets_coincide
+  layer: cardiovascular
+  kind: qualitative
+  description: Atrial contraction starts mitral A flow, annular A' motion and pulmonary-vein Ar reversal at the same time
+  population: 128 healthy subjects aged 25-88 y (Umea General Population Heart Study)
+  importance: 1
+  rule: Transmitral A flow, the annular A' wave and pulmonary-vein Ar reversal begin together; peak A' coincides with
+    peak Ar; peak mitral A follows peak A' by about 23 ms in the young and 13 ms in the elderly (SD 10).
+  source:
+    citation: 'Bukachi F, Waldenstrom A, Morner S, Lindqvist P, Henein MY, Kazzam E. Age dependency in the timing of
+      mitral annular motion in relation to ventricular filling in healthy subjects: Umea General Population Heart Study.
+      Eur J Echocardiogr 2008;9:522-9 (abstract only)'
+    url: https://pubmed.ncbi.nlm.nih.gov/18490308/
+    evidence: A, Am and Ar began together and peak Am matched peak Ar; peak A followed peak Am by 23 ms (young) and 13 ms
+      (old).
+    confidence: medium
+  notes: A timing check that needs no ECG reference. In health the Ar reversal ends before mitral A ends (see
+    cv.pv_flow.ar_minus_a_duration_normal).
+- id: cv.la_phasic.timing_mitral_a_duration
+  layer: cardiovascular
+  kind: steady_state
+  description: Mitral A-wave duration (transmitral flow from atrial contraction) in healthy adults aged 41-60 y
+  population: healthy adults aged 41-60 y, pulsed Doppler (normal values pooled in the 2009 ASE/EAE guideline)
+  importance: 1
+  variable: new:mitral_a_duration_ms
+  expected:
+    value: 133
+    band:
+    - 107
+    - 159
+    units: ms
+  source:
+    citation: Nagueh SF, Appleton CP, Gillebert TC, Marino PN, Oh JK, Smiseth OA, Waggoner AD, Flachskampf FA, Pellikka
+      PA, Evangelista A. Recommendations for the evaluation of left ventricular diastolic function by echocardiography.
+      J Am Soc Echocardiogr 2009;22:107-133 (full text read; ASE archive PDF stamped superseded)
+    url: https://www.asecho.org/wp-content/uploads/2022/10/Archive_2009_LV-Diastolic-Function.pdf
+    evidence: 'Table 1 normal values: mitral A duration 133 +/- 13 ms (107-159) at 41-60 y.'
+    confidence: high
+  notes: 'Band = the table''s mean +/- 2 SD. Other ages: 113 +/- 17 (16-20 y), 127 +/- 13 (21-40 y), 138 +/- 19 ms (over
+    60 y). Best available proxy for the duration of atrial mechanical systole; the model''s atrial active state lasts
+    160 ms (80 ms rise plus 80 ms decay). Keren 1988: the annular lift with atrial contraction is over within 120 ms.'
+- id: cv.la_phasic.timing_q_to_mitral_closure
+  layer: cardiovascular
+  kind: steady_state
+  description: Interval from the ECG Q wave to complete mitral valve closure (mitral component of the first heart sound)
+  population: 49 subjects with a split first heart sound or an ejection sound (14 normal), echo-phonocardiography
+  importance: 1
+  variable: new:q_to_mitral_closure_ms
+  expected:
+    value: 60
+    band:
+    - 20
+    - 100
+    units: ms
+  source:
+    citation: Waider W, Craige E. First heart sound and ejection sounds. Echocardiographic and phonocardiographic
+      correlation with valvular events. Am J Cardiol 1975;35:346-56 (abstract only)
+    url: https://pubmed.ncbi.nlm.nih.gov/1114992/
+    evidence: M1 coincided with completed mitral closure on echo; Q to M1 averaged 0.06 +/- 0.003 s, delayed to 0.10 s in
+      mitral stenosis.
+    confidence: low
+  notes: 'Band is judgement: the +/- is probably an SEM (a 3 ms SD is implausibly tight); over the 42-49 subjects without
+    mitral stenosis it implies an SD of about 19-21 ms (own arithmetic), and the band is about mean +/- 2 SD, rounded.
+    Smalcelj 1985 (25 normals; abstract only, PMID 3986057): Q to mitral closure varied considerably between normal
+    subjects. Consistency check (own arithmetic): A onset about 68 ms plus A duration about 133 ms ends A flow about 200
+    ms after P, i.e. about 35 ms after a QRS placed 165 ms after P and shortly before closure at about Q + 60 ms. If the
+    model''s closure about 60 ms early means closure near QRS onset, it falls below this band.'

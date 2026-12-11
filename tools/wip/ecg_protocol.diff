@@ -1,0 +1,48 @@
+--- validation/experiments/ecg.py	2026-12-10 19:44:03
++++ /private/tmp/claude-501/s/709769732184/scratchpad/avn_wt/validation/experiments/ecg.py	2026-12-10 20:18:33
+@@ -65,7 +65,10 @@
+     at t_q - PR. Returns the P times, a conducted flag, the PR (ms, nan if blocked) and the QRS width of
+     the conducted beat (ms)."""
+     b = rec.beats[rec.beats[:, 0] >= t_from]
+-    p_times = rec.atrial[rec.atrial >= t_from]
++    # a P wave can only be judged if the QRS it would have conducted to is inside the record: drop P waves
++    # within the longest plausible PR (0.6 s) of the last recorded QRS onset
++    t_end = float(b[:, 0].max()) - 0.6 if b.size else t_from
++    p_times = rec.atrial[(rec.atrial >= t_from) & (rec.atrial <= t_end)]
+     pr = np.full(p_times.size, np.nan)
+     qrs = np.full(p_times.size, np.nan)
+     for row in b:
+@@ -84,8 +87,9 @@
+     """Second-degree AV block in sinus rhythm at the resting sinus rate.
+ 
+     site 'node': AV-nodal disease, all nodal times scaled (m_avn) by the smallest multiple of 0.1 that
+-    blocks P waves within 30 s. site 'infranodal': His-Purkinje refractory period set to 97% of the
+-    resting sinus cycle with 5% beat-to-beat jitter, and a ventricular escape site. The setting is a
++    blocks P waves within 30 s. site 'infranodal': His-Purkinje refractory period, with 5% beat-to-beat
++    jitter, at the smallest multiple (1% steps) of the resting sinus cycle that blocks P waves within 30 s;
++    ventricular escape site. The setting is a
+     protocol choice to place the patient in second-degree block; what is scored is the PR pattern."""
+     s = reference_sim(ctx.seed)
+     if site == "node":
+@@ -98,11 +102,19 @@
+                 break
+         setting = {"m_avn": m}
+     else:
++        # His-Purkinje refractory period raised in 1% steps of the resting sinus cycle (5% beat-to-beat
++        # jitter) until P waves block within 30 s: the mildest infranodal disease that drops beats
+         rr = float(np.mean(s.run(20.0).beats[:, cv.B_RR]))
+-        s.set_param("hp_erp", 0.97 * rr)
+         s.set_param("hp_jit", 0.05)
+         s.set_param("esc_site", 1.0)
+-        setting = {"hp_erp": 0.97 * rr, "hp_jit": 0.05}
++        k = 0.80
++        while k < 1.2:
++            k = round(k + 0.01, 2)
++            s.set_param("hp_erp", k * rr)
++            rec = record(s, 30.0, seed=ctx.seed)
++            if not _p_wave_fate(rec, rec.t_now - 25.0)["conducted"].all():
++                break
++        setting = {"hp_erp_rr": k, "hp_jit": 0.05}
+     s.settle(settle_s)
+     rec = record(s, record_s, seed=ctx.seed, rec=EcgRecorder(seed=ctx.seed, keep_s=record_s + 10.0))
+     out = _p_wave_fate(rec, rec.t_now - record_s)

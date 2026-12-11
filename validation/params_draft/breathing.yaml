@@ -1,0 +1,1251 @@
+# Draft parameter extraction: spontaneous-breathing pleural pressure waveform (Blueberry Phase A). Purpose: cited
+# human values for replacing the symmetric cosine pleural-pressure drive with a physiological one (fall over the
+# inspiratory fraction Ti/Ttot, passive expiratory return, flat end-expiratory level) and for the abdominal coupling
+# (model k_abd = abdominal pressure rise per mmHg of inspiratory pleural fall) and inferior vena cava behaviour.
+# Provenance: every source below was opened by the extractor. 'full text' = whole paper read (PMC/NCBI XML, publisher
+# HTML or PDF; SciELO tables read from the page images); 'abstract only' = PubMed abstract read via NCBI E-utilities,
+# no tables seen (confidence capped at medium). 'own arithmetic' = derived by the extractor from printed numbers, not
+# printed in the source. Evidence text is paraphrased; nothing is copied.
+# Field conventions: as pericardium.yaml. range = [low, high]; range_kind says what it is (mean +/- SD or SE ->
+# [mean-x, mean+x], IQR = [Q1, Q3], min-max). Multi-value entries carry an 'sd' (or 'spread') mapping keyed like
+# 'values'. 'spread' means the source printed +/- x without saying whether x is SD or SE.
+# Units: as printed by each source; respiratory pressures are mostly cmH2O (1 cmH2O = 0.736 mmHg) and mmHg conversions
+# are own arithmetic. Times in s, rates in breaths/min. Ti/Ttot (duty cycle) is inspiratory time over whole-breath time.
+# Signs: oesophageal (pleural) changes are negative when pressure falls in inspiration unless the key says magnitude.
+# k (ratio_pga_rise_to_pes_fall) = inspiratory gastric rise / inspiratory oesophageal fall, the model's k_abd definition;
+# always own arithmetic from group means (not a mean of individual ratios).
+# More oesophageal swing data: pericardium.yaml, group respiratory_mechanics.
+# Gaps (searched, not found or not readable):
+#  - Tobin 1983 (Chest 84:202-205) full text is closed; its supine duty cycle (0.42 +/- 0.03) is seen only as quoted by
+#    Mendes 2020. The abstract has no numbers.
+#  - No self-paced (spontaneous) Ti/Ttot at about 6 breaths/min was found. Slow-breathing data are paced protocols
+#    (I:E 1:1, 1:2, 3:7, 7:3); breathing-exercise studies (e.g. Elmiro 2014, Braz J Phys Ther) report rate and volume
+#    but not duty cycle.
+#  - No directly measured passive respiratory-system time constant (Rrs x Crs) in awake healthy adults. Shee 1985
+#    measured Ers and Rrs in conscious adults, but the values are not in the abstract and the APS full text was
+#    blocked. Proxies only: lung-only R x C (Mase 2018) and sedated intubated patients (Arnal 2018). Ikeda 2019 (BMC
+#    Pulm Med) derives a time constant from forced flow-volume curves, which does not describe tidal emptying; not used.
+#  - No tabulated, time-normalised oesophageal pressure waveform over a quiet breath in healthy adults (Miller 2005
+#    shows raw traces only). The shape is inferred from flow-timing indices (tPTEF/tE, tPTIF/tI) and from the decay
+#    of post-inspiratory inspiratory-muscle pressure.
+#  - No numeric end-expiratory pause duration in awake adults (Rafferty 1995 abstract names the pause, no value).
+#  - Morris & Lane 1981: normal values of time to peak tidal expiratory flow not seen (Thorax PDF blocked).
+#  - No healthy supine bladder IAP mean +/- SD: Cobb 2005 (abstract) gives sitting and standing only; WSACS 2013 and
+#    De Keulenaer 2009 give patient or review values. Supine gastric pressures (Steier 2014, Mase 2018) are the
+#    healthy proxies.
+#  - IVC: no full-text study of healthy subjects lying flat was read; Wallace 2010 is abstract only and Peachey 2016
+#    is at 45 degrees.
+#  - Not readable here: journals.physiology.org (Cloudflare 403), so the APS papers below are abstract only; Thorax/BMJ
+#    PDFs (Morris & Lane 1981, Steier 2014) blocked; PMC PDF and Europe PMC render endpoints blocked by bot checks.
+groups:
+  timing:
+    params:
+    - name: ti_ttot_quiet_breathing_by_posture_and_sex
+      values:
+        ti_ttot:
+          seated_men: 0.41
+          seated_women: 0.41
+          inclined_45deg_men: 0.41
+          inclined_45deg_women: 0.4
+          supine_men: 0.42
+          supine_women: 0.42
+        resp_rate_per_min:
+          seated_men: 15.66
+          seated_women: 16.72
+          inclined_45deg_men: 15.69
+          inclined_45deg_women: 16.86
+          supine_men: 16.15
+          supine_women: 17.35
+        supine_ti_s_own_arithmetic:
+          men: 1.56
+          women: 1.45
+        supine_te_s_own_arithmetic:
+          men: 2.15
+          women: 2.01
+      sd:
+        ti_ttot:
+          seated_men: 0.06
+          seated_women: 0.04
+          inclined_45deg_men: 0.05
+          inclined_45deg_women: 0.04
+          supine_men: 0.05
+          supine_women: 0.09
+        resp_rate_per_min:
+          seated_men: 5.49
+          seated_women: 4.67
+          inclined_45deg_men: 4.59
+          inclined_45deg_women: 5.22
+          supine_men: 4.72
+          supine_women: 5.49
+      units: fraction of breath; breaths/min; s
+      population: 83 healthy adults (31 men, 52 women), age 42.7 (SD 21.7) y; optoelectronic plethysmography of the chest
+        wall; quiet breathing for 5 min in each posture (seated, 45 degrees inclined, supine), middle 100 s analysed
+      source:
+        citation: Mendes LPS, Vieira DSR, Gabriel LS, et al. Influence of posture, sex, and age on breathing pattern and chest
+          wall motion in healthy subjects. Braz J Phys Ther 2020;24:240-248 (full text read on PMC; Table 2)
+        url: https://pmc.ncbi.nlm.nih.gov/articles/PMC7253877/
+        pmid: '30967355'
+        doi: 10.1016/j.bjpt.2019.02.007
+        evidence: Duty cycle sat near 0.41 seated, inclined and supine in both sexes; neither posture nor sex changed duty
+          cycle or breathing rate significantly.
+      confidence: high
+      notes: Mean (SD). Position effect on Ti/Ttot p = 0.17. Supine Ti and Te are own arithmetic from group means (Ttot =
+        60/RR, Ti = duty cycle x Ttot), so approximate. The discussion quotes Tobin et al. 1983 (normal subjects, supine,
+        inductance plethysmography) as 0.42 +/- 0.03; that number is secondary (Tobin full text not seen).
+    - name: ti_ttot_quiet_breathing_supine_by_age
+      values:
+        ti_ttot:
+          age_20_39: 0.4
+          age_40_59: 0.4
+          age_60_80: 0.38
+        resp_rate_per_min:
+          age_20_39: 15
+          age_40_59: 15
+          age_60_80: 16
+        tidal_volume_mL:
+          age_20_39: 352
+          age_40_59: 302
+          age_60_80: 338
+        mean_inspiratory_flow_mL_s:
+          age_20_39: 204
+          age_40_59: 193
+          age_60_80: 227
+        ti_ttot_by_sex:
+          age_20_39_women: 0.39
+          age_20_39_men: 0.42
+          age_40_59_women: 0.39
+          age_40_59_men: 0.41
+          age_60_80_women: 0.38
+          age_60_80_men: 0.39
+        resp_rate_by_sex_per_min:
+          age_20_39_women: 15
+          age_20_39_men: 13
+          age_40_59_women: 14
+          age_40_59_men: 16
+          age_60_80_women: 15
+          age_60_80_men: 15
+        ti_s_own_arithmetic:
+          age_20_39: 1.6
+          age_40_59: 1.6
+          age_60_80: 1.4
+        te_s_own_arithmetic:
+          age_20_39: 2.4
+          age_40_59: 2.4
+          age_60_80: 2.3
+        ti_s_from_vt_over_mean_flow_age_20_39_own_arithmetic: 1.73
+      sd:
+        ti_ttot:
+          age_20_39: 0.04
+          age_40_59: 0.03
+          age_60_80: 0.04
+        resp_rate_per_min:
+          age_20_39: 3
+          age_40_59: 3
+          age_60_80: 3
+        tidal_volume_mL:
+          age_20_39: 133
+          age_40_59: 117
+          age_60_80: 118
+        mean_inspiratory_flow_mL_s:
+          age_20_39: 55
+          age_40_59: 82
+          age_60_80: 70
+        ti_ttot_by_sex:
+          age_20_39_women: 0.03
+          age_20_39_men: 0.04
+          age_40_59_women: 0.03
+          age_40_59_men: 0.02
+          age_60_80_women: 0.04
+          age_60_80_men: 0.04
+        resp_rate_by_sex_per_min:
+          age_20_39_women: 2
+          age_20_39_men: 4
+          age_40_59_women: 2
+          age_40_59_men: 3
+          age_60_80_women: 2
+          age_60_80_men: 3
+      units: fraction of breath; breaths/min; mL; mL/s; s
+      population: 104 healthy adults (41 men, 63 women) aged 20-80 (48, 18 and 38 per age band); supine with the head at 0
+        degrees; respiratory inductive plethysmography, about 10 min recorded, on average 84 breaths analysed per person
+      source:
+        citation: 'Parreira VF, Bueno CJ, Franca DC, Vieira DS, Pereira DR, Britto RR. Breathing pattern and thoracoabdominal
+          motion in healthy individuals: influence of age and sex. Rev Bras Fisioter 2010;14:411-416 (full text on SciELO;
+          Tables 2-3 read from the page images)'
+        url: https://scielo.br/j/rbfis/a/gsyXpLD5C8LPktT8bnBkcKG/?lang=en
+        pmid: '21180867'
+        evidence: Lying flat, healthy adults breathed about 15 times a minute with duty cycle near 0.38-0.40; young women
+          had a slightly lower duty cycle than young men.
+      confidence: high
+      notes: 'Mean +/- SD. Ti and Te are own arithmetic from group means (Ttot = 60/f); f is printed as whole numbers, so
+        one decimal only. Cross-check for age 20-39: tidal volume over mean inspiratory flow gives Ti about 1.73 s (own arithmetic,
+        ratio of group means). The sex difference in duty cycle was reported as significant in the 20-39 band.'
+    - name: ti_te_seated_with_and_without_mouthpiece
+      values:
+        no_mouthpiece:
+          resp_rate_per_min: 13.5
+          ti_s: 1.8
+          te_s: 2.6
+          ttot_s: 4.4
+          ti_te: 0.8
+          ti_ttot: 0.43
+        mouthpiece_and_pneumotachograph:
+          resp_rate_per_min: 13.8
+          ti_s: 1.9
+          te_s: 2.4
+          ttot_s: 4.4
+          ti_te: 0.8
+          ti_ttot: 0.44
+        within_subject_cv_no_mouthpiece:
+          resp_rate: 0.1
+          ti: 0.11
+          te: 0.13
+          ti_ttot: 0.09
+        within_subject_cv_mouthpiece:
+          resp_rate: 0.07
+          ti: 0.08
+          te: 0.08
+          ti_ttot: 0.06
+      range:
+        no_mouthpiece:
+          resp_rate_per_min:
+          - 11.5
+          - 16.2
+          ti_s:
+          - 1.5
+          - 2.4
+          te_s:
+          - 2.1
+          - 3.0
+          ttot_s:
+          - 3.8
+          - 5.4
+          ti_te:
+          - 0.68
+          - 0.84
+          ti_ttot:
+          - 0.4
+          - 0.45
+        mouthpiece_and_pneumotachograph:
+          resp_rate_per_min:
+          - 12.0
+          - 15.3
+          ti_s:
+          - 1.8
+          - 2.2
+          te_s:
+          - 2.1
+          - 2.9
+          ttot_s:
+          - 4.0
+          - 5.1
+          ti_te:
+          - 0.74
+          - 0.87
+          ti_ttot:
+          - 0.42
+          - 0.46
+        within_subject_cv_no_mouthpiece:
+          resp_rate:
+          - 0.08
+          - 0.13
+          ti:
+          - 0.09
+          - 0.18
+          te:
+          - 0.09
+          - 0.16
+          ti_ttot:
+          - 0.07
+          - 0.11
+        within_subject_cv_mouthpiece:
+          resp_rate:
+          - 0.05
+          - 0.09
+          ti:
+          - 0.07
+          - 0.11
+          te:
+          - 0.07
+          - 0.11
+          ti_ttot:
+          - 0.05
+          - 0.08
+      range_kind: IQR across subjects (median [Q1, Q3] of per-subject means or coefficients of variation)
+      units: breaths/min; s; fraction; coefficient of variation as a fraction
+      population: '30 healthy adults (19 men), age 33 (SD 9) y; seated upright in a high-backed chair; 5 min of quiet breathing
+        in each of two conditions in random order: structured light plethysmography alone, or with mouthpiece, nose clip and
+        pneumotachograph added'
+      source:
+        citation: Nierat MC, Dube BP, Llontop C, et al. Measuring ventilatory activity with structured light plethysmography
+          (SLP) reduces instrumental observer effect and preserves tidal breathing variability in healthy and COPD. Front
+          Physiol 2017;8:316 (full text read via PMC XML; Tables 1 and 3)
+        url: https://pmc.ncbi.nlm.nih.gov/articles/PMC5435806/
+        pmid: '28572773'
+        doi: 10.3389/fphys.2017.00316
+        evidence: Healthy seated adults filmed without a mouthpiece inspired for about 1.8 s and expired for about 2.6 s;
+          adding a mouthpiece left mean timing unchanged but damped breath-to-breath variability.
+      confidence: high
+      notes: Median [Q1-Q3]. The mouthpiece did not shift median Ti/Ttot significantly (p = 0.08) but cut within-subject CVs
+        by about 20-35%. Healthy subjects were screened by history and examination only (no lung function tests).
+    - name: ti_te_seated_older_adults
+      values:
+        median:
+          resp_rate_per_min: 14.4
+          ti_s: 1.7
+          te_s: 2.43
+          ttot_s: 4.17
+          ti_te: 0.7
+          ti_ttot: 0.41
+        iqr_width_across_subjects:
+          resp_rate_per_min: 5.37
+          ti_s: 0.57
+          te_s: 0.84
+          ttot_s: 1.44
+          ti_te: 0.11
+          ti_ttot: 0.04
+        median_within_subject_iqr:
+          resp_rate_per_min: 2.24
+          ti_s: 0.43
+          te_s: 0.5
+          ttot_s: 0.71
+          ti_te: 0.17
+          ti_ttot: 0.06
+      units: breaths/min; s; fraction
+      population: 31 healthy adults (17 men, 14 women), mean age 61.6 y, BMI 26.7, matched to COPD patients; seated upright
+        in a high-backed chair; structured light plethysmography (no mouthpiece); 5 min of quiet breathing, median 62 breaths
+        per person
+      source:
+        citation: Motamedi-Fakhr S, Wilson RC, Iles R. Tidal breathing patterns derived from structured light plethysmography
+          in COPD patients compared with healthy subjects. Med Devices (Auckl) 2017;10:1-9 (full text read via PMC XML; Table
+          3)
+        url: https://pmc.ncbi.nlm.nih.gov/articles/PMC5214700/
+        pmid: '28096696'
+        doi: 10.2147/MDER.S119868
+        evidence: Older healthy adults sitting upright had median inspiratory time 1.7 s, expiratory time 2.4 s and duty cycle
+          0.41; COPD patients had shorter inspiration and a lower duty cycle.
+      confidence: high
+      notes: Per-subject medians summarised across subjects by median and IQR width (the table prints one IQR number, not
+        Q1-Q3). median_within_subject_iqr is the cohort median of each person's breath-to-breath IQR. Agrees with Nierat 2017
+        and Mendes 2020 (duty cycle 0.41-0.43).
+    - name: breath_to_breath_timing_variability
+      values:
+        cv_resp_rate_pct: 20.8
+        cv_ti_ttot_pct: 17.9
+        cv_tidal_volume_pct: 33
+        cv_mean_inspiratory_flow_pct: 31.6
+      sd:
+        cv_resp_rate_pct: 11.5
+        cv_ti_ttot_pct: 6.5
+        cv_tidal_volume_pct: 14.9
+        cv_mean_inspiratory_flow_pct: 12.6
+      units: '% (breath-to-breath coefficient of variation)'
+      population: 65 healthy adults in young (21-50 y) and older (60-81 y) groups; 15 min of quiet breathing; inductive plethysmograph
+        (posture not stated in the abstract)
+      source:
+        citation: Tobin MJ, Mador MJ, Guenther SM, Lodato RF, Sackner MA. Variability of resting respiratory drive and timing
+          in healthy subjects. J Appl Physiol 1988;65:309-317 (abstract only)
+        url: https://pubmed.ncbi.nlm.nih.gov/3403474/
+        pmid: '3403474'
+        doi: 10.1152/jappl.1988.65.1.309
+        evidence: Over 15 minutes, breath-to-breath variability was lower for frequency and duty cycle (about 18-21%) than
+          for tidal volume and mean inspiratory flow (about 32-33%).
+      confidence: medium
+      notes: Abstract only (truncated); mean +/- SD of individual CVs. Older subjects varied more than young; a mouthpiece
+        did not change variability here, unlike Nierat 2017, whose within-subject duty-cycle CV was much lower (0.09). Use
+        for seeded breath-to-breath jitter, not for mean timing.
+    - name: slow_deep_breathing_paced_timing
+      values:
+        resp_rate_per_min: 6
+        ti_s: 5
+        te_s: 5
+        ti_ttot: 0.5
+        cycles: 6
+      value_type: protocol setting (paced), not spontaneous physiology
+      units: breaths/min; s; fraction; count
+      population: clinical cardiovagal deep-breathing test in supine adults (protocol description)
+      source:
+        citation: Novak P. Quantitative autonomic testing. J Vis Exp 2011; article 2502 (full text read via PMC)
+        url: https://pmc.ncbi.nlm.nih.gov/articles/PMC3196175/
+        pmid: '21788940'
+        doi: 10.3791/2502
+        evidence: The deep-breathing test has supine subjects breathe at 6 per minute, 5 s in and 5 s out, for six smooth
+          wave-like cycles without breath holds.
+      confidence: medium
+      notes: Duty cycle 0.5 is imposed by the protocol. Use for the paced slow-breathing scenario only; self-paced slow-breathing
+        timing was not found (see Gaps).
+    - name: slow_breathing_rate_and_depth_for_maximal_hrv
+      values:
+        resp_rate_per_min:
+        - 5
+        - 6
+        tidal_volume_L: 1.2
+        protocol_duration_limit_s: 90
+      units: breaths/min; L; s
+      population: adults undergoing clinical deep-breathing heart-rate-variability testing (review)
+      source:
+        citation: Shields RW Jr. Heart rate variability with deep breathing as a clinical test of cardiovagal function. Cleve
+          Clin J Med 2009;76 Suppl 2:S37-S40 (full text, journal PDF)
+        url: https://www.ccjm.org/content/ccjom/76/4_suppl_2/S37.full.pdf
+        pmid: '19376980'
+        doi: 10.3949/ccjm.76.s2.08
+        evidence: Review says heart-rate variation with deep breathing peaks lying supine at 5-6 breaths per minute with roughly
+          1.2 L tidal volume; runs beyond 90 s risk hypocapnia.
+      confidence: medium
+      notes: No inspiratory:expiratory split is given; the figure draws respiration as a plain sine wave at 6 per minute.
+        Already keyed in validation/sources.yaml as shields2009.
+    - name: slow_breathing_ie_split_variants
+      values:
+        resp_rate_per_min: 6
+        ie_split_s:
+        - '5:5'
+        - '3:7'
+        - '7:3'
+        ti_ttot_own_arithmetic:
+        - 0.5
+        - 0.3
+        - 0.7
+        hrv_and_baroreflex_difference_between_splits: none significant
+      units: breaths/min; s; fraction
+      population: 27 volunteers, three short paced sessions (posture not stated in the abstract)
+      source:
+        citation: 'Paprika D, Gingl Z, Rudas L, Zollei E. Hemodynamic effects of slow breathing: does the pattern matter beyond
+          the rate? Acta Physiol Hung 2014;101:273-281 (abstract only)'
+        url: https://pubmed.ncbi.nlm.nih.gov/25183502/
+        pmid: '25183502'
+        doi: 10.1556/APhysiol.101.2014.3.2
+        evidence: At 6 breaths per minute, inspiratory:expiratory splits of 5:5, 3:7 and 7:3 gave similar heart-rate variability
+          and baroreflex gains; rate, not the split, drove the responses.
+      confidence: medium
+      notes: Abstract only. Immediate arterial pressure and heart-rate responses were negligible. A check that slow-breathing
+        RSA in the model should depend mainly on rate, not on duty cycle.
+    - name: slow_breathing_ie_split_vagal_markers
+      values:
+        resp_rate_per_min: 6
+        ie_ratio:
+        - '1:1'
+        - '1:2'
+        ti_ttot_own_arithmetic:
+        - 0.5
+        - 0.33
+        largest_vagal_marker_rise: '1:1'
+      units: breaths/min; fraction
+      population: 30 healthy adults (mean age 26.5 y, 17 women), paced slow deep breathing (posture not stated in the abstract)
+      source:
+        citation: Ma D, Li C, Shi W, et al. Benefits from different modes of slow and deep breathing on vagal modulation.
+          IEEE J Transl Eng Health Med 2024;12:520-532 (abstract only)
+        url: https://pubmed.ncbi.nlm.nih.gov/39050620/
+        pmid: '39050620'
+        doi: 10.1109/JTEHM.2024.3419805
+        evidence: Paced breathing at 6 per minute with 1:1 or 1:2 inspiration:expiration raised vagal markers; the 1:1 split
+          produced the largest rise.
+      confidence: low
+      notes: Abstract only. Shows paced protocols use either split; not evidence about self-paced slow breathing.
+  expiration:
+    params:
+    - name: post_inspiratory_muscle_pressure_decay
+      values:
+        time_to_half_pmus_fraction_of_te: 0.23
+        time_to_zero_pmus_fraction_of_te: 0.79
+        stored_elastic_energy_spent_as_resistive_work_fraction:
+        - 0.24
+        - 0.55
+        stored_elastic_energy_absorbed_as_negative_work_fraction:
+        - 0.45
+        - 0.76
+        subjects_with_expiratory_braking: 8 of 8
+      units: fraction of expiratory time; fraction of stored elastic energy (ranges are min-max)
+      population: 8 conscious adults breathing spontaneously (posture not stated in the abstract); passive elastance by the
+        relaxation method, resistance by interrupter
+      source:
+        citation: Shee CD, Ploy-Song-Sang Y, Milic-Emili J. Decay of inspiratory muscle pressure during expiration in conscious
+          humans. J Appl Physiol 1985;58:1859-1865 (abstract only)
+        url: https://pubmed.ncbi.nlm.nih.gov/4008406/
+        pmid: '4008406'
+        doi: 10.1152/jappl.1985.58.6.1859
+        evidence: Inspiratory muscles kept braking expiratory flow in every subject; their pressure fell to half by about
+          a quarter of expiration and vanished by about four-fifths.
+      confidence: medium
+      notes: 'Abstract only; mean times without dispersion. Waveform reading (own reasoning, not a source claim): early expiration
+        is not a free exponential from end-inspiration, so pleural pressure should return slowly over roughly the first quarter
+        of Te before the passive recoil dominates. Ers and Rrs were measured but are not in the abstract.'
+    - name: post_inspiratory_pressure_decay_shape
+      values:
+        decay_shape_in_post_inspiratory_zero_flow_period: closer to a straight line than an exponential
+        relative_decay_rate_increases_with: end-inspiratory muscle pressure; shorter Ti or Te
+        subjects: 4
+      units: qualitative
+      population: 4 adults; post-inspiratory zero-flow period created with a discontinuous inspiratory elastic load; effort
+        raised with dead space or exercise
+      source:
+        citation: Agostoni E, Citterio G, D'Angelo E. Decay rate of inspiratory muscle pressure during expiration in man.
+          Respir Physiol 1979;36:269-285 (abstract only)
+        url: https://pubmed.ncbi.nlm.nih.gov/441580/
+        pmid: '441580'
+        doi: 10.1016/0034-5687(79)90041-0
+        evidence: Under an inspiratory elastic load, inspiratory muscle pressure decayed almost linearly after inspiration
+          ended, faster when breaths were shorter or effort larger.
+      confidence: low
+      notes: Abstract only; loaded breathing, n = 4. Qualitative support for a ramp-like rather than exponential release of
+        inspiratory muscle pressure in early expiration.
+    - name: post_inspiratory_decay_rate_vs_breath_timing
+      values:
+        relative_decay_rate_vs_frequency: proportional
+        relative_decay_rate_vs_te: rises hyperbolically as Te shortens
+        expiratory_muscle_activity_in_post_inspiratory_period: not recruited at higher frequency
+      units: qualitative
+      population: adults (n not given in the abstract); voluntary frequency changes, added dead space, or exercise, under
+        a discontinuous inspiratory elastic load
+      source:
+        citation: Agostoni E, Citterio G. Relative decay rate of inspiratory muscle pressure and breath timing in man. Respir
+          Physiol 1979;38:335-346 (abstract only)
+        url: https://pubmed.ncbi.nlm.nih.gov/523849/
+        pmid: '523849'
+        doi: 10.1016/0034-5687(79)90059-8
+        evidence: Relative decay of inspiratory muscle pressure scaled with breathing frequency and rose steeply as expiration
+          shortened, letting expiration speed up without expiratory muscles.
+      confidence: low
+      notes: Abstract only. Suggests the braking phase scales with Te (a roughly fixed fraction of Te), consistent with Shee
+        1985 expressing decay times as fractions of Te.
+    - name: tidal_expiratory_flow_shape_normal
+      values:
+        normal_expiratory_flow_vs_time: roughly sinusoidal
+        airflow_obstruction: quadrilateral, with a rapid early rise to peak
+        shape_indices: percent of tidal volume expired at peak flow (dV/V); percent of expiratory time to peak flow (dt/t)
+      units: qualitative
+      population: 99 subjects including 15 normal volunteers; resting tidal breathing
+      source:
+        citation: Morris MJ, Lane DJ. Tidal expiratory flow patterns in airflow obstruction. Thorax 1981;36:135-142 (abstract
+          only; PDF blocked)
+        url: https://pmc.ncbi.nlm.nih.gov/articles/PMC471457/
+        pmid: '7268679'
+        doi: 10.1136/thx.36.2.135
+        evidence: Without obstruction, tidal expiratory flow over time looked roughly sinusoidal; obstruction gave an early
+          peak, partly attributed to lost braking by post-inspiratory muscle contraction.
+      confidence: medium
+      notes: 'Abstract only; normal index values not seen. Waveform reading (own reasoning): in health the pleural return
+        should be smooth and delayed, not an instant jump followed by exponential decay.'
+    - name: time_to_peak_tidal_flow_fractions_seated
+      values:
+        tptef_over_te:
+          no_mouthpiece: 0.29
+          mouthpiece: 0.32
+        tptif_over_ti:
+          no_mouthpiece: 0.54
+          mouthpiece: 0.54
+        within_subject_cv_tptef_over_te:
+          no_mouthpiece: 0.38
+          mouthpiece: 0.33
+      range:
+        tptef_over_te:
+          no_mouthpiece:
+          - 0.23
+          - 0.36
+          mouthpiece:
+          - 0.27
+          - 0.39
+        tptif_over_ti:
+          no_mouthpiece:
+          - 0.48
+          - 0.58
+          mouthpiece:
+          - 0.44
+          - 0.58
+        within_subject_cv_tptef_over_te:
+          no_mouthpiece:
+          - 0.31
+          - 0.41
+          mouthpiece:
+          - 0.28
+          - 0.39
+      range_kind: IQR across subjects (median [Q1, Q3])
+      units: fraction of expiratory (tPTEF) or inspiratory (tPTIF) time; CV as a fraction
+      population: 30 healthy adults, age 33 (SD 9) y; seated upright; structured light plethysmography, chest-wall displacement
+        rate used as the flow signal
+      source:
+        citation: Nierat MC, Dube BP, Llontop C, et al. Measuring ventilatory activity with structured light plethysmography
+          (SLP) reduces instrumental observer effect and preserves tidal breathing variability in healthy and COPD. Front
+          Physiol 2017;8:316 (full text read via PMC XML; Table 3)
+        url: https://pmc.ncbi.nlm.nih.gov/articles/PMC5435806/
+        pmid: '28572773'
+        doi: 10.3389/fphys.2017.00316
+        evidence: In seated healthy adults expiratory flow peaked about 30% of the way into expiration and inspiratory flow
+          near mid-inspiration; a mouthpiece delayed the expiratory peak slightly.
+      confidence: medium
+      notes: 'Median [Q1-Q3]; mouthpiece effect on tPTEF/tE p = 0.016. Flow surrogate (chest-wall displacement rate), hence
+        medium. Waveform reading (own reasoning): a passive single exponential from end-inspiration would put peak expiratory
+        flow at tPTEF/tE near 0; the observed 0.3 supports a braked early expiration. tPTIF/tI near 0.5 fits a half-sine-like
+        inspiratory flow, i.e. a pleural fall that is steepest mid-inspiration.'
+    - name: time_to_peak_tidal_flow_fractions_seated_older
+      values:
+        median:
+          tptef_over_te: 0.26
+          tptif_over_ti: 0.52
+          ie50: 1.21
+        iqr_width_across_subjects:
+          tptef_over_te: 0.1
+          tptif_over_ti: 0.11
+          ie50: 0.31
+        median_within_subject_iqr:
+          tptef_over_te: 0.15
+          tptif_over_ti: 0.17
+          ie50: 0.41
+        copd_median_tptef_over_te: 0.18
+      units: fraction of expiratory or inspiratory time; ie50 is a flow ratio
+      population: 31 healthy adults, mean age 61.6 y; seated upright; structured light plethysmography (displacement rate
+        as flow surrogate); 5 min quiet breathing
+      source:
+        citation: Motamedi-Fakhr S, Wilson RC, Iles R. Tidal breathing patterns derived from structured light plethysmography
+          in COPD patients compared with healthy subjects. Med Devices (Auckl) 2017;10:1-9 (full text read via PMC XML; Table
+          3)
+        url: https://pmc.ncbi.nlm.nih.gov/articles/PMC5214700/
+        pmid: '28096696'
+        doi: 10.2147/MDER.S119868
+        evidence: Older healthy adults reached peak expiratory displacement rate about a quarter into expiration; in COPD
+          the peak came earlier and varied less between breaths.
+      confidence: medium
+      notes: ie50 = inspiratory over expiratory flow at 50% of tidal volume. IQR widths, not Q1-Q3. Agrees with Nierat 2017
+        (0.29) for the position of peak expiratory flow.
+    - name: lung_time_constant_supine_proxy
+      values:
+        lung_resistance_cmH2O_per_L_s: 1.43
+        dynamic_lung_compliance_mL_per_cmH2O: 242
+        lung_time_constant_s_own_arithmetic: 0.35
+        resp_rate_per_min: 16.3
+        tidal_volume_L: 0.49
+      range:
+        lung_resistance_cmH2O_per_L_s:
+        - 1.14
+        - 1.72
+        dynamic_lung_compliance_mL_per_cmH2O:
+        - 164
+        - 320
+        resp_rate_per_min:
+        - 13.2
+        - 19.4
+        tidal_volume_L:
+        - 0.39
+        - 0.59
+      range_kind: mean +/- SE
+      units: cmH2O/L/s; mL/cmH2O; s; breaths/min; L
+      population: 6 healthy men (mean age 35.6 y); supine; quiet breathing through a mouthpiece; last 5 breaths of a 1-min
+        rest period; oesophageal balloon
+      source:
+        citation: Mase K, Yamamoto K, Murakami S, Kihara K, Matsushita K, Nozoe M, Takashima S. Changes in ventilation mechanics
+          during expiratory rib cage compression in healthy males. J Phys Ther Sci 2018;30:820-824 (full text read on PMC;
+          Tables 1-2)
+        url: https://pmc.ncbi.nlm.nih.gov/articles/PMC6016301/
+        pmid: '29950772'
+        doi: 10.1589/jpts.30.820
+        evidence: At rest lying supine, lung resistance was about 1.4 cmH2O/L/s and dynamic lung compliance about 240 mL/cmH2O,
+          fitted from transpulmonary pressure, flow and volume.
+      confidence: low
+      notes: 'Mean +/- SE (n = 6; SD = SE x 2.45). Own arithmetic: lung-only R x C = 1.43 x 0.242 = 0.35 s. This excludes
+        chest-wall resistance and compliance (respiratory-system values were not measured) and uses dynamic compliance, so
+        it is only a proxy for the passive expiratory time constant.'
+    - name: expiratory_time_constant_sedated_normal_lungs
+      values:
+        expiratory_time_constant_s: 0.6
+        static_compliance_mL_per_cmH2O: 54
+        inspiratory_resistance_cmH2O_per_L_s: 13
+        r_times_c_of_medians_s_own_arithmetic: 0.7
+      range:
+        expiratory_time_constant_s:
+        - 0.51
+        - 0.71
+        static_compliance_mL_per_cmH2O:
+        - 44
+        - 64
+        inspiratory_resistance_cmH2O_per_L_s:
+        - 10
+        - 15
+      range_kind: IQR
+      units: s; mL/cmH2O; cmH2O/L/s
+      population: 138 deeply sedated, passively ventilated (intubated) ICU adults with normal lungs, ventilated under 48 h
+      source:
+        citation: Arnal JM, Garnero A, Saoli M, Chatburn RL. Parameters for simulation of adult subjects during mechanical
+          ventilation. Respir Care 2018;63:158-168 (abstract only)
+        url: https://pubmed.ncbi.nlm.nih.gov/29042486/
+        pmid: '29042486'
+        doi: 10.4187/respcare.05775
+        evidence: In sedated, passively ventilated adults with normal lungs, the expiratory time constant, estimated from
+          tidal volume and expiratory flow, had a median of 0.6 s.
+      confidence: low
+      notes: 'Abstract only; median [IQR]. Not awake, and includes endotracheal tube and circuit resistance, so it likely
+        overstates the awake passive time constant; use as an upper-side comparator. Same study: COPD 1.07 s, ARDS 0.46 s.'
+    - name: expiratory_time_follows_inspiratory_time
+      values:
+        te_response_to_ti_change_at_fixed_vt: changes in parallel
+        next_ti_response_to_te_change: none
+        expiratory_flow_time_vs_te: changes in parallel (end-expiratory pause exists; duration not given)
+      units: qualitative
+      population: 17 awake normal adults on a pneumotachograph; mildly hyperoxic, hypercapnic gas; computer auditory feedback
+        at constant end-tidal CO2
+      source:
+        citation: Rafferty GF, Evans J, Gardner WN. Control of expiratory time in conscious humans. J Appl Physiol 1995;78:1910-1920
+          (abstract only)
+        url: https://pubmed.ncbi.nlm.nih.gov/7649930/
+        pmid: '7649930'
+        doi: 10.1152/jappl.1995.78.5.1910
+        evidence: When inspiratory time was changed at fixed tidal volume, expiratory time followed it, whereas changing expiratory
+          time did not alter the next inspiration.
+      confidence: medium
+      notes: Abstract only. Supports scaling Te with Ti (roughly constant Ti/Ttot) when breath rate changes.
+    - name: end_expiratory_oesophageal_pressure_by_posture
+      values:
+        lean_sitting_cmH2O: -3.3
+        lean_supine_cmH2O: 6.9
+        overweight_obese_sitting_cmH2O: -0.1
+        overweight_obese_supine_cmH2O: 9.3
+        lean_sitting_mmHg_own_arithmetic: -2.4
+        lean_supine_mmHg_own_arithmetic: 5.1
+      sd:
+        lean_sitting_cmH2O: 1.2
+        lean_supine_cmH2O: 2.8
+        overweight_obese_sitting_cmH2O: 2.1
+        overweight_obese_supine_cmH2O: 3.3
+      units: cmH2O (mmHg where named)
+      population: 11 lean controls (BMI < 25) and 25 overweight or obese adults; oesophageal balloon manometry at end-expiration,
+        seated and supine
+      source:
+        citation: Owens RL, Campana LM, Hess L, Eckert DJ, Loring SH, Malhotra A. Sitting and supine esophageal pressures
+          in overweight and obese subjects. Obesity 2012;20:2354-2360 (full text read via PMC)
+        url: https://pmc.ncbi.nlm.nih.gov/articles/PMC3443522/
+        pmid: '22695479'
+        doi: 10.1038/oby.2012.120
+        evidence: End-expiratory oesophageal pressure in lean adults was slightly negative sitting but clearly positive lying
+          supine; overweight and obese subjects were higher in both postures.
+      confidence: medium
+      notes: 'Mean +/- SD. Extractor''s caveat: supine oesophageal readings carry an artefact from the weight of mediastinal
+        contents, so they overstate mean pleural pressure lying flat. The sitting value is the closer comparator for the flat
+        end-expiratory level (model pit0 = -3.7 mmHg, calibrated).'
+  abdominal:
+    params:
+    - name: gastric_and_oesophageal_tidal_swing_by_posture
+      values:
+        pes_peak_swing_magnitude_cmH2O:
+          semirecumbent_30deg: 4.9
+          supine: 3.8
+          sitting: 4.0
+        pga_peak_swing_cmH2O:
+          supine: 4.1
+          sitting: 6.7
+          semirecumbent_30deg_own_arithmetic: 5.1
+        pdi_peak_swing_cmH2O:
+          semirecumbent_30deg: 10.0
+          supine: 7.8
+          sitting: 10.6
+        ratio_pga_rise_to_pes_fall_own_arithmetic:
+          supine: 1.08
+          sitting: 1.68
+          semirecumbent_30deg: 1.04
+        supine_swings_mmHg_own_arithmetic:
+          pes: 2.8
+          pga: 3.0
+          pdi: 5.7
+      sd:
+        pes_peak_swing_magnitude_cmH2O:
+          semirecumbent_30deg: 2.0
+          supine: 1.6
+          sitting: 2.1
+        pga_peak_swing_cmH2O:
+          supine: 2.1
+          sitting: 2.5
+        pdi_peak_swing_cmH2O:
+          semirecumbent_30deg: 3.8
+          supine: 2.8
+          sitting: 3.9
+      units: cmH2O (mmHg where named); ratio dimensionless
+      population: 17 healthy adults (9 men, 8 women), age 25 (SD 6) y; resting breathing through a mouthpiece and pneumotachograph,
+        oesophageal and gastric balloons; 6 min per posture, last 5 min averaged breath by breath; fixed order semirecumbent
+        (torso 30 degrees), supine, sitting
+      source:
+        citation: Boyle KGPJM, Beglinger AA, Stahel A, Schwarz EI, Spengler CM. The effect of body position on responses to
+          rapid bilateral anterolateral magnetic phrenic nerve stimulation in healthy humans (PosiStim). Respiration 2026,
+          online ahead of print (full text read via PMC XML; resting-breathing results)
+        url: https://pmc.ncbi.nlm.nih.gov/articles/PMC13268612/
+        pmid: '41838814'
+        doi: 10.1159/000551452
+        evidence: Resting gastric swings were larger sitting than supine (about 6.7 vs 4.1 cmH2O); oesophageal swings were
+          about 4-5 cmH2O, largest semirecumbent; diaphragm swings smallest supine.
+      confidence: high
+      notes: 'Mean +/- SD. Per-breath peak swings (Pes as a magnitude), so they include resistive as well as elastic parts.
+        Own arithmetic: k from group means, not a mean of individual ratios; semirecumbent Pga is not printed and is estimated
+        as Pdi minus Pes magnitude (this reproduces the printed supine and sitting Pga within 0.1 cmH2O). Supine k about 1.1
+        contrasts with the model''s k_abd = 0. Tidal volume and rate did not differ between postures (p > 0.06; values in
+        a figure only).'
+    - name: gastric_and_oesophageal_pressure_end_insp_end_exp_supine
+      values:
+        pes_end_expiratory_cmH2O: 1.04
+        pes_end_inspiratory_cmH2O: -1.25
+        pga_end_expiratory_cmH2O: 3.09
+        pga_end_inspiratory_cmH2O: 6.71
+        pes_change_cmH2O_own_arithmetic: -2.29
+        pga_change_cmH2O_own_arithmetic: 3.62
+        pdi_change_cmH2O_own_arithmetic: 5.91
+        ratio_pga_rise_to_pes_fall_own_arithmetic: 1.58
+        pga_end_expiratory_mmHg_own_arithmetic: 2.27
+      range:
+        pes_end_expiratory_cmH2O:
+        - -1.26
+        - 3.34
+        pes_end_inspiratory_cmH2O:
+        - -2.86
+        - 0.36
+        pga_end_expiratory_cmH2O:
+        - 1.46
+        - 4.72
+        pga_end_inspiratory_cmH2O:
+        - 5.73
+        - 7.69
+      range_kind: mean +/- SE
+      units: cmH2O (mmHg where named); ratio dimensionless
+      population: 6 healthy men (mean age 35.6 y); supine; quiet breathing through a mouthpiece; last 5 breaths of a 1-min
+        rest period
+      source:
+        citation: Mase K, Yamamoto K, Murakami S, Kihara K, Matsushita K, Nozoe M, Takashima S. Changes in ventilation mechanics
+          during expiratory rib cage compression in healthy males. J Phys Ther Sci 2018;30:820-824 (full text read on PMC;
+          Table 1)
+        url: https://pmc.ncbi.nlm.nih.gov/articles/PMC6016301/
+        pmid: '29950772'
+        doi: 10.1589/jpts.30.820
+        evidence: Lying supine at rest, gastric pressure rose from about 3 to 7 cmH2O between end-expiration and end-inspiration
+          while oesophageal pressure fell from about +1 to -1 cmH2O.
+      confidence: medium
+      notes: 'Mean +/- SE (n = 6, so SD is about 2.45 x SE; e.g. end-expiratory Pga SD about 4.0 cmH2O, own arithmetic). Changes
+        are differences of group means (paired changes not printed). End-inspiratory minus end-expiratory captures only the
+        elastic swing, so the oesophageal fall is a lower bound on the peak swing (Boyle 2026: 3.8 cmH2O peak, supine). k
+        about 1.6 agrees in direction with Boyle 2026 (about 1.1).'
+    - name: instructed_breathing_style_swings_semirecumbent
+      values:
+        ribcage_breathing:
+          pga_change_cmH2O: 0.6
+          pes_change_cmH2O: -6.8
+        diaphragmatic_breathing:
+          pga_change_cmH2O: 7.0
+          pes_change_cmH2O: -4.8
+        ratio_pga_rise_to_pes_fall_own_arithmetic:
+          ribcage: 0.09
+          diaphragmatic: 1.46
+        imposed_resp_rate_per_min: 15
+        imposed_ti_ttot: 0.5
+      spread:
+        ribcage_breathing:
+          pga_change_cmH2O: 1.5
+          pes_change_cmH2O: 1.5
+        diaphragmatic_breathing:
+          pga_change_cmH2O: 0.7
+          pes_change_cmH2O: 1.3
+      units: cmH2O; ratio dimensionless; breaths/min; fraction
+      population: 5 healthy men, age 25 y; semirecumbent about 45 degrees with knees extended; mouthpiece; breathing style,
+        rate and duty cycle set by instruction
+      source:
+        citation: 'Miller JD, Pegelow DF, Jacques AJ, Dempsey JA. Skeletal muscle pump versus respiratory muscle pump: modulation
+          of venous return from the locomotor limb in humans. J Physiol 2005;563:925-943 (full text read on PMC)'
+        url: https://pmc.ncbi.nlm.nih.gov/articles/PMC1665620/
+        pmid: '15649978'
+        doi: 10.1113/jphysiol.2004.076422
+        evidence: Subjects switched between rib-cage and diaphragmatic inspiration at similar oesophageal swings; only diaphragmatic
+          breaths raised gastric pressure substantially (about 7 versus under 1 cmH2O).
+      confidence: medium
+      notes: '+/- not defined in the text read (spread). Instructed extremes that bracket spontaneous breathing: k about 0.1
+        (rib cage) to 1.5 (diaphragm), own arithmetic. The model''s k_abd = 0 corresponds to pure rib-cage breathing.'
+    - name: femoral_venous_flow_by_breathing_style
+      values:
+        inspiratory_share_of_femoral_venous_flow_pct:
+          ribcage: 65
+          diaphragmatic: -11
+        mean_femoral_venous_flow_L_min:
+          ribcage: 0.73
+          diaphragmatic: 0.64
+        steady_state_flow_difference: not significant
+      spread:
+        inspiratory_share_of_femoral_venous_flow_pct:
+          ribcage: 8
+          diaphragmatic: 10
+        mean_femoral_venous_flow_L_min:
+          ribcage: 0.13
+          diaphragmatic: 0.11
+      units: '% of the breath''s femoral venous flow occurring in inspiration; L/min'
+      population: same 5 men at rest, semirecumbent about 45 degrees; signal-averaged over at least 200 breaths per condition
+      source:
+        citation: 'Miller JD, Pegelow DF, Jacques AJ, Dempsey JA. Skeletal muscle pump versus respiratory muscle pump: modulation
+          of venous return from the locomotor limb in humans. J Physiol 2005;563:925-943 (full text read on PMC; Table 1)'
+        url: https://pmc.ncbi.nlm.nih.gov/articles/PMC1665620/
+        pmid: '15649978'
+        doi: 10.1113/jphysiol.2004.076422
+        evidence: Diaphragmatic inspiration reversed net femoral venous flow during inspiration, with a compensating surge
+          in expiration, so steady-state leg venous return was unchanged.
+      confidence: medium
+      notes: Spread (+/- undefined). Rib-cage breathing slightly favoured inspiratory flow. Bears on modelling the abdominal
+        veins as an inspiratory waterfall for leg inflow without changing mean venous return.
+    - name: inspiratory_femoral_venous_flow_recumbent
+      values:
+        femoral_flow_in_quiet_inspiration_pct_of_end_expiratory: 65
+        pure_diaphragmatic_inspiration: flow ceased
+        predominantly_rib_cage_inspiration: flow rose
+      range:
+      - 54
+      - 76
+      range_kind: mean +/- SE
+      units: '% of end-expiratory femoral venous flow'
+      population: 10 normal adults, recumbent; Doppler flow recorder over the femoral veins; quiet and voluntarily altered
+        breathing
+      source:
+        citation: Willeput R, Rondeux C, De Troyer A. Breathing affects venous return from legs in humans. J Appl Physiol
+          1984;57:971-976 (abstract only)
+        url: https://pubmed.ncbi.nlm.nih.gov/6238925/
+        pmid: '6238925'
+        doi: 10.1152/jappl.1984.57.4.971
+        evidence: During quiet inspiration femoral venous flow dropped to about two-thirds of its end-expiratory value, more
+          so with larger abdominal pressure rises; diaphragmatic breaths stopped it.
+      confidence: medium
+      notes: Abstract only (truncated). Doppler velocity-type signal (Miller 2005 argues velocity is a poor flow surrogate).
+        Supports a positive k_abd in recumbent quiet breathing.
+    - name: posture_effect_on_abdominal_vs_pleural_swing
+      values:
+        inspiratory_pga_change_relative_to_pes_change: larger upright (sitting, standing) than supine
+      units: qualitative
+      population: 9 normal subjects supine, sitting and standing (gastric and oesophageal pressures in 8); magnetometers and
+        EMG
+      source:
+        citation: Druz WS, Sharp JT. Activity of respiratory muscles in upright and recumbent humans. J Appl Physiol 1981;51:1552-1561
+          (abstract only)
+        url: https://pubmed.ncbi.nlm.nih.gov/6459313/
+        pmid: '6459313'
+        doi: 10.1152/jappl.1981.51.6.1552
+        evidence: Relative to the oesophageal pressure change, the inspiratory gastric pressure rise was larger upright than
+          supine, with a stiffer abdomen and more phasic diaphragm activity upright.
+      confidence: medium
+      notes: Abstract only; no numbers. Direction agrees with Boyle 2026 (k about 1.7 sitting vs 1.1 supine, own arithmetic).
+    - name: normal_abdominal_to_pleural_ratio_upright
+      values:
+        normal_erect_dpab_over_dppl: below -1 (abdominal rise exceeds pleural fall)
+        diaphragm_weakness_erect_dpab_over_dppl: 0.28
+      sd:
+        diaphragm_weakness_erect_dpab_over_dppl: 0.7
+      units: ratio of abdominal to pleural pressure change in quiet inspiration
+      population: normal erect value stated as background; measured in 18 patients with diaphragm weakness (10 bilateral,
+        8 unilateral), erect and supine
+      source:
+        citation: Hillman DR, Finucane KE. Respiratory pressure partitioning during quiet inspiration in unilateral and bilateral
+          diaphragmatic weakness. Am Rev Respir Dis 1988;137:1401-1405 (abstract only)
+        url: https://pubmed.ncbi.nlm.nih.gov/3202378/
+        pmid: '3202378'
+        doi: 10.1164/ajrccm/137.6.1401
+        evidence: Authors describe the normal erect quiet-inspiration ratio of abdominal to pleural pressure change as below
+          -1; in diaphragm weakness it rose to about 0.3.
+      confidence: medium
+      notes: Abstract only (truncated); mean +/- SD for patients. In the model's convention (k = abdominal rise / pleural
+        fall) a ratio below -1 means k above 1 upright. No normal supine value in the abstract.
+    - name: gastric_and_oesophageal_pressure_at_frc_normal_weight
+      values:
+        pga_at_frc_cmH2O:
+          supine: 7.1
+          seated: 12.1
+        poes_end_expiratory_cmH2O:
+          supine: 5.4
+          seated: -2.0
+        pga_at_frc_mmHg_own_arithmetic:
+          supine: 5.2
+          seated: 8.9
+        obese_pga_at_frc_cmH2O:
+          supine: 14.3
+          seated: 19.1
+      spread:
+        pga_at_frc_cmH2O:
+          supine: 2.6
+          seated: 6.2
+        poes_end_expiratory_cmH2O:
+          supine: 3.1
+          seated: 3.5
+        obese_pga_at_frc_cmH2O:
+          supine: 5.7
+          seated: 4.7
+      units: cmH2O (mmHg where named)
+      population: 9 normal-weight adults (BMI 23.2) and 9 obese adults (BMI 46.8), matched for age, sex and height; spontaneous
+        breathing, seated and supine; balloon catheters
+      source:
+        citation: Steier J, Lunt A, Hart N, Polkey MI, Moxham J. Observational study of the effect of obesity on lung volumes.
+          Thorax 2014;69:752-759 (abstract only)
+        url: https://pubmed.ncbi.nlm.nih.gov/24736287/
+        pmid: '24736287'
+        doi: 10.1136/thoraxjnl-2014-205148
+        evidence: In normal-weight adults, gastric pressure at functional residual capacity was about 7 cmH2O supine and 12
+          seated; obesity raised these to about 14 and 19.
+      confidence: medium
+      notes: Abstract only; dispersion printed in parentheses without a definition (probably SD), so given as spread. Supine
+        Pga 7.1 cmH2O = 5.2 mmHg (own arithmetic) is a healthy supine intra-abdominal pressure proxy; model iap0 is 1.88 mmHg
+        (calibrated). Compare Mase 2018 (end-expiratory Pga 3.1 cmH2O supine).
+    - name: iap_measurement_standard_and_typical_value
+      values:
+        typical_iap_critically_ill_mmHg:
+        - 5
+        - 7
+        intra_abdominal_hypertension_threshold_mmHg: 12
+        abdominal_compartment_syndrome_threshold_mmHg: 20
+        bladder_instillation_max_mL: 25
+        reference_conditions: end-expiration, supine, transducer zeroed at the midaxillary line, no abdominal muscle contraction
+      units: mmHg; mL
+      population: critically ill adults (consensus definitions)
+      source:
+        citation: 'Kirkpatrick AW, Roberts DJ, De Waele J, et al. Intra-abdominal hypertension and the abdominal compartment
+          syndrome: updated consensus definitions and clinical practice guidelines from the World Society of the Abdominal
+          Compartment Syndrome. Intensive Care Med 2013;39:1190-1206 (full text read via PMC XML)'
+        url: https://pmc.ncbi.nlm.nih.gov/articles/PMC3680657/
+        pmid: '23673399'
+        doi: 10.1007/s00134-013-2906-z
+        evidence: Consensus puts IAP at roughly 5-7 mmHg in critically ill adults, measured via the bladder with at most 25
+          mL saline, supine, at end-expiration, zeroed mid-axillary.
+      confidence: medium
+      notes: Definitions, not a healthy-population distribution. The supine, end-expiratory, midaxillary-zero convention is
+        what model iap0 should represent when compared with bladder data.
+    - name: iap_normal_review_and_head_elevation
+      values:
+        normal_iap_mmHg:
+        - 5
+        - 7
+        morbid_obesity_iap_mmHg:
+        - 9
+        - 14
+        head_up_30deg_increase_mmHg: 4
+        head_up_45deg_increase_mmHg: 9
+      units: mmHg
+      population: literature review; bladder IAP in general and morbidly obese patient populations
+      source:
+        citation: De Keulenaer BL, De Waele JJ, Powell B, Malbrain ML. What is normal intra-abdominal pressure and how is
+          it affected by positioning, body mass and positive end-expiratory pressure? Intensive Care Med 2009;35:969-976 (abstract
+          only)
+        url: https://pubmed.ncbi.nlm.nih.gov/19242675/
+        pmid: '19242675'
+        doi: 10.1007/s00134-009-1445-0
+        evidence: Review puts normal IAP near 5-7 mmHg (9-14 in morbid obesity); head-of-bed elevation to 30 or 45 degrees
+          adds about 4 or 9 mmHg.
+      confidence: medium
+      notes: Abstract only; averages without dispersion. Posture matters for semirecumbent scenarios.
+    - name: iap_hospitalised_patients_bladder
+      value: 6.5
+      range:
+      - 0.2
+      - 16.2
+      range_kind: min-max
+      units: mmHg
+      population: 77 randomly selected hospitalised adults with bladder catheters (41 men, 36 women), mean age 67.7 y, BMI
+        27.6; posture not stated in the abstract
+      source:
+        citation: Sanchez NC, Tenofsky PL, Dort JM, Shen LY, Helmer SD, Smith RS. What is normal intra-abdominal pressure?
+          Am Surg 2001;67:243-248 (abstract only)
+        url: https://pubmed.ncbi.nlm.nih.gov/11270882/
+        pmid: '11270882'
+        evidence: Hospital inpatients with bladder catheters averaged an intra-abdominal pressure of 6.5 mmHg, spanning 0.2-16.2;
+          higher body mass index predicted higher pressure.
+      confidence: medium
+      notes: Abstract only; no SD. Patients, not healthy volunteers.
+    - name: iap_healthy_upright_bladder
+      values:
+        sitting_mmHg: 16.7
+        standing_mmHg: 20
+      units: mmHg
+      population: 20 healthy non-obese adults aged 18-30 (10 men, 10 women; mean BMI 24.6); transurethral bladder catheter
+      source:
+        citation: Cobb WS, Burns JM, Kercher KW, Matthews BD, Norton HJ, Heniford BT. Normal intraabdominal pressure in healthy
+          adults. J Surg Res 2005;129:231-235 (abstract only)
+        url: https://pubmed.ncbi.nlm.nih.gov/16140336/
+        pmid: '16140336'
+        doi: 10.1016/j.jss.2005.06.015
+        evidence: In healthy young adults, bladder-measured abdominal pressure averaged about 17 mmHg sitting and 20 mmHg
+          standing; men and women did not differ.
+      confidence: low
+      notes: Abstract only; no supine value and no SD. Upright values far exceed supine gastric values (Steier 2014), probably
+        from the hydrostatic column and the zero reference (extractor's interpretation). Not a supine target.
+    - name: diaphragm_abdomen_compliance
+      values:
+        cab_upright_L_per_cmH2O:
+          age_24_39: 0.032
+          age_55_75: 0.02
+        crc_upright_L_per_cmH2O:
+          age_24_39: 0.164
+          age_55_75: 0.114
+        supine_shift: Cab rises and Crc falls; total chest wall compliance unchanged
+      sd:
+        cab_upright_L_per_cmH2O:
+          age_24_39: 0.012
+          age_55_75: 0.007
+        crc_upright_L_per_cmH2O:
+          age_24_39: 0.041
+          age_55_75: 0.027
+      units: L/cmH2O
+      population: 61 healthy adults (33 men, 28 women) aged 24-75; relaxed chest wall (weighted spirometer, magnetometers),
+        seated and supine
+      source:
+        citation: 'Estenne M, Yernault JC, De Troyer A. Rib cage and diaphragm-abdomen compliance in humans: effects of age
+          and posture. J Appl Physiol 1985;59:1842-1848 (abstract only)'
+        url: https://pubmed.ncbi.nlm.nih.gov/4077793/
+        pmid: '4077793'
+        doi: 10.1152/jappl.1985.59.6.1842
+        evidence: Diaphragm-abdomen compliance fell with age (about 0.032 to 0.020 L/cmH2O upright) and rose on lying supine,
+          while total chest wall compliance stayed unchanged.
+      confidence: medium
+      notes: 'Abstract only (truncated); mean +/- SD; supine Cab values not in the abstract. A mechanistic route to k_abd
+        (extractor''s reasoning): abdominal pressure rise is roughly the abdominal volume displaced by the diaphragm divided
+        by abdominal compliance.'
+    - name: abdominal_compliance_and_gastric_pressure_at_1g
+      values:
+        end_expiratory_pga_cmH2O:
+          one_g: 6.8
+          zero_g: 2.5
+        abdominal_compliance_mL_per_cmH2O:
+          one_g: 43
+          zero_g: 70
+        abdominal_share_of_tidal_volume:
+          one_g: 0.33
+          zero_g: 0.51
+      spread:
+        end_expiratory_pga_cmH2O:
+          one_g: 0.8
+          zero_g: 0.3
+        abdominal_compliance_mL_per_cmH2O:
+          one_g: 9
+          zero_g: 10
+        abdominal_share_of_tidal_volume:
+          one_g: 0.05
+          zero_g: 0.04
+      units: cmH2O; mL/cmH2O; fraction
+      population: 5 normal subjects in an aircraft flying parabolic trajectories (posture at 1 Gz not stated in the abstract)
+      source:
+        citation: Edyvean J, Estenne M, Paiva M, Engel LA. Lung and chest wall mechanics in microgravity. J Appl Physiol 1991;71:1956-1966
+          (abstract only)
+        url: https://pubmed.ncbi.nlm.nih.gov/1761497/
+        pmid: '1761497'
+        doi: 10.1152/jappl.1991.71.5.1956
+        evidence: At normal gravity, end-expiratory gastric pressure was about 7 cmH2O and abdominal compliance about 43 mL/cmH2O;
+          weightlessness lowered the pressure and raised compliance.
+      confidence: low
+      notes: Abstract only; +/- undefined; n = 5. Compare Estenne 1985 upright Cab of 32 mL/cmH2O in young adults.
+    - name: splanchnic_blood_shift_per_breath
+      values:
+        tidal_blood_shift_mL:
+        - 50
+        - 75
+        ejection_fraction_pct:
+        - 4
+        - 6
+        output_mL_min:
+        - 750
+        - 1500
+        emptying_time_constant_s: 0.61
+        refilling_time_constant_s: 0.57
+        max_shift_mL: 650
+      range:
+        emptying_time_constant_s:
+        - 0.51
+        - 0.71
+        refilling_time_constant_s:
+        - 0.48
+        - 0.66
+      range_kind: mean +/- SE for the time constants (other two-number values are reported spans)
+      units: mL; %; mL/min; s
+      population: 7 healthy adults (5 men, 2 women) aged 25-40, complete data in 5; seated in a whole-body plethysmograph
+        with optoelectronic plethysmography
+      source:
+        citation: Aliverti A, Bovio D, Fullin I, Dellaca RL, Lo Mauro A, Pedotti A, Macklem PT. The abdominal circulatory
+          pump. PLoS One 2009;4:e5550 (full text read via PMC XML)
+        url: https://pmc.ncbi.nlm.nih.gov/articles/PMC2678249/
+        pmid: '19440240'
+        doi: 10.1371/journal.pone.0005550
+        evidence: Each quiet breath shifted about 50-75 mL of blood between trunk and limbs; abrupt abdominal pressure rises
+          emptied the splanchnic bed with a time constant near 0.6 s.
+      confidence: medium
+      notes: Seated, not supine. Sub-second time constants are shorter than a breath, so a quasi-static abdominal coupling
+        within each breath is reasonable (extractor's reasoning).
+  caval_collapse:
+    params:
+    - name: ivc_collapse_quiet_breathing_supine_by_site
+      values:
+        collapse_pct:
+          diaphragm_level: 20
+          hepatic_vein_inlet: 30
+          left_renal_vein: 35
+      sd:
+        collapse_pct:
+          diaphragm_level: 16
+          hepatic_vein_inlet: 21
+          left_renal_vein: 22
+      units: '% inspiratory reduction of IVC diameter'
+      population: healthy volunteers, supine, quiet passive breathing; B-mode ultrasound with cine-loop; n not printed in
+        the abstract (contrast degrees of freedom suggest about 37, own inference)
+      source:
+        citation: 'Wallace DJ, Allison M, Stone MB. Inferior vena cava percentage collapse during respiration is affected
+          by the sampling location: an ultrasound study in healthy volunteers. Acad Emerg Med 2010;17:96-99 (abstract only)'
+        url: https://pubmed.ncbi.nlm.nih.gov/20003120/
+        pmid: '20003120'
+        doi: 10.1111/j.1553-2712.2009.00627.x
+        evidence: In supine volunteers breathing quietly, IVC diameter narrowed on average about 20% at the diaphragm, 30%
+          near the hepatic veins and 35% at the renal veins.
+      confidence: medium
+      notes: 'Abstract only; mean (SD). Narrowing, not closure: on average the abdominal IVC stays open in quiet breathing,
+        though the SDs are wide. Collapse grew with distance from the heart (own reading of the three sites).'
+    - name: ivc_collapsibility_index_semirecumbent
+      values:
+        ivc_ci_quiet:
+          torso_45deg_legs_flat: 0.24
+          after_passive_leg_raise: 0.17
+        ivc_ci_sniff:
+          torso_45deg_legs_flat: 0.57
+          after_passive_leg_raise: 0.42
+        resp_rate_per_min: 15
+      sd:
+        ivc_ci_quiet:
+          torso_45deg_legs_flat: 0.12
+          after_passive_leg_raise: 0.1
+        ivc_ci_sniff:
+          torso_45deg_legs_flat: 0.23
+          after_passive_leg_raise: 0.26
+        resp_rate_per_min: 2
+      units: fraction ((max - min diameter) / max); breaths/min
+      population: 33 healthy volunteers (17 men, 16 women), fasted 8 h; torso 45 degrees with legs flat, then passive leg
+        raise; IVC 3-5 cm distal to the right atrium (subcostal window), 3 quiet cycles; single operator
+      source:
+        citation: 'Peachey T, Tang A, Baker EC, Pott J, Freund Y, Harris T. The assessment of circulating volume using inferior
+          vena cava collapse index and carotid Doppler velocity time integral in healthy volunteers: a pilot study. Scand
+          J Trauma Resusc Emerg Med 2016;24:108 (full text read via PMC XML; Table 1)'
+        url: https://pmc.ncbi.nlm.nih.gov/articles/PMC5010685/
+        pmid: '27590048'
+        doi: 10.1186/s13049-016-0298-0
+        evidence: Fasted healthy volunteers reclining at 45 degrees had a quiet-breathing IVC collapsibility index of about
+          0.24, falling to 0.17 after passive leg raising.
+      confidence: high
+      notes: Mean (SD). Quiet breathing narrows the cava by about a quarter; it does not close. A sniff more than doubles
+        the collapse.
+    - name: ivc_narrowing_with_diaphragmatic_breathing
+      values:
+        diaphragm_excursion_cm:
+          diaphragmatic_breath: 3.4
+          chest_wall_breath: 2.2
+        subjects_with_reduced_popliteal_return:
+          diaphragmatic_breath: 19
+          chest_wall_breath: 9
+          of: 19
+        spearman_rho_excursion_change_vs_ivcci_change: 0.53
+      range:
+        diaphragm_excursion_cm:
+          diaphragmatic_breath:
+          - 1.7
+          - 5.8
+          chest_wall_breath:
+          - 1.0
+          - 5.2
+      range_kind: min-max around the median
+      units: cm; count; Spearman rho
+      population: 19 healthy non-obese volunteers; matched-volume inspirations with instructed diaphragmatic or chest-wall
+        expansion; intrahepatic IVC by echocardiography (posture not stated in the abstract)
+      source:
+        citation: Kimura BJ, Dalugdugan R, Gilcrease GW, Phan JN, Showalter BK, Wolfson T. The effect of breathing manner
+          on inferior vena caval diameter. Eur J Echocardiogr 2011;12:120-123 (abstract only)
+        url: https://pubmed.ncbi.nlm.nih.gov/20980326/
+        pmid: '20980326'
+        doi: 10.1093/ejechocard/jeq157
+        evidence: At equal tidal volumes, diaphragmatic breaths moved the diaphragm further, always cut popliteal venous return,
+          and extra excursion tracked a larger IVC collapsibility index.
+      confidence: medium
+      notes: Abstract only; IVC collapsibility values not in the abstract. Links IVC narrowing to abdominal pressurisation
+        by diaphragm descent, not only to the pleural fall.

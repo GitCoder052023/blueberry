@@ -54,6 +54,15 @@ DEFAULTS: dict[str, tuple[float, str, str]] = {
     "tr_v": (0.19143, "calibrated:cv fit r2 (tools/calibrate_cv.py) to cv.rest.*, cv.cmr.lvedv_male, cv.cmr.lvef_male, cv.volume.stressed_fraction, cv.volume.msfp, cv.flow.*, cv.pv.ees, cv.pv.ea_ees_ratio, cv.pv.cardiac_function_curve, cv.shock.cpo_normal, cv.rate.atrial_pacing, nagueh2009 E/A and DT", "s at RR=1 s; scales with sqrt(RR)"),
     "tc_a": (0.08, "calibrated:atrial systole duration", "s"),
     "tr_a": (0.08, "calibrated:atrial systole duration", "s"),
+    "a_emd": (0.0, "structural", "s, atrial electromechanical delay: P onset to the start of atrial contraction (0 = off)"),
+    "a_ia": (0.0, "structural", "s, interatrial electromechanical delay: LA contraction starts this long after RA "
+             "contraction (0 = off)"),
+    "k_avp": (0.0, "structural", "fraction of the LV volume ejected since end-diastole added to LA capacity (AV-plane descent; 0 = off)"),
+    "k_tvp": (0.0, "structural", "fraction of the RV volume ejected since end-diastole added to RA capacity (AV-plane descent; 0 = off)"),
+    "pv_lam": (0.0, "structural", "1/mL, pulmonary-vein exponential stiffness: P = pv_p0 (exp(pv_lam (V - pv_v0)) - 1); 0 = linear with pv_c"),
+    "pv_p0": (1.0, "structural", "mmHg, scale of the exponential pulmonary-vein pressure-volume relation (used when pv_lam > 0)"),
+    "pv_area": (0.0, "structural", "cm2, total pulmonary-vein ostial area for a Bernoulli inflow loss (0 = purely resistive inflow)"),
+    "pv_orif": (0.0, "structural", "fractional fall of the ostial area at peak atrial activation (used when pv_area > 0)"),
     # ---------------- pericardium -------------------------------------------------
     "peri_p0": (0.5, "calibrated:normal pericardial pressure ~0", ""),
     "peri_lam": (0.01827, "calibrated:acute tamponade with ~150-200 mL effusion", ""),
@@ -117,13 +126,20 @@ DEFAULTS: dict[str, tuple[float, str, str]] = {
     "r_pv_la": (0.0109, "calibrated:small pulmonary-vein to LA gradient", ""),
     # ---------------- thorax ---------------------------------------------------------
     "pit0": (-3.7, "calibrated:end-expiratory pleural pressure ~-5 cmH2O", "mmHg"),
-    "pit_amp": (2.2, "calibrated:quiet-breathing pleural swing", "mmHg"),
+    "pit_amp": (2.435, "boyle2026", "mmHg, elastic (lung-volume) part of the quiet supine pleural swing, sized so "
+                                    "that with lung_tau (RR 14, resp_ti 0.42, resp_te_peak 0.29) the total oesophageal "
+                                    "peak swing is 3.8 cmH2O (2.8 mmHg), the supine mean of 17 healthy adults"),
     "resp_rate": (14.0, "calibrated:normal respiratory rate", "breaths/min"),
-    "resp_ti": (0.0, "structural", "inspiratory fraction of the breath; 0 = legacy symmetric cosine breath"),
-    "resp_tau_e": (0.5, "structural", "s, passive expiratory time constant (used only when resp_ti > 0)"),
-    "k_abd": (0.0, "structural", "abdominal pressure rise per mmHg inspiratory fall in pleural pressure "
-                                 "(splanchnic venous pump). Mechanism switch: 0 until calibrated against "
-                                 "a cited abdominal-pressure-swing target"),
+    "resp_ti": (0.42, "mendes2020", "inspiratory fraction of the breath (Ti/Ttot), supine men and women; 0 would "
+                                    "give the legacy symmetric cosine breath"),
+    "resp_te_peak": (0.29, "nierat2017", "fraction of expiratory time at which expiratory flow peaks (inspiratory "
+                                         "muscles brake early expiration); seated value, no supine value found"),
+    "lung_tau": (0.35, "mase2018", "s, lung time constant (supine lung resistance x dynamic compliance): adds the "
+                                   "flow-resistive part of the pleural swing, so pleural pressure leads lung volume. "
+                                   "Inspiratory resistance only; the expiratory constant is longer by an unknown amount"),
+    "k_abd": (1.239, "boyle2026", "abdominal pressure rise per mmHg of elastic pleural fall (diaphragm descent "
+                                  "squeezes the abdomen): supine gastric peak swing 4.1 cmH2O over the elastic pleural "
+                                  "swing pit_amp. Mase 2018 gives 1.58 from end-inspiratory minus end-expiratory values"),
     # ---------------- baroreflex (Ursino 1998 structure and afferent/efferent constants) --------
     "br_on": (1.0, "structural", ""),
     "br_pn": (92.0, "ursino1998", "set-point of carotid sinus pressure"),
@@ -206,7 +222,7 @@ DEFAULTS: dict[str, tuple[float, str, str]] = {
     "ivc_oth_frac": (0.6, "calibrated:IVC carries about two-thirds of venous return together with splanchnic and renal flow", ""),
     "iap_ext": (0.0, "structural", "added intra-abdominal pressure (straining), mmHg; 0 at rest"),
     "rsa_k": (0.240881, "calibrated:HRV fit r2 (tools/calibrate_reflex.py --only rsa_k,n_sd_sym,n_sd_vag,n_tau, Ursino gains fixed) to auto.hrv.sdnn_5min, auto.hrv.rmssd_5min, auto.hrv.rsa_deep_breathing_hr_difference, auto.hrv.rsa_ei_ratio, spontaneous sequence BRS and a resting SBP-variability ceiling", "respiratory gating of cardiac vagal outflow; 0 (off) until fitted to auto.hrv.*"),
-    "rsa_ref": (2.2, "structural", "normalising pleural swing, mmHg: the quiet-breathing pit_amp"),
+    "rsa_ref": (2.435, "structural", "normalising pleural swing, mmHg: the quiet-breathing pit_amp"),
     "n_sd_sym": (0.48917, "calibrated:HRV fit r2 (tools/calibrate_reflex.py --only rsa_k,n_sd_sym,n_sd_vag,n_tau, Ursino gains fixed) to auto.hrv.sdnn_5min, auto.hrv.rmssd_5min, auto.hrv.rsa_deep_breathing_hr_difference, auto.hrv.rsa_ei_ratio, spontaneous sequence BRS and a resting SBP-variability ceiling", "relative SD of central sympathetic fluctuation; 0 (off) until fitted"),
     "n_sd_vag": (0.170965, "calibrated:HRV fit r2 (tools/calibrate_reflex.py --only rsa_k,n_sd_sym,n_sd_vag,n_tau, Ursino gains fixed) to auto.hrv.sdnn_5min, auto.hrv.rmssd_5min, auto.hrv.rsa_deep_breathing_hr_difference, auto.hrv.rsa_ei_ratio, spontaneous sequence BRS and a resting SBP-variability ceiling", "relative SD of central vagal fluctuation; 0 (off) until fitted"),
     "n_tau": (0.566858, "calibrated:HRV fit r2 (tools/calibrate_reflex.py --only rsa_k,n_sd_sym,n_sd_vag,n_tau, Ursino gains fixed) to auto.hrv.sdnn_5min, auto.hrv.rmssd_5min, auto.hrv.rsa_deep_breathing_hr_difference, auto.hrv.rsa_ei_ratio, spontaneous sequence BRS and a resting SBP-variability ceiling", "correlation time of central autonomic fluctuations, s; placeholder until fitted"),

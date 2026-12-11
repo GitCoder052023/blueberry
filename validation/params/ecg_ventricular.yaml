@@ -1,0 +1,1189 @@
+# Verified parameters merged from params_draft/ecg_ventricular.yaml on 2026-12-11.
+# Do not edit numbers here to make the simulator pass (see CLAUDE.md rule 5).
+groups:
+  ventricular_beats:
+    params:
+    - name: rv_paced_vs_atrial_paced_qrs_qt_jt_matched_rate
+      values:
+        atrial_paced_intrinsic_av_conduction:
+          qrs_ms:
+            mean: 98.2
+            sd: 10.3
+          jt_ms:
+            mean: 276.9
+            sd: 25.9
+          qt_ms:
+            mean: 375.0
+            sd: 27.1
+        rv_paced:
+          qrs_ms:
+            mean: 152.4
+            sd: 19.2
+          jt_ms:
+            mean: 275.9
+            sd: 26.5
+          qt_ms:
+            mean: 427.9
+            sd: 30.8
+        delta_rv_minus_atrial_paced_ms:
+          qrs: 54.2
+          qt: 52.7
+          jt: -1
+        qrs_share_of_qt_pct:
+          atrial_paced: 26.2
+          rv_paced: 35.6
+        regression_nonpaced_qt_from_paced_qt:
+          intercept_ms: 139.23
+          slope: 0.55
+      units: ms (QRS share in %)
+      population: 'Derivation cohort: 100 pacemaker or ICD recipients (mean age 73 y in the text, 73.8 +/- 11.4
+        y in Table 1; 63% male; 84% pacemakers) with preserved AV conduction and native QRS < 120 ms. Within-patient
+        12-lead ECGs (50 mm/s, digital calipers) during atrial pacing and during RV pacing at the same rate (80
+        or 90 bpm). RV lead septal in 72%, apical in 26%, not stated in 2%. QT = longest of the 12 leads.'
+      source:
+        citation: 'Abdin A, Almasri A, Antoun I, et al. QT Interval Evaluation in Right Ventricular Pacing: Validation
+          of a Novel Formula. Pacing Clin Electrophysiol 2026;49(10):1455-1463 (full text read)'
+        url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC13638775/fullTextXML
+        pmid: '41930454'
+        evidence: In the same patients at matched rates, RV pacing widened QRS by 54 ms and lengthened QT by 53
+          ms while JT was essentially unchanged (-1 ms); the QRS share of QT rose from about a quarter to about
+          a third.
+      confidence: high
+      notes: 'For w_qt_add_ms (set close to the extra QRS width, with JT held) and w_qrs_ms (RV-paced QRS about
+        150 ms). Mean +/- SD. The printed QT means differ by 52.9 ms (own arithmetic) against the printed delta
+        of 52.7 ms; the 0.2 ms gap is unexplained and immaterial. The validation cohort (n = 487, pacing at 80 or
+        100 bpm) also showed QT growth tracking QRS widening; its tables are in a supplement I did not open. The
+        discussion prints another pair of pacing deltas (QT +42 +/- 28.9 ms, JT -8.6 +/- 27 ms) without making clear
+        which recordings were compared, so I did not use them. Secondary (low confidence): the paper cites Chiladakis
+        2013 for a pacing-induced QT prolongation of 43 ms (normal-QT group) and 37 ms (prolonged-QT group). I read
+        only the abstract of Chiladakis 2013 (PMID 23118006): it says that with RV pacing QTc lengthened while uncorrected
+        QT, JT and JTc shortened, and gives no magnitudes. That does not obviously match the prolongation attributed
+        to it here, so treat the 43/37 ms as unresolved.'
+      verification:
+        verdict: fix
+        finding: 'Results and Table 1 match: QRS 98.2/152.4, JT 276.9/275.9, QT 375.0/427.9 ms (mean +/- SD), printed
+          deltas 54.2/52.7/-1, QRS shares 26.2/35.6%, regression 139.23 + 0.55x, 50 mm/s calipers, 80 or 90 bpm,
+          63% male, 84 pacemakers, the Chiladakis 43/37 ms citation. But the QT means differ by 52.9, not 52.7,
+          and the RV lead was apical in 26%, septal in 72%, unstated in 2%.'
+        checked_url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC13638775/fullTextXML
+        date: '2026-12-11'
+        by: independent verifier agent
+    - name: rv_apical_paced_qrs_vector_within_patient
+      values:
+        rr_ms:
+          aai_day1:
+            mean: 830
+            sd: 125
+          ddd_day1:
+            mean: 825
+            sd: 119
+        qrs_duration_ms:
+          aai_day1:
+            mean: 111
+            sd: 17
+          ddd_day1:
+            mean: 162
+            sd: 23
+          aai_day7:
+            mean: 113
+            sd: 15
+          ddd_day7:
+            mean: 167
+            sd: 20
+        qt_ms:
+          aai_day1:
+            mean: 407
+            sd: 45
+          ddd_day1:
+            mean: 465
+            sd: 53
+          aai_day7:
+            mean: 411
+            sd: 53
+          ddd_day7:
+            mean: 456
+            sd: 43
+        spatial_qrs_area_mV_ms:
+          aai_day1:
+            mean: 50
+            sd: 27
+          ddd_day1:
+            mean: 120
+            sd: 41
+          aai_day7:
+            mean: 50
+            sd: 24
+          ddd_day7:
+            mean: 120
+            sd: 36
+        peak_qrs_vector_mV:
+          aai_day1:
+            mean: 1.31
+            sd: 0.41
+          ddd_day1:
+            mean: 1.45
+            sd: 0.43
+          aai_day7:
+            mean: 1.31
+            sd: 0.35
+          ddd_day7:
+            mean: 1.42
+            sd: 0.4
+        area_qrs_azimuth_deg:
+          aai_day1:
+            circ_mean: 37
+            ci95:
+            - 25
+            - 49
+          ddd_day1:
+            circ_mean: 99
+            ci95:
+            - 90
+            - 108
+          ddd_day7:
+            circ_mean: 104
+            ci95:
+            - 96
+            - 111
+        area_qrs_elevation_deg:
+          aai_day1:
+            circ_mean: 82
+            ci95:
+            - 74
+            - 90
+          ddd_day1:
+            circ_mean: 122
+            ci95:
+            - 117
+            - 128
+          ddd_day7:
+            circ_mean: 124
+            ci95:
+            - 117
+            - 130
+        peak_qrs_azimuth_deg:
+          aai_day1:
+            circ_mean: 32
+            ci95:
+            - 18
+            - 46
+          ddd_day1:
+            circ_mean: 98
+            ci95:
+            - 89
+            - 106
+        peak_qrs_elevation_deg:
+          aai_day1:
+            circ_mean: 81
+            ci95:
+            - 73
+            - 88
+          ddd_day1:
+            circ_mean: 121
+            ci95:
+            - 116
+            - 126
+        angle_intrinsic_vs_paced_qrs_day7_deg:
+          circ_mean: 77.4
+          median: 82.6
+          median_ci95:
+          - 67.7
+          - 87.2
+      units: ms; mV*ms (= uV*s); mV; degrees
+      population: 20 dual-chamber ICD recipients with structural heart disease (mean age 72.6 y, SD 11.6 in the
+        abstract and 11.1 in Table 1; 80% male, LVEF 31.7 +/- 7.6%, prior MI 75%, NSVT 85%), sinus rhythm with 1:1
+        AV conduction, RV lead tip required at the RV apex. Resting 12-lead ECGs in AAI (intrinsic conduction) and
+        in DDD with short AV delay (RV apical pacing) at the same rate (10% above sinus), on day 1 and after 7 days
+        of near-100% RV pacing; Kors-derived XYZ median beats.
+      source:
+        citation: 'Haq KT, Cao J, Tereshchenko LG. Characteristics of Cardiac Memory in Patients with Implanted
+          Cardioverter-defibrillators: The Cardiac Memory with Implantable Cardioverter-defibrillator (CAMI) Study.
+          J Innov Card Rhythm Manag 2021;12(2):4395-4408 (full text read)'
+        url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC7909362/fullTextXML
+        pmid: '33654571'
+        evidence: In the same patients at the same rate, RV apical pacing widened QRS by about 50 ms, more than
+          doubled the spatial QRS area, raised the peak QRS vector only slightly, and turned the QRS vector backward
+          and upward; the paced values were stable after a week.
+      confidence: medium
+      notes: 'For w1..w3 magnitudes and angles, and w_qrs_ms. Paced QRS area is about 2.4 times the intrinsic one,
+        while the peak magnitude rises only 1.11-fold and the duration 1.46-fold (own arithmetic); those two together
+        give about 1.6, so part of the extra area must come from loop shape (a broader or less self-cancelling paced
+        loop), not from duration alone. Area vector direction: intrinsic azimuth 37 / elevation 82 deg, paced 99
+        / 122 deg, i.e. posterior and about 30 deg above horizontal under my reading of the angle convention (see
+        header; the paper''s verbal descriptions of each vector fit that reading). JT from the group means (own
+        arithmetic): 296 ms intrinsic vs 303 ms paced on day 1; 298 vs 289 ms on day 7. Caveats: n = 20, all with
+        cardiomyopathy and mostly prior MI, so the intrinsic beats were themselves abnormal (QRS 111 ms); angles
+        are circular means.'
+      verification:
+        verdict: fix
+        finding: 'Table 2 matches every value; the day-7 angle (77.4, median 82.6, CI 67.7-87.2), apex lead, 10%-faster
+          rate and Kors beats are in the text. The header''s angle reading fits the text''s verbal directions and
+          turns the mean QRS and T directions into the printed QRS-T angles (138/166/130/176 vs 136/164/131/168).
+          Fixes: age SD 11.6 (abstract) vs 11.1 (Table 1); area x2.4 exceeds duration x1.46 times peak x1.11.'
+        checked_url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC7909362/fullTextXML
+        date: '2026-12-11'
+        by: independent verifier agent
+    - name: rv_apical_paced_t_vector_and_spatial_qrs_t_angle
+      values:
+        spatial_t_area_mV_ms:
+          aai_day1:
+            mean: 39
+            sd: 29
+          ddd_day1:
+            mean: 142
+            sd: 55
+          aai_day7:
+            mean: 54
+            sd: 25
+          ddd_day7:
+            mean: 94
+            sd: 35
+        peak_t_vector_mV:
+          aai_day1:
+            mean: 0.28
+            sd: 0.17
+          ddd_day1:
+            mean: 0.91
+            sd: 0.29
+          aai_day7:
+            mean: 0.38
+            sd: 0.14
+          ddd_day7:
+            mean: 0.64
+            sd: 0.17
+        area_t_azimuth_deg:
+          aai_day1:
+            circ_mean: -102
+            ci95:
+            - -117
+            - -88
+          ddd_day1:
+            circ_mean: -65
+            ci95:
+            - -73
+            - -57
+          aai_day7:
+            circ_mean: 166
+            ci95:
+            - 156
+            - -175
+          ddd_day7:
+            circ_mean: -71
+            ci95:
+            - -79
+            - -62
+        area_t_elevation_deg:
+          aai_day1:
+            circ_mean: 87
+            ci95:
+            - 80
+            - 95
+          ddd_day1:
+            circ_mean: 56
+            ci95:
+            - 50
+            - 62
+          aai_day7:
+            circ_mean: 118
+            ci95:
+            - 110
+            - 126
+          ddd_day7:
+            circ_mean: 55
+            ci95:
+            - 48
+            - 61
+        spatial_area_qrs_t_angle_deg:
+          aai_day1:
+            circ_mean: 136
+            ci95:
+            - 121
+            - 151
+          ddd_day1:
+            circ_mean: 164
+            ci95:
+            - 159
+            - 169
+          aai_day7:
+            circ_mean: 131
+            ci95:
+            - 120
+            - 141
+          ddd_day7:
+            circ_mean: 168
+            ci95:
+            - 165
+            - 171
+        spatial_peak_qrs_t_angle_deg:
+          aai_day1:
+            circ_mean: 115
+            ci95:
+            - 94
+            - 135
+          ddd_day1:
+            circ_mean: 161
+            ci95:
+            - 156
+            - 166
+          aai_day7:
+            circ_mean: 123
+            ci95:
+            - 114
+            - 134
+          ddd_day7:
+            circ_mean: 166
+            ci95:
+            - 162
+            - 169
+      units: mV*ms; mV; degrees
+      population: Same 20 ICD patients as rv_apical_paced_qrs_vector_within_patient (RV apical pacing vs AAI at
+        the same rate, day 1 and day 7).
+      source:
+        citation: 'Haq KT, Cao J, Tereshchenko LG. Characteristics of Cardiac Memory in Patients with Implanted
+          Cardioverter-defibrillators: The Cardiac Memory with Implantable Cardioverter-defibrillator (CAMI) Study.
+          J Innov Card Rhythm Manag 2021;12(2):4395-4408 (full text read)'
+        url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC7909362/fullTextXML
+        pmid: '33654571'
+        evidence: RV apical pacing made the T vector about three times larger (peak 0.28 to 0.91 mV; area 39 to
+          142 mV*ms) and turned it nearly opposite the paced QRS (area QRS-T angle about 164 deg); after a week
+          of pacing the paced T shrank (peak 0.64 mV) but stayed discordant.
+      confidence: medium
+      notes: 'For wt_mv, wt_theta, wt_phi. Paced/intrinsic ratios (own arithmetic): peak T 3.3, T area 3.6. The
+        paced T points forward, leftward and downward (azimuth about -65, elevation about 56 deg under my angle
+        reading), roughly opposite the backward-upward paced QRS. The day-7 AAI values show cardiac memory (intrinsic
+        T turned toward the paced QRS) and are not paced-beat values. Intrinsic T here is abnormal (baseline QRS-T
+        136 deg), so the paced-vs-intrinsic T contrast is probably larger in normal hearts.'
+      verification:
+        verdict: ok
+        finding: Table 2 matches all T areas, peak T magnitudes, T azimuth/elevation circular means and CIs (the
+          day-7 AAI azimuth CI wraps through 180 as printed) and both QRS-T angle rows; ratios 3.3 and 3.6 are right.
+          The text has the paced T turning down and leftward and the day-7 intrinsic T turning right and up, i.e.
+          toward the paced QRS (145 deg away before, 53 after, own check under the header's angle reading).
+        checked_url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC7909362/fullTextXML
+        date: '2026-12-11'
+        by: independent verifier agent
+    - name: ventricular_gradient_vs_activation_sequence_rv_pacing
+      values:
+        area_svg_magnitude_mV_ms:
+          aai_day1:
+            mean: 36
+            sd: 22
+          ddd_day1:
+            mean: 45
+            sd: 31
+          aai_day7:
+            mean: 44
+            sd: 17
+          ddd_day7:
+            mean: 42
+            sd: 14
+        p_magnitude_aai_vs_ddd:
+          day1: 0.027
+          day7: 0.209
+        area_svg_azimuth_deg:
+          aai_day1:
+            circ_mean: 7
+            ci95:
+            - -15
+            - 29
+          ddd_day1:
+            circ_mean: 1
+            ci95:
+            - -18
+            - 20
+          aai_day7:
+            circ_mean: 91
+            ci95:
+            - 78
+            - 105
+          ddd_day7:
+            circ_mean: 76
+            ci95:
+            - 52
+            - 101
+        area_svg_elevation_deg:
+          aai_day1:
+            circ_mean: 69
+            ci95:
+            - 60
+            - 78
+          ddd_day1:
+            circ_mean: 70
+            ci95:
+            - 60
+            - 81
+          aai_day7:
+            circ_mean: 107
+            ci95:
+            - 96
+            - 118
+          ddd_day7:
+            circ_mean: 108
+            ci95:
+            - 95
+            - 121
+        p_direction_aai_vs_ddd:
+          azimuth_day1: 0.308
+          elevation_day1: 0.51
+          azimuth_day7: 0.118
+          elevation_day7: 0.91
+        sum_absolute_qrst_integral_mV_ms:
+          aai_day1:
+            mean: 157
+            sd: 74
+          ddd_day1:
+            mean: 415
+            sd: 141
+      units: mV*ms; degrees
+      population: Same 20 ICD patients as rv_apical_paced_qrs_vector_within_patient (RV apical pacing vs AAI at
+        the same rate, day 1 and day 7).
+      source:
+        citation: 'Haq KT, Cao J, Tereshchenko LG. Characteristics of Cardiac Memory in Patients with Implanted
+          Cardioverter-defibrillators: The Cardiac Memory with Implantable Cardioverter-defibrillator (CAMI) Study.
+          J Innov Card Rhythm Manag 2021;12(2):4395-4408 (full text read)'
+        url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC7909362/fullTextXML
+        pmid: '33654571'
+        evidence: Switching from intrinsic conduction to RV apical pacing left the direction of the area ventricular
+          gradient unchanged and raised its size only modestly (36 to 45 mV*ms) while the QRS area grew about 2.4-fold
+          and the T area about 3.6-fold; after a week the gradient did not differ between modes in size or direction.
+          The authors read this as support for the activation-independence of the ventricular gradient.
+      confidence: medium
+      notes: 'For wt_* through the ventricular-gradient construction: paced T area vector = SVG - paced QRS area
+        vector, keeping the SVG of the intrinsic beat (about 25% larger acutely in this cohort, own arithmetic).
+        The SVG direction changed between day 1 and day 7 in both modes (cardiac memory) but matched across modes
+        on each day. The peak-SVG-magnitude row of Table 2 repeats the peak-T row exactly, which looks like a typesetting
+        error, so only the area SVG is used. The sum of absolute QRST integral is not a vector sum and rises with
+        pacing, so it is not a test of invariance. Supporting human data, abstracts read only: Suzuki 1993 (PMID
+        7683802; 87-lead QRST integral maps in 58 patients were similar in sinus rhythm and RV pacing, with small
+        but significant regional changes) and Shimizu 1997 (PMID 9290570; with acute RV pacing the body-surface-map
+        G vector grew slightly, and its change pointed opposite to the change in the QRS vector; no numbers in the
+        abstract). Draisma 2006 (PMID 16945809, abstract read) is a review; its abstract gives the concept but no
+        quantitative test.'
+      verification:
+        verdict: fix
+        finding: 'Area-SVG magnitudes, directions, CIs and p-values and the SAI QRST values match Table 2; the peak-SVG
+          row does copy the peak-T row; the activation-independence reading is the authors''. Two fixes: QRS area
+          grew 2.4-fold and T area 3.6-fold, not both about threefold; and Shimizu 1997 says the change in G ran
+          opposite to the change in QRS, not that G itself pointed against it.'
+        checked_url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC7909362/fullTextXML
+        date: '2026-12-11'
+        by: independent verifier agent
+    - name: rv_paced_t_vector_amplitude_and_memory_decline
+      values:
+        t_amplitude_paced_ddd_mV:
+          baseline:
+            mean: 1.06
+            sd: 0.32
+          day7:
+            mean: 0.71
+            sd: 0.26
+        t_amplitude_intrinsic_aai_mV:
+          baseline:
+            mean: 0.26
+            sd: 0.1
+          day7:
+            mean: 0.39
+            sd: 0.13
+        angle_paced_qrs_to_intrinsic_t_deg:
+          baseline:
+            mean: 125
+            sd: 36
+          day7:
+            mean: 39
+            sd: 21
+        t_peak_displacement_mV:
+          aai:
+            mean: 0.46
+            sd: 0.17
+          ddd:
+            mean: 0.46
+            sd: 0.17
+        r_memory_vs_paced_qrs_to_t_amplitude_ratio: 0.9
+      units: mV; degrees
+      population: 16 non-pacemaker-dependent patients (11 male, age 72 +/- 8 y) at pacemaker or ICD implantation,
+        paced DDD with short AV delay for 7 days; ECGs in AAI and DDD at a constant rate before and after; Dower-derived
+        VCG.
+      source:
+        citation: Shvilkin A, Bojovic B, Vajdic B, Gussak I, Zimetbaum P, Josephson ME. Vectorcardiographic determinants
+          of cardiac memory during normal ventricular activation and continuous ventricular pacing. Heart Rhythm
+          2009;6(7):943-8 (abstract only)
+        url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=19560083&rettype=abstract&retmode=text
+        pmid: '19560083'
+        evidence: At baseline the T vector of ventricular-paced beats was about four times the intrinsic one (1.06
+          vs 0.26 mV); after a week of pacing it fell to 0.71 mV without changing direction, while the intrinsic
+          T grew and turned toward the paced QRS.
+      confidence: medium
+      notes: For wt_mv. Paced/intrinsic T ratio about 4.1 at baseline (own arithmetic), close to the peak ratio
+        of 3.3 in Haq 2021. The abstract does not give the RV lead site or say whether T amplitude is the peak vector;
+        mean +/- SD. Memory size tracked the QRS/T amplitude ratio of the paced beat (r = 0.90), but the abstract
+        gives no paced QRS amplitude.
+      verification:
+        verdict: ok
+        finding: 'Abstract only. Every number matches it: DDD T 1.06 +/- 0.32 to 0.71 +/- 0.26 mV, AAI T 0.26 +/-
+          0.10 to 0.39 +/- 0.13 mV, paced QRS to AAI T angle 125 +/- 36 to 39 +/- 21 deg, T peak displacement 0.46
+          +/- 0.17 mV in both modes, r = 0.90; 16 patients, 11 male, 72 +/- 8 y, 7 days of short-AV DDD, Dower VCG.
+          1.06/0.26 = 4.1.'
+        checked_url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=19560083&rettype=abstract&retmode=text
+        date: '2026-12-11'
+        by: independent verifier agent
+    - name: rv_septal_paced_frontal_axis_and_qrs_t_angle
+      values:
+        rv_midseptal_pacing:
+          n: 50
+          qrs_ms:
+            pre:
+              mean: 110.6
+              sd: 26.5
+            post:
+              mean: 146.2
+              sd: 12.7
+            month6:
+              mean: 146.6
+              sd: 14.3
+          frontal_qrs_axis_deg:
+            pre:
+              mean: 8.0
+              sd: 48.2
+            post:
+              mean: 12.5
+              sd: 56.6
+            month6:
+              mean: 16.8
+              sd: 59.7
+          frontal_qrs_t_angle_deg:
+            pre:
+              mean: 67.3
+              sd: 51.2
+            post:
+              mean: 102.7
+              sd: 53.2
+            month6:
+              mean: 86.9
+              sd: 57.9
+          post_frontal_qrs_t_by_escape_type_deg:
+            narrow_escape_n28:
+              mean: 88.4
+              sd: 47.0
+            wide_escape_n22:
+              mean: 120.9
+              sd: 56.2
+        controls_normal_conduction:
+          n: 50
+          qrs_ms:
+            mean: 82.9
+            sd: 9.6
+          frontal_qrs_axis_deg:
+            mean: 38.2
+            sd: 30.2
+          frontal_qrs_t_angle_deg:
+            mean: 24.5
+            sd: 16.5
+      units: ms; degrees (frontal plane; QRS-T angle folded into 0-180)
+      population: Symptomatic high-degree AV block treated with RV mid-septal pacing (n = 50; another 50 had left
+        bundle branch pacing) and 50 controls with normal ventricular conduction; India. Computerised 12-lead QRS
+        and T axes; QRS-T = absolute axis difference folded into 0-180 deg; pre = escape or conducted rhythm before
+        implant, post = immediately after implant.
+      source:
+        citation: Ramalingam V, Ponnusamy S, Abdulkader RS, Murugan S, Mariyappan S, Kathiresan J, Kumar M, Anand
+          V. Is left bundle branch pacing (LBBP) associated with better depolarization and repolarization kinetics
+          than right ventricular mid septal pacing (RVSP)? Comparison of frontal QRS-T angle in patients with LBBP,
+          RVSP and normal ventricular conduction. Indian Pacing Electrophysiol J 2024;24(2):75-83 (full text read)
+        url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC11010446/fullTextXML
+        pmid: '38151159'
+        evidence: RV mid-septal pacing gave a QRS of about 146 ms with a near-normal mean frontal axis (about +12
+          deg, wide spread) and widened the frontal QRS-T angle to about 103 deg, against about 25 deg in people
+          with normal conduction.
+      confidence: medium
+      notes: 'For wt_theta (frontal-plane check), the frontal QRS axis of septal pacing, and w_qrs_ms. The mean
+        frontal QRS-T angle of paced beats is about 100 deg, not 180: a nearly opposite spatial pair can project
+        to a smaller frontal angle, and folding into 0-180 before averaging pulls the mean down. Axis means are
+        linear averages of angles with SDs near 57 deg, so read them as a broad distribution. On average mid-septal
+        pacing did not give a superior axis, but with a mean of +12.5 deg and SD 56.6 deg about 23% of patients
+        would sit below -30 deg if the spread were normal (own arithmetic); the paper gives no axis categories.
+        Table values used where the abstract rounds (control QRS-T 24.5).'
+      verification:
+        verdict: fix
+        finding: 'Tables 3 and 4 match every RVSP, escape-subgroup and control value (mean, SD); the folding rule,
+          timing (before implant, immediately after, 6 months), Madurai setting and 50 per group check. One note
+          overreaches: a mean axis of +12.5 deg with SD 56.6 leaves many paced patients with left or superior axes,
+          and the paper gives no axis categories.'
+        checked_url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC11010446/fullTextXML
+        date: '2026-12-11'
+        by: independent verifier agent
+    - name: rv_pacing_site_vs_paced_qrs_duration
+      values:
+        apical_septum:
+          n: 135
+          paced_qrs_ms:
+            mean: 148.9
+            sd: 14.8
+          prepacing_qrs_ms:
+            mean: 123.6
+            sd: 23.0
+        mid_septum:
+          n: 49
+          paced_qrs_ms:
+            mean: 139.6
+            sd: 19.9
+          prepacing_qrs_ms:
+            mean: 114
+            sd: 20.9
+        rvot_septum:
+          n: 54
+          paced_qrs_ms:
+            mean: 139.6
+            sd: 14.8
+          prepacing_qrs_ms:
+            mean: 108.6
+            sd: 21.9
+        other_sites:
+          n: 14
+          paced_qrs_ms:
+            mean: 146.7
+            sd: 12.3
+      units: ms
+      population: 252 consecutive permanent pacemaker recipients (mean age 60 y, 64% male; complete heart block
+        80%), single Indian centre (AIIMS, New Delhi), September 2014 to December 2015; lead-tip site classed from
+        fluoroscopy (images missing in 10) and PA/lateral chest X-ray; paced QRS measured manually with digital
+        calipers in the lead with the longest QRS.
+      source:
+        citation: Gupta A, Parakh N, Bansal R, et al. Correlation of pacing site in right ventricle with paced QRS
+          complex duration. Indian Pacing Electrophysiol J 2018;18(6):210-216 (full text read)
+        url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC6302778/fullTextXML
+        pmid: '30125639'
+        evidence: Paced QRS averaged about 149 ms from the apical septum and about 140 ms from the mid septum or
+          the outflow-tract septum.
+      confidence: medium
+      notes: For w_qrs_ms of RV-paced beats by site (mean +/- SD). The paced QRS was taken from the single lead
+        with the longest QRS; a global measurement (earliest onset to latest offset across simultaneous leads) is
+        normally at least as long, so these values sit at or slightly below a global duration. Figure examples (single
+        patients only) show a superior axis with apical pacing and an inferior axis with outflow-tract pacing; the
+        paper says the axis was calculated but reports no axis distribution.
+      verification:
+        verdict: fix
+        finding: 'Tables 2 and 4 match all four sites (n, paced and pre-pacing QRS, mean +/- SD); 252 consecutive
+          patients, age 60, 64% male, CHB 80%, Sept 2014-Dec 2015, AIIMS New Delhi, longest-lead manual QRS all
+          check. Site came from fluoroscopy (images missing in 10) plus chest X-ray. The note on measurement runs
+          backwards: a global QRS is normally at least as long as any single lead.'
+        checked_url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC6302778/fullTextXML
+        date: '2026-12-11'
+        by: independent verifier agent
+    - name: rv_septal_pacing_chronic_qt_jt_vs_intrinsic
+      values:
+        six_months:
+          rv_septal_pacing_n14:
+            qrs_ms:
+              mean: 150.1
+              sd: 14.9
+            qt_ms:
+              mean: 453.0
+              sd: 40.2
+            jt_ms:
+              mean: 305.9
+              sd: 29.5
+            tpe_ms:
+              mean: 87.4
+              sd: 11.9
+            rr_ms:
+              mean: 868.4
+              sd: 117.9
+          aai_intrinsic_n14:
+            qrs_ms:
+              mean: 103.1
+              sd: 16.1
+            qt_ms:
+              mean: 405.9
+              sd: 23.0
+            jt_ms:
+              mean: 298.4
+              sd: 22.8
+            tpe_ms:
+              mean: 66.0
+              sd: 8.9
+            rr_ms:
+              mean: 844.0
+              sd: 98.5
+          his_bundle_pacing_n13:
+            qrs_ms:
+              mean: 121.6
+              sd: 15.6
+            qt_ms:
+              mean: 424.0
+              sd: 40.9
+            jt_ms:
+              mean: 303.9
+              sd: 31.9
+            tpe_ms:
+              mean: 69.8
+              sd: 19.7
+            rr_ms:
+              mean: 791.4
+              sd: 102.7
+        one_week:
+          rv_septal_pacing:
+            qrs_ms:
+              mean: 153.6
+              sd: 13.4
+            qt_ms:
+              mean: 464.6
+              sd: 38.5
+            jt_ms:
+              mean: 313.6
+              sd: 31.2
+            rr_ms:
+              mean: 866.1
+              sd: 128.3
+          aai_intrinsic:
+            qrs_ms:
+              mean: 106.1
+              sd: 16.5
+            qt_ms:
+              mean: 422.0
+              sd: 36.3
+            jt_ms:
+              mean: 311.6
+              sd: 38.6
+            rr_ms:
+              mean: 880.6
+              sd: 106.3
+        rv_minus_aai_six_months_ms_own_arithmetic:
+          qrs: 47.0
+          qt: 47.1
+          jt: 7.5
+      units: ms
+      population: 'Nagoya University Hospital, January 2016 to June 2021: AV-block patients with continuous (>=
+        90%) RV pacing (n = 14; age 77.9 +/- 9.3 y; RV lead site not reported; 8 paced from the RV after failed
+        His-bundle pacing, 6 primary RV pacing) versus sick-sinus patients in AAI mode with intrinsic conduction
+        and QRS < 130 ms (n = 14) and His-bundle pacing (n = 13); patients with LVEF < 40% excluded. Manual measurement
+        on 3-min ECGs at 200% magnification, tangent method, longest QT lead.'
+      source:
+        citation: 'Yanagisawa S, Inden Y, Watanabe R, et al. Depolarization and repolarization dynamics after His-bundle
+          pacing: Comparison with right ventricular pacing and native ventricular conduction. Ann Noninvasive Electrocardiol
+          2022;27(5):e12991 (full text read)'
+        url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC9484022/fullTextXML
+        pmid: '35802829'
+        evidence: At six months and similar RR intervals, the RV pacing group had QRS and QT both about 47 ms longer
+          than the AAI group, with JT only about 7 ms longer.
+      confidence: medium
+      notes: 'For w_qt_add_ms in chronic RV pacing: QT grows by about the QRS increment and JT is nearly preserved.
+        Between-group, not within-patient; small n; the RV pacing group had higher BNP and a longer baseline QRS.
+        At one week the differences were QRS +47.5, QT +42.6, JT +2.0 ms (own arithmetic). The paper does not report
+        the RV lead site, so ''septal'' in this entry name is unsupported: read it as RV pacing at an unstated site.'
+      verification:
+        verdict: fix
+        finding: Table 2 matches every six-month and one-week value, and the deltas (47.0/47.1/7.5; 47.5/42.6/2.0)
+          are right; methods check (Nagoya 2016-2021, >= 90% pacing, LVEF < 40% excluded, 200% calipers, tangent
+          method, longest-QT lead). But the paper never says where the RV lead sat, so 'septal' is unsupported (8
+          of 14 were RV-paced after failed His pacing); controls had QRS < 130 ms.
+        checked_url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC9484022/fullTextXML
+        date: '2026-12-11'
+        by: independent verifier agent
+    - name: rv_paced_qrs_voltage_time_integral_chronic
+      values:
+        chronic_rv_pacing_lvef_ge50_n178:
+          qrs_ms:
+            mean: 144.0
+            sd: 20.9
+          qtc_bazett_ms:
+            mean: 487.9
+            sd: 38.0
+          jtc_ms:
+            mean: 343.9
+            sd: 40.5
+          tpte_3d_ms:
+            mean: 112.1
+            sd: 26.0
+          vti_qrs_3d_uVs:
+            mean: 70.0
+            sd: 33.0
+          vti_qrs_x_uVs:
+            mean: 35.6
+            sd: 24.4
+          vti_qrs_y_uVs:
+            mean: 23.5
+            sd: 18.5
+          vti_qrs_z_uVs:
+            mean: 45.3
+            sd: 29.6
+        pacing_induced_cardiomyopathy_n104:
+          qrs_ms:
+            mean: 167.8
+            sd: 25.2
+          qtc_bazett_ms:
+            mean: 515.4
+            sd: 39.5
+          jtc_ms:
+            mean: 347.6
+            sd: 29.1
+          tpte_3d_ms:
+            mean: 123.0
+            sd: 18.2
+          vti_qrs_3d_uVs:
+            mean: 130.8
+            sd: 52.7
+          vti_qrs_x_uVs:
+            mean: 48.2
+            sd: 38.3
+          vti_qrs_y_uVs:
+            mean: 67.5
+            sd: 48.2
+          vti_qrs_z_uVs:
+            mean: 82.2
+            sd: 39.0
+      units: ms; uV*s
+      population: 'University of Kansas, retrospective case-control. Controls: transvenous RV-lead device, >= 5
+        ECGs all RV-paced over >= 2 y, every LVEF >= 50% (age 73.2 +/- 14.9 y, 52.8% female). Cases: CRT upgrade
+        2014-2018 for pacing-induced cardiomyopathy (LVEF 28.8 +/- 8.0%, RV pacing burden >= 40%). Kors-derived
+        XYZ; 3D lead = root-sum-square of X, Y, Z; VTI = voltage integrated over the QRS.'
+      source:
+        citation: Gupta A, Sileshi RM, Shahab A, Lacy S, Harvey CJ, Sheldon SH, Reddy M, Noheria A. Electrocardiographic
+          correlates of pacing induced cardiomyopathy and response to cardiac resynchronization therapy. J Electrocardiol
+          2026;98:154412 (author manuscript, full text read)
+        url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pmc&id=13847563
+        pmid: '42526294'
+        evidence: In chronically RV-paced patients with normal LVEF the paced QRS averaged 144 ms and its 3D voltage-time
+          integral 70 uV*s; patients with pacing-induced cardiomyopathy had wider (168 ms) and much larger (131
+          uV*s) paced complexes.
+      confidence: medium
+      notes: 'For w1..w3 magnitudes: the mean spatial QRS magnitude (VTI_3D divided by QRS duration) is about 0.49
+        mV in the normal-LVEF group and 0.78 mV with cardiomyopathy (own arithmetic); the three Gaussian dipoles
+        should integrate to these. VTI_3D integrates the vector magnitude, so it exceeds a QRS area built from signed
+        lead integrals. The text does not say whether the single-lead X, Y, Z integrals are signed or absolute.
+        QTc is Bazett; JTc = QTc - QRS. Europe PMC fullTextXML gave a server error for this record, so the NCBI
+        PMC XML was read.'
+      verification:
+        verdict: ok
+        finding: Table 1 matches all 16 values (mean +/- SD), the cohort definitions, Kansas setting, Bazett QTc,
+          JTc = QTc - QRS, Kors XYZ, root-sum-square 3D lead and per-lead integration; 70.0/144 = 0.49 and 130.8/167.8
+          = 0.78 mV check. The text indeed leaves signed versus absolute open, though positive Y-lead means despite
+          a median axis of -65 deg in cases point to absolute integrals.
+        checked_url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pmc&id=13847563
+        date: '2026-12-11'
+        by: independent verifier agent
+    - name: rv_paced_qrs_area_heart_failure_upgrade
+      values:
+        rv_paced_qrs_duration_ms:
+          mean: 188
+          sd: 27
+        rv_paced_qrs_area_uVs:
+          mean: 137
+          sd: 53
+          median: 132
+          q1: 97
+          q3: 162
+        biventricular_paced_qrs_area_uVs:
+          median: 90
+          q1: 61
+          q3: 122
+        biventricular_paced_qrs_duration_ms:
+          median: 154
+          q1: 136
+          q3: 173
+      units: ms; uV*s
+      population: 303 patients upgraded from RV pacing to CRT (retrospective, multicentre; mean age 69 +/- 11 y,
+        75% men, 50% ischaemic, median LVEF 26%); GE MUSE 12-lead ECGs, Kors-derived VCG.
+      source:
+        citation: Daniëls F, Eerenberg F, Kloosterman M, van Stipdonk AMW, Chiu CSL, Meine M, Vernooy K, Rienstra
+          M, Maass AH. QRS Area Before and After Upgrading to Cardiac Resynchronization Therapy Is Not Sufficient
+          to Predict Outcome. J Cardiovasc Dev Dis 2026;13(7):331 (full text read)
+        url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC13410155/fullTextXML
+        pmid: '42505908'
+        evidence: Before upgrade, RV-paced beats averaged 188 ms with a QRS area of 137 uV*s (median 132); biventricular
+          pacing lowered the median area to 90 uV*s.
+      confidence: medium
+      notes: 'For w1..w3 magnitudes of RV-paced beats in failing hearts (upper end of the range). QRS area = length
+        of the vector of per-lead X, Y, Z QRS areas; the text does not say whether lead areas are signed. Compare
+        Haq 2021 (RV apical, ICD patients): 120 mV*ms = 120 uV*s. Pacing site, burden and duration were not recorded.
+        Article number 331 taken from the DOI.'
+      verification:
+        verdict: ok
+        finding: 'Text and Tables 1, 2 and 5 match: RV-paced QRS 188 +/- 27 ms, area 137 +/- 53 and median 132 [97-162]
+          uV*s, biventricular area 90 [61-122] uV*s and duration 154 [136-173] ms; 303 patients, 69 +/- 11 y, 75%
+          men, 50% ischaemic, median LVEF 26%, three Dutch centres, MUSE, Kors, root-sum-square area. Pacing percentage,
+          years and indication were unknown; 13(7):331 checks.'
+        checked_url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC13410155/fullTextXML
+        date: '2026-12-11'
+        by: independent verifier agent
+    - name: temporary_rv_pacing_change_in_qrs_t_area_and_qtc
+      values:
+        spontaneous_rhythm:
+          qrs_ms:
+            median: 103.6
+            iqr_width: 18.4
+          qtc_ms:
+            median: 429
+            iqr_width: 43
+          qrs_area_uVs:
+            median: 50.06
+            iqr_width: 27.23
+          t_area_uVs:
+            median: 30.5
+            iqr_width: 27.83
+        rv_septal_minus_spontaneous:
+          d_qrs_ms:
+            median: 35.0
+            iqr_width: 25.5
+          d_qtc_ms:
+            median: 24.4
+            iqr_width: 29.8
+          d_t_area_uVs:
+            median: 34.5
+            iqr_width: 43.9
+          d_qrs_area_uVs:
+            median: 28.8
+            iqr_width: 27.3
+        rv_apical_minus_spontaneous:
+          d_qrs_ms:
+            median: 35.8
+            iqr_width: 24.8
+          d_qtc_ms:
+            median: 31.1
+            iqr_width: 49.8
+          d_t_area_uVs:
+            median: 109.4
+            iqr_width: 42.5
+          d_qrs_area_uVs:
+            median: 92.0
+            iqr_width: 54.9
+      units: ms; uV*s
+      population: '178 bradycardia patients at pacemaker implantation in Prague (76 +/- 7 y, 68.5% male, 85% narrow
+        QRS, LVEF 58 +/- 5%); temporary pacing at several sites with paired spontaneous-rhythm recordings: RV apical
+        pacing 37 recordings from 37 patients, RV septal pacing 102 from 87, spontaneous rhythm 199 from 170; 14-lead
+        ultra-high-frequency ECG at 5 kHz, median beats, Kors-derived VCG; QTc by a study-specific linear correction
+        (QT + 0.196 x (1 - RR), in s).'
+      source:
+        citation: Palacios S, Smisek R, Curila K, Nguyen U, Prinzen FW, Halamek J, Plesinger F, Jurak P, Ramos J,
+          Martínez JP, Pueyo E. Ventricular activation and repolarization in response to physiological and conventional
+          pacing using ultra-high-frequency electrocardiography. PLoS One 2026;21(4):e0344111 (full text read)
+        url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC13075706/fullTextXML
+        pmid: '41973690'
+        evidence: Against spontaneous rhythm in the same patients, RV septal and apical pacing widened QRS by about
+          35 ms and lengthened corrected QT by about 24 and 31 ms; T-wave area rose by about 35 (septal) and 109
+          (apical) uV*s from a spontaneous median of about 31 uV*s.
+      confidence: medium
+      notes: For w_qt_add_ms (corrected QT rose slightly less than QRS width, consistent with a near-preserved JT),
+        wt_mv and w1..w3 magnitudes. Medians with the single printed IQR number, which is the IQR width (Fig 7 box
+        heights agree). Per-lead areas are integrals of the absolute signal (stated for QRS; Fig 2a shades T the
+        same way), combined as root-sum-square. The results sentence on QRS area lists RVAP then RVSP with +28.8
+        and +92.0 uV*s, but Fig 7 shows the RVSP median near 29 and the RVAP median near 92, matching the T-area
+        pattern, so the QRS-area changes above follow the figure. Pacing rate was not found in the text.
+      verification:
+        verdict: fix
+        finding: 'Every printed median [IQR] matches; the bracket is the IQR width (Fig 7 box heights agree). Fig
+          7 settles the doubt: the RVSP box sits at 28.8 [27.3] and the RVAP box at 92.0 [54.9], so the results
+          sentence swaps the labels. Cohort, 5 kHz 14-lead UHF-ECG, Kors, absolute-value root-sum-square areas and
+          QTc = QT + 0.196(1 - RR) check; recordings per site are in the text.'
+        checked_url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC13075706/fullTextXML
+        date: '2026-12-11'
+        by: independent verifier agent
+    - name: ventricular_escape_rhythm_complete_av_block
+      values:
+        presumed_ventricular_escape:
+          n: 28
+          rate_bpm:
+            mean: 47.9
+            sd: 9.0
+          qrs_ms:
+            mean: 141.5
+            sd: 14.8
+          qtc_ms:
+            mean: 463.6
+            sd: 52.3
+          pattern_counts:
+            rbbb_like: 21
+            lbbb_like: 7
+          frontal_axis_counts_in_rbbb_like:
+            normal: 9
+            left: 8
+            right: 4
+        presumed_junctional_escape:
+          n: 23
+          rate_bpm:
+            mean: 50.4
+            sd: 9.8
+          qrs_ms:
+            mean: 135.1
+            sd: 16.7
+          qtc_ms:
+            mean: 459.0
+            sd: 46.4
+          pattern_counts:
+            lbbb_like: 12
+            rbbb_like: 9
+            nonspecific: 2
+        second_escape_rhythm_all_ventricular:
+          n: 8
+          rate_bpm:
+            mean: 53.6
+            sd: 8.8
+          qrs_ms:
+            mean: 123.4
+            sd: 14.3
+      units: ms; beats/min; counts
+      population: '58 patients with a stable escape rhythm during complete AV block after TAVR (August 2010 to May
+        2024) at three Israeli centres (mean age 80.7 +/- 6.5 y; 35 women). Origin presumed from 12-lead ECG comparison
+        with the post-TAVR conducted ECG, without EP study: junctional if rate 40-60/min and QRS shape, width (within
+        10 ms) and frontal axis (within 30 deg) matched (3 matching escapes at 28-34/min were also counted junctional,
+        and 5 were matched against the pre-TAVR ECG when no post-TAVR ECG existed); otherwise ventricular; 7 patients
+        without a post-TAVR conducted ECG stayed unclassified. 8 patients later showed a second, different escape
+        rhythm.'
+      source:
+        citation: Loewenstein I, Yagel O, Shrem M, Lichtenstein D, Elbaz-Greener G, Tovia-Brodie O, Ben-Shoshan
+          J, Planer D, Michowitz Y, Konigstein M, Belhassen B. Electrocardiographic Characteristics of Escape Rhythm
+          During Complete Atrioventricular Block After Transcatheter Aortic Valve Replacement. Rev Cardiovasc Med
+          2026;27(1):43915 (full text read)
+        url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12873679/fullTextXML
+        pmid: '41659104'
+        evidence: Escape rhythms judged ventricular ran at about 48/min with QRS about 142 ms; three quarters had
+          a right-bundle-branch-block-like pattern, and their frontal axes were spread over normal, left and right.
+      confidence: medium
+      notes: 'For w_qrs_ms of ventricular escape (about 140 ms, SD about 15), escape rate, and the morphology mix
+        (RBBB-like dominant, which suggests left-ventricular origin; my reading) in this post-TAVR setting. Junctional
+        escapes were nearly as wide (135 ms) because most carried new bundle branch block after TAVR, so width alone
+        did not separate them. The second escape rhythms (all classed ventricular) were narrower (123 ms). QTc is
+        Bazett-corrected (stated in the methods). Axis categories: normal -30 to +90, left -30 to -90, right +90
+        to +180 deg.'
+      verification:
+        verdict: fix
+        finding: 'The results text matches all values: ventricular n 28 (47.9 +/- 9.0/min, QRS 141.5 +/- 14.8, QTc
+          463.6 +/- 52.3 ms, RBBB 21, LBBB 7, axes 9/8/4), junctional n 23 and the 8 second escapes (53.6/min, 123.4
+          ms). Fixes: QTc is Bazett (stated in the methods); 3 junctional escapes ran at 28-34/min; 7 patients stayed
+          unclassified for lack of a post-TAVR conducted ECG.'
+        checked_url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12873679/fullTextXML
+        date: '2026-12-11'
+        by: independent verifier agent
+    - name: vt_qrs_duration_and_axis_shift_all_comers
+      values:
+        vt:
+          n_ecg_pairs: 185
+          wct_qrs_ms:
+            mean: 177.8
+            sd: 32.9
+          baseline_qrs_ms:
+            mean: 144.5
+            sd: 43.0
+          abs_qrs_duration_change_ms:
+            mean: 46.5
+            sd: 35.5
+          qrs_axis_change_deg:
+            mean: 91.8
+            sd: 58.4
+          t_axis_change_deg:
+            mean: 92.4
+            sd: 58.6
+        supraventricular_wct:
+          n_ecg_pairs: 215
+          wct_qrs_ms:
+            mean: 143.1
+            sd: 17.9
+          qrs_axis_change_deg:
+            mean: 26.1
+            sd: 34.1
+          t_axis_change_deg:
+            mean: 41.3
+            sd: 42.9
+      units: ms; degrees (absolute frontal-axis difference between the tachycardia ECG and the paired baseline ECG)
+      population: 'Mayo Clinic Rochester and SE Minnesota, 2011-2016: 400 wide-complex-tachycardia ECGs (QRS >=
+        120 ms, rate >= 100/min) paired with a baseline ECG, from 309 patients; the VT group had more coronary disease,
+        prior MI, ischaemic cardiomyopathy, ICDs and low LVEF; GE MUSE computerised measurements; diagnosis by the
+        treating clinicians (about half corroborated by EP study or an implanted device).'
+      source:
+        citation: Kashou AH, LoCoco S, McGill TD, et al. Automatic wide complex tachycardia differentiation using
+          mathematically synthesized vectorcardiogram signals. Ann Noninvasive Electrocardiol 2022;27(1):e12890
+          (full text read)
+        url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC8739609/fullTextXML
+        pmid: '34562325'
+        evidence: Clinically diagnosed VT averaged a computer-measured QRS of about 178 ms, and its frontal QRS
+          and T axes each differed from the baseline ECG of the same patient by about 92 deg on average, far more
+          than in supraventricular wide-complex tachycardia.
+      confidence: medium
+      notes: 'For w_qrs_ms of VT (about 178 +/- 33 ms) and for how far the VT QRS and T vectors should sit from
+        the sinus vectors (axis shifts near 90 deg, wide spread). Cross-check: the Data in Brief companion on an
+        overlapping Mayo derivation cohort (Kashou AH, DeSimone CV, Hodge DO, et al. Data Brief 2020;30:105515,
+        PMC7200856, full text read; table n = 273 VT, text says 278) gives subgroup means of 183.9 (SD 30.3, n =
+        220) and 147.7 (SD 19.7, n = 53) ms, pooling to 176.9 (SD 31.9) ms (own arithmetic). Baseline ECGs were
+        often abnormal (mean baseline QRS 145 ms; ventricular pacing more common in the VT group). The VCG amplitude-change
+        percentages in the same table need a supplement formula I did not open, so I left them out.'
+      verification:
+        verdict: ok
+        finding: Table 1 (mean, SD) matches every VT and SWCT value, and the methods define the axis changes as
+          absolute frontal QRS- and T-axis differences. Cohort details (derivation set of 400 pairs from 309 patients,
+          Sept 2011-Nov 2016, MUSE, 50.8% corroborated by EP study or device, sicker VT group, more paced baselines)
+          check, as does the Data in Brief pooling (176.9 ms, SD 31.9).
+        checked_url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC8739609/fullTextXML
+        date: '2026-12-11'
+        by: independent verifier agent
+    - name: vt_qrs_duration_myocardial_vs_purkinje_related
+      values:
+        vt_qrs_ms:
+          amiodarone_responsive_n21:
+            mean: 178
+            sd: 25
+          amiodarone_refractory_n9:
+            mean: 140
+            sd: 30
+        triggering_pvc_qrs_ms:
+          amiodarone_responsive:
+            mean: 179
+            sd: 22
+          amiodarone_refractory:
+            mean: 121
+            sd: 14
+      units: ms
+      population: 30 patients with monomorphic VT storm (3 or more VT episodes within 24 h) given IV amiodarone,
+        Nippon Medical School 2007-2012 (68 +/- 12 y, 7 women; 12 ischaemic, 18 non-ischaemic heart disease); the
+        refractory group of 9 included 5 acute MIs.
+      source:
+        citation: Murata H, Miyauchi Y, Hayashi M, et al. Clinical and Electrocardiographic Characteristics of Electrical
+          Storms Due to Monomorphic Ventricular Tachycardia Refractory to Intravenous Amiodarone. Circ J 2015;79(10):2130-7
+          (abstract only)
+        url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=26156793&rettype=abstract&retmode=text
+        pmid: '26156793'
+        evidence: VT that amiodarone suppressed was wide (about 178 ms), whereas amiodarone-refractory VT, thought
+          to involve Purkinje fibres, was narrower (about 140 ms) and was set off by narrow PVCs.
+      confidence: medium
+      notes: For the w_qrs_ms range of VT. The abstract links only the narrow triggering PVCs of the refractory
+        group to a Purkinje origin; it does not call the amiodarone-responsive VTs myocardial or scar-related, so
+        the labels in the entry name are my interpretation. Responsive VT near 175-180 ms; refractory VT, probably
+        Purkinje-related (5 of the 9 had acute MI), near 140 ms. Group sizes 21 and 9 follow from the abstract (9
+        of 30 refractory). Pooled VT QRS about 167 ms (own arithmetic). Abstract only; mean +/- SD.
+      verification:
+        verdict: fix
+        finding: 'Abstract only. Numbers match: 30 VT-storm patients (68 +/- 12 y, 7 women, 12 ischaemic, 18 non-ischaemic),
+          9 refractory, VT QRS 178 +/- 25 vs 140 +/- 30 ms, triggering PVCs 179 +/- 22 vs 121 +/- 14 ms; pooled
+          166.6 ms checks. But the abstract ties only the narrow triggering PVCs to a Purkinje origin; calling the
+          responsive group myocardial or scar VT is the drafter''s reading.'
+        checked_url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=26156793&rettype=abstract&retmode=text
+        date: '2026-12-11'
+        by: independent verifier agent
+    - name: fascicular_vt_left_upper_septal_qrs_duration
+      values:
+        qrs_ms:
+          mean: 101.1
+          sd: 9.2
+        n: 11
+      units: ms
+      population: 11 of 196 consecutive left fascicular VT patients (Fuwai Hospital, Beijing) with left upper septal
+        fascicular VT; 6 had earlier ablation for left posterior fascicular VT.
+      source:
+        citation: Guo XG, Liu X, Zhou GB, Sun Q, Yang JD, Luo B, Ouyang F, Ma J, Zhang S. Clinical, electrocardiographic,
+          and electrophysiological characteristics of left upper septal fascicular ventricular tachycardia. Europace
+          2018;20(4):673-681 (abstract only)
+        url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=28160481&rettype=abstract&retmode=text
+        pmid: '28160481'
+        evidence: This rare fascicular VT had narrow QRS complexes (about 101 ms), a normal or rightward frontal
+          axis, and a precordial pattern that was either right-bundle-branch-block-like or similar to sinus rhythm.
+      confidence: medium
+      notes: 'Lower bound for w_qrs_ms of ventricular-origin beats: a VT that enters the conduction system early
+        can be narrow. Not representative of typical VT; use only if the simulator models fascicular VT. Abstract
+        only.'
+      verification:
+        verdict: ok
+        finding: Abstract only. It gives 11 consecutive left upper septal VT patients among 196 with left fascicular
+          VT, QRS 101.1 +/- 9.2 ms, a normal or rightward frontal axis, RBBB-like or sinus-like precordial patterns,
+          and 6 with earlier left posterior fascicular VT ablation, at Fuwai Hospital, Beijing. The draft attaches
+          'consecutive' to the 196 rather than the 11, which is harmless.
+        checked_url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=28160481&rettype=abstract&retmode=text
+        date: '2026-12-11'
+        by: independent verifier agent
+    pd: []

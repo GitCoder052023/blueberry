@@ -95,11 +95,12 @@ def _(ctx, t):
     return rest(ctx)["filtration_fraction"]
 
 
-AUTOREG_MULTS = (0.3, 0.45, 0.6, 0.8, 1.0, 1.4, 2.0, 2.8, 3.6)
+AUTOREG_MULTS = (0.3, 0.45, 0.6, 0.8, 1.0, 1.4, 2.0, 2.8, 3.6, 5.0, 7.0)
 
 
 @bind("renal.rbf.autoregulation_range",
-      note="systemic arteriolar tone swept; plateau = RBF and GFR within 10% of baseline for RPP 80-180; below 75 both fall")
+      note="systemic arteriolar tone swept with the baroreflex open-loop; plateau = RBF and GFR within 10% of "
+           "baseline for RPP 80-180; below 75 both fall")
 def _(ctx, t):
     pts = [ctx.get("fluid.autoreg", mult=m) for m in AUTOREG_MULTS]
     base = ctx.get("fluid.autoreg", mult=1.0)
@@ -181,7 +182,8 @@ def _(ctx, t):
 
 
 @bind("renal.creat.rise_after_gfr_fall",
-      note="filtration to 10% at t=0; creatinine at 24 h; patient matched to waikar2009 (G 1056 mg/day, SCr 0.8)")
+      note="filtration held at 10% from t=0; creatinine at 24 h; patient matched to waikar2009 (G 1056 mg/day, SCr 0.8) "
+           "and kept in water and electrolyte balance (the paper's constant distribution volume)")
 def _(ctx, t):
     smp = ctx.get("fluid.gfr_drop", remaining=0.1, hours=24.0, waikar=True)
     c0, c24 = smp[0]["serum_creatinine_mgdl"], at(smp, 1440.0, "serum_creatinine_mgdl")
@@ -189,8 +191,8 @@ def _(ctx, t):
 
 
 @bind("renal.creat.time_to_steady_state",
-      note="filtration to 50%; new steady state = value after 7 days; first time within 0.1 mg/dL of it; "
-           "patient matched to waikar2009")
+      note="filtration held at 50%; new steady state = value after 7 days; first time within 0.1 mg/dL of it; "
+           "patient matched to waikar2009 and kept in water and electrolyte balance")
 def _(ctx, t):
     smp = ctx.get("fluid.gfr_drop", remaining=0.5, hours=168.0, waikar=True)
     css = smp[-1]["serum_creatinine_mgdl"]
@@ -256,7 +258,8 @@ def _(ctx, t):
 
 
 # ------------------------------------------------------------------ water
-@bind("renal.water.pedersen_response", note="20 mL/kg water in 15 min after fasting; hourly collections")
+@bind("renal.water.pedersen_response", note="20 mL/kg water in 15 min after fasting; hourly collections",
+      same_source=True)   # the renal vasopressin lags and floor were calibrated to this study (physio/fluid_renal.py)
 def _(ctx, t):
     smp = ctx.get("fluid.water_load", ml_per_kg=20.0, minutes=15.0, hours=5.0)
     rates = [window_rate(smp, a, a + 60.0, "urine_output_ml_cumulative") for a in (0, 60, 120, 180, 240)]
@@ -264,13 +267,14 @@ def _(ctx, t):
     return rates + [d0(smp, 240, "urine_output_ml_cumulative"), collection_osm(smp, 60.0, 120.0), posm]
 
 
-@bind("renal.water.pedersen_adh")
+@bind("renal.water.pedersen_adh", same_source=True)   # adh_floor and adh_renal_tau_on calibrated to it
 def _(ctx, t):
     smp = ctx.get("fluid.water_load", ml_per_kg=20.0, minutes=15.0, hours=5.0)
     return [at(smp, x, "adh_pgml") for x in (0.0, 90.0, 270.0)]
 
 
-@bind("renal.water.deprivation_12h", note="nothing by mouth 12 h, then 1 h collection")
+@bind("renal.water.deprivation_12h", note="nothing by mouth 12 h, then 1 h collection",
+      same_source=True)   # adh_hill calibrated to it
 def _(ctx, t):
     return collection_osm(ctx.get("fluid.deprivation", hours=12.0, collect_h=1.0), 720.0, 780.0)
 

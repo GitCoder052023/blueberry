@@ -82,3 +82,249 @@ denker1983:
   citation: "Denker S, Lehmann MH, Mahmud R, Gilbert C, Akhtar M. Divergence between refractoriness of His-Purkinje system and ventricular muscle with abrupt changes in cycle length. Circulation. 1983;68(6):1212-1221"
   url: https://pubmed.ncbi.nlm.nih.gov/6640874/
   used_for: "His-Purkinje relative refractory period at a constant drive cycle, 335 +/- 30 and 350 +/- 29 ms in two groups (abstract); hp_erp uses about their mean as an all-or-none refractory period (simplification). Checked by an independent verifier"
+# ---- laboratory layer (physio/labs.py). Values were checked by independent verifiers: parameter values in
+#      validation/params/labs.yaml, biological-variation values as scorecard targets in
+#      validation/targets/ecg_coronary_labs.yaml (labs_measurement.*).
+jonker2022:
+  citation: "Jonker N, et al. Critical appraisal and meta-analysis of biological variation estimates for kidney related analytes. Clin Chem Lab Med. 2022;60:469-478"
+  url: https://www.degruyterbrill.com/document/doi/10.1515/cclm-2020-1168/html
+  doi: 10.1515/cclm-2020-1168
+  used_for: "within-subject biological variation (CVI, meta-analysis Table 2) of serum sodium 0.5%, potassium 4.1% and creatinine 4.5% (cvi_na, cvi_k, cvi_cr). The same numbers are scorecard targets, so those targets only check the implementation"
+ricos2020:
+  citation: "Ricos C, et al. Critical appraisal and meta-analysis of biological variation studies on glycosylated albumin, glucose and HbA1c. Adv Lab Med. 2020;1:20200029"
+  url: https://pubmed.ncbi.nlm.nih.gov/37361503/
+  used_for: "glucose CVI 5.0% (cvi_glu); the EFLM database value quoted by Ruffing 2024 (Pract Lab Med, Table 4) is the same"
+coskun2019:
+  citation: "Coskun A, et al. Systematic review and meta-analysis of within-subject and between-subject biological variation estimates of 20 haematological parameters. Clin Chem Lab Med. 2019"
+  url: https://www.degruyterbrill.com/document/doi/10.1515/cclm-2019-0658/html
+  doi: 10.1515/cclm-2019-0658
+  used_for: "haemoglobin CVI 2.71% (cvi_hb)"
+diazgarzon2021:
+  citation: "Diaz-Garzon J, Fernandez-Calle P, Sandberg S, et al. Biological variation of cardiac troponins in health and disease: a systematic review and meta-analysis. Clin Chem. 2021;67(1):256-264"
+  url: https://pubmed.ncbi.nlm.nih.gov/33279972/
+  full_text: https://openaccess.acibadem.edu.tr/bitstreams/cc5acb60-0f8d-4f44-af86-676967dc7729/download
+  used_for: "hs-cTnI CVI in healthy adults, 4.3% within a day (samples hours apart) and 15.1% over weeks to months (Table 2B; cvi_tni_short, cvi_tni_long). No study sampled daily, so the correlation times bv_tau_days and tni_fast_tau_h are calibrated to the two designs"
+keles2022:
+  citation: "Keles M. Evaluation of the clinical chemistry tests analytical performance with Sigma Metric by using different quality specifications - comparison of analyser actual performance with manufacturer data. Biochem Med (Zagreb). 2022;32(1):010703"
+  url: https://pmc.ncbi.nlm.nih.gov/articles/PMC8672391/
+  pmid: "34955671"
+  used_for: "routine analytical CV from one quarter of internal QC on a cobas c702, two control levels: sodium 1.65/1.55%, potassium 1.73/1.86%, creatinine 3.87/2.86%, glucose 2.41/2.37%. labs.py uses the mean of the two levels (cva_na, cva_k, cva_cr, cva_glu); the package-insert claims are 1.7-3.7 times smaller"
+cicak2022:
+  citation: "Cicak H, Radisic Biljak V, Simundic AM. Verification of a 6-part differential haematology analyser Siemens Advia 2120i. Biochem Med (Zagreb). 2022;32(2):020710"
+  url: https://pmc.ncbi.nlm.nih.gov/articles/PMC9195601/
+  pmid: "35799991"
+  used_for: "haemoglobin between-run CV over 20 days, 1.3% at the normal control level of 111 g/L (cva_hb)"
+ifcc_ccb_2025:
+  citation: "IFCC Committee on Clinical Applications of Cardiac Bio-Markers (C-CB). High-sensitivity cardiac troponin I and T assay analytical characteristics designated by manufacturer, version 09/2025"
+  url: https://ifccfiles.com/2025/09/High-Sensitivity-Cardiac-Troponin-I-and-T-Assay-Analytical-Characteristics-Designated-By-Manufacturer-v092025.pdf
+  used_for: "Abbott ARCHITECT hs-cTnI, outside-US claims: limit of detection 1.1-1.9 ng/L (lod_tni uses 1.9), CV 4.0% at the overall 99th percentile of 26.2 ng/L (cva_tni_p99, tni_p99), 10% CV at 4.7 ng/L (tni_c10). labs.py draws the precision profile through the last two points"
+natali2018:
+  citation: "Natali R, Wand C, Doyle K, Noguez JH. Evaluation of a new venous catheter blood draw device and its impact on specimen hemolysis rates. Pract Lab Med. 2018"
+  url: https://pmc.ncbi.nlm.nih.gov/articles/PMC5766746/
+  pmid: "29349114"
+  used_for: "haemolysis (free haemoglobin >= 0.5 g/L) in 2.3-5.2% of inpatient-unit samples at two hospitals (mean 3.55%), with 29-32% of those above 1 g/L. labs.py fits a lognormal free-haemoglobin distribution for ward samples to these two numbers (median 0.039 g/L, log-SD 1.41, own arithmetic) and uses 0.5 g/L as the comment threshold (haem_comment_gl)"
+ditoro2022:
+  citation: "DiToro DF, Conrad MJ, Jarolim P. Hemolysis index and potassium reporting. Am J Clin Pathol. 2022"
+  url: https://doi.org/10.1093/ajcp/aqab217
+  pmid: "35038719"
+  used_for: "share of specimens over haemolysis-index limits by location (ED 41% above 20, about 2% above 300; inpatients 16% above 20, about 2% above 100; H-index about mg/dL free haemoglobin; the limit of 20 is Roche's 2020 claim as reported by Yin and Herskovits 2022). The centre reports potassium up to H-index 100 for inpatients and 300 for the ED (haem_k_limit_ward_gl 1.0, haem_k_limit_ed_gl 3.0). labs.py fits the ED free-haemoglobin lognormal to the ED exceedances (median 0.143 g/L, log-SD 1.48; the verifier rechecked this arithmetic, and it gives Fenn 2026's 7.2% above 1.25 g/L)"
+mansour2009:
+  citation: "Mansour MM, Azzazy HM, Kazmierczak SC. Correction factors for estimating potassium concentrations in samples with in vitro hemolysis: a detriment to patient safety. Arch Pathol Lab Med. 2009;133(6):960"
+  url: https://doi.org/10.5858/133.6.960
+  pmid: "19492890"
+  used_for: "potassium rise of 0.40 and 0.51 mmol/L per g/L free haemoglobin in two models of real (not simulated) haemolysis; labs.py uses the midpoint 0.46 (haem_k_per_gl). Yin and Herskovits 2022 apply 0.51"
+lippi2018:
+  citation: "Lippi G, Cadamuro J, von Meyer A, Simundic AM. Practical recommendations for managing hemolyzed samples in clinical chemistry testing (EFLM WG-PRE). Clin Chem Lab Med. 2018"
+  url: https://www.eflm.eu/upload/docs/2.%20CCLM%202018%20WG-PRE.pdf
+  pmid: "29373316"
+  used_for: "structure of the haemolysis reporting rule: release, release with a comment, withhold the affected tests and ask for a new sample, and withhold every result at free haemoglobin of 10 g/L or more (haem_all_limit_gl); correcting results for haemolysis is discouraged, so labs.py never corrects"
+hwang2010:
+  citation: "Hwang U, Baumlin K, Berman J, et al. Emergency department patient volume and troponin laboratory turnaround time. Acad Emerg Med. 2010;17:501-507"
+  url: https://pubmed.ncbi.nlm.nih.gov/20536804/
+  used_for: "ED troponin order-to-result time, median 107 min (IQR 73-148), five US academic EDs, 9,492 tests in 2007 (tat_tni_ed_*). The same numbers are a scorecard target, so that target only checks the implementation"
+novis2004:
+  citation: "Novis DA, Jones BA, Dale JC, Walsh MK. Biochemical markers of myocardial injury test turnaround time: a College of American Pathologists Q-Probes study. Arch Pathol Lab Med. 2004;128:158-164"
+  url: https://doi.org/10.5858/2004-128-158-bmomit
+  used_for: "troponin order-to-report at the median of 159 institutions: median 57.8 min, 90th percentile 93 min, as tabulated by Hawkins 2007 (Clin Biochem Rev 28:179) (tat_tni_median, tat_tni_p90); the log-SD from these two numbers also serves stat chemistry and haematology"
+steindel2001:
+  citation: "Steindel SJ, Howanitz PJ. Physician satisfaction and emergency department laboratory test turnaround time. Arch Pathol Lab Med. 2001;125:863"
+  url: https://doi.org/10.5858/2001-125-0863-psaedl
+  used_for: "stat potassium and haemoglobin order-to-report, 90th percentile at the median of about 690 laboratories (CAP Q-Probes 1998): 69 and 55 min (tat_chem_p90, tat_haem_p90)"
+mendes2020:
+  citation: "Mendes LPS, Vieira DSR, Gabriel LS, et al. Influence of posture, sex, and age on breathing pattern and chest wall motion in healthy subjects. Braz J Phys Ther. 2020;24:240-248"
+  url: https://pmc.ncbi.nlm.nih.gov/articles/PMC7253877/
+  pmid: "30967355"
+  used_for: "inspiratory fraction of the breath (Ti/Ttot) 0.42 lying supine in healthy men and women, n = 83 (resp_ti); verified entry in validation/params/breathing.yaml"
+nierat2017:
+  citation: "Nierat MC, Dube BP, Llontop C, et al. Measuring ventilatory activity with structured light plethysmography (SLP) reduces instrumental observer effect and preserves tidal breathing variability in healthy and COPD. Front Physiol. 2017;8:316"
+  url: https://pmc.ncbi.nlm.nih.gov/articles/PMC5435806/
+  pmid: "28572773"
+  used_for: "time to peak expiratory flow as a fraction of expiratory time, median 0.29 in seated healthy adults without a mouthpiece (resp_te_peak; no supine value found); verified entry in validation/params/breathing.yaml"
+mase2018:
+  citation: "Mase K, Yamamoto K, Murakami S, et al. Changes in ventilation mechanics during expiratory rib cage compression in healthy males. J Phys Ther Sci. 2018;30:820-824"
+  url: https://pmc.ncbi.nlm.nih.gov/articles/PMC6016301/
+  pmid: "29950772"
+  used_for: "supine resting lung resistance 1.43 cmH2O/L/s and dynamic lung compliance 242 mL/cmH2O, so a lung time constant of about 0.35 s (lung_tau; inspiratory resistance only, so a lower-side value); elastic gastric/oesophageal swing ratio 1.58 and end-expiratory gastric pressure 3.1 cmH2O supine (cross-checks for k_abd and iap0); verified entries in validation/params/breathing.yaml"
+boyle2026:
+  citation: "Boyle KGPJM, Beglinger AA, Stahel A, Schwarz EI, Spengler CM. The effect of body position on responses to rapid bilateral anterolateral magnetic phrenic nerve stimulation in healthy humans (PosiStim). Respiration. 2026 (online ahead of print)"
+  url: https://pmc.ncbi.nlm.nih.gov/articles/PMC13268612/
+  pmid: "41838814"
+  used_for: "quiet supine breathing: oesophageal peak swing 3.8 cmH2O and gastric peak swing 4.1 cmH2O, n = 17 (pit_amp sized so the total pleural swing with lung_tau is 3.8 cmH2O; k_abd = gastric swing / elastic pleural swing); verified entry in validation/params/breathing.yaml"
+# ---- ECG layer (physio/ecg.py). Values checked by independent verifiers: validation/params/ecg.yaml, and the
+#      rhythm_ecg targets in validation/targets/ecg_coronary_labs.yaml.
+rijnbeek2014:
+  citation: "Rijnbeek PR, van Herpen G, Bots ML, Man S, Verweij N, Hofman A, Hillege H, Numans ME, Swenne CA, Witteman JC, Kors JA. Normal values of the electrocardiogram for ages 16-90 years. J Electrocardiol. 2014;47(6):914-921 (result tables published on normalecg.org)"
+  url: http://www.normalecg.org/
+  doi: 10.1016/j.jelectrocard.2014.07.022
+  pmid: "25194872"
+  used_for: "13,354 healthy Dutch adults measured by the MEANS program, median (P2-P98) by sex and decade: QRS duration 100 ms in men and 90 ms in women aged 40-49 (qrs_ms, qrs_female_ms); P duration 110 ms in men aged 40-49 (p_dur_ms). The men-40-49 medians of the inverse-Dower spatial P, QRS, J and T vectors, the frontal P, QRS and T axes (VCG and leads I/aVF), the spatial QRS-T angle, the R and S amplitudes in V1-V6 and the positive T amplitudes in the 12 leads anchor the heart-vector fit (tools/fit_ecg_vcg.py). Verified entries in validation/params/ecg.yaml (groups qrs, pr_av_node, vcg_normal)"
+andrsova2022:
+  citation: "Andrsova I, Hnatkova K, Sisakova M, Toman O, Smetana P, Huster KM, Barthel P, Novotny T, Schmidt G, Malik M. Sex and rate change differences in QT/RR hysteresis in healthy subjects. Front Physiol. 2022;12:814542"
+  url: https://pmc.ncbi.nlm.nih.gov/articles/PMC8859307/
+  doi: 10.3389/fphys.2021.814542
+  pmid: "35197861"
+  used_for: "751 healthy volunteers: individually rate-corrected QTc 401 ms in men and 421 ms in women (qt_ref_ms, qt_female_ms); 95% of the QT adaptation to an R-R change took 125 s in men and 118 s in women, which for an exponentially weighted R-R history means time constants of 41.7 and 39.4 s (qt_tau_s, qt_tau_female_s; t95 / ln 20, own arithmetic rechecked by the verifier). Verified entries in validation/params/ecg.yaml (group qt_rate)"
+malik2019:
+  citation: "Malik M, Garnett C, Hnatkova K, Vicente J, Johannesen L, Stockbridge N. Implications of individual QT/RR profiles - Part 1: inaccuracies and problems of population-specific QT/heart rate corrections. Drug Saf. 2019;42(3):401-414"
+  url: https://pmc.ncbi.nlm.nih.gov/articles/PMC6426828/
+  doi: 10.1007/s40264-018-0736-1
+  pmid: "30255349"
+  used_for: "523 healthy volunteers: the individual log-linear QT/RR slope averaged 0.344 (SD 0.048) over full drug-free profiles (qt_rr_exp in QT = qt_ref * RR^b). Verified entry in validation/params/ecg.yaml (group qt_rate)"
+dower_us5711304:
+  citation: "Dower GE. Signal processing apparatus and method for adding additional chest leads to the 12-lead electrocardiogram without additional electrodes. US Patent 5,711,304, granted 1998"
+  url: https://patents.google.com/patent/US5711304A/en
+  used_for: "the Dower transform from the Frank X, Y, Z heart vector to leads I, II and V1-V6 (DOWER: all 24 coefficients, I and II referred to the right arm, V1-V6 to Wilson's central terminal), as restated in the patent description. Its pseudo-inverse matches the Edenbrandt-Pahlm inverse Dower matrix printed by Jaros 2019 (Sensors 19:3072) within 0.0005, so the VCG measured from the synthesised leads is the model's heart vector. Verified entries dower_matrix and inverse_dower_matrix in validation/params/ecg.yaml"
+krogager2019:
+  citation: "Krogager ML, Kragholm K, Skals RK, Mortensen RN, Polcwiartek C, Graff C, Nielsen JB, Kanters JK, Holst AG, Sogaard P, Pietersen A, Torp-Pedersen C, Hansen SM. The relationship between serum potassium concentrations and electrocardiographic characteristics in 163,547 individuals from primary care. J Electrocardiol. 2019;57:104-111"
+  url: https://pubmed.ncbi.nlm.nih.gov/31629993/
+  doi: 10.1016/j.jelectrocard.2019.09.005
+  pmid: "31629993"
+  used_for: "163,547 primary-care ECGs with a concurrent serum potassium (abstract): between 2.0 and 4.1 mmol/L each 1 mmol/L fall went with QTcF 12.8 ms longer, T wave 43.1 uV lower and P duration 2.7 ms longer; between 4.2 and 6.0 the relations were much weaker (k_low_thr, k_ref, k_qt_lo_ms, k_p_dur_lo_ms). k_t_flat expresses the T fall relative to the 372 uV V5 T amplitude at K 4.1 read from the same cohort's ESC curve (krogager2019_esc). Cross-sectional associations are applied as within-patient effects (model assumption). Verified entry k_low_range_ecg_slopes in validation/params/ecg.yaml"
+krogager2019_esc:
+  citation: "Krogager ML, Kragholm K, Skals RK, et al. The relationship between serum potassium concentrations and electrocardiographic characteristics in 163,547 individuals from primary care. ESC Congress 2019, abstract P6562"
+  url: https://vbn.aau.dk/ws/files/321879501/P6562.pdf
+  used_for: "spline curves of QTcF and V5 T amplitude against potassium, digitised and used for shape only: from 4.2 to 6.0 mmol/L QTcF falls and T rises at about 23% and 29% of their 2.0-4.1 chord slopes; applied to the journal's low-range slopes (krogager2019) this gives 2.91 ms of QT shortening and a 3.35% T rise per mmol/L above 4.2 (k_qt_hi_ms, k_t_rise; own arithmetic). Verified entry k_qtcf_t_amplitude_curve_digitised in validation/params/ecg.yaml"
+rautaharju2009:
+  citation: "Rautaharju PM, Surawicz B, Gettes LS, et al. AHA/ACCF/HRS recommendations for the standardization and interpretation of the electrocardiogram: part IV: the ST segment, T and U waves, and the QT interval. Circulation. 2009;119(10):e241-e250"
+  url: https://www.ahajournals.org/doi/10.1161/CIRCULATIONAHA.108.191096
+  doi: 10.1161/CIRCULATIONAHA.108.191096
+  pmid: "19228821"
+  used_for: "the normal U wave is largest in V2-V3 at about 11% of the T wave (u_ratio); hypokalaemia enlarges U and lowers T, U possibly exceeding T below about 2.7 mmol/L (target rhythm_ecg.electrolyte.hypokalaemia_u_wave, to which k_u_grow is calibrated). Checked by an independent verifier through that target (validation/targets/ecg_coronary_labs.yaml)"
+pottel2017:
+  citation: "Pottel H, Hoste L, Yayo E, Delanaye P. Glomerular filtration rate in healthy living potential kidney donors: a meta-analysis supporting the full age spectrum equation. Nephron. 2017;135:105-119"
+  url: https://pubmed.ncbi.nlm.nih.gov/27764827/
+  pmid: "27764827"
+  used_for: "measured GFR about 107 mL/min/1.73 m2 up to age 40 in 5,482 healthy potential donors, with no difference between men and women (gfr0_ml_min_173 in physio/fluid_renal.py; the patient's GFR scales with body surface area)"
+wax2011:
+  citation: "Wax DB, Lin HM, Leibowitz AB. Invasive and concomitant noninvasive intraoperative blood pressure monitoring: observed differences in measurements and associated therapeutic interventions. Anesthesiology. 2011;115(5):973-978"
+  url: https://pubmed.ncbi.nlm.nih.gov/21952254/
+  pmid: "21952254"
+  used_for: "cuff systolic reads above the arterial line below 111 mmHg and below it above (nibp_pivot_mmhg in physio/bedside.py); verified on the abstract, validation/params/bedside.yaml"
+lehman2013:
+  citation: "Lehman LW, Saeed M, Talmor D, Mark R, Malhotra A. Methods of blood pressure measurement in the ICU. Crit Care Med. 2013;41(1):34-40"
+  url: https://pmc.ncbi.nlm.nih.gov/articles/PMC3724452/
+  pmid: "23269127"
+  used_for: "ICU cuff vs arterial-line systolic: regression-based bias slope about -0.30 per mmHg of the two-method average and single-pair residual SD 12.9-14.5 mmHg (nibp_slope, nibp_patient_sd_mmhg in physio/bedside.py); verified full text, validation/params/bedside.yaml"
+mamun2026:
+  citation: "Mamun MA, Rashid MU, Abdelall MMR, Al-Mamun F. Within-visit blood pressure variability and protocol-dependent hypertension screening classification in the Bangladesh WHO STEPS 2009-2010 survey sample. Int J Hypertens. 2026;2026:7983924"
+  url: https://pmc.ncbi.nlm.nih.gov/articles/PMC13782134/
+  pmid: "43061177"
+  used_for: "within-subject SD of repeated cuff systolic readings within a visit, 3.47 mmHg (nibp_reading_sd_mmhg in physio/bedside.py); verified full text, validation/params/bedside.yaml"
+niven2015:
+  citation: "Niven DJ, Gaudet JE, Laupland KB, et al. Accuracy of peripheral thermometers for estimating temperature: a systematic review and meta-analysis. Ann Intern Med. 2015;163(10):768-777"
+  url: https://pubmed.ncbi.nlm.nih.gov/26571241/
+  pmid: "26571241"
+  used_for: "peripheral minus central temperature, pooled 95% limits -1.44 to 1.46 C in febrile adults (temp_sd_c in physio/bedside.py); verified on the abstract, validation/params/bedside.yaml"
+polaczek2019:
+  citation: "Polaczek M, Szaro P, Baranska I, Burakowska B, Ciszek B. Morphology and morphometry of pulmonary veins and the left atrium in multi-slice computed tomography. Surg Radiol Anat. 2019;41(7):721-730"
+  url: https://pmc.ncbi.nlm.nih.gov/articles/PMC6570701/
+  used_for: "total pulmonary-vein ostial area 6.03 cm2 (sum of the four main veins' mean ostial areas, Table 1; own arithmetic): pv_area, and the flow-to-velocity conversion of the vein-flow targets; verified entry in validation/params/pulm_venous.yaml"
+lickfett2005:
+  citation: "Lickfett L, Dickfeld T, Kato R, et al. Changes of pulmonary vein orifice size and location throughout the cardiac cycle: dynamic analysis using magnetic resonance cine imaging. J Cardiovasc Electrophysiol. 2005;16(6):582-588"
+  url: https://pubmed.ncbi.nlm.nih.gov/15946353/
+  used_for: "pulmonary-vein orifice diameter falls about 32.5% during atrial systole (healthy volunteers, cine MRI; abstract): structure of the ostial narrowing (pv_orif) and its range, 0.325 (one axis) to 0.544 (isotropic area fall); verified entry in validation/params/pulm_venous.yaml"
+fereniec2014:
+  citation: "Fereniec M, Stix G, Kania M, Mroczka T, Maniewski R. An analysis of the U-wave and its relation to the T-wave in body surface potential maps for healthy subjects and MI patients. Ann Noninvasive Electrocardiol. 2014;19(2):145-156"
+  url: https://pmc.ncbi.nlm.nih.gov/articles/PMC6932608/
+  pmid: "24191849"
+  used_for: "U-wave timing on the RMS signal of 64 body-surface leads in 20 healthy adults: U peak 72 +/- 12 ms after the end of T (u_delay_ms 72; rising-limb SD u_sd_ms 36 = 72 / 2) and U duration 228 ms (decaying-limb SD u_decay_sd_ms 78 = (228 - 72) / 2) in physio/ecg.py; the T peak-to-end coefficient of variation (13 / 114 ms) gives the SDs of the haarmark2010 anchors in tools/fit_ecg_vcg.py; verified entries in validation/params/ecg_u_k_p.yaml"
+park2019:
+  citation: "Park J, Lee C, Leshem E, Blau I, Kim S, Lee JM, Hwang JA, Choi BI, Lee MH, Hwang HJ. Early differentiation of long-standing persistent atrial fibrillation using the characteristics of fibrillatory waves in surface ECG multi-leads. Sci Rep. 2019;9:2746"
+  url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC6391406/fullTextXML
+  pmid: "30808906"
+  used_for: "224 patients newly diagnosed with AF: dominant f-wave frequency in V1 5.89 +/- 1.96 Hz (f_hz in physio/ecg.py); RMS f-wave amplitudes in II, aVL and V1 (37.5, 23.1 and 47.5 uV, all patients) anchor the f-wave component fit (f_mv, f_theta, f_phi, f2_mv, f2_theta, f2_phi; tools/fit_ecg_vcg.py stage af); verified entry in validation/params/ecg_af_noise.yaml"
+abdollahpur2021:
+  citation: "Abdollahpur M, Holmqvist F, Platonov PG, Sandberg F. Respiratory induced modulation in f-wave characteristics during atrial fibrillation. Front Physiol. 2021;12:653492"
+  url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC8060635/fullTextXML
+  pmid: "33897462"
+  used_for: "8 patients with permanent AF and complete AV block: ECG-derived breathing rate at rest 0.235 Hz (bw_hz in physio/ecg.py); SD over mean of the V1 f-wave frequency trend from 0.5-s windows within 5-min recordings, 6.15% (mean of the six patients reported), which calibrates f_jitter 0.0735 (tools/fit_ecg_vcg.py stage af); verified entry in validation/params/ecg_af_noise.yaml"
+kashou2022:
+  citation: "Kashou AH, LoCoco S, McGill TD, et al. Automatic wide complex tachycardia differentiation using mathematically synthesized vectorcardiogram signals. Ann Noninvasive Electrocardiol. 2022;27(1):e12890"
+  url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC8739609/fullTextXML
+  pmid: "34562325"
+  used_for: "QRS duration of VT among 400 wide-complex tachycardias (185 VT ECGs), 177.8 +/- 32.9 ms (w_qrs_ms in physio/ecg.py); verified entry in validation/params/ecg_ventricular.yaml"
+loewenstein2026:
+  citation: "Loewenstein I, Yagel O, Shrem M, Lichtenstein D, Elbaz-Greener G, Tovia-Brodie O, Ben-Shoshan J, Planer D, Michowitz Y, Konigstein M, Belhassen B. Electrocardiographic characteristics of escape rhythm during complete atrioventricular block after transcatheter aortic valve replacement. Rev Cardiovasc Med. 2026;27(1):43915"
+  url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12873679/fullTextXML
+  pmid: "41659104"
+  used_for: "presumed ventricular escape rhythms in complete AV block after TAVR: QRS 141.5 +/- 14.8 ms (w_qrs_esc_ms in physio/ecg.py); QTc (Bazett) 463.6 +/- 52.3 ms is a check printed by tools/fit_ecg_vcg.py stage paced; verified entry in validation/params/ecg_ventricular.yaml"
+abdin2026:
+  citation: "Abdin A, Almasri A, Antoun I, et al. QT interval evaluation in right ventricular pacing: validation of a novel formula. Pacing Clin Electrophysiol. 2026;49(10):1455-1463"
+  url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC13638775/fullTextXML
+  pmid: "41930454"
+  used_for: "within-patient RV pacing vs atrial pacing at the same rate (100 device recipients): QRS +54.2 ms, QT +52.7 ms, JT -1 ms, so a ventricular-origin beat lengthens QT by its extra QRS time (w_qt_add_ms -1 in physio/ecg.py); verified entry in validation/params/ecg_ventricular.yaml"
+pottala1989:
+  citation: "Pottala EW, Bailey JJ, Horton MR, Gradwohl JR. Suppression of baseline wander in the ECG using a bilinearly transformed, null-phase filter. J Electrocardiol. 1989;22 Suppl:243-247"
+  url: https://pubmed.ncbi.nlm.nih.gov/2614308/
+  pmid: "2614308"
+  used_for: "artificial baseline wander built to resemble typical wander for testing a filter: 400 uV at 0.2 Hz plus 300 uV at 0.45 Hz (bw_mv 0.40, drift_hz 0.45, drift_ratio 0.75 in physio/ecg.py; the respiratory component runs at the abdollahpur2021 breathing rate); verified entry in validation/params/ecg_af_noise.yaml (abstract only; amplitude convention not stated)"
+kligfield2007:
+  citation: "Kligfield P, Gettes LS, Bailey JJ, et al. Recommendations for the standardization and interpretation of the electrocardiogram: part I: the electrocardiogram and its technology. Circulation. 2007;115(10):1306-1324"
+  url: https://pubmed.ncbi.nlm.nih.gov/17322457/
+  pmid: "17322457"
+  used_for: "AHA/ACCF/HRS standard for diagnostic electrocardiographs: zero-phase digital baseline filters may cut off up to 0.67 Hz (bw_hp_hz 0.67 in physio/ecg.py); verified entry in validation/params/ecg_af_noise.yaml"
+batchvarov2002:
+  citation: "Batchvarov V, Hnatkova K, Malik M. Assessment of noise in digital electrocardiograms. Pacing Clin Electrophysiol. 2002;25(4 Pt 1):499-503"
+  url: https://pubmed.ncbi.nlm.nih.gov/11991376/
+  pmid: "11991376"
+  used_for: "residual noise of supine resting ECGs in 10 healthy men (MAC VU recorder): RMS of successive differences 6.27 uV, a white-noise SD of 6.27 / sqrt(2) = 4.4 uV (emg_mv 0.0044 in physio/ecg.py); verified entry in validation/params/ecg_af_noise.yaml (abstract only)"
+havmoller2007:
+  citation: "Havmoller R, Carlson J, Holmqvist F, Herreros A, Meurling CJ, Olsson B, Platonov P. Age-related changes in P wave morphology in healthy subjects. BMC Cardiovasc Disord. 2007;7:22"
+  url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC1949837/fullTextXML
+  pmid: "17662128"
+  used_for: "inverse-Dower orthogonal P wave of healthy adults aged 40-49 (10 men, 10 women): largest X 52 uV, largest Y 95 uV, smallest and largest Z -27 and 18 uV, at 64, 61, 38 and 82 ms of a 121-ms P; anchors of the P fit (p_mv, p_theta, p_la_ratio, p_split_deg, p_ra_phi, p_la_phi, p_ra_sd_ms, p_la_sd_ms in physio/ecg.py; tools/fit_ecg_vcg.py stage sinus, times scaled to the 110-ms model P); verified entry in validation/params/ecg_u_k_p.yaml"
+prasertwitayakij2026:
+  citation: "Prasertwitayakij N, Tungsuk P, Namwongprom S, Nantsupawat T, Gunaparn S, Phrommintikul A, Wongcharoen W. Comparison of P wave indices between ultramarathon athletes and general population. Physiol Rep. 2026;14(4):e70766"
+  url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12910118/fullTextXML
+  pmid: "41699866"
+  used_for: "P-terminal force in V1 of the healthy male controls, 2448 +/- 1129 uV*ms: anchor of the P fit (p_* in physio/ecg.py; tools/fit_ecg_vcg.py stage sinus); the lead II P amplitude (0.12 mV) is a printed check; verified entry in validation/params/ecg_u_k_p.yaml"
+haarmark2010:
+  citation: "Haarmark C, Graff C, Andersen MP, Hardahl T, Struijk JJ, Toft E, Xue J, Rowlandson GI, Hansen PR, Kanters JK. Reference values of electrocardiogram repolarization variables in a healthy population. J Electrocardiol. 2010;43(1):31-39"
+  url: https://pubmed.ncbi.nlm.nih.gov/19740481/
+  pmid: "19740481"
+  used_for: "T wave in V5 of healthy men: T peak to T end 94 ms and steepest descending slope 5.15 uV/ms over a 444-uV T; anchors of the T time course (t_desc_frac, t_asc_ratio in physio/ecg.py; tools/fit_ecg_vcg.py stage sinus); T area, skewness and kurtosis are printed checks (definitions not in the abstract); verified entry in validation/params/ecg_extra.yaml (abstract only)"
+scherptong2008:
+  citation: "Scherptong RW, Henkens IR, Man SC, Le Cessie S, Vliegen HW, Draisma HH, Maan AC, Schalij MJ, Swenne CA. Normal limits of the spatial QRS-T angle and ventricular gradient in 12-lead electrocardiograms of young adults: dependence on sex and heart rate. J Electrocardiol. 2008;41(6):648-655"
+  url: https://pubmed.ncbi.nlm.nih.gov/18817923/
+  pmid: "18817923"
+  used_for: "inverse-Dower VCG of 211 young men: QRS integral 46.5 +/- 15.6 and T integral 91.4 +/- 24.4 mV*ms (scaled to 40-49 y by the rijnbeek2014 spatial QRS and T maxima) and median spatial ventricular gradient 107 mV*ms (with the rijnbeek2014 16-19 y median, the factor 2.015 that puts Rijnbeek's 40-49 y gradient on this scale); anchors of the QRS and T vectors and the T time course (tools/fit_ecg_vcg.py stage sinus); verified entry in validation/params/ecg_extra.yaml"
+ramadurai2025:
+  citation: "Ramadurai S, Varadarajan V, Harini SS, T T, V K, Varadarajan S. Electrocardiographic changes in patients with hypokalemia and their correlation with serum potassium levels. Cureus. 2025;17(9):e91922"
+  url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC12510615/fullTextXML
+  pmid: "41080383"
+  used_for: "100 hypokalaemic inpatients: ST depression of at least 0.1 mV in 9.75, 38.5 and 75% of patients in K bands with medians 3.2, 2.7 and 2.2 mmol/L (mean heart rate 98.1/min in the 2.5-2.9 band); calibrates k_st_dep_mv 0.0599 in physio/ecg.py (tools/fit_ecg_vcg.py stage k); verified entries in validation/params/ecg_u_k_p.yaml"
+cheng2013:
+  citation: "Cheng Z, Deng H, Cheng K, Chen T, Gao P, Yu M, Fang Q. The amplitude of fibrillatory waves on leads aVF and V1 predicting the recurrence of persistent atrial fibrillation patients who underwent catheter ablation. Ann Noninvasive Electrocardiol. 2013;18(4):352-358"
+  url: https://pmc.ncbi.nlm.nih.gov/articles/PMC6932451/
+  pmid: "23879275"
+  used_for: "peak-to-nadir f-wave amplitudes of 50 persistent-AF patients before ablation, pooled over the two outcome groups: I 0.057 and aVF 0.099 mV relative to V1 0.133 mV (ratios 0.43 and 0.74); anchors of the f-wave component fit (f_*, f2_* in physio/ecg.py; tools/fit_ecg_vcg.py stage af); verified entry in validation/params/ecg_af_noise.yaml"
+zink2022:
+  citation: "Zink MD, Laureanti R, Hermans BJM, et al. Extended ECG improves classification of paroxysmal and persistent atrial fibrillation based on P- and f-waves. Front Physiol. 2022;13:779826"
+  url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC8931504/fullTextXML
+  pmid: "35309059"
+  used_for: "f-wave amplitudes of 83 patients in AF before ablation: V4, V5 and V6 (68.0, 59.2 and 52.4 uV) relative to aVF (83.1 uV); anchors of the f-wave component fit (f_*, f2_* in physio/ecg.py; tools/fit_ecg_vcg.py stage af); verified entry in validation/params/ecg_af_noise.yaml"
+haq2021:
+  citation: "Haq KT, Cao J, Tereshchenko LG. Characteristics of cardiac memory in patients with implanted cardioverter-defibrillators: the Cardiac Memory with Implantable Cardioverter-defibrillator (CAMI) study. J Innov Card Rhythm Manag. 2021;12(2):4395-4408"
+  url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC7909362/fullTextXML
+  pmid: "33654571"
+  used_for: "Kors VCG of right-ventricular apical paced beats on day 1 in 20 ICD recipients: QRS area 120 +/- 41 and T area 142 +/- 55 mV*ms with their azimuth and elevation, peak QRS vector 1.45 mV with its direction, peak T vector 0.91 mV and summed absolute QRST integrals 415 mV*ms; anchors of the ventricular-origin vectors (w1_*, w2_*, w3_*, wt_* in physio/ecg.py; tools/fit_ecg_vcg.py stage paced); verified entries in validation/params/ecg_ventricular.yaml"

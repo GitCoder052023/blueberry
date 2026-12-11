@@ -1,0 +1,965 @@
+# Draft parameter extraction: passive (diastolic) compliance of the right heart and the intrathoracic great veins
+# in healthy adults (Blueberry Phase A). Purpose: decide how much extra inspiratory venous return should end up in
+# the RV (Claessen 2014: RVEDV +18% at peak inspiration; model ~4%).
+# Model context (physio/params.py, own arithmetic): RV EDPVR P = 2.564*(exp(0.01547*(V-40))-1) gives ~6.8 mmHg and
+# dP/dV ~0.146 mmHg/mL at 124 mL, ~0.160 at 130 mL; RA passive P = 0.5*(exp(0.0779*(V-20))-1) gives dP/dV ~0.19 at
+# 40 mL, ~0.35 at 48 mL and ~4.9 mmHg/mL at 82 mL (P ~62 mmHg); thoracic great veins are one compartment, vc_c 15
+# mL/mmHg.
+# Provenance: every source below was opened by the extractor. 'full text' = whole paper read; 'abstract only' =
+# PubMed abstract read, no tables seen. 'own arithmetic' = derived by the extractor from printed numbers, not
+# printed in the source. Evidence text is paraphrased; nothing is copied.
+# Field conventions (as pericardium.yaml): range = [low, high]; range_kind says what it is. Multi-value entries
+# carry an 'sd' or 'spread' mapping keyed like 'values'; range_kind says whether spread is SD, SEM or IQR and what
+# the elements of a pair are. confidence sits beside source, as in pericardium.yaml.
+# Units: pressures mmHg, volumes mL, elastance/stiffness mmHg/mL (compliance = 1/stiffness, mL/mmHg).
+# Pressure caveat: every human pressure here is an absolute catheter pressure (zero level usually not stated);
+# none is transmural, so pericardial and pleural pressure sit inside the numbers.
+# Method caveat: single-beat Eed and beta depend on the fitting recipe (begin-diastolic point used as measured or
+# normalised to 1 mmHg; volume at zero pressure; EDV normalised or measured) and on how CMR treats trabeculae.
+# Compare a model value only with data computed the same way.
+# Cohort overlap: Wessels 2022, Wessels 2023 and Toth 2024 controls all come from one Amsterdam referral pathway
+# and probably overlap; treat them as one source of normal single-beat Eed (~0.2 mmHg/mL), not three.
+# Gaps (searched, not found or not readable):
+#  - No transmural (pleural- or pericardium-referenced) RV end-diastolic pressure in healthy adults.
+#  - No multi-beat (preload-reduction) RV beta with numbers for healthy humans. Rommel 2018 Circ Heart Fail (9
+#    non-HF controls) and Cornwell 2020 J Physiol (9 healthy, upright conductance) were readable only as abstracts,
+#    and neither abstract gives diastolic stiffness numbers.
+#  - Not readable (bot check, paywall or restricted scan): Rain 2013 Circulation and Trip 2015 ERJ full texts
+#    (publisher and repository copies behind Cloudflare challenges); Dell'Italia 1988 Circulation (abstract
+#    truncated, stiffness constants not seen); Redington 1988 Br Heart J (PMC scan restricted); Wolsk 2017 JACC
+#    Heart Fail (62 healthy adults, RHC at rest and during passive leg raise; abstract has no numbers); Thal 2026
+#    Circ Heart Fail (RA stiffness with a reference group; abstract has no numbers); Echt 1974 Circ Res (effective
+#    compliance of the intrathoracic compartment in man; no PubMed abstract, closed access).
+#  - No human pressure-volume or pressure-diameter curve for the SVC, brachiocephalic veins or intrathoracic IVC.
+#    Only posture-driven CT areas, echo IVC size versus RAP and an MRI SVC length were found. No brachiocephalic
+#    vein volume.
+#  - No passive-leg-raise study in healthy adults reporting both RAP and RV volume.
+groups:
+  rv_diastolic_stiffness:
+    params:
+    - name: rv_eed_single_beat_controls_wessels2022
+      value: 0.2
+      value_type: mean
+      range:
+      - 0.12
+      - 0.28
+      range_kind: mean +/- SD (Table 1 also gives median 0.20, IQR 0.15-0.24)
+      units: mmHg/mL
+      population: '31 Amsterdam controls: people referred with dyspnoea, or mutation carriers, whose pulmonary pressures
+        were normal and who had no heart or lung disease, diabetes or hypertension; 43 +/- 14 y, 65% women. Eed was available
+        for 119 of the 125 people in the study, so the control n behind this mean is at most 31.'
+      source:
+        citation: 'Wessels JN, Mouratoglou SA, van Wezenbeek J, et al. Right atrial function is associated with right ventricular
+          diastolic stiffness: RA-RV interaction in pulmonary arterial hypertension. Eur Respir J 2022;59(6):2101454 (full
+          text on PMC; methods and Table 1 read)'
+        url: https://pmc.ncbi.nlm.nih.gov/articles/PMC9218241/
+        pmid: '34764180'
+        evidence: 'Single-beat method: an exponential is passed through the origin, the start-of-diastole point and the
+          end-diastolic point of a pressure-volume plot made from fluid-filled Swan-Ganz RV pressure (more than 10 beats
+          averaged) and CMR volumes taken within 2 weeks; Eed is its slope at end-diastolic volume. Controls averaged 0.20
+          +/- 0.08 mmHg/mL, about a third of the PAH mean of 0.70.'
+      confidence: medium
+      notes: 'Own arithmetic: 1/0.20 = ~5 mL/mmHg of chamber compliance at end-diastole. Control RVEDVi was 66 mL/m2, ~125
+        mL for an assumed BSA of 1.9 m2, where the model EDPVR slope is ~0.146 mmHg/mL: the model RV is ~25% more compliant
+        than this mean, inside 1 SD, so the model RV is not too stiff at its operating volume. Caveats: (1) single-beat
+        Eed hinges on the begin-diastolic pressure; own arithmetic with EDP 8 mmHg at 130 mL and ESV 52 mL, a begin-diastolic
+        pressure of 1, 1.5 or 2.5 mmHg gives Eed ~0.19, ~0.14 or ~0.09 mmHg/mL; (2) the authors state that Eed has been
+        validated only in an animal model; (3) pressures are absolute, not transmural, and were averaged over at least 10
+        beats to blunt respiratory swings, so this is a breath-averaged value; (4) trabecular handling is not stated.'
+    - name: rv_eed_single_beat_controls_toth2024
+      values:
+        eed_mmHg_per_mL: 0.19
+        rvedv_mL: 130
+        rvesv_mL: 52
+        stroke_volume_mL: 79
+        ees_mmHg_per_mL: 0.28
+        mean_rap_mmHg: 3.9
+        pcwp_mmHg: 7.0
+        mpap_mmHg: 14.1
+        carriers_eed_mmHg_per_mL: 0.2
+        carriers_rvedv_mL: 110
+      sd:
+        eed_mmHg_per_mL: 0.06
+        rvedv_mL: 29
+        rvesv_mL: 13
+        stroke_volume_mL: 21
+        ees_mmHg_per_mL: 0.07
+        mean_rap_mmHg: 2.4
+        pcwp_mmHg: 2.7
+        mpap_mmHg: 4.3
+        carriers_eed_mmHg_per_mL: 0.13
+        carriers_rvedv_mL: 33
+      range_kind: sd = SD; carriers_* = 14 unaffected BMPR2 variant carriers studied the same way
+      units: mmHg/mL; mL; mmHg
+      population: 15 historical healthy controls from the Amsterdam centre (referred for right heart catheterisation, no
+        PAH diagnosis, no cardiovascular history); 40 +/- 12 y, 73% women.
+      source:
+        citation: Tóth EN, Celant LR, Niglas M, et al. Deep phenotyping of unaffected carriers of pathogenic BMPR2 variants
+          screened for pulmonary arterial hypertension. Eur Respir J 2024;64(4):2400442 (full text on PMC; Table 2 read)
+        url: https://pmc.ncbi.nlm.nih.gov/articles/PMC11447285/
+        pmid: '38991711'
+        evidence: Single-beat RV pressure-volume analysis gave a control Eed of 0.19 +/- 0.06 mmHg/mL at a mean RVEDV of
+          130 mL, with mean RAP 3.9 mmHg; the variant carriers had the same Eed.
+      confidence: medium
+      notes: 'Absolute volumes (mL) make this the most direct comparison with the model. Own arithmetic: ~5.3 mL/mmHg at
+        ~130 mL, where the model EDPVR slope is ~0.160 mmHg/mL (within 0.5 SD of this mean). The control cardiac output
+        (8.1 L/min, index 4.4) is high. Historical controls from the same pathway as Wessels 2022/2023, so probably overlapping.'
+    - name: rv_eed_single_beat_controls_wessels2023
+      values:
+        eed_mmHg_per_mL: 0.21
+        rvedvi_mL_per_m2: 65
+        rvesvi_mL_per_m2: 26
+        svi_mL_per_m2: 43
+        rvef_pct: 61
+        mean_rap_mmHg: 5
+        mpap_mmHg: 15.8
+        pawp_mmHg: 8.9
+      spread:
+        eed_mmHg_per_mL:
+        - 0.14
+        - 0.25
+        rvedvi_mL_per_m2: 13
+        rvesvi_mL_per_m2: 7
+        svi_mL_per_m2: 7
+        rvef_pct: 7
+        mean_rap_mmHg:
+        - 3
+        - 6
+        mpap_mmHg: 3.6
+        pawp_mmHg: 2.4
+      range_kind: Eed and mean RAP are median with [IQR]; the rest are mean with SD
+      units: mmHg/mL; mL/m2; %; mmHg
+      population: 20 controls of the study's 4-chamber CMR cohort (normal mean PA pressure; 46.6 +/- 15.5 y, 60% women),
+        Amsterdam.
+      source:
+        citation: 'Wessels JN, van Wezenbeek J, de Rover J, et al. Right atrial adaptation to precapillary pulmonary hypertension:
+          pressure-volume, cardiomyocyte, and histological analysis. J Am Coll Cardiol 2023;82(8):704-717 (full text, published
+          version from the Leiden University repository; methods, results and Table 1 read)'
+        url: https://scholarlypublications.universiteitleiden.nl/download/1887/3763630/1?col=81522199720002711
+        pmid: '37587582'
+        evidence: Same single-beat Eed recipe as the 2022 paper; control median 0.21 mmHg/mL with RVEDVi 65 +/- 13 mL/m2
+          and median mean RAP 5 mmHg.
+      confidence: medium
+      notes: Probably the same people as part of the 2022 control group, so this confirms the method, not the population.
+    - name: rv_beta_single_beat_controls_rain2013
+      value: 0.029
+      value_type: mean
+      spread: 0.003
+      range_kind: spread = SEM (abstract states mean +/- SEM); own arithmetic SD ~0.008 for n = 7
+      units: 1/mL (unit not printed in the abstract; implied by an exponential fitted on volumes in mL)
+      population: 7 control subjects (not described in the abstract) versus 21 PAH patients
+      source:
+        citation: Rain S, Handoko ML, Trip P, et al. Right ventricular diastolic impairment in patients with pulmonary arterial
+          hypertension. Circulation 2013;128(18):2016-2025 (abstract only; publisher full text behind a bot check)
+        url: https://pubmed.ncbi.nlm.nih.gov/24056688/
+        pmid: '24056688'
+        evidence: Single-beat RV pressure-volume analysis; the exponential stiffness constant beta was 0.029 +/- 0.003 in
+          controls and 0.050 +/- 0.005 in PAH.
+      confidence: low
+      notes: 'The model exponent (0.0155/mL) is about half this beta, but the model curve has its own offset (V0 40 mL)
+        and scale (p0), so compare slopes (Eed), not exponents. Method dependence: Vanderpool et al. 2019 (Pulm Circ 10:2045894019850993,
+        PMC7031797, full text read) found the same beta, 0.029 +/- 0.011/mL, in 11 patients with mild PAH using catheter
+        pressures with EDV fixed at 250 mL and V0 = 0; a beta is only comparable within one recipe.'
+    - name: rv_eed_wall_thickness_corrected_controls_trip2015
+      value: 0.6
+      value_type: mean, after correction for RV wall thickness (not a raw chamber Eed)
+      spread: 0.41
+      range_kind: spread = +/- as printed; the abstract does not say SD or SEM
+      units: mmHg/mL as printed
+      population: 15 controls (not described in the abstract) versus PAH patients
+      source:
+        citation: Trip P, Rain S, Handoko ML, et al. Clinical relevance of right ventricular diastolic stiffness in pulmonary
+          hypertension. Eur Respir J 2015;45(6):1603-1612 (abstract only; publisher PDF and repository copy behind a bot
+          check)
+        url: https://pubmed.ncbi.nlm.nih.gov/25882798/
+        pmid: '25882798'
+        evidence: Single-beat Eed. The abstract gives only the wall-thickness-corrected control value (0.60 +/- 0.41), not
+          the raw control Eed; a raw Eed above 0.53 mmHg/mL predicted a worse course in PAH.
+      confidence: low
+      notes: Do not use as a chamber stiffness target. Recorded so this number is not mistaken for a raw control Eed, which
+        is in the unread full text.
+    - name: rv_diastolic_pv_parallel_shift_with_load_dellitalia1988
+      values:
+        rv_peak_systolic_pressure_mmHg:
+        - 23
+        - 31
+        - 45
+        rvedp_mmHg:
+        - 4
+        - 8
+        - 11
+        diastolic_pv_pressure_intercept_mmHg:
+        - 1.98
+        - 5.33
+        - 8.51
+      spread:
+        rv_peak_systolic_pressure_mmHg:
+        - 3
+        - 9
+        - 6
+        rvedp_mmHg:
+        - 2
+        - 4
+        - 3
+        diastolic_pv_pressure_intercept_mmHg:
+        - 2.21
+        - 5.39
+        - 3.99
+      range_kind: triplets are [low, medium, high] RV load; spread = +/- as printed (SD or SEM not stated in the abstract)
+      units: mmHg
+      population: 9 normal subjects under partial autonomic blockade, heart rate held constant by right atrial pacing
+      source:
+        citation: Dell'Italia LJ, Walsh RA. Right ventricular diastolic pressure-volume relations and regional dimensions
+          during acute alterations in loading conditions. Circulation 1988;77(6):1276-1282 (abstract only, truncated at
+          250 words; publisher PDF behind a bot check)
+        url: https://pubmed.ncbi.nlm.nih.gov/3370767/
+        pmid: '3370767'
+        evidence: 'RV systolic load was set at three levels with vasoactive infusions while high-fidelity RV pressure and
+          biplane cineangiographic volumes were recorded. The diastolic pressure-volume curve moved up in parallel as load
+          rose: the chamber stiffness constant did not change, while the pressure intercept climbed from ~2 to ~8.5 mmHg.'
+      confidence: low
+      notes: Supports a load-dependent external (pericardial or septal) pressure offset rather than a stiffer RV wall when
+        RV pressure rises. The low-load RVEDP (4 +/- 2 mmHg) is a healthy-human value, but under blockade and pacing. The
+        stiffness constants and volumes are in the truncated part.
+    - name: rv_eed_method_dependence_bdp_normalised_cubero2024
+      values:
+        eed_rest_high_reserve_mmHg_per_mL: 0.12
+        eed_rest_low_reserve_mmHg_per_mL: 0.19
+        rvedp_rest_mmHg:
+        - 9
+        - 13
+        rvedv_rest_mL:
+        - 146
+        - 159
+      spread:
+        eed_rest_high_reserve_mmHg_per_mL:
+        - 0.09
+        - 0.17
+        eed_rest_low_reserve_mmHg_per_mL:
+        - 0.126
+        - 0.307
+        rvedp_rest_mmHg:
+        - 4.7
+        - 5.6
+        rvedv_rest_mL:
+        - 38.5
+        - 46.6
+      range_kind: Eed = median with [IQR]; pairs are [high, low cardiac-index reserve] means with their SDs
+      units: mmHg/mL; mmHg; mL
+      population: 41 PAH patients (patients, not healthy), conductance catheter at rest and during supine cycling, split
+        at the median rise in cardiac index
+      source:
+        citation: Cubero Salazar IM, Lancaster AC, Jani VP, et al. Poor cardiac output reserve in pulmonary arterial hypertension
+          is associated with right ventricular stiffness and impaired interventricular dependence. Eur Respir J 2024;64(1):2400420
+          (full text on PMC; methods and tables read)
+        url: https://pmc.ncbi.nlm.nih.gov/articles/PMC11836945/
+        pmid: '38843915'
+        evidence: Before the three-point exponential fit, the lowest diastolic pressure is set to 1 mmHg and EDP is shifted
+          by the same amount; with this recipe resting Eed in PAH had medians of 0.12 and 0.19 mmHg/mL.
+      confidence: medium
+      notes: 'Included only as a method caveat: with begin-diastolic normalisation, PAH patients at rest score at or below
+        the Amsterdam healthy-control means (0.19-0.21). An Eed target must use the same recipe as the model-side calculation.'
+  rv_filling_pressure:
+    params:
+    - name: rv_filling_pressures_and_volumes_controls_wessels2022
+      values:
+        rvedp_mmHg: 8
+        mean_rap_mmHg: 4
+        rvedvi_mL_per_m2: 66
+        rvesvi_mL_per_m2: 27
+        svi_mL_per_m2: 39
+        rvef_pct: 60
+        mpap_mmHg: 15
+        pawp_mmHg: 8
+        heart_rate_bpm: 75
+        cardiac_index_L_min_m2: 3.6
+        ra_max_volume_index_mL_per_m2: 48
+      spread:
+        rvedp_mmHg: 4
+        mean_rap_mmHg:
+        - 3
+        - 6
+        rvedvi_mL_per_m2: 13
+        rvesvi_mL_per_m2: 7
+        svi_mL_per_m2: 8
+        rvef_pct: 6
+        mpap_mmHg: 4
+        pawp_mmHg: 3
+        heart_rate_bpm: 12
+        cardiac_index_L_min_m2: 1.0
+        ra_max_volume_index_mL_per_m2:
+        - 43
+        - 56
+      range_kind: mean RAP and RA volume index are median with [IQR]; the rest are mean with SD
+      units: mmHg; mL/m2; %; bpm; L/min/m2
+      population: same 31 controls as rv_eed_single_beat_controls_wessels2022 (supine right heart catheterisation, CMR within
+        2 weeks)
+      source:
+        citation: 'Wessels JN, Mouratoglou SA, van Wezenbeek J, et al. Right atrial function is associated with right ventricular
+          diastolic stiffness: RA-RV interaction in pulmonary arterial hypertension. Eur Respir J 2022;59(6):2101454 (full
+          text on PMC; methods and Table 1 read)'
+        url: https://pmc.ncbi.nlm.nih.gov/articles/PMC9218241/
+        pmid: '34764180'
+        evidence: 'Control row of Table 1: RVEDP 8 +/- 4 mmHg with median mean RAP 4 mmHg, RVEDVi 66 +/- 13 mL/m2, RVEF
+          60 +/- 6%, mean PA pressure 15 and wedge 8 mmHg.'
+      confidence: medium
+      notes: RVEDP sits ~4 mmHg above mean RAP, as expected when RVEDP is read after atrial contraction while mean RAP averages
+        the cycle. Absolute pressures, zero level not stated. The RA maximal volume is a 4-chamber area-length value corrected
+        upward with a stack-versus-4-chamber regression from 42 PH patients.
+    - name: normal_rap_and_rvedp_ranges_review
+      values:
+        rap_mmHg:
+        - 1
+        - 5
+        rvedp_mmHg:
+        - 2
+        - 6
+      range_kind: normal ranges [low, high] as stated in a review
+      units: mmHg
+      population: normal adults (review statement)
+      source:
+        citation: Kocx CJ, Hemnes AR, Healy J, et al. Right heart diastology, where are we now? Circ Res 2026;138(11), doi:10.1161/CIRCRESAHA.125.327196
+          (full text on PMC)
+        url: https://pmc.ncbi.nlm.nih.gov/articles/PMC13189388/
+        pmid: '42166548'
+        evidence: The review puts normal RAP at 1-5 mmHg and normal RVEDP at 2-6 mmHg, with RVEDP read at the end of atrial
+          systole.
+      confidence: medium
+      notes: Secondary ranges; the primary sources (Haddad 2008 Circulation, PMID 18347220; Dell'Italia 1991 Curr Probl
+        Cardiol) were not read. The Amsterdam control RVEDP (8 +/- 4) sits above this range. The model EDPVR gives ~6.8
+        mmHg at 124 mL, at the top of it.
+    - name: rap_supine_rest_healthy_forbes2023
+      values:
+        rap_mmHg: 3
+        mpap_mmHg: 12
+        pawp_mmHg: 6
+        cardiac_output_L_min: 8.8
+      spread:
+        rap_mmHg:
+        - 1
+        - 3
+        mpap_mmHg:
+        - 9
+        - 15
+        pawp_mmHg:
+        - 6
+        - 6
+        cardiac_output_L_min:
+        - 7.2
+        - 9.2
+      range_kind: median with [IQR]
+      units: mmHg; L/min (direct Fick)
+      population: 10 healthy adults (34 +/- 10 y, 3 women), supine rest, room air
+      source:
+        citation: Forbes LM, Bull TM, Lahm T, et al. Right ventricular response to acute hypoxia among healthy humans. Am
+          J Respir Crit Care Med 2023;208(3):333-336 (research letter; full text on PMC)
+        url: https://pmc.ncbi.nlm.nih.gov/articles/PMC10395728/
+        pmid: '37311248'
+        evidence: 'Baseline supine right heart catheterisation medians: RAP 3, mean PA 12 and wedge 6 mmHg.'
+      confidence: medium
+      notes: Probably the same volunteers as rv_conductance_upright_rest_forbes2024, here supine. The letter's conductance
+        table has no RV EDP or EDV.
+    - name: rv_conductance_upright_rest_forbes2024
+      values:
+        edv_mL:
+        - 210
+        - 242
+        esv_mL:
+        - 131
+        - 85
+        edp_mmHg:
+        - 4
+        - 9
+      spread:
+        edv_mL:
+        - - 191
+          - 249
+        - - 188
+          - 246
+        esv_mL:
+        - - 126
+          - 179
+        - - 66
+          - 93
+        edp_mmHg:
+        - - 4
+          - 6
+        - - 7
+          - 9
+      range_kind: median with [IQR]; pairs are [upright rest, submaximal exercise at 50% VO2max], room air
+      units: mL; mmHg
+      population: 5 healthy adults (from 10 enrolled, 34 +/- 10 y, 7 men) with an RV conductance catheter via the internal
+        jugular vein, seated upright on a cycle ergometer
+      source:
+        citation: Forbes LM, Bull TM, Lahm T, et al. Right ventricular performance during acute hypoxic exercise. J Physiol
+          2024;602(21):5523-5537 (full text, PMC author manuscript; invasive haemodynamics table read)
+        url: https://pmc.ncbi.nlm.nih.gov/articles/PMC11345882/
+        pmid: '38409819'
+        evidence: Upright resting medians were EDV 210 mL, ESV 131 mL and EDP 4 mmHg; at moderate exercise EDP rose to 9
+          mmHg with EDV 242 mL.
+      confidence: low
+      notes: 'Own arithmetic: the resting medians imply an EF of ~38%, implausibly low for healthy hearts, so the conductance
+        volumes look offset and should not be used as absolute volumes; EDP is usable. Upright posture lowers filling relative
+        to supine.'
+    - name: rvedp_during_handgrip_controls_rommel_via_kocx
+      values:
+        rvedp_controls_mmHg: 5.6
+        rvedp_hfpef_mmHg: 12.4
+        tau_controls_ms: 27
+        tau_hfpef_ms: 41
+      spread:
+        rvedp_controls_mmHg: 1.9
+        rvedp_hfpef_mmHg: 4.1
+        tau_controls_ms: 8
+        tau_hfpef_ms: 11
+      range_kind: spread = +/- as quoted by the review (SD or SEM not confirmed)
+      units: mmHg; ms
+      population: 9 patients without heart-failure symptoms (controls) versus 24 HFpEF patients, RV conductance catheter
+        during isometric handgrip
+      source:
+        citation: Kocx CJ, Hemnes AR, Healy J, et al. Right heart diastology, where are we now? Circ Res 2026 (full text
+          on PMC), quoting Rommel KP, von Roeder M, Oberueck C, et al. Circ Heart Fail 2018;11(2):e004121 (Rommel abstract
+          read; full text behind a bot check)
+        url: https://pmc.ncbi.nlm.nih.gov/articles/PMC13189388/
+        pmid: '29449367'
+        evidence: The review cites RVEDP 12.4 +/- 4.1 in HFpEF versus 5.6 +/- 1.9 mmHg in controls during exercise, with
+          a longer relaxation time constant in HFpEF. Rommel derived beta from transient preload reduction, but the abstract
+          prints no beta values.
+      confidence: low
+      notes: Secondary citation of an exercise value; the controls were patients without heart failure, not volunteers.
+        The only multi-beat human RV dataset with controls found.
+    - name: rv_volumes_biplane_angiography_redington1988
+      values:
+        rvedvi_mL_per_m2: 62
+        svi_mL_per_m2: 43
+        rvef_pct: 62
+      sd:
+        rvedvi_mL_per_m2: 13
+        svi_mL_per_m2: 8
+        rvef_pct: 6
+      range_kind: sd = SD
+      units: mL/m2; %
+      population: 10 adults with normal coronary arteries and normal haemodynamics at diagnostic catheterisation
+      source:
+        citation: Redington AN, Gray HH, Hodson ME, et al. Characterisation of the normal right ventricular pressure-volume
+          relation by biplane angiography and simultaneous micromanometer pressure measurements. Br Heart J 1988;59(1):23-30
+          (abstract only; the PMC copy is a restricted scan)
+        url: https://pubmed.ncbi.nlm.nih.gov/3342146/
+        pmid: '3342146'
+        evidence: Frame-by-frame biplane volumes, corrected with regressions from casts, with micromanometer pressure; mean
+          RVEDVi 62 mL/m2. The normal RV loop was triangular, with ejection starting early and no clear isovolumic phases.
+      confidence: medium
+      notes: Volumes close to the Amsterdam CMR controls (65-66 mL/m2). The triangular loop with ill-defined isovolumic
+        phases makes the begin-diastolic point of single-beat fits hard to pick. EDP values are not in the abstract.
+  ra_compliance:
+    params:
+    - name: ra_stiffness_pv_loop_stack_controls_wessels2023
+      values:
+        ra_stiffness_at_v_wave_mmHg_per_mL: 0.26
+        v_wave_mmHg: 6.5
+        a_wave_mmHg: 8.7
+        x_descent_mmHg: 3.5
+        ra_stroke_work_mmHg_mL: 171
+      spread:
+        ra_stiffness_at_v_wave_mmHg_per_mL:
+        - 0.23
+        - 0.37
+        v_wave_mmHg:
+        - 5.8
+        - 6.9
+        a_wave_mmHg:
+        - 8.1
+        - 9.3
+        x_descent_mmHg:
+        - 2.1
+        - 4.2
+        ra_stroke_work_mmHg_mL: 50
+      range_kind: median with [IQR]; RA stroke work is mean with SD
+      units: mmHg/mL; mmHg; mmHg*mL
+      population: 9 healthy BMPR2 mutation carriers (normal pressures) with a transverse CMR stack through the RA plus right
+        heart catheterisation; control arm of the RA pressure-volume loop cohort
+      source:
+        citation: 'Wessels JN, van Wezenbeek J, de Rover J, et al. Right atrial adaptation to precapillary pulmonary hypertension:
+          pressure-volume, cardiomyocyte, and histological analysis. J Am Coll Cardiol 2023;82(8):704-717 (full text, published
+          version from the Leiden University repository; methods, results and Table 1 read)'
+        url: https://scholarlypublications.universiteitleiden.nl/download/1887/3763630/1?col=81522199720002711
+        pmid: '37587582'
+        evidence: RA pressure-volume loops from stack volumes over the cardiac cycle and RA pressure. An exponential is
+          passed through the origin, the x-descent point and the v-wave point; its slope at the v-wave, which the authors
+          describe as the stiffness of the atrium together with the large veins, had a control median of 0.26 mmHg/mL and
+          did not differ from patients (0.33).
+      confidence: medium
+      notes: 'Own arithmetic: 1/0.26 = ~3.8 mL/mmHg (IQR ~2.7-4.3) at the v-wave, the stiffest point of the reservoir phase.
+        The model passive RA slope is 0.19-0.35 mmHg/mL at 40-48 mL but ~4.9 mmHg/mL at 82 mL (passive pressure ~62 mmHg):
+        the model already reaches the measured v-wave stiffness at ~45 mL, about half the measured v-wave volume, so it
+        cannot hold a realistic reservoir volume at a realistic pressure. n = 9; the stack contour may include part of the
+        caval junctions.'
+    - name: ra_stiffness_chord_4ch_controls_wessels2023
+      values:
+        ra_stiffness_chord_mmHg_per_mL: 0.076
+        v_wave_mmHg: 5.5
+        a_wave_mmHg: 8.0
+        x_descent_mmHg: 2.0
+        p_wave_mmHg: 5.4
+        v_wave_volume_mL: 82
+        p_wave_volume_mL: 58
+        minimum_volume_mL: 40
+        passive_emptying_mL: 24
+        active_emptying_mL: 18
+        contractile_pressure_rise_mmHg: 2.8
+      spread:
+        ra_stiffness_chord_mmHg_per_mL:
+        - 0.06
+        - 0.098
+        v_wave_mmHg:
+        - 4.0
+        - 6.9
+        a_wave_mmHg:
+        - 7.3
+        - 9.7
+        x_descent_mmHg:
+        - 0.4
+        - 3.5
+        p_wave_mmHg:
+        - 4.1
+        - 6.1
+        v_wave_volume_mL:
+        - 74
+        - 110
+        p_wave_volume_mL:
+        - 50
+        - 77
+        minimum_volume_mL:
+        - 35
+        - 48
+        passive_emptying_mL:
+        - 22
+        - 32
+        active_emptying_mL:
+        - 15
+        - 28
+        contractile_pressure_rise_mmHg:
+        - 2.4
+        - 3.5
+      range_kind: median with [IQR]
+      units: mmHg/mL; mmHg; mL
+      population: same 20 controls as rv_eed_single_beat_controls_wessels2023 (RA volume from the 4-chamber view)
+      source:
+        citation: 'Wessels JN, van Wezenbeek J, de Rover J, et al. Right atrial adaptation to precapillary pulmonary hypertension:
+          pressure-volume, cardiomyocyte, and histological analysis. J Am Coll Cardiol 2023;82(8):704-717 (full text, published
+          version from the Leiden University repository; methods, results and Table 1 read)'
+        url: https://scholarlypublications.universiteitleiden.nl/download/1887/3763630/1?col=81522199720002711
+        pmid: '37587582'
+        evidence: Linear RA stiffness = (v-wave minus x-descent pressure) / (v-wave minus minimal volume), which the authors
+          checked against the full loop method; control median 0.076 mmHg/mL, with RA volume rising from 40 to 82 mL over
+          the reservoir phase.
+      confidence: medium
+      notes: 'Own arithmetic: medians give 3.5 mmHg over 42 mL = 0.083 mmHg/mL, ~12 mL/mmHg across the whole reservoir phase,
+        about 3x more compliant than the v-wave tangent because it averages over the flat part of the curve. Reservoir filling
+        is not purely passive (atrial relaxation and descent of the valve plane help), so a chord overstates passive compliance.
+        Single-plane volumes underestimate stack volumes (by ~23 mL on average in Maceira 2013). Own arithmetic: the model
+        passive RA slope at ~48 mL (~0.35) is ~4.6x this chord.'
+    - name: ra_maximal_volume_cmr_stack_maceira2013
+      values:
+        ra_max_volume_all_mL: 100
+        ra_max_volume_men_mL: 109
+        ra_max_volume_women_mL: 91
+        ra_max_volume_index_all_mL_per_m2: 54
+        area_length_underestimate_mL: 22.7
+      spread:
+        ra_max_volume_all_mL:
+        - 61
+        - 139
+        ra_max_volume_men_mL:
+        - 64
+        - 154
+        ra_max_volume_women_mL:
+        - 58
+        - 124
+        ra_max_volume_index_all_mL_per_m2:
+        - 34
+        - 75
+        area_length_underestimate_mL: 19.8
+      range_kind: mean with [95% reference range] (SD 20 mL for the volume); the underestimate is mean +/- SD
+      units: mL; mL/m2
+      population: 120 healthy adults, 60 men and 60 women, 10 per sex per decade from 20 to 80 y; CMR SSFP stack
+      source:
+        citation: Maceira AM, Cosín-Sales J, Roughton M, et al. Reference right atrial dimensions and volume estimation
+          by steady state free precession cardiovascular magnetic resonance. J Cardiovasc Magn Reson 2013;15:29 (full text
+          on PMC)
+        url: https://pmc.ncbi.nlm.nih.gov/articles/PMC3627628/
+        pmid: '23566426'
+        evidence: Maximal RA volume at ventricular end-systole from a full stack averaged 100 mL (men 109, women 91). The
+          single-plane area-length method read 22.7 +/- 19.8 mL low.
+      confidence: high
+      notes: Wessels 2022 controls had a corrected RA maximal volume index of 48 (IQR 43-56) mL/m2, close to the 54 mL/m2
+        here.
+    - name: ra_phasic_volumes_cmr_maceira2016
+      values:
+        total_emptying_volume_mL:
+          all: 56
+          men: 59
+          women: 53
+        total_emptying_fraction_pct:
+          all: 56
+          men: 54
+          women: 58
+        passive_emptying_volume_mL:
+          all: 36
+          men: 37
+          women: 36
+        active_emptying_volume_mL:
+          all: 19
+          men: 21
+          women: 13
+        conduit_volume_mL:
+          all: 40
+          men: 52
+          women: 28
+      spread:
+        total_emptying_volume_mL:
+        - 33
+        - 79
+        total_emptying_fraction_pct:
+        - 42
+        - 70
+        passive_emptying_volume_mL:
+        - 17
+        - 54
+        active_emptying_volume_mL:
+        - 6
+        - 32
+        conduit_volume_mL:
+        - 15
+        - 66
+      range_kind: means; spread = [95% reference range] for the whole group
+      units: mL; %
+      population: same 120 healthy adults as ra_maximal_volume_cmr_stack_maceira2013
+      source:
+        citation: Maceira AM, Cosin-Sales J, Prasad SK, et al. Characterization of left and right atrial function in healthy
+          volunteers by cardiovascular magnetic resonance. J Cardiovasc Magn Reson 2016;18:64 (full text on PMC)
+        url: https://pmc.ncbi.nlm.nih.gov/articles/PMC5056480/
+        pmid: '27719670'
+        evidence: The RA emptied ~56 mL per beat (about 56% of its maximum), ~36 mL passively in early diastole and ~19
+          mL by atrial contraction; conduit flow straight through to the RV was ~40 mL.
+      confidence: high
+      notes: 'Own arithmetic: minimal RA volume = maximal minus total emptying = ~44 mL for the group and ~50 mL for men.
+        So the healthy RA swings between ~45-50 and ~100-110 mL each beat with an x-to-v pressure rise of only ~3.5 mmHg
+        (Wessels 2023; different cohort). The model RA passive curve (~9 mmHg at 58 mL, ~62 mmHg at 82 mL) cannot reproduce
+        that swing.'
+  great_vein_compliance:
+    params:
+    - name: vena_cava_cross_section_supine_vs_standing_jinzaki2020
+      values:
+        svc_area_mm2:
+        - 195.4
+        - 39.9
+        svc_flattening:
+        - 0.27
+        - 0.42
+        cava_area_at_diaphragm_mm2:
+        - 426.1
+        - 428.3
+        infrarenal_ivc_area_mm2:
+        - 252.5
+        - 346.6
+      sd:
+        svc_area_mm2:
+        - 52.2
+        - 17.4
+        svc_flattening:
+        - 0.12
+        - 0.14
+        cava_area_at_diaphragm_mm2:
+        - 82.0
+        - 87.9
+        infrarenal_ivc_area_mm2:
+        - 93.1
+        - 96.9
+      range_kind: sd = SD; pairs are [supine, standing]; flattening = (major - minor axis) / major axis
+      units: mm2; unitless
+      population: 32 asymptomatic volunteers (16 men, 16 women; 4 per sex per decade from the 20s to the 50s; 48 +/- 12
+        y; smokers, diabetics, hypertensives excluded); supine CT then standing CT the same day
+      source:
+        citation: 'Jinzaki M, Yamada Y, Nagura T, et al. Development of upright computed tomography with area detector for
+          whole-body scans: phantom study, efficacy on workflow, effect of gravity on human body, and potential clinical
+          impact. Invest Radiol 2020;55(2):73-83 (full text on PMC)'
+        url: https://pmc.ncbi.nlm.nih.gov/articles/PMC6948833/
+        pmid: '31503082'
+        evidence: The SVC cross-section, measured just below the junction of the paired upper-body veins, shrank by ~80%
+          on standing and became flatter; the caval area at the level of the diaphragm did not change; the infrarenal IVC
+          grew by about a third.
+      confidence: medium
+      notes: 'Own arithmetic: equivalent circular diameters ~15.8 mm supine and ~7.1 mm standing for the SVC, ~23 mm at
+        the diaphragm. With an SVC length of ~6.8 cm (svc_length_mri_aslamy1998) and a uniform area, SVC volume is ~13 mL
+        supine and ~3 mL standing. Gisolf 2004 (already in posture.yaml) found RA-level CVP ~2 mmHg supine and ~-2 mmHg
+        standing; ~10 mL over ~4 mmHg gives ~2.5 mL/mmHg as a crude effective SVC capacitance near zero transmural pressure
+        (different cohorts; standing also lowers SVC pressure by its height above the RA and partly collapses it, so this
+        is not a distension compliance). For scale, the model lumps the thoracic great veins into vc with 15 mL/mmHg, and
+        posture.yaml records Heldt''s model caval values (SVC 1.3, thoracic IVC 0.5 mL/mmHg). The 2020 paper names the landmark
+        as the junction of the cephalic veins; the 2023 follow-up calls it the brachiocephalic junction. Breath-hold phase
+        is not stated for the volunteer scans.'
+    - name: svc_area_tracks_rap_heart_failure_fukuoka2023
+      values:
+        svc_area_mm2:
+        - 172
+        - 47
+        svc_area_index_mm2_per_m2:
+        - 103
+        - 26
+        ivc_area_at_diaphragm_mm2:
+        - 420
+        - 432
+        mean_rap_mmHg: 3
+        spearman_rho_svc_area_vs_mrap:
+        - 0.51
+        - 0.69
+      spread:
+        svc_area_mm2:
+        - - 126
+          - 217
+        - - 23
+          - 74
+        svc_area_index_mm2_per_m2:
+        - - 75
+          - 133
+        - - 15
+          - 43
+        ivc_area_at_diaphragm_mm2:
+        - - 344
+          - 537
+        - - 356
+          - 541
+        mean_rap_mmHg:
+        - 1
+        - 7
+      range_kind: median with [IQR]; pairs are [supine, standing]
+      units: mm2; mm2/m2; mmHg
+      population: 23 heart-failure patients (patients, not healthy; median age 60, 70% men); supine right heart catheterisation;
+        CT supine with arms raised and standing with arms down in deep-inspiration breath-hold
+      source:
+        citation: Fukuoka R, Yamada Y, Kataoka M, et al. Estimating right atrial pressure using upright computed tomography
+          in patients with heart failure. Eur Radiol 2023;33(6):4073-4081 (full text on PMC)
+        url: https://pmc.ncbi.nlm.nih.gov/articles/PMC10182146/
+        pmid: '36576542'
+        evidence: Standing SVC area was about a quarter of the supine area (median ratio 0.27) and correlated with mean
+          RAP; the diaphragm-level IVC area did not change with posture.
+      confidence: medium
+      notes: Supine SVC area here (172 mm2) is close to the healthy 2020 volunteers (195 mm2) at a median RAP of 3 mmHg.
+        Only correlations are given (no area-per-mmHg slope; scatter in figures only), so no compliance can be derived.
+    - name: svc_length_mri_aslamy1998
+      value: 6.8
+      value_type: median
+      range:
+      - 4.4
+      - 10.0
+      range_kind: min-max
+      units: cm
+      population: 42 patients (22 men, 20 women; median age 57) having thoracic MRI for various indications
+      source:
+        citation: 'Aslamy Z, Dewald CL, Heffner JE. MRI of central venous anatomy: implications for central venous catheter
+          insertion. Chest 1998;114(3):820-826 (abstract only)'
+        url: https://pubmed.ncbi.nlm.nih.gov/9743173/
+        pmid: '9743173'
+        evidence: Median SVC length was 6.8 cm (range 4.4-10.0), unrelated to sex or other cardiovascular dimensions.
+      confidence: medium
+      notes: Used only to turn the CT areas in vena_cava_cross_section_supine_vs_standing_jinzaki2020 into a volume.
+    - name: ivc_near_heart_size_by_body_position_nakao1987
+      values:
+        ivc_diameter_mm:
+          right_lateral: 22
+          supine: 15
+          left_lateral: 7
+        ivc_area_cm2:
+          right_lateral: 3.9
+          supine: 1.8
+          left_lateral: 0.8
+        ivc_area_supine_patients_rap_above_8_cm2: 3.3
+      spread:
+        ivc_diameter_mm:
+          right_lateral: 3
+          supine: 5
+          left_lateral: 3
+        ivc_area_cm2:
+          right_lateral: 0.6
+          supine: 0.9
+          left_lateral: 0.4
+        ivc_area_supine_patients_rap_above_8_cm2: 1.2
+      range_kind: spread = +/- as printed (SD or SEM not stated in the abstract)
+      units: mm; cm2
+      population: 30 normal persons by echocardiography; comparison group of 53 cardiac patients at right heart catheterisation
+        (those with RAP up to 8 mmHg matched the normals)
+      source:
+        citation: Nakao S, Come PC, McKay RG, Ransil BJ. Effects of positional changes on inferior vena caval size and dynamics
+          and correlations with right-sided cardiac pressure. Am J Cardiol 1987;59(1):125-132 (abstract only, truncated)
+        url: https://pubmed.ncbi.nlm.nih.gov/3812222/
+        pmid: '3812222'
+        evidence: The IVC near the right atrium was round lying right side down, oval supine and slit-like lying left side
+          down; patients with RAP above 8 mmHg had larger supine areas, and IVC area tracked RAP (r 0.89 in the left lateral
+          position).
+      confidence: low
+      notes: 'The echo window shows the hepatic IVC just below the diaphragm, not the short intrathoracic segment. Group
+        RAP means are not in the abstract, so no slope. Own arithmetic, with an assumed 5-10 mmHg RAP difference between
+        the groups: +1.5 cm2 of area is +1.5 mL per cm of vessel, ~0.15-0.3 mL/mmHg per cm, versus 0.09 mL/mmHg per cm in
+        Heldt''s model (posture.yaml); order-of-magnitude only.'
+  volume_challenge:
+    params:
+    - name: saline_3L_over_3h_rv_volume_and_cvp_kumar2004
+      values:
+        cvp_mmHg:
+        - 9.4
+        - 12.4
+        rvedvi_mL_per_m2:
+        - 81.8
+        - 89.6
+        rvesvi_mL_per_m2:
+        - 37.8
+        - 34.0
+        rvef_pct:
+        - 54
+        - 61
+        pawp_mmHg:
+        - 9.7
+        - 15.3
+        rvedvi_change_pct: 9.5
+        haemoglobin_g_dL:
+        - 14.9
+        - 12.7
+      spread:
+        cvp_mmHg:
+        - 0.7
+        - 0.9
+        rvedvi_mL_per_m2:
+        - 4.2
+        - 5.8
+        rvesvi_mL_per_m2:
+        - 2.7
+        - 2.9
+        rvef_pct:
+        - 1
+        - 2
+        pawp_mmHg:
+        - 0.9
+        - 0.8
+        rvedvi_change_pct: 3.5
+        haemoglobin_g_dL:
+        - 0.4
+        - 0.4
+      range_kind: spread = SEM; pairs are [before, after 3 L of 0.9% saline over 3 h]
+      units: mmHg; mL/m2; %; g/dL
+      population: 12 healthy volunteers of mixed sex; pulmonary artery catheter from the femoral vein, first-pass radionuclide
+        EF with thermodilution stroke volume (EDV = SV/EF); pressures at end-expiration
+      source:
+        citation: 'Kumar A, Anel R, Bunnell E, et al. Preload-independent mechanisms contribute to increased stroke volume
+          following large volume saline infusion in normal volunteers: a prospective interventional study. Crit Care 2004;8(3):R128-R136
+          (full text on PMC; Table 2 read)'
+        url: https://pmc.ncbi.nlm.nih.gov/articles/PMC468893/
+        pmid: '15153240'
+        evidence: After 3 L of saline CVP rose by ~3 mmHg and RVEDVI by ~10% (8 of 12 rose), while RVESVI fell and RVEF
+          rose.
+      confidence: medium
+      notes: 'Own arithmetic: 7.8 mL/m2 over 3.0 mmHg = ~2.6 mL/m2 per mmHg, ~5 mL/mmHg for 1.9 m2. This is a whole-circulation
+        delta-RVEDV/delta-CVP over hours (contractility, afterload and haemodilution changed; fluid left the vessels), not
+        the RV chamber compliance, though it is the same order as the model RV slope (1/0.146 = ~6.9 mL/mmHg). The companion
+        paper (Kumar, Crit Care Med 2004;32:691-699, PMID 15090949, abstract read) found that neither baseline CVP nor its
+        change correlated with RV end-diastolic volume or its change in these volunteers. Baseline CVP 9.4 mmHg is high
+        for healthy supine adults; the zero level is not stated.'
+    - name: rapid_saline_rap_response_fujimoto2013
+      values:
+        rap_young_mmHg:
+        - 6
+        - 11
+        rap_older_mmHg:
+        - 7
+        - 11
+        pcwp_young_mmHg:
+        - 10
+        - 16
+        pcwp_older_mmHg:
+        - 9
+        - 17
+        saline_young_L: 0.95
+        saline_older_L: 0.97
+        saline_young_mL_per_kg: 14.2
+        saline_older_mL_per_kg: 13.2
+        rap_slope_young_mmHg_per_L_per_m2: 8
+        rap_slope_older_mmHg_per_L_per_m2: 9
+      sd:
+        rap_young_mmHg:
+        - 2
+        - 2
+        rap_older_mmHg:
+        - 2
+        - 2
+        pcwp_young_mmHg:
+        - 2
+        - 2
+        pcwp_older_mmHg:
+        - 2
+        - 2
+        saline_young_L: 0.17
+        saline_older_L: 0.2
+        saline_young_mL_per_kg: 1.3
+        saline_older_mL_per_kg: 1.4
+        rap_slope_young_mmHg_per_L_per_m2: 2
+        rap_slope_older_mmHg_per_L_per_m2: 2
+      range_kind: sd = SD; pairs are [baseline, after the first rapid infusion]; slope = RAP rise per litre of saline per
+        m2 BSA
+      units: mmHg; L; mL/kg; mmHg per (L/m2)
+      population: 'healthy adults, experiment II: 20 young (36 +/- 8 y, 65% women) and 27 older (64 +/- 6 y, 63% women);
+        supine; 6F Swan-Ganz from an arm vein'
+      source:
+        citation: 'Fujimoto N, Borlaug BA, Lewis GD, et al. Hemodynamic responses to rapid saline loading: the impact of
+          age, sex, and heart failure. Circulation 2013;127(1):55-62 (full text on PMC, author manuscript; Tables 2-3 read)'
+        url: https://pmc.ncbi.nlm.nih.gov/articles/PMC3549554/
+        pmid: '23172838'
+        evidence: Warm saline at about 200 mL/min (~13-14 mL/kg in total) raised RAP by 4-5 mmHg, i.e. 8-9 mmHg per litre
+          per m2; Kussmaul's sign appeared in more than 60% of the healthy and HFpEF subjects during loading.
+      confidence: high
+      notes: 'Own arithmetic: ~5.3 (young) and ~4.1 (older) mmHg per litre infused, i.e. ~190-240 mL of infusate per mmHg
+        of RAP over ~5 min - an effective whole-circulation capacitance seen from the RA (reflexes intact, some fluid already
+        outside the vessels). No RV volumes. The common Kussmaul sign shows pericardial constraint engaging within the physiological
+        volume range, which limits how much extra inspiratory return a well-filled right heart can take.'
+    - name: saline_2L_cmr_rv_volumes_visby2023
+      values:
+        rvedv_fasting_mL:
+        - 200
+        - 214
+        rvesv_fasting_mL:
+        - 84
+        - 87
+        rv_stroke_volume_fasting_mL:
+        - 116
+        - 127
+        delta_rvedv_fasting_mL: 14
+        delta_rvedv_with_meal_mL: 18
+        saline_fasting_L: 1.7
+      sd:
+        rvedv_fasting_mL:
+        - 47
+        - 50
+        rvesv_fasting_mL:
+        - 26
+        - 31
+        rv_stroke_volume_fasting_mL:
+        - 25
+        - 26
+        delta_rvedv_fasting_mL: 16
+        delta_rvedv_with_meal_mL: 14
+        saline_fasting_L: 0.4
+      range_kind: sd = SD; pairs are [before, after ~1.5 L of saline]
+      units: mL; L
+      population: 82 adults, about half with cardiac disease (40 with, 42 without; patients mixed in, not separable); fasting
+        group n = 43, meal group n = 39; CMR before and right after the fast part of a ~2 L saline infusion given over ~45
+        min
+      source:
+        citation: 'Visby L, Møgelvang R, Grund FF, et al. The influence of food intake and preload augmentation on cardiac
+          functional parameters: a study using both cardiac magnetic resonance and echocardiography. J Clin Med 2023;12(21):6781
+          (full text on PMC)'
+        url: https://pmc.ncbi.nlm.nih.gov/articles/PMC10648012/
+        pmid: '37959245'
+        evidence: RVEDV rose by ~14 mL without food and ~18 mL with a meal after rapid saline loading; RVESV did not change;
+          no pressures were recorded.
+      confidence: medium
+      notes: 'Own arithmetic: +7% (fasting) and +9% (with meal) RVEDV, similar to the +9.5% in Kumar 2004 after 3 L over
+        3 h. Without pressures it gives no compliance, only the size of a volume-loading response.'

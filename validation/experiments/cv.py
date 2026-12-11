@@ -171,6 +171,304 @@ def pacing(ctx, steps: tuple = (31.0, 51.0), step_min: float = 3.0) -> list[dict
     return out
 
 
+def _runs(mask: np.ndarray) -> list[tuple[int, int]]:
+    """Contiguous True runs [start, end) of a boolean series, leaving out runs cut by either end of the record."""
+    d = np.diff(np.concatenate(([0], mask.astype(np.int8), [0])))
+    starts, ends = np.flatnonzero(d == 1), np.flatnonzero(d == -1)
+    return [(int(a), int(b)) for a, b in zip(starts, ends) if a > 0 and b < len(mask)]
+
+
+def la_pv_features(res, atrial_on: float = 0.02, mv_open: float = 1.0) -> dict:
+    """Beat-level left-atrial pressure waves and pulmonary-vein inflow phases from one waveform record.
+
+    Each sample is labelled atrial systole (atrial activation above `atrial_on`), ventricular systole (atrium
+    relaxed, no forward mitral flow: isovolumic periods and ejection) or diastolic filling (atrium relaxed, forward
+    mitral flow above `mv_open` mL/s). Per beat:
+      a wave = peak LA pressure in atrial systole; v wave = peak LA pressure in ventricular systole (it peaks
+      as the mitral valve opens);
+      pulmonary-vein S = peak vein-to-atrium flow in ventricular systole, S_min = its lowest value there (below
+      zero = systolic flow reversal); D = peak flow in the filling run that starts at mitral opening;
+      Ar = most negative flow in atrial systole (0 when flow never reverses), Ar duration = how long flow stays
+      reversed around that minimum.
+    Values are means over complete beats (NaN when a phase never occurs, e.g. no a wave in AF). Flows in mL/s."""
+    F = {n: i for i, n in enumerate(cv.WAVE_FIELDS)}
+    w = res.wave
+    t, pla, ea = w[:, F["t"]], w[:, F["p_la"]], w[:, F["e_la"]]
+    qmv, qpv = w[:, F["q_mv"]], w[:, F["q_pvein"]]
+    dt = float(np.median(np.diff(t))) if len(t) > 1 else float("nan")
+    atr = ea > atrial_on
+    sys_ = (~atr) & (qmv <= mv_open)
+    fill = (~atr) & (qmv > mv_open)
+    a_runs, s_runs = _runs(atr), _runs(sys_)
+    fill_starts = {a: b for a, b in _runs(fill)}
+    d_runs = [(b, fill_starts[b]) for _, b in s_runs if b in fill_starts]
+
+    def mean_of(vals):
+        return float(np.mean(vals)) if len(vals) else float("nan")
+
+    ar_dur = []
+    for a, b in a_runs:
+        i = a + int(np.argmin(qpv[a:b]))
+        if qpv[i] >= 0.0:
+            ar_dur.append(0.0)
+            continue
+        lo, hi = i, i
+        while lo > 0 and qpv[lo - 1] < 0.0:
+            lo -= 1
+        while hi < len(qpv) - 1 and qpv[hi + 1] < 0.0:
+            hi += 1
+        ar_dur.append((hi - lo + 1) * dt * 1000.0)
+    return {
+        "lap_a_wave_mmhg": mean_of([pla[a:b].max() for a, b in a_runs]),
+        "lap_v_wave_mmhg": mean_of([pla[a:b].max() for a, b in s_runs]),
+        "lap_wave_mean_mmhg": float(pla.mean()),
+        # x trough = lowest LA pressure in ventricular systole (it falls first, then rises to the v wave)
+        "lap_x_trough_mmhg": mean_of([pla[a:b].min() for a, b in s_runs]),
+        "pv_s_peak_mls": mean_of([qpv[a:b].max() for a, b in s_runs]),
+        "pv_s_min_mls": mean_of([qpv[a:b].min() for a, b in s_runs]),
+        "pv_d_peak_mls": mean_of([qpv[a:b].max() for a, b in d_runs]),
+        "pv_ar_peak_mls": mean_of([min(qpv[a:b].min(), 0.0) for a, b in a_runs]),
+        "pv_ar_duration_ms": mean_of(ar_dur),
+        # forward vein inflow volume per beat in ventricular systole (S1 + S2) and in diastolic filling (D), mL; the
+        # systolic fraction S / (S + D) is the velocity-time-integral ratio Doppler reports (same area for both)
+        "pv_s_vol_ml": mean_of([np.clip(qpv[a:b], 0.0, None).sum() * dt for a, b in s_runs]),
+        "pv_d_vol_ml": mean_of([np.clip(qpv[a:b], 0.0, None).sum() * dt for a, b in d_runs]),
+        "n_beats_la": len(s_runs),
+    }
+
+
+def atrial_volume_features(res, atrial_on: float = 0.02) -> dict:
+    """Phasic left- and right-atrial volumes, the way CMR volume-time curves are read, as means over complete
+    atrial cycles (atrial activation onset to the next onset): maximum (end of ventricular systole), minimum (end
+    of atrial contraction) and the volume when atrial contraction starts (pre-A). Total emptying = max - min,
+    passive (conduit/reservoir) emptying = max - pre-A, active (booster) emptying = pre-A - min. NaN without
+    atrial activation (AF)."""
+    w = res.wave
+    F = {n: i for i, n in enumerate(cv.WAVE_FIELDS)}
+    out = {}
+    for ch, key, act in (("la", "v_la", "e_la"), ("ra", "v_ra", "e_ra")):
+        ea = w[:, F[act]]
+        on = np.flatnonzero((ea[1:] > atrial_on) & (ea[:-1] <= atrial_on)) + 1
+        v = w[:, F[key]]
+        mx, mn, pre = [], [], []
+        for a, b in zip(on[:-1], on[1:]):
+            mx.append(v[a:b].max())
+            mn.append(v[a:b].min())
+            pre.append(v[a])
+        if not mx:
+            for k in ("max", "min", "prea", "total", "passive", "active", "ef"):
+                out[f"{ch}_{k}_ml" if k != "ef" else f"{ch}_ef_pct"] = float("nan")
+            continue
+        mx, mn, pre = float(np.mean(mx)), float(np.mean(mn)), float(np.mean(pre))
+        out.update({f"{ch}_max_ml": mx, f"{ch}_min_ml": mn, f"{ch}_prea_ml": pre,
+                    f"{ch}_total_ml": mx - mn, f"{ch}_passive_ml": mx - pre, f"{ch}_active_ml": pre - mn,
+                    f"{ch}_ef_pct": 100.0 * (mx - mn) / mx})
+    return out
+
+
+def heart_volume_features(res, atrial_on: float = 0.02) -> dict:
+    """Sum of the four chamber blood volumes over each complete atrial cycle (onset to onset): mean maximum and mean
+    swing (max - min), mL. The model has no myocardial volume, so this is the blood part of the total heart volume
+    that CMR outlines; NaN without atrial activation."""
+    w = res.wave
+    F = {n: i for i, n in enumerate(cv.WAVE_FIELDS)}
+    ea = w[:, F["e_la"]]
+    tot = w[:, F["v_lv"]] + w[:, F["v_rv"]] + w[:, F["v_la"]] + w[:, F["v_ra"]]
+    on = np.flatnonzero((ea[1:] > atrial_on) & (ea[:-1] <= atrial_on)) + 1
+    mx = [tot[a:b].max() for a, b in zip(on[:-1], on[1:])]
+    sw = [tot[a:b].max() - tot[a:b].min() for a, b in zip(on[:-1], on[1:])]
+    return {"heart_blood_max_ml": float(np.mean(mx)) if mx else float("nan"),
+            "heart_blood_swing_ml": float(np.mean(sw)) if sw else float("nan")}
+
+
+def ra_wave_features(res, atrial_on: float = 0.02, tv_open: float = 1.0) -> dict:
+    """Right-atrial a and v waves, labelled like la_pv_features: a wave = peak RA pressure while the atria are
+    activated, v wave = peak RA pressure in ventricular systole (atria relaxed, no forward tricuspid flow).
+    Means over complete beats; mmHg, absolute (intrathoracic pressure included)."""
+    F = {n: i for i, n in enumerate(cv.WAVE_FIELDS)}
+    w = res.wave
+    pra, ea, qtv = w[:, F["p_ra"]], w[:, F["e_ra"]], w[:, F["q_tv"]]
+    atr = ea > atrial_on
+    a_runs, s_runs = _runs(atr), _runs((~atr) & (qtv <= tv_open))
+    a = [pra[i:j].max() for i, j in a_runs]
+    v = [pra[i:j].max() for i, j in s_runs]
+    return {"rap_a_wave_mmhg": float(np.mean(a)) if a else float("nan"),
+            "rap_v_wave_mmhg": float(np.mean(v)) if v else float("nan"),
+            "rap_wave_mean_mmhg": float(pra.mean())}
+
+
+def atrial_timing_features(res, atrial_on: float = 0.02, mv_open: float = 1.0) -> dict:
+    """Atrial mechanical timing as Doppler and tissue Doppler read it, against P-wave onset (`res.atrial`, the
+    times the ECG layer draws P waves from) and QRS onset (beat `t_onset`, where the ECG draws Q):
+      p_to_a_onset_ms  = P onset to the start of left-atrial contraction (activation above `atrial_on`), the
+                         model's counterpart of the mitral A' (annular) onset;
+      p_to_ra_onset_ms = the same for the right atrium (tricuspid A' onset); interatrial_ms = LA minus RA onset
+                         (the right atrium is activated first; they differ by `a_ia`);
+      p_to_a_peak_ms   = P onset to the peak forward mitral flow of atrial systole (A-wave peak);
+      mv_a_duration_ms = start of atrial contraction to the end of forward mitral flow (A-wave duration);
+      q_to_mv_close_ms = QRS onset to the end of the forward mitral flow run in progress at, or last before, it
+                         (negative when inflow stops before Q).
+    Means over complete events; NaN when a phase never occurs."""
+    F = {n: i for i, n in enumerate(cv.WAVE_FIELDS)}
+    w = res.wave
+    t, ea, era, qmv = w[:, F["t"]], w[:, F["e_la"]], w[:, F["e_ra"]], w[:, F["q_mv"]]
+    nan = float("nan")
+    if len(t) < 3:
+        return dict(p_to_a_onset_ms=nan, p_to_ra_onset_ms=nan, interatrial_ms=nan, p_to_a_peak_ms=nan,
+                    mv_a_duration_ms=nan, q_to_mv_close_ms=nan)
+    t_lo, t_hi = float(t[0]), float(t[-1])
+    fwd = _runs(qmv > mv_open)
+    on, on_ra, pk, dur = [], [], [], []
+    for tp in (res.atrial if res.atrial is not None else []):
+        if tp < t_lo or tp > t_hi - 0.5:
+            continue
+        i0 = int(np.searchsorted(t, tp))
+        act_ra = np.flatnonzero((era[i0 + 1:] > atrial_on) & (era[i0:-1] <= atrial_on))
+        if len(act_ra):
+            on_ra.append(1000.0 * (t[i0 + 1 + int(act_ra[0])] - tp))
+        act = np.flatnonzero((ea[i0 + 1:] > atrial_on) & (ea[i0:-1] <= atrial_on))   # the next upward crossing
+        if not len(act):
+            continue
+        i_on = i0 + 1 + int(act[0])
+        on.append(1000.0 * (t[i_on] - tp))
+        run = [(a, b) for a, b in fwd if a <= i_on < b]
+        if not run:                      # mitral valve closed when the atrium contracts (no A wave)
+            continue
+        b = run[0][1]
+        dur.append(1000.0 * (t[b] - t[i_on]))
+        pk.append(1000.0 * (t[i_on + int(np.argmax(qmv[i_on:b]))] - tp))
+    qc = []
+    for tq in res.beats[:, cv.B_T_ONSET]:
+        if tq < t_lo + 0.5 or tq > t_hi - 0.5:
+            continue
+        iq = int(np.searchsorted(t, tq))
+        prior = [(a, b) for a, b in fwd if a < iq]
+        if prior:
+            qc.append(1000.0 * (t[prior[-1][1]] - tq))
+
+    def m(v):
+        return float(np.mean(v)) if v else nan
+    return dict(p_to_a_onset_ms=m(on), p_to_ra_onset_ms=m(on_ra), interatrial_ms=m(on) - m(on_ra),
+                p_to_a_peak_ms=m(pk), mv_a_duration_ms=m(dur), q_to_mv_close_ms=m(qc))
+
+
+@experiment("cv.la_pv")
+def la_pv(ctx, settle_s: float = 90.0, volume_frac: float = 0.0, **params) -> dict:
+    """Set parameters (e.g. a mitral regurgitant orifice mv_reg) and optionally scale every compartment's blood
+    volume by 1 + volume_frac, settle with reflexes active, then measure left-atrial pressure waves and
+    pulmonary-vein inflow phases from 20 s of waveforms (la_pv_features)."""
+    s = reference_sim(ctx.seed)
+    for k, v in params.items():
+        s.set_param(k, v)
+    if volume_frac:
+        s.y[:14] *= (1.0 + volume_frac)
+    s.settle(settle_s)
+    res = s.run(20.0, wave_every=4)
+    o = observables(res)
+    o.update(la_pv_features(res))
+    o.update(atrial_volume_features(res))
+    o.update(atrial_timing_features(res))
+    o.update(heart_volume_features(res))
+    o["la_res_compliance_ml_mmhg"] = o["la_total_ml"] / (o["lap_v_wave_mmhg"] - o["lap_x_trough_mmhg"])
+    o["lap_v_minus_mean_mmhg"] = o["lap_v_wave_mmhg"] - o["lap_wave_mean_mmhg"]
+    o["pv_systolic_fraction_pct"] = 100.0 * o["pv_s_vol_ml"] / (o["pv_s_vol_ml"] + o["pv_d_vol_ml"])
+    return o
+
+
+def as_jet_features(res, eoa_cm2: float, on_mls: float = 1.0) -> dict:
+    """Beat-level transaortic jet and pressure features from one waveform record, read the way continuous-wave
+    Doppler and a catheter would read them.
+
+    Jet velocity v = forward valve flow / effective orifice area (the vena-contracta velocity of the Bernoulli
+    valve), in m/s. Per complete ejection (forward flow above `on_mls` mL/s):
+      Vmax; peak instantaneous gradient 4 Vmax^2; Doppler mean gradient = mean of 4 v^2 over ejection; catheter
+      mean gradient = mean LV minus aortic-root pressure over ejection; acceleration time (ejection onset to peak
+      velocity) and ejection time in ms; velocity-time integral in cm and the share of it in the first third of
+      ejection; peak flow / forward stroke volume (1/s); mean systolic flow = forward stroke volume / ejection
+      time (mL/s).
+    Per beat (one ejection onset to the next): peak LV pressure, peak aortic-root pressure, the catheter
+    peak-to-peak gradient (difference of the two peaks) and the maximal instantaneous LV - aortic gradient.
+    Values are means over beats."""
+    F = {n: i for i, n in enumerate(cv.WAVE_FIELDS)}
+    w = res.wave
+    t, q = w[:, F["t"]], w[:, F["q_av"]]
+    plv, pao = w[:, F["p_lv"]], w[:, F["p_ao"]]
+    dt = float(np.median(np.diff(t))) if len(t) > 1 else float("nan")
+    runs = _runs(q > on_mls)
+    keys = ("vmax", "pig", "mg_dop", "mg_cath", "at", "et", "vti", "vti13", "qpk_sv", "qmean", "sv")
+    rows = {k: [] for k in keys}
+    for a, b in runs:
+        qq = q[a:b]
+        v = qq / eoa_cm2 / 100.0
+        ip = int(np.argmax(qq))
+        sv = float(qq.sum() * dt)
+        et = (b - a) * dt
+        n3 = max(1, int(round((b - a) / 3.0)))
+        rows["vmax"].append(v[ip])
+        rows["pig"].append(4.0 * v[ip] ** 2)
+        rows["mg_dop"].append(float(np.mean(4.0 * v ** 2)))
+        rows["mg_cath"].append(float(np.mean(plv[a:b] - pao[a:b])))
+        rows["at"].append(ip * dt * 1000.0)
+        rows["et"].append(et * 1000.0)
+        rows["vti"].append(sv / eoa_cm2)
+        rows["vti13"].append(float(qq[:n3].sum() * dt) / sv if sv > 0 else float("nan"))
+        rows["qpk_sv"].append(qq[ip] / sv if sv > 0 else float("nan"))
+        rows["qmean"].append(sv / et if et > 0 else float("nan"))
+        rows["sv"].append(sv)
+    lvsp, aosp, p2p, maxig = [], [], [], []
+    for (a, _), (a2, _) in zip(runs[:-1], runs[1:]):
+        lv, ao = plv[a:a2], pao[a:a2]
+        lvsp.append(lv.max())
+        aosp.append(ao.max())
+        p2p.append(lv.max() - ao.max())
+        maxig.append(float(np.max(lv - ao)))
+
+    def m(vals):
+        return float(np.mean(vals)) if len(vals) else float("nan")
+
+    o = {f"av_{k}": m(rows[k]) for k in keys}
+    o.update(av_lvsp_mmhg=m(lvsp), av_ao_sbp_mmhg=m(aosp), av_peak_to_peak_mmhg=m(p2p),
+             av_max_inst_gradient_mmhg=m(maxig), n_ejections=len(runs))
+    o["av_mg_pig_ratio"] = o["av_mg_dop"] / o["av_pig"] if o["av_pig"] > 0 else float("nan")
+    o["av_at_et_ratio"] = o["av_at"] / o["av_et"] if o["av_et"] > 0 else float("nan")
+    return o
+
+
+@experiment("cv.as_jet")
+def as_jet(ctx, av_eoa: float, settle_s: float = 90.0, **params) -> dict:
+    """Set the aortic valve's effective orifice area (cm2) and any other parameters, settle with reflexes active,
+    then read 20 s of 1 ms waveforms as a Doppler/catheter study would (as_jet_features)."""
+    s = reference_sim(ctx.seed)
+    s.set_param("av_eoa", av_eoa)
+    for k, v in params.items():
+        s.set_param(k, v)
+    s.settle(settle_s)
+    res = s.run(20.0, wave_every=2)
+    o = observables(res)
+    o.update(as_jet_features(res, av_eoa))
+    return o
+
+
+@experiment("cv.av_change")
+def av_change(ctx, eoa_before: float, eoa_after: float, after_s: float, settle_s: float = 90.0, **params) -> dict:
+    """Valve intervention: settle with orifice `eoa_before`, measure 20 s, change the orifice to `eoa_after` (reflexes
+    active, nothing else changed) and measure the 20 s centred `after_s` seconds after the change."""
+    s = reference_sim(ctx.seed)
+    s.set_param("av_eoa", eoa_before)
+    for k, v in params.items():
+        s.set_param(k, v)
+    s.settle(settle_s)
+    r0 = s.run(20.0, wave_every=2)
+    before = observables(r0)
+    before.update(as_jet_features(r0, eoa_before))
+    s.set_param("av_eoa", eoa_after)
+    s.settle(max(after_s - 10.0, 0.0))
+    r1 = s.run(20.0, wave_every=2)
+    after = observables(r1)
+    after.update(as_jet_features(r1, eoa_after))
+    return {"before": before, "after": after}
+
+
 @experiment("cv.valve")
 def valve(ctx, param: str, value: float, settle_s: float = 90.0, **extra) -> dict:
     """Change one valve (or other) parameter, settle, and measure beat-level detail from waveforms:
@@ -234,48 +532,134 @@ def _harmonic(phi: np.ndarray, y: np.ndarray) -> tuple[float, float, float]:
     return float(a), float(200.0 * np.hypot(b, c) / a), float((np.arctan2(c, b) / (2.0 * np.pi)) % 1.0)
 
 
-def resp_variation(s: CVSim, seconds: float = 120.0) -> dict:
-    """Beat-by-beat effect of spontaneous breathing over `seconds`. Breathing phase phi: pleural pressure falls
-    from phi 0 to its lowest at 0.5 (inspiration) and rises back to 1 (expiration). For each quantity: the mean,
-    the harmonic peak-to-peak swing (% of mean), the phase of its maximum, and the inspiratory change (mean of
-    beats taken in inspiration vs expiration, % of the expiratory mean). Stroke volumes and systolic pressure
-    are taken at beat onset; tricuspid and mitral E (peak early-diastolic inflow) at the time of the peak; caval
-    flows as the mean over the beat, at mid-beat."""
+RESP_QUANTITIES = (
+    # name, phase reference: "on" = beat onset (end-diastole), "e" = time of the E peak, "mid" = mid-beat
+    ("rv_edv", "on"), ("lv_edv", "on"), ("rv_sv", "on"), ("lv_sv", "on"), ("sbp", "on"), ("mpa_net", "on"),
+    ("tv_e", "tv"), ("mv_e", "mv"), ("tv_vti", "mid"), ("mv_vti", "mid"),
+    ("svc", "mid"), ("ivc", "mid"), ("svc_fwd", "mid"), ("hv", "mid"), ("ivc_infra", "mid"), ("pvein", "mid"),
+)
+
+
+def resp_windows(ti: float) -> dict[str, tuple[float, float]]:
+    """Breathing-phase windows (start, end) as fractions of the breath; inspiration runs from 0 to ti."""
+    return {"insp": (0.0, ti), "exp": (ti, 1.0),
+            "early_insp": (0.0, 0.5 * ti), "early_exp": (ti, ti + (1.0 - ti) / 3.0),
+            "end_insp": (ti - 0.08, ti + 0.08), "end_exp": (0.84, 1.0)}
+
+
+def resp_variation(s: CVSim, seconds: float = 240.0) -> dict:
+    """Beat-by-beat effect of spontaneous breathing over `seconds`.
+
+    Breathing phase phi runs from 0 to 1 over each breath. Inspiration is phi < ti, where ti is the
+    inspiratory fraction (`resp_ti`, or 0.5 for the legacy symmetric breath), so end-inspiration is phi = ti.
+
+    Each beat gets a phase:
+    - at beat onset (end-diastole): volumes, stroke volumes, systolic pressure and pulmonary-artery net flow
+      per beat;
+    - at the time of the E peak: tricuspid and mitral E;
+    - at mid-beat: per-beat valve inflow volumes (VTI x area) and caval, hepatic-vein and pulmonary-vein flows.
+
+    For each quantity it returns:
+    - the mean;
+    - the harmonic peak-to-peak swing (% of the mean) and the phase of its maximum;
+    - the mean in each window of `resp_windows`;
+    - `insp_change_pct`: whole inspiration vs whole expiration, % of the expiratory mean.
+    """
     rate = s.get_param("resp_rate")
+    ti = s.get_param("resp_ti")
+    ti = ti if ti > 0.0 else 0.5
     t0, ph0 = s.time, float(s.y[cv.S_RESP_PHASE])
     r = s.run(seconds, wave_every=5)
     w, b = r.wave, r.beats
     F = {n: i for i, n in enumerate(cv.WAVE_FIELDS)}
     tw = w[:, F["t"]]
+    dtw = float(np.median(np.diff(tw)))
     on = b[:, cv.B_T_ONSET]
     phase = lambda t: (ph0 + (np.asarray(t) - t0) * rate / 60.0) % 1.0  # noqa: E731
-    rows: dict[str, list] = {k: [] for k in ("phi", "rv_sv", "lv_sv", "sbp", "phi_tv", "tv_e", "phi_mv", "mv_e",
-                                              "phi_mid", "svc", "ivc")}
+    rows: dict[str, list] = {k: [] for k, _ in RESP_QUANTITIES}
+    ph: dict[str, list] = {"on": [], "tv": [], "mv": [], "mid": []}
     for i in range(1, len(on) - 1):
         m = (tw >= on[i]) & (tw < on[i + 1])
         if m.sum() < 10:
             continue
-        rows["phi"].append(phase(on[i]))
+        ph["on"].append(phase(on[i]))
+        ph["mid"].append(phase(0.5 * (on[i] + on[i + 1])))
+        rows["rv_edv"].append(b[i, cv.B_EDV_RV])
+        rows["lv_edv"].append(b[i, cv.B_EDV_LV])
         rows["rv_sv"].append(b[i, cv.B_EDV_RV] - b[i, cv.B_ESV_RV])
         rows["lv_sv"].append(b[i, cv.B_EDV_LV] - b[i, cv.B_ESV_LV])
         rows["sbp"].append(b[i, cv.B_SBP])
+        rows["mpa_net"].append(w[m, F["q_pv"]].sum() * dtw)
         for valve in ("tv", "mv"):
-            j = int(np.argmax(w[m, F["q_" + valve]]))
-            rows["phi_" + valve].append(phase(tw[m][j]))
-            rows[valve + "_e"].append(w[m, F["q_" + valve]][j])
-        rows["phi_mid"].append(phase(0.5 * (on[i] + on[i + 1])))
+            q = w[m, F["q_" + valve]]
+            j = int(np.argmax(q))
+            ph[valve].append(phase(tw[m][j]))
+            rows[valve + "_e"].append(q[j])
+            rows[valve + "_vti"].append(np.clip(q, 0.0, None).sum() * dtw)
         rows["svc"].append(w[m, F["q_svc"]].mean())
         rows["ivc"].append(w[m, F["q_ivc"]].mean())
-    R = {k: np.asarray(v) for k, v in rows.items()}
-    out = {"resp_rate": rate, "pit_amp": s.get_param("pit_amp"), "pulsus_paradoxus_mmhg": resp_pulsus(r, rate)}
-    for k, ph in (("rv_sv", "phi"), ("lv_sv", "phi"), ("sbp", "phi"), ("tv_e", "phi_tv"), ("mv_e", "phi_mv"),
-                  ("svc", "phi_mid"), ("ivc", "phi_mid")):
-        phi, y = R[ph], R[k]
+        rows["svc_fwd"].append(np.clip(w[m, F["q_svc"]], 0.0, None).sum() * dtw)
+        rows["hv"].append(w[m, F["q_hv"]].mean())
+        rows["ivc_infra"].append(w[m, F["q_ivc_infra"]].mean())
+        rows["pvein"].append(w[m, F["q_pvein"]].mean())
+    P = {k: np.asarray(v) for k, v in ph.items()}
+    win = resp_windows(ti)
+    out = {"resp_rate": rate, "pit_amp": s.get_param("pit_amp"), "resp_ti": ti, "windows": win,
+           "pulsus_paradoxus_mmhg": resp_pulsus(r, rate), "beats": {}}
+    for k, ref in RESP_QUANTITIES:
+        phi, y = P[ref], np.asarray(rows[k])
         mean, pp, pmax = _harmonic(phi, y)
-        ins = phi < 0.5
-        out[k] = {"mean": mean, "pp_pct": pp, "phase_max": pmax,
-                  "insp_change_pct": float(100.0 * (y[ins].mean() / y[~ins].mean() - 1.0))}
+        wm = {}
+        for name, (lo, hi) in win.items():
+            sel = (phi >= lo) & (phi < hi)
+            wm[name] = float(y[sel].mean()) if sel.any() else float("nan")
+        out[k] = {"mean": mean, "pp_pct": pp, "phase_max": pmax, "win": wm,
+                  "insp_change_pct": float(100.0 * (wm["insp"] / wm["exp"] - 1.0))}
+        out["beats"][k] = (phi, y)
     return out
+
+
+def resp_change(o: dict, quantity: str, a: str, b: str, relative_to: str = "b") -> float:
+    """% change of `quantity` from window b to window a in a resp_variation result.
+
+    relative_to "b": 100 x (a - b) / b. relative_to "mean": 100 x (a - b) / ((a + b) / 2), i.e. relative to
+    the mean of the two windows, as papers that report changes against the breathing-cycle mean do."""
+    w = o[quantity]["win"]
+    if relative_to == "mean":
+        return 200.0 * (w[a] - w[b]) / (w[a] + w[b])
+    if relative_to != "b":
+        raise ValueError(f"relative_to must be 'b' or 'mean', not {relative_to!r}")
+    return 100.0 * (w[a] / w[b] - 1.0)
+
+
+def resp_target_metrics(o: dict) -> dict:
+    """The breathing targets (validation/targets/cv_respiration.yaml), each with its own paper's comparison,
+    from a resp_variation result. Shared by the bindings and the circulation calibrator.
+
+    - Claessen 2014 (CMR): end-inspiration vs end-expiration beats, beats placed at end-diastole, change
+      relative to the mean of the two values. RV keys are inspiration minus expiration; LV keys
+      (`*_exp`) are expiration minus inspiration, as the paper reports them.
+    - Weiss 2024 (4D flow): pulmonary-artery net flow per beat over the whole of inspiration, and IVC
+      flow above the hepatic veins at end-inspiration, each relative to end-expiration.
+    - Appleton 1987: SVC forward volume per beat (velocity integral x a constant area), inspiration mean
+      over expiration mean.
+    - Zoghbi 1990: valve E peaks (at the time of the peak) and inflow volume per beat (at mid-beat), early
+      inspiration vs early expiration, relative to early expiration.
+    """
+    svc = o["svc_fwd"]["win"]
+    return {
+        "rvedv_insp_change_pct": resp_change(o, "rv_edv", "end_insp", "end_exp", "mean"),
+        "rvsv_insp_change_pct": resp_change(o, "rv_sv", "end_insp", "end_exp", "mean"),
+        "lvedv_exp_change_pct": resp_change(o, "lv_edv", "end_exp", "end_insp", "mean"),
+        "lvsv_exp_change_pct": resp_change(o, "lv_sv", "end_exp", "end_insp", "mean"),
+        "mpa_flow_insp_change_pct": resp_change(o, "mpa_net", "insp", "end_exp"),
+        "ivc_flow_endinsp_change_pct": resp_change(o, "ivc", "end_insp", "end_exp"),
+        "svc_vti_insp_exp_ratio": svc["insp"] / svc["exp"],
+        "tricuspid_e_insp_change_pct": resp_change(o, "tv_e", "early_insp", "early_exp"),
+        "tricuspid_vti_insp_change_pct": resp_change(o, "tv_vti", "early_insp", "early_exp"),
+        "mitral_e_insp_change_pct": resp_change(o, "mv_e", "early_insp", "early_exp"),
+        "mitral_vti_insp_change_pct": resp_change(o, "mv_vti", "early_insp", "early_exp"),
+    }
 
 
 @experiment("cv.respiration")
@@ -289,7 +673,7 @@ def respiration(ctx, amp_mult: float = 1.0, effusion_ml: float = 0.0) -> dict:
         s.set_param("peri_veff", effusion_ml)
     if amp_mult != 1.0 or effusion_ml:
         s.settle(60.0)
-    return resp_variation(s, 120.0)
+    return resp_variation(s, 240.0)
 
 
 # ---------------------------------------------------------------------------- autonomic protocols

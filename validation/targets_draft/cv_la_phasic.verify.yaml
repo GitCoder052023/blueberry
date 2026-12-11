@@ -1,0 +1,448 @@
+# Independent verification of validation/targets_draft/cv_la_phasic.yaml (38 targets, draft order), 2026-12-11.
+# How the sources were read:
+# - PMC full texts were read as JATS XML fetched with NCBI E-utilities (efetch db=pmc) and converted to text, tables
+#   row by row: Kawel-Boehm 2025 PMC12159681; Li 2017 PMC5466635; Maceira 2016 PMC5056480; Genovese 2018
+#   PMC7147871; Craven 2023 PMC10373289; Steding-Ehrenborg 2013 (JCMR) PMC4015552; Asgeirsson 2017 PMC5534092;
+#   Seemann 2017 PMC5330030; Altes 2024 PMC11312794; Aksu 2020 PMC7379451; Can 2021 PMC8555775; Muller 2021
+#   PMC8563556.
+# - The ASE/EAE 2009 guideline (Nagueh, JASE 2009;22:107-133) PDF was downloaded from the asecho.org archive and its
+#   text layer extracted with macOS PDFKit; PDF pp. 1, 6-8 (Table 1 and the pulmonary-vein section) and p. 21 (Figures
+#   14-16) were read. Its pages are stamped SUPERSEDED.
+# - Judged on the abstract only (NCBI efetch db=pubmed): Steding-Ehrenborg 2013 (Clin Physiol Funct Imaging), Keren
+#   1988 (truncated at 250 words), Klein 1994, Kuecherer 1991, Kuecherer 1990, Smiseth 1999, Nishimura 1990, Abou
+#   2017, Bukachi 2008 and Waider & Craige 1975; and the secondary sources quoted in notes: Wright 2024 and 2023,
+#   Arakawa 1994, Carlsson 2004 and 2007 (two papers), Bowman & Kovacs 2003 and 2005, Barbier 1999 and 2000, Basnight
+#   1991, Henein 1995, Gentile 1997, Rossvoll 1993, Keren 1985, Ozer 2005, Merckx 2005, Emiroglu 2011, Smalcelj 1985,
+#   Le Tourneau 2010 and Messika-Zeitoun 2007.
+# - Could not be opened: Abou 2017 is not in PMC and its open-access PDF on ajconline.org served a Cloudflare check
+#   (not bypassed). Smalcelj 1985 and Henein 1995 are in PMC only as scanned PDFs; the Europe PMC PDF render for
+#   Smalcelj served a Cloudflare check (not bypassed); the Henein PDF was not requested.
+# - Means +/- 2 SD, SEM-to-SD conversions, medians of centres, derived differences and volume arithmetic were
+#   recomputed. Duplicates were checked against validation/targets/*.yaml: no LA volume, AV-plane, vein systolic
+#   fraction, mitral A duration, electromechanical delay or mitral preload-response target exists; Ar - A builds on,
+#   but does not duplicate, cv.pv_flow.ar_duration_normal. No paywall, CAPTCHA, bot check or proof-of-work page was
+#   bypassed. The simulator and scorecard were not run, so simulator figures quoted in the draft (and the Hellevik
+#   vein-line note pointing at params_draft/la_avplane.yaml) were not checked. Nothing under data/restricted/ was
+#   read.
+# Fixes use dotted paths for tools/merge_verified.py; every fixed target was re-checked with validation.loader.check_target.
+- id: cv.la_phasic.max_volume_male
+  verdict: ok
+  checked_url: https://pmc.ncbi.nlm.nih.gov/articles/PMC12159681/ (JATS via NCBI efetch db=pmc; Table 13 and its
+    footnotes, cohort descriptions); Wright 2024 PMID 38420677 abstract
+  finding: 'Table 13 (Simpson method, appendage included, veins excluded; footnote says mean +/- SD): men 75 +/- 18 mL,
+    n=322 from three cohorts, limits 40-111; indexed 40 +/- 8 mL/m2; bi-plane without appendage 68 +/- 22 mL
+    (n=13,969). Authors, journal, volume and PMC link match. Band = mean +/- 2 SD (39-111, my calculation). Wright 2024
+    abstract: 13 adults (7 men), 56 +/- 8 y, 2D bi-plane maximal volume 39 +/- 9 mL at rest. The reference patient is a
+    man, so this target applies directly.'
+- id: cv.la_phasic.max_volume_female
+  verdict: ok
+  checked_url: https://pmc.ncbi.nlm.nih.gov/articles/PMC12159681/ (JATS via NCBI efetch db=pmc; Table 13)
+  finding: 'Table 13: women 65 +/- 14 mL, n=367, limits 38-93; indexed 41 +/- 8 mL/m2 (men 40 +/- 8); bi-plane without
+    appendage 60 +/- 17 mL (n=15,563). Band = mean +/- 2 SD (37-93).'
+- id: cv.la_phasic.min_volume_male
+  verdict: ok
+  checked_url: https://pmc.ncbi.nlm.nih.gov/articles/PMC12159681/ (JATS via NCBI efetch db=pmc; Table 13)
+  finding: 'Table 13: minimal volume in men 32 +/- 9 mL (n=262, limits 15-50), indexed 18 +/- 4 mL/m2; LA stroke volume
+    47 +/- 13 mL (n=196); LA ejection fraction 57 +/- 9%. Band = mean +/- 2 SD (14-50).'
+- id: cv.la_phasic.min_volume_female
+  verdict: ok
+  checked_url: https://pmc.ncbi.nlm.nih.gov/articles/PMC12159681/ (JATS via NCBI efetch db=pmc; Table 13)
+  finding: 'Table 13: minimal volume in women 26 +/- 8 mL (n=307, limits 11-41), indexed 17 +/- 5 mL/m2; LA stroke
+    volume 39 +/- 10 mL (n=238); LA ejection fraction 59 +/- 7%. Band = mean +/- 2 SD (10-42).'
+- id: cv.la_phasic.pre_a_volume
+  verdict: fix
+  checked_url: https://pmc.ncbi.nlm.nih.gov/articles/PMC5466635/ (JATS via NCBI efetch db=pmc; Methods, Tables 1, 3
+    and 4)
+  finding: 'Table 3 short-axis pre-contraction volume 48.9 +/- 13.1 mL (limits 22.7-75.1), maximal 67.6 +/- 14.2,
+    minimal 30.2 +/- 8.0; Table 4 men 51.9 +/- 13.8, women 46.0 +/- 11.8; 135 adults (66 men), 49.9 +/- 17.1 y, 3.0 T,
+    all confirmed. Three corrections. (1) The paper takes pre-A at the start of LA active contraction in mid-diastole,
+    not at the P wave. (2) The 7.4 mL bi-plane shortfall is for pre-A only (5.6 mL for maximal and 5.1 mL for minimal
+    volume), and only the bi-plane method is stated to exclude the appendage and veins. (3) The cohort is small-bodied
+    (BSA 1.6 +/- 0.2 m2): indexed pre-A 30.5 +/- 7.6 mL/m2 times 1.85 m2 is about 56 mL (my calculation), still inside
+    the band, so the absolute mean understates pre-A volume for the reference patient.'
+  fixes:
+    description: LA volume just before atrial contraction (pre-A, taken at the start of LA active contraction in
+      mid-diastole) in healthy adults by CMR
+    population: 135 healthy Chinese adults (66 men), 49.9 +/- 17.1 y, body surface area 1.6 +/- 0.2 m2 (height 161 cm,
+      weight 59 kg), 3.0 T SSFP, short-axis (Simpson) method
+    notes: 'Band = mean +/- 2 SD (the paper''s own limits). Men 51.9 +/- 13.8, women 46.0 +/- 11.8 mL (Table 4).
+      Indexed 30.5 +/- 7.6 mL/m2 (Table 3); at a body surface area of 1.85 m2 that is about 56 mL (own arithmetic), so
+      the cohort mean understates pre-A volume for a larger reference patient. Cross-check: Maceira 2016 active
+      emptying volume 18 mL over active emptying fraction 0.36 gives a pre-A volume of about 50 mL (own arithmetic).
+      The bi-plane area-length method (appendage and veins excluded) gave lower volumes than the short-axis method, by
+      7.4 mL for pre-A, 5.6 mL for maximal and 5.1 mL for minimal volume. The paper does not say whether its short-axis
+      contours included the appendage.'
+- id: cv.la_phasic.reservoir_volume
+  verdict: ok
+  checked_url: https://pmc.ncbi.nlm.nih.gov/articles/PMC5056480/ (JATS via NCBI efetch db=pmc; Methods, Tables 1-2);
+    Kawel-Boehm PMC12159681 Table 13; Wright 2024 PMID 38420677 abstract
+  finding: 'Methods: 120 normotensive volunteers, 10 men and 10 women per decade from 20 to 80 y, 1.5 T, appendages
+    included and veins excluded, AV-ring tracking, reference ranges = 1.96 SD. Table 1: total emptying volume 44 mL, SD
+    8.9, range 27-62; men 46, women 42; no age effect. Band = mean +/- 2 SD (26.2-61.8, my calculation). SCMR 47 +/-
+    13 and 39 +/- 10 mL and Wright 24 +/- 5 mL confirmed.'
+- id: cv.la_phasic.passive_emptying_volume
+  verdict: ok
+  checked_url: https://pmc.ncbi.nlm.nih.gov/articles/PMC5056480/ (JATS via NCBI efetch db=pmc; Tables 1-2)
+  finding: 'Table 1: passive emptying volume 27 mL, SD 6.4 (14-39); Table 2: 33 mL at 20-29 y falling to 21 mL at 70-79
+    y. Band = mean +/- 2 SD (14.2-39.8).'
+- id: cv.la_phasic.active_emptying_volume
+  verdict: ok
+  checked_url: https://pmc.ncbi.nlm.nih.gov/articles/PMC5056480/ (JATS via NCBI efetch db=pmc; Tables 1-2)
+  finding: 'Table 1: active emptying volume 18 mL, SD 4.7 (9-27); Table 2: 13 mL rising to 22 mL across decades and the
+    active-to-passive ratio 35% to 110%. Band = mean +/- 2 SD (8.6-27.4).'
+- id: cv.la_phasic.conduit_volume
+  verdict: ok
+  checked_url: https://pmc.ncbi.nlm.nih.gov/articles/PMC5056480/ (JATS via NCBI efetch db=pmc; Methods, Tables 1-2)
+  finding: 'Table 1: conduit volume 49 mL, SD 9.6 (30-68), men 56 (36-76), women 42; Table 2: 54 mL at 20-29 y and 44 mL
+    at 70-79 y. Defined in words only, as the draft says; LV stroke volume minus reservoir volume is consistent with
+    that wording. The reference patient is a man, so the men''s mean (56 mL) is the closer comparison; it lies inside the
+    pooled band.'
+- id: cv.la_phasic.total_emptying_fraction
+  verdict: ok
+  checked_url: https://pmc.ncbi.nlm.nih.gov/articles/PMC5056480/ (JATS via NCBI efetch db=pmc; Tables 1-2);
+    Kawel-Boehm PMC12159681 Table 13
+  finding: 'Table 1: total emptying fraction 59%, SD 5.8; Table 2: 62% at 20-29 y to 55% at 70-79 y. SCMR LA ejection
+    fraction 57 +/- 9% (men) and 59 +/- 7% (women) confirmed. Band = mean +/- 2 SD.'
+- id: cv.la_phasic.passive_emptying_fraction
+  verdict: ok
+  checked_url: https://pmc.ncbi.nlm.nih.gov/articles/PMC5056480/ (JATS via NCBI efetch db=pmc; Tables 1-2); Li
+    PMC5466635 Table 3
+  finding: 'Table 1: passive emptying fraction 35%, SD 6.0; Table 2: 44% falling to 27% across decades. Li 2017 conduit
+    emptying fraction 28 +/- 9% confirmed. Band = mean +/- 2 SD.'
+- id: cv.la_phasic.active_emptying_fraction
+  verdict: ok
+  checked_url: https://pmc.ncbi.nlm.nih.gov/articles/PMC5056480/ (JATS via NCBI efetch db=pmc; Tables 1-2); Li
+    PMC5466635 Table 3
+  finding: 'Table 1: active emptying fraction 36%, SD 6.8; Table 2: 32% rising to 39% across decades. Li 2017 booster
+    emptying fraction 37 +/- 10% confirmed. Band = mean +/- 2 SD.'
+- id: cv.la_phasic.reservoir_fraction_of_lv_sv
+  verdict: ok
+  checked_url: https://pmc.ncbi.nlm.nih.gov/articles/PMC5056480/ (JATS via NCBI efetch db=pmc; Table 1); Arakawa PMID
+    7943935 abstract
+  finding: 'Recomputed 44/(44 + 49) = 0.47, men 46/102 = 0.45, women 42/84 = 0.50 (my calculation); passive plus active
+    emptying (27 + 18 = 45 mL) matches total emptying, so conduit = LV stroke volume - reservoir fits the paper. Arakawa
+    abstract: 23 patients with mixed heart disease in sinus rhythm, 18-74 y; LA storage fraction 0.58 +/- 0.12 (SD) by
+    cineangiography and 0.64 +/- 0.08 by transoesophageal left upper vein Doppler. Band 0.35-0.70 is a labelled
+    judgement (0.47 - 0.12 to 0.58 + 0.12).'
+- id: cv.la_phasic.tilt_preload_reduction
+  verdict: ok
+  checked_url: https://pmc.ncbi.nlm.nih.gov/articles/PMC7147871/ (JATS via NCBI efetch db=pmc; Methods, Tables 1-3);
+    Wright 2023 PMID 37737735 abstract
+  finding: 'Full text: 25 volunteers (13 men), 31 +/- 2 y, images within 2 min of reaching each angle. Table 1 3D values
+    at 0/40/80 degrees: max 28.7/19.1/13.8, pre-A 16.1/11.0/7.6 (pre-A at P-wave onset), min 9.8/7.1/4.9 mL/m2; LA
+    emptying fraction 65.7/62.4/64.4% (p = 0.158); heart rate 69 to 80; 3D LV end-diastolic volume index 51.3 to 37.1.
+    The 80-degree SDs give the stated bands. Table 3 per-subject falls at 80 degrees (3D max 50 +/- 10%, min 48 +/-
+    15%) agree with the notes'' group-mean arithmetic and supply an SD if the binding uses relative change. Wright 2023
+    abstract matches (19 adults aged 24 y; -30 cmH2O for 15 s; LA max -5 +/- 5 mL, LV stroke volume -10 +/- 4 mL).'
+- id: cv.la_phasic.chronic_severe_primary_mr_lavi
+  verdict: fix
+  checked_url: https://pmc.ncbi.nlm.nih.gov/articles/PMC10373289/ (JATS via NCBI efetch db=pmc; Methods, Results,
+    Tables 1-2); Altes PMC11312794 JATS (Methods, Table 1); Le Tourneau PMID 20688212 and Messika-Zeitoun PMID 17562673
+    abstracts
+  finding: 'Repair group (30 with paired scans): LA volume index 94 +/- 31 mL/m2, maximal volume by bi-plane area-length
+    in ventricular systole; replacement 107 +/- 36; watchful-waiting group 85 +/- 23; regurgitant fraction 50 +/- 9.7,
+    52 +/- 13 and 39 +/- 13%; 80% men, 67 +/- 11 y, BSA 1.9 m2; atrial fibrillation 53%. But inclusion was
+    moderate-severe or severe primary MR on echo and suitability for elective surgery, and the surgeon chose repair or
+    replacement at operation, so "chronic severe ... listed for surgical repair" overstates both. Notes confirmed: Le
+    Tourneau (492 in sinus rhythm, 55 +/- 26 mL/m2), Messika-Zeitoun (27 +/- 6 in 100 normals) and Altes (420 prolapse
+    patients referred for surgery, 21% with past AF, median 56, IQR 45-73). Caveat: the lower band edge (32) sits
+    below the normal bi-plane mean (36 mL/m2), so only the mean tests enlargement.'
+  fixes:
+    description: Maximal LA volume index before elective surgery in moderate-severe or severe chronic primary mitral
+      regurgitation, CMR bi-plane area-length
+    population: 30 patients with moderate-severe or severe primary MR on echocardiography, scanned before elective
+      mitral surgery, who then received a repair and completed follow-up; 67 +/- 11 y, 80% men, body surface area 1.9
+      m2, CMR regurgitant fraction 50 +/- 10%, atrial fibrillation recorded in 53% (uncontrolled AF above 120 /min
+      excluded)
+- id: cv.avplane.lv_avpd_rest
+  verdict: ok
+  checked_url: https://pmc.ncbi.nlm.nih.gov/articles/PMC4015552/ (JATS via NCBI efetch db=pmc; Methods, Results, Table
+    1); Asgeirsson PMC5534092 and Seemann PMC5330030 JATS; Carlsson 2007 PMID 17098822 and Keren PMID 3409500
+    abstracts
+  finding: '26 volunteers (6 women), 30 +/- 8 y (19-59), 1.5 T, values mean +/- SEM; LV AVPD 14.6 +/- 0.3 mm at rest
+    and 15.3 +/- 0.5 mm in supine exercise (p = 0.06). SD 1.53 mm and band 11.5-17.7 recomputed. Confirmed in the
+    secondary sources: Carlsson 2007 (12 controls 16 +/- 0 mm SE; dilated cardiomyopathy 7 +/- 1 mm, less than half),
+    Asgeirsson (20 controls aged 62 y, 15.4 +/- 0.4 mm SE), Seemann Table 2 (24 controls, 14 +/- 3 mm SD) and Keren
+    12.8 +/- 1.4 mm. Seemann''s controls come from an earlier Lund normal cohort, so they are not fully independent of
+    this source.'
+- id: cv.avplane.longitudinal_sv_fraction
+  verdict: ok
+  checked_url: https://pmc.ncbi.nlm.nih.gov/articles/PMC4015552/ (JATS via NCBI efetch db=pmc; Methods, Results);
+    Carlsson 2007 PMID 17098822 abstract; Asgeirsson PMC5534092 JATS
+  finding: 'Results: LV longitudinal share of stroke volume 59 +/- 1% (SEM) at rest and 60 +/- 2% in exercise; RV 81 +/-
+    2%. SD 5.1 points and band 48.8-69.2 recomputed. This paper gives the method only as AVPD times epicardial
+    short-axis area; the "largest slices at end-diastole" detail matches Carlsson 2007 (abstract) and Asgeirsson 2017.
+    Carlsson 60 +/- 2% (controls), 57% (athletes), 67% (dilated cardiomyopathy) and Asgeirsson 64.4 +/- 1.7% (SE)
+    confirmed.'
+- id: cv.avplane.rv_avpd_rest
+  verdict: ok
+  checked_url: https://pmc.ncbi.nlm.nih.gov/articles/PMC4015552/ (JATS via NCBI efetch db=pmc; Results); Carlsson 2007b
+    PMID 17307988 abstract; Seemann PMC5330030 JATS Table 2
+  finding: 'Results: RV AVPD 20.9 +/- 0.6 mm (SEM) at rest and in exercise; SD 3.06 mm and band 14.8-27.0 recomputed.
+    Carlsson 2007b abstract (11 volunteers; RV 23.4 +/- 0.8 versus LV 16.4 +/- 0.5 mm; RV longitudinal share 82 +/- 2%)
+    and Seemann (20 +/- 4 mm, SD) confirmed.'
+- id: cv.avplane.total_heart_volume_variation
+  verdict: ok
+  checked_url: https://pmc.ncbi.nlm.nih.gov/articles/PMC4015552/ (JATS via NCBI efetch db=pmc; abstract, Results,
+    Table 1); Carlsson 2004 PMID 15016625 and Bowman & Kovacs 2003 PMID 12869381 abstracts
+  finding: 'Total heart volume variation 5.9 +/- 0.5% (SEM) at rest and 9.7 +/- 0.6% in exercise; SD 2.55 and band
+    0.8-11.0 recomputed. Table 1 (SD) men: total heart volume 861 +/- 145 mL, LV stroke volume 109, RV 110 mL; 5.9% of
+    861 is about 51 mL against 219 mL ejected (my calculation). Carlsson 2004 (8 volunteers, 8.2 +/- 0.8% SEM, range
+    4.8-10.6%) and Bowman & Kovacs (11 normals, constant within 5 +/- 1%; 12% without a pericardium) confirmed.'
+- id: cv.avplane.biatrial_systolic_filling_fraction
+  verdict: ok
+  checked_url: https://pubmed.ncbi.nlm.nih.gov/23522018/ (abstract via NCBI efetch; Wiley full text not opened)
+  finding: 'Abstract: 32 athletes and 32 non-athletes (16 women in each group), CMR; atrial filling 68 +/- 8% of total
+    stroke volume during ventricular systole and 29 +/- 10% during diastole; no difference between heart-rate groups (p
+    = 0.41 for systolic filling) or total-heart-volume groups (p = 0.46). The spread is unlabelled; reading it as an SD
+    is reasonable. Band = mean +/- 2 SD. The notes'' comparison with the LA-only ratio (0.47) is an inference across
+    different methods (planimetric longitudinal/radial split versus atrial volumetry). Abstract only.'
+- id: cv.avplane.systolic_filling_tracks_longitudinal_pumping
+  verdict: fix
+  checked_url: https://pubmed.ncbi.nlm.nih.gov/23522018/ (abstract via NCBI efetch); Barbier 1999 PMID 10421605,
+    Barbier 2000 PMID 10841248, Kuecherer 1991 PMID 1957763, Basnight PMID 1760176 and Keren 1988 PMID 3409500
+    abstracts
+  finding: 'Abstract: systolic atrial filling correlated strongly with longitudinal ventricular pumping (R = 0.76). The
+    heart-rate and heart-volume comparisons are of filling as a share of total stroke volume between groups. The rule
+    says the absolute filling volume does not depend on heart rate or total heart volume, which the abstract does not
+    show; if the share is constant, larger hearts fill more in absolute terms. Rule rewritten. The notes match the
+    Barbier (pigs), Kuecherer 1991, Basnight and Keren abstracts. Abstracts only.'
+  fixes:
+    rule: Across healthy people, atrial filling during ventricular systole correlates strongly with the stroke volume
+      produced by ventricular longitudinal (AV-plane) pumping (R = 0.76); as a share of total stroke volume (about 68%)
+      it did not differ between groups with different resting heart rate or total heart volume.
+- id: cv.avplane.descent_timing
+  verdict: fix
+  checked_url: https://pubmed.ncbi.nlm.nih.gov/3409500/ (abstract via NCBI efetch, truncated at 250 words; AHA full
+    text not opened); Henein 1995 PMID 7696025 and Waider & Craige PMID 1114992 abstracts
+  finding: 'Abstract: 12 normals and 28 with dilated cardiomyopathy, studied by "Doppler echocardiography". Annulus
+    descent (12.8 +/- 1.4 mm) accompanies systolic (J) vein inflow and ends when aortic ejection stops; rapid recoil
+    about 100 ms later coincides with the start of transmitral filling; the diastolic (K) vein peak comes about 50 ms
+    after the transmitral peak; atrial contraction lifts the annulus briefly. The rule matches. The population''s
+    "pulsed Doppler of the mitral annulus" is more specific than the abstract allows. In the notes, Henein''s controls
+    were of similar age to patients aged 65 y, and the link to mitral closure at about Q + 60 ms is an inference from
+    Waider & Craige. Abstracts only.'
+  fixes:
+    population: 12 normal subjects (28 patients with dilated cardiomyopathy also studied), Doppler echocardiography of
+      mitral annulus motion with transmitral and pulmonary-vein flow; the abstract does not say how annulus motion was
+      recorded
+    notes: 'Henein 1995 (21 normal controls of similar age to patients aged 65 +/- 10 y; abstract only, PMID 7696025):
+      long-axis shortening began 90 ms (lateral) and 80 ms (septal) after the Q wave, later than mitral closure at about
+      Q + 60 ms (Waider 1975; own inference), and mitral opening came 60 ms after A2.'
+- id: cv.avplane.atrial_systole_upward_motion
+  verdict: fix
+  checked_url: https://pubmed.ncbi.nlm.nih.gov/3409500/ (abstract via NCBI efetch, truncated at 250 words); Henein
+    1995 PMID 7696025 abstract
+  finding: 'Abstract: during atrial contraction the annulus moved 2.4 +/- 0.7 mm toward the atrium and returned within
+    120 ms, coinciding with the transmitral A wave; systolic descent 12.8 +/- 1.4 mm. Value and band (spread read as an
+    SD, labelled judgement) are fine; 2.4/12.8 = 19% recomputed. The population''s "pulsed Doppler ... displacement by
+    integration" is not in the abstract. Henein relative A wave 29 (6)% (left) and 33 (8)% (septal) in controls
+    confirmed. Abstracts only.'
+  fixes:
+    population: 12 normal subjects, Doppler echocardiography of mitral annulus motion; the abstract does not say how
+      displacement was derived
+- id: cv.pv_flow.systolic_fraction_under_50
+  verdict: fix
+  checked_url: https://pubmed.ncbi.nlm.nih.gov/8133658/ (abstract via NCBI efetch); Arakawa PMID 7943935, Bowman &
+    Kovacs 2005 PMID 15358612 and Gentile PMID 9049527 abstracts
+  finding: 'Abstract: 117 normals (53 men), transthoracic pulsed Doppler; under 50 y (n=61) the percentage of forward
+    vein flow in systole was 55 +/- 8%, S 48 +/- 9, D 50 +/- 10, Ar 19 +/- 4 cm/s. Band = mean +/- 2 SD. The abstract
+    does not say the percentage is a velocity-time-integral ratio; that is an inference. The 40 y reference patient
+    belongs to this group. Not a duplicate of cv.pv_flow.sd_ratio_normal (peak-velocity ratio). Notes corrected: only
+    Arakawa shows the Doppler fraction exceeding the volumetric one (0.64 vs 0.58, 23 patients, transoesophageal);
+    Bowman 2005 shows the effective vein area varies over the cycle but gives no direction for the systolic fraction.
+    Gentile (143 normals, r = 0.68 with age) confirmed. Abstracts only.'
+  fixes:
+    notes: 'Band = mean +/- 2 SD. The spread must be an SD (an SEM of 8 with n=61 would mean an SD of about 62 points;
+      own inference). Same group: peak S 48 +/- 9, D 50 +/- 10, Ar 19 +/- 4 cm/s. The abstract does not state that the
+      percentage is a velocity-time-integral ratio; that reading is an inference. A Doppler fraction assumes a constant
+      vein area: Arakawa 1994 (23 patients, transoesophageal; abstract only, PMID 7943935) found the Doppler estimate
+      above the angiographic LA storage fraction (0.64 vs 0.58), and Bowman 2005 (10 normals, MRI with Doppler; abstract
+      only, PMID 15358612) found that the effective vein area varies over the cycle. Gentile 1997 (143 normals;
+      abstract only, PMID 9049527): systolic fraction rises with age (r = 0.68). The model currently has almost no
+      systolic inflow.'
+- id: cv.pv_flow.systolic_fraction_50_plus
+  verdict: ok
+  checked_url: https://pubmed.ncbi.nlm.nih.gov/8133658/ (abstract via NCBI efetch); Kuecherer 1991 PMID 1957763
+    abstract
+  finding: 'Abstract: 50 y or older (n=56): 65 +/- 7% of forward vein flow in systole; S 71 +/- 9, D 38 +/- 9, Ar 23 +/-
+    4 cm/s. Band = mean +/- 2 SD. Kuecherer 1991 transoesophageal normals 68 +/- 6% (SD) confirmed. Same
+    velocity-time-integral caveat as the under-50 target. Abstract only.'
+- id: cv.pv_flow.systolic_fraction_high_pcwp
+  verdict: ok
+  checked_url: https://pubmed.ncbi.nlm.nih.gov/1957763/ (abstract via NCBI efetch); Rossvoll PMID 8496538 and
+    Kuecherer 1990 PMID 2401056 abstracts
+  finding: 'Abstract: 27 consecutive intraoperative patients with coronary disease (22 men, 35-78 y), transoesophageal
+    Doppler, 12 normal controls; systolic fraction 68 +/- 6% (SD) in normals versus 42 +/- 15% at PCWP 15 mmHg or more;
+    subgroup size not given. Band = mean +/- 2 SD (12-72). Rossvoll (45 of 50 patients with adequate recordings;
+    systolic fraction below 0.4 in all with pre-A pressure above 18 mmHg) confirmed. The fraction is defined in the
+    companion Kuecherer 1990 abstract (systolic over systolic plus early-diastolic integral). Abstracts only.'
+- id: cv.pv_flow.systolic_fraction_falls_with_lap
+  verdict: fix
+  checked_url: https://pubmed.ncbi.nlm.nih.gov/2401056/ (abstract via NCBI efetch); Kuecherer 1991 PMID 1957763 and
+    Nishimura PMID 2110034 abstracts
+  finding: 'Abstract: 47 consecutive surgical patients, transoesophageal Doppler with LA or pulmonary artery catheters;
+    systolic fraction (systolic velocity-time integral over systolic plus early-diastolic integrals) correlated with
+    mean LA pressure (r = -0.88), and its changes with pressure changes (r = -0.78). The rule''s clause that the
+    fraction stays well above zero at moderately raised pressure is not in this source; it comes from Kuecherer 1991
+    (42 +/- 15% at PCWP of 15 mmHg or more), so it moves to the notes with attribution. Other notes confirmed.
+    Abstracts only.'
+  fixes:
+    rule: The pulmonary-vein systolic fraction (systolic velocity-time integral over systolic plus early-diastolic
+      integrals) falls as mean LA pressure rises, both across patients (r = -0.88) and within a patient when pressure
+      changes (r = -0.78).
+    notes: 'Numbers for the raised-pressure state are in cv.pv_flow.systolic_fraction_high_pcwp: Kuecherer 1991
+      (abstract only) found 42 +/- 15% at wedge pressure of 15 mmHg or more, so systolic inflow is reduced, not
+      abolished, at moderately raised pressure. Kuecherer 1991 also found that LV fractional shortening affected the
+      relation. Nishimura 1990 (19 operating-room patients; abstract only, PMID 2110034): the change in vein systolic
+      velocity was proportional to the change in cardiac output (r = 0.60).'
+- id: cv.pv_flow.s1_s2_origin
+  verdict: fix
+  checked_url: https://pubmed.ncbi.nlm.nih.gov/10483963/ (abstract via NCBI efetch); Keren 1985 PMID 3995706 and
+    Barbier 2000 PMID 10841248 abstracts
+  finding: 'Smiseth abstract: 8 patients during coronary surgery; S1 acceleration came with falling vein pressure (wave
+    intensity -0.6 +/- 0.2 W/m2, SE), a net backward wave from the fall in atrial pressure; S2 acceleration came with
+    rising pressure (+0.3 +/- 0.1), a forward wave consistent with the RV pulse crossing the lungs. The rule''s "as the
+    atrium relaxes" and its loss of the early wave without atrial contraction are not in Smiseth; they come from Keren
+    1985 (13 normals and 5 patients with atrial rhythm or conduction disorders: first systolic peak with atrial
+    relaxation, greatly reduced in AF and sinoatrial standstill). Rule rewritten with attribution. Barbier 2000 note
+    confirmed. Abstracts only.'
+  fixes:
+    rule: Early systolic vein flow (S1) is accelerated by a backward-travelling (suction) wave from the fall in LA
+      pressure in early systole; late systolic flow (S2) is accelerated by a forward-travelling wave, consistent with
+      the right ventricular pressure pulse crossing the lungs. Keren 1985 ties the first systolic peak to atrial
+      relaxation and found early systolic inflow greatly reduced without atrial contraction (atrial fibrillation,
+      sinoatrial standstill).
+- id: cv.pv_flow.ar_minus_a_duration_normal
+  verdict: ok
+  checked_url: https://www.asecho.org/wp-content/uploads/2022/10/Archive_2009_LV-Diastolic-Function.pdf (PDF
+    downloaded; text layer of PDF pp. 1, 6-8 and 21 extracted with PDFKit); Rossvoll PMID 8496538 abstract
+  finding: 'PDF stamped SUPERSEDED; authors and pages 107-133 match. Table 1 (PDF p. 6, journal p. 112; mean +/- SD,
+    ranges = mean +/- 2 SD): A duration 113 +/- 17, 127 +/- 13, 133 +/- 13 (107-159) and 138 +/- 19 ms; Ar duration 66
+    +/- 39, 96 +/- 33, 112 +/- 15 and 113 +/- 30 ms. Recomputed 112 - 133 = -21 ms, +/- 2 x sqrt(15^2 + 13^2) = +/-
+    39.7 ms and the other ages (-47, -31, -25); the independence band is labelled judgement. Text (PDF p. 8): Ar - A
+    beyond 30 ms signals raised LVEDP; Figures 14 and 16 write 30 ms or more, Figure 15 more than 30, so the note is
+    fair. Builds on, not duplicates, cv.pv_flow.ar_duration_normal. Caveat: a 40 y patient falls in the 21-40 y group
+    (-31 ms); the 41-60 y choice follows the existing Ar-duration target.'
+- id: cv.pv_flow.preload_change_direction
+  verdict: fix
+  checked_url: https://pubmed.ncbi.nlm.nih.gov/2110034/ (abstract via NCBI efetch)
+  finding: 'Abstract: 19 patients in the operating room, transoesophageal Doppler with haemodynamics; nitroglycerin
+    lowered E and prolonged deceleration time, fluid raised E and shortened it; phenylephrine had variable effects
+    depending on LV filling pressure; vein systolic velocity change tracked cardiac output change (r = 0.60); wedge
+    pressure correlated best with Ar velocity (r = 0.81). The rule is right. The evidence misreads r = 0.84, which links
+    the mitral and vein early-diastolic deceleration times, and "anaesthetised" is not stated. No existing target covers
+    preload effects on mitral E or deceleration time. Abstract only.'
+  fixes:
+    population: 19 patients studied in the operating room (anaesthesia not stated in the abstract), transoesophageal
+      Doppler with haemodynamics
+    source.evidence: Changes in mitral E and vein early-diastolic velocity correlated (r = 0.61); mitral and vein
+      deceleration times correlated (r = 0.84).
+    notes: The change in vein systolic velocity was proportional to the change in cardiac output (r = 0.60). Wedge
+      pressure correlated best with the vein Ar velocity (r = 0.81). Phenylephrine had variable effects that depended on
+      LV filling pressure.
+- id: cv.la_phasic.timing_p_to_lateral_a_prime_onset
+  verdict: fix
+  checked_url: https://pmc.ncbi.nlm.nih.gov/articles/PMC7379451/ (JATS via NCBI efetch db=pmc; Methods, Tables 1 and
+    4); Can 2021 PMC8555775 JATS (abstract, Methods, Tables 1 and 3); Emiroglu PMID 21353068 and Bukachi PMID 18490308
+    abstracts
+  finding: 'Aksu Table 4 controls: PA lateral median 68 ms (IQR 66.25-72), septal 61 (56.5-62.25), tricuspid 52.5
+    (48.75-54.75), interatrial 13 (12-18), intra-atrial 6 (4-7.25); PA = P onset to the beginning of the A wave. But the
+    30 controls are all women (matched to female patients), 34.8 +/- 5.6 y, BMI 27, not mixed adults. Can Table 3
+    controls (70; 38 men; 36.6 +/- 8.2 y): lateral 86.5 ms (76-104), median (min-max). Emiroglu abstract: 80 controls
+    (50 men), 50 +/- 12 y, 50.2 +/- 4.3 ms. Median of centres (68) and band edges recomputed; the band is labelled
+    judgement. Caveat: Can''s Methods time PA to the peak of the wave while its abstract and table footnote say onset,
+    so its longer values, which set the upper edge, may partly reflect peak timing.'
+  fixes:
+    population: healthy control groups of three tissue Doppler studies (Aksu 2020, 30 women aged 35 y; Can 2021, 70
+      adults aged 37 y, 38 men; Emiroglu 2011, 80 adults aged 50 y, 50 men)
+    notes: 'Band is judgement spanning three control groups whose centres differ by laboratory: Emiroglu 2011 (80
+      controls aged 50 y; abstract only, PMID 21353068) 50.2 +/- 4.3 ms, mean - 2 SD = 41.6; Can 2021 (70 controls aged
+      37 y; full text, PMC8555775) median 86.5 ms, range 76-104. Value = median of the three centres (own arithmetic).
+      Can 2021''s Methods define PA to the peak of the tissue Doppler wave while its abstract and table footnote say
+      onset, so its longer values may partly reflect peak timing. Mitral A, annular A'' and vein Ar start together
+      (Bukachi 2008), so this also times the mitral A onset. The model starts LA contraction at P onset (0 ms); these
+      data put the mechanical onset about 40-105 ms later.'
+- id: cv.la_phasic.timing_p_to_septal_a_prime_onset
+  verdict: fix
+  checked_url: https://pmc.ncbi.nlm.nih.gov/articles/PMC7379451/ (JATS via NCBI efetch db=pmc; Tables 1 and 4); Can
+    2021 PMC8555775 JATS Table 3; Emiroglu PMID 21353068 abstract
+  finding: 'Aksu septal median 61 ms (56.5-62.25), Can 80 (70-87) and Emiroglu 40.1 +/- 5.5 (mean - 2 SD = 29.1)
+    confirmed; median of centres 61. Same corrections as the lateral target: Aksu controls are all women, and Can
+    describes PA as both peak-timed (Methods) and onset-timed (abstract, table footnote).'
+  fixes:
+    population: healthy control groups of three tissue Doppler studies (Aksu 2020, 30 women aged 35 y; Can 2021, 70
+      adults aged 37 y, 38 men; Emiroglu 2011, 80 adults aged 50 y, 50 men)
+    notes: 'Band is judgement spanning three control groups: Emiroglu 2011 (abstract only) 40.1 +/- 5.5 ms, mean - 2 SD
+      = 29.1; Can 2021 (full text) median 80 ms, range 70-87. Value = median of the three centres (own arithmetic). Can
+      2021''s Methods define PA to the peak of the wave while its abstract and table footnote say onset, so its values
+      may run long.'
+- id: cv.la_phasic.timing_p_to_tricuspid_a_prime_onset
+  verdict: fix
+  checked_url: https://pmc.ncbi.nlm.nih.gov/articles/PMC7379451/ (JATS via NCBI efetch db=pmc; Tables 1 and 4); Can
+    2021 PMC8555775 JATS Table 3; Emiroglu PMID 21353068 abstract
+  finding: 'Aksu tricuspid median 52.5 ms (48.75-54.75) and Can 70 (60-76) confirmed. Emiroglu reports no tricuspid
+    value; 50.2 - 12.4 = 40.1 - 2.3 = 37.8 ms recomputed (my calculation). The band is labelled judgement. Same
+    population and Can peak-versus-onset corrections as the lateral target.'
+  fixes:
+    population: healthy control groups of three tissue Doppler studies (Aksu 2020, 30 women aged 35 y; Can 2021, 70
+      adults aged 37 y, 38 men; Emiroglu 2011, 80 adults aged 50 y, 50 men)
+    notes: 'Band is judgement: Emiroglu 2011 implies 37.8 ms (lateral 50.2 minus interatrial 12.4, or septal 40.1 minus
+      intra-atrial 2.3; own arithmetic; no SD), so the lower edge is set about 8 ms below it; Can 2021 median 70 ms,
+      range 60-76, sets the upper edge. Value = median of the three centres (own arithmetic). Can 2021''s Methods define
+      PA to the peak of the wave while its abstract and table footnote say onset, so its values may run long.'
+- id: cv.la_phasic.timing_interatrial_emd
+  verdict: fix
+  checked_url: https://pmc.ncbi.nlm.nih.gov/articles/PMC7379451/ (JATS via NCBI efetch db=pmc; Tables 1 and 4); Can
+    2021 PMC8555775 JATS Table 3; Emiroglu PMID 21353068 and Ozer PMID 16153519 abstracts
+  finding: 'Aksu interatrial median 13 ms (12-18), intra-atrial 6 (4-7.25); Can interatrial 16 (6-31), right intra-atrial
+    8 (0-16), left 7 (3-24); Emiroglu 12.4 +/- 4.3, intra-atrial 2.3 +/- 1.6; Ozer abstract 40.5 +/- 21.0 ms in 16
+    controls aged 41 y. Median of centres (13) and band 4-31 (judgement) recomputed. Population corrected as for the
+    lateral target (Aksu controls are all women). Being a difference of two PA intervals, this is less exposed to Can''s
+    peak-versus-onset wording.'
+  fixes:
+    population: healthy control groups of three tissue Doppler studies (Aksu 2020, 30 women aged 35 y; Can 2021, 70
+      adults aged 37 y, 38 men; Emiroglu 2011, 80 adults aged 50 y, 50 men)
+- id: cv.la_phasic.timing_p_to_peak_lateral_a_prime
+  verdict: fix
+  checked_url: https://pubmed.ncbi.nlm.nih.gov/28483208/ (abstract via NCBI efetch; not in PMC; the open-access PDF on
+    ajconline.org served a Cloudflare check, not bypassed); Muller 2021 PMC8563556 JATS; Merckx PMID 16153518 and
+    Bukachi PMID 18490308 abstracts
+  finding: 'Abstract: 386 subjects without structural heart disease referred for echocardiography, mean 58 y (16-91),
+    188 men (49%); PA-TDI (P onset to peak A'' on tissue Doppler) 129 +/- 27 ms, longer with age. Band = mean +/- 2 SD.
+    The abstract does not name the sampling site; "lateral" comes from the standard method (Muller 2021: lateral LA
+    wall just above the mitral annulus; Merckx 2005: local lateral LA signal), so the evidence is reworded and the site
+    attributed in the notes. Muller (no normal values established; Philips 145.1 +/- 21.7 versus GE 126.4 +/- 26.3 ms)
+    and Merckx (151 +/- 19 versus 128 +/- 16 ms) confirmed. Abou judged on the abstract only.'
+  fixes:
+    source.evidence: 'PA-TDI, P-wave onset to the peak tissue Doppler A'' velocity, was 129 +/- 27 ms overall and
+      lengthened with age.'
+    notes: 'Band = mean +/- 2 SD. The Abou abstract does not name the sampling site; the standard PA-TDI site is the
+      lateral LA wall just above the mitral annulus (Muller 2021; Merckx 2005). Merckx 2005 (30 sinus-rhythm patients;
+      abstract only, PMID 16153518): 151 +/- 19 ms against signal-averaged P duration 128 +/- 16 ms. Muller 2021 review
+      (full text, PMC8563556): no normal range established; pooled study means 145 +/- 22 ms (Philips) and 126 +/- 26
+      ms (GE) scanners. Peak A'' coincides with peak vein Ar (Bukachi 2008), so this also times the Ar peak.'
+- id: cv.la_phasic.timing_a_onsets_coincide
+  verdict: ok
+  checked_url: https://pubmed.ncbi.nlm.nih.gov/18490308/ (abstract via NCBI efetch)
+  finding: 'Abstract: 128 healthy subjects aged 25-88 y; A, A(m) and Ar simultaneous at onset; peak A(m) coincided with
+    peak Ar (r = 0.97); late-diastolic discordance (P to peak A minus P to peak A(m)) 23 +/- 10 ms in the young and 13
+    +/- 10 ms in the elderly. The rule matches. Abstract only.'
+- id: cv.la_phasic.timing_mitral_a_duration
+  verdict: ok
+  checked_url: https://www.asecho.org/wp-content/uploads/2022/10/Archive_2009_LV-Diastolic-Function.pdf (PDF
+    downloaded; Table 1 on PDF p. 6 read from the PDFKit text layer); Keren 1988 PMID 3409500 abstract
+  finding: 'Table 1: mitral A duration 133 +/- 13 ms (107-159) at 41-60 y; 113 +/- 17, 127 +/- 13 (101-153) and 138 +/-
+    19 ms at the other ages. Band = the table''s mean +/- 2 SD. Keren: the atrial-systole annular lift is over within
+    120 ms (confirmed). The model''s 160 ms active state was not checked (simulator not run). Same age caveat as Ar - A:
+    a 40 y patient sits in the 21-40 y group (127 +/- 13 ms).'
+- id: cv.la_phasic.timing_q_to_mitral_closure
+  verdict: ok
+  checked_url: https://pubmed.ncbi.nlm.nih.gov/1114992/ (abstract via NCBI efetch); Smalcelj 1985 PMID 3986057
+    abstract (PMC481785 is a scanned PDF; the Europe PMC render served a Cloudflare check, not bypassed)
+  finding: 'Abstract: 49 subjects selected for a split S1 or an ejection sound (14 normal, 16 right-sided disease, 7
+    mitral stenosis, 3 pulmonary stenosis, 9 aortic disease or hypertension); M1 coincided with completed mitral
+    closure; Q to M1 0.06 +/- 0.003 s (0.10 +/- 0.005 s in mitral stenosis); Q to T1 0.09 +/- 0.002 s. Reading the
+    spread as an SEM gives an SD of about 19-21 ms (my calculation); the band and low confidence are labelled
+    judgement, and the cohort is mostly patients. Smalcelj abstract (25 normals and 88 patients; Q to closure varied
+    considerably between normals) confirmed. Abstracts only.'

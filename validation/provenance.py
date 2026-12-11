@@ -22,6 +22,7 @@ TABLES = {
     "physio.fluid_renal": ["PARAMS"],
     "physio.ecg": ["ECG_DEFAULTS", "DOWER_PROVENANCE"],
     "physio.labs": ["LAB_DEFAULTS"],
+    "physio.bedside": ["BEDSIDE_DEFAULTS"],
 }
 
 

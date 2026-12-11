@@ -250,7 +250,7 @@ def run(drafts: bool = False, layer: str | None = None, only: str | None = None,
     if layer:
         targets = [t for t in targets if t.layer == layer]
     if only:
-        targets = [t for t in targets if t.id.startswith(only)]
+        targets = [t for t in targets if t.id.startswith(tuple(only.split(",")))]
     cache_dir = str(CACHE_DIR) if cache else None
     code_version()                                    # hash the sources now, before any long run
     if cache:
@@ -293,7 +293,7 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--drafts", action="store_true", help="include validation/targets_draft")
     ap.add_argument("--layer")
-    ap.add_argument("--only", help="target id prefix")
+    ap.add_argument("--only", help="target id prefix (several: comma-separated)")
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--no-write", action="store_true")
     ap.add_argument("--jobs", "-j", type=int, default=DEFAULT_JOBS,

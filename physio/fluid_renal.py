@@ -92,7 +92,10 @@ PARAMS: dict[str, tuple[float, str, str]] = {
     "flood_rate": (0.02, "calibrated:alveolar flooding rate per mL excess", "1/min"),
     "alv_clear": (0.003, "calibrated:alveolar fluid clearance ~15-20%/h", "1/min"),
     # ---- kidney: hemodynamics ----
-    "gfr0_ml_min": (120.0, "calibrated:normal GFR ~120 mL/min in a 40-y man", ""),
+    "gfr0_ml_min_173": (107.0, "pottel2017", "mL/min per 1.73 m2 body surface area up to age 40, the same in men "
+                                             "and women; each patient's GFR scales with their own body surface area"),
+    "bsa_ref_m2": (1.845, "structural", "body surface area of the reference man (70 kg, 175 cm, Mosteller): drug renal "
+                                        "clearances are defined at his healthy GFR (gfr_rel = 1)"),
     "gfr_age_slope": (0.8, "calibrated:GFR falls ~0.8 mL/min/y after 40", "mL/min per year"),
     "rpp_knee": (80.0, "calibrated:GFR autoregulation lower limit ~80 mmHg", "MAP - CVP"),
     "rpp_floor": (40.0, "calibrated:filtration ceases ~40 mmHg", ""),
@@ -182,12 +185,20 @@ PARAMS: dict[str, tuple[float, str, str]] = {
     "adh_vol_k_loss": (15.0, "calibrated:non-osmotic ADH release rises steeply beyond ~5-10% volume loss", ""),
     "adh_vol_k_gain": (3.0, "calibrated:volume expansion suppresses ADH modestly", ""),
     "adh_map_k": (0.08, "calibrated:non-osmotic vasopressin release once arterial pressure falls >10 mmHg (steep, exponential)", "1/mmHg beyond a 10 mmHg fall"),
+    "adh_floor": (0.6, "calibrated:vasopressin nadir 0.65 pg/mL after a 20 mL/kg water load (target renal.water.pedersen_adh); "
+                       "basal secretion when plasma osmolality is below threshold", "pg/mL"),
     "adh_tau": (1000.0, "calibrated:vasopressin plasma half-life ~10-20 min", "s"),
-    "adh_renal_tau": (600.0, "calibrated:collecting-duct water permeability (aquaporin-2 insertion and removal) lags plasma "
-                             "vasopressin by ~10 min; water diuresis peaks 60-120 min after drinking (target "
-                             "renal.water.pedersen_response)", "s"),
-    "adh_offset": (0.4, "calibrated:urine is maximally dilute below ~0.5 pg/mL vasopressin and near-maximally concentrated "
-                        "above ~5 pg/mL (Robertson's vasopressin-urine osmolality relation)", "pg/mL"),
+    "adh_renal_tau": (1800.0, "calibrated:collecting-duct water permeability falls (aquaporin-2 removal) ~30 min behind plasma "
+                              "vasopressin: water diuresis is small in hour 1 and peaks in hour 2 (target "
+                              "renal.water.pedersen_response)", "s"),
+    "adh_renal_tau_on": (300.0, "calibrated:antidiuresis returns within minutes of a vasopressin rise (aquaporin-2 insertion), "
+                                "so the diuresis ends by hour 4 without overshoot (targets renal.water.pedersen_response, "
+                                "renal.water.pedersen_adh at 270 min)", "s"),
+    "adh_hill": (1.0, "calibrated:urine osmolality rises gradually with vasopressin (Robertson's relation), about 1000 "
+                      "mOsm/kg near 3 pg/mL (target renal.water.deprivation_12h)", ""),
+    "adh_offset": (0.6, "calibrated:urine is maximally dilute at or below the basal vasopressin floor (Robertson's "
+                        "vasopressin-urine osmolality relation: maximal dilution below ~0.5 pg/mL; urine 72 mOsm/kg at the "
+                        "water-load nadir, target renal.water.pedersen_response)", "pg/mL"),
     "anp0": (30.0, "calibrated:normal plasma ANP ~20-50 pg/mL", "pg/mL"),
     "anp_cvp_k": (0.12, "calibrated:ANP rises 2-3x with acute atrial stretch", "1/mmHg"),
     "anp_tau": (210.0, "calibrated:ANP plasma half-life ~2-3 min", "s"),
@@ -269,10 +280,10 @@ class FluidRenal(Module):
         return self.s[key] / self.ecf() * 1000.0
 
     def gfr_rel(self) -> float:
-        """Current GFR relative to the healthy adult reference (gfr0_ml_min); drug renal clearance
-        scales with it (physio/drugs)."""
+        """Current GFR relative to the healthy reference man's (gfr0_ml_min_173 at bsa_ref_m2); drug renal
+        clearance scales with it (physio/drugs)."""
         gfr = self.s.get("L", {}).get("gfr", self.s["gfr_ref"] * self.nephron_frac)
-        return max(gfr, 0.0) / self.P["gfr0_ml_min"]
+        return max(gfr, 0.0) / (self.P["gfr0_ml_min_173"] * self.P["bsa_ref_m2"] / 1.73)
 
     def tp_plasma(self) -> float:
         return self.s["prot_p"] / self.s["v_plasma"] * 100.0
@@ -326,7 +337,7 @@ class FluidRenal(Module):
         s["bv0"] = bv
         s["cop0"] = landis_pappenheimer(self.tp_plasma())
         age_drop = max(0.0, sp.age - 40.0) * P["gfr_age_slope"]
-        s["gfr_ref"] = max(P["gfr0_ml_min"] - age_drop, 10.0)
+        s["gfr_ref"] = max(P["gfr0_ml_min_173"] * sp.bsa_m2 / 1.73 - age_drop, 10.0)
         # creatinine & urea generation; start at steady state
         gen = P["cr_gen_mg_kg_day_male"] if male else P["cr_gen_mg_kg_day_female"]
         s["cr_gen"] = gen * sp.weight_kg / 1440.0           # mg/min
@@ -364,7 +375,7 @@ class FluidRenal(Module):
         frac = (s["uosm_target0"] - P["uosm_min"]) / (P["uosm_max"] - P["uosm_min"])
         frac = min(max(frac, 0.02), 0.98)
         x0 = max(s["adh"] - P["adh_offset"], 0.05)
-        s["adh_k"] = x0 * math.sqrt(1.0 / frac - 1.0)     # vasopressin above offset for half-maximal concentration
+        s["adh_k"] = x0 * (1.0 / frac - 1.0) ** (1.0 / P["adh_hill"])   # vasopressin above offset for half-maximal concentration
         s["L"] = {}
         self._kidney(pt, o, 0.0)
 
@@ -480,7 +491,7 @@ class FluidRenal(Module):
     def _adh_ss(self, pt, o) -> float:
         P, s = self.P, self.s
         eff_osm = 2.0 * self.conc("na_ecf") + self._glucose(pt)
-        osm_part = max(0.1, P["adh_slope"] * (eff_osm - P["adh_threshold"]))
+        osm_part = max(P["adh_floor"], P["adh_slope"] * (eff_osm - P["adh_threshold"]))
         loss = (s["bv0"] - pt.blood_volume()) / s["bv0"]
         if loss > 0.05:
             vol = math.exp(P["adh_vol_k_loss"] * (loss - 0.05))
@@ -672,7 +683,8 @@ class FluidRenal(Module):
         uo_max = P["uosm_max"] * medulla + 300.0 * (1.0 - medulla)
         uo_min = P["uosm_min"] * medulla + 250.0 * (1.0 - medulla)
         x = max(adh - P["adh_offset"], 0.0)
-        frac = x * x / (x * x + s["adh_k"] ** 2)
+        xn = x ** P["adh_hill"]
+        frac = xn / (xn + s["adh_k"] ** P["adh_hill"])
         uosm = uo_min + (uo_max - uo_min) * frac
         uflow = e_osm / uosm * 1000.0                    # mL/min
         # ---- creatinine ----
@@ -735,7 +747,8 @@ class FluidRenal(Module):
         pt.set_effect("spl_ra", "ang2", vaso)
         pt.set_effect("oth_ra", "ang2", vaso)
         relax("adh", self._adh_ss(pt, o), P["adh_tau"])
-        relax("adh_eff", s["adh"] + sig.get("adh_exogenous_pgml", 0.0), P["adh_renal_tau"])
+        adh_tgt = s["adh"] + sig.get("adh_exogenous_pgml", 0.0)
+        relax("adh_eff", adh_tgt, P["adh_renal_tau_on"] if adh_tgt > s["adh_eff"] else P["adh_renal_tau"])
         # natriuretic peptides (BNP from ventricular stretch, slow gene expression)
         lvedp = o.get("lvedp_mmhg", s["lvedp0"])
         relax("bnp_syn", math.exp(P["bnp_lvedp_k"] * (lvedp - s["lvedp0"])), P["bnp_syn_tau"])

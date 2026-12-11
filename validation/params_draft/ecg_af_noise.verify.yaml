@@ -1,0 +1,112 @@
+# Independent verification of validation/params_draft/ecg_af_noise.yaml (15 entries, draft order).
+# Every cited source was opened by the verifier. Open-access articles were read as full-text JATS XML from the Europe
+# PMC REST API (Park 2019, Zink 2022, Meurling 2006, Abdollahpur 2021 and 2022, Toman 2022, PTB-XL, and the Husser 2004
+# review named in a note) and converted to text locally, tables included. PubMed records were read as abstracts via
+# NCBI E-utilities efetch (Bollmann 1998 and 1999, Yamamoto 2005, Batchvarov 2002, Pottala 1989, and the abstracts
+# named in notes: Nault 2009, Richter 2008, Petrutiu 2009, Riekkinen 1976). The Kligfield 2007 statement was read from
+# the same mirror PDF the draft cites (it carries the ahajournals download stamp) and OIML R 90 from the OIML PDF; both
+# were text-extracted locally with macOS PDFKit. Cheng 2013 (Wiley ANE; XML download barred by the publisher) was read
+# on its PMC article page, fetched as HTML with curl (no bot check appeared) and converted to text, tables included.
+# Entries judged on an abstract say so in the finding. Fixes use dotted
+# paths relative to the entry; a value of null removes that key. Nothing under data/restricted/ was read.
+
+# ---------------------------------------------------------------- af
+- group: af
+  name: af_f_rms_amplitude_and_dominant_rate_by_lead_and_type
+  verdict: ok
+  checked_url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC6391406/fullTextXML
+  finding: "All RMS and dominant-rate values match the Results text and Table 2 (n 107/42/59 = 208), as do the 34.6 uV and 390/min cutoffs. Methods say non-normal data are median +/- SD; 0.5-30 Hz then 3-30 Hz zero-phase filtering, top-5% wander excluded. Hz, ratio and 2*sqrt(2) arithmetic is correct; the Fig. 2B coarse/fine caption is as described."
+
+- group: af
+  name: af_f_amplitude_and_rate_extended_ecg_paroxysmal_vs_persistent
+  verdict: fix
+  checked_url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC8931504/fullTextXML
+  finding: "Table 3 (mean +/- SD, n = 83: 31/52) matches every value, and the ratios to aVF are right. Recording, lead positions (A1-A3), 1-100 Hz Chebyshev filter and QRST cancellation are as stated. But the paper puts the other f-wave parameters in Supplementary Table 2, not 1 (Table 1 is the P-wave/standard-ECG list). Table 4 counts 30/53 patients for the f-wave models."
+  fixes:
+    notes: "For f_mv, f_hz and f_theta/f_phi. The main-text table lists only f-wave parameters with significant group differences; the paper says the other f-wave parameters (organisation, regularity and spectral indices, and the remaining leads such as V1) differed only subtly and are in Supplementary Table 2, which I did not open. The amplitude follows the Nault 2009 method (mean amplitude of the f-waves); the main text does not restate the peak definition. Ratios to aVF are own arithmetic. Here aVF exceeded the lateral chest leads; compare af_f_peak_to_nadir_amplitude_I_aVF_V1, where aVF was about 0.74 of V1. The f-wave classification models (Table 4) count 30 paroxysmal and 53 persistent patients, against 31 and 52 in Table 3."
+
+- group: af
+  name: af_f_peak_to_nadir_amplitude_I_aVF_V1
+  verdict: ok
+  checked_url: https://pmc.ncbi.nlm.nih.gov/articles/PMC6932451/
+  finding: "Full text on the PMC page: Table 3 gives lead I 0.053 +/- 0.011 vs 0.060 +/- 0.012, aVF 0.085 +/- 0.018 vs 0.111 +/- 0.036 and V1 0.116 +/- 0.031 vs 0.148 +/- 0.047 mV (mean +/- 1 SD), cutoffs < 0.093 and < 0.123 mV. Cohort, Prucka calipers at 10 mm/mV and 200 mm/s, +/-80 ms CS window all match; no filter or sampling rate is given. Pooled means, ratios and cosines are right."
+
+- group: af
+  name: af_f_frequency_paroxysmal_onset_and_persistent_holter
+  verdict: ok
+  checked_url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=10615390&rettype=abstract&retmode=text
+  finding: "Judged on the abstract only. Initial 5.1 +/- 0.7 Hz (3.9-6.9), short episodes 4.8 +/- 0.6 (n 13) vs longer 5.3 +/- 0.7 (n 18), rise to 5.8 +/- 0.5 within 5 min, persistent 6.9 +/- 0.4 falling to 5.8 +/- 0.4 on drugs, R = 0.53, and the patient details all match. The abstract mentions high-pass filtering but gives no cutoff, as the notes say."
+
+- group: af
+  name: af_f_frequency_range_and_af_duration_surface_ecg
+  verdict: ok
+  checked_url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=9645894&rettype=abstract&retmode=text
+  finding: "Judged on the abstract only. Range 228-480/min, 324 +/- 36 vs 402 +/- 78, 336 +/- 48 vs 408 +/- 60, the 360/min ibutilide split (100% vs 29%), r 0.79-0.98 and n 61/35/26 all match, and the per_min/60 conversions are correct. The abstract does call both duration groups chronic AF."
+
+- group: af
+  name: af_dominant_atrial_cycle_length_v1_persistent
+  verdict: ok
+  checked_url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC1431563/fullTextXML
+  finding: "DACL V1 152 +/- 15 (relapse) vs 155 +/- 17 (sinus), oesophageal 147 +/- 14 vs 151 +/- 18, converted 153 +/- 15 vs not 158 +/- 21 ms match the Results and Table 2 (mean +/- SD per Methods). 37 Lund outpatients, 34 analysable spectra, 32 converted, 22 relapsed, 1 kHz/16 bit/0.6 uV, C6 oesophageal and the 3-12 Hz peak are as stated; 1000/CL arithmetic is right."
+
+- group: af
+  name: af_f_frequency_trend_variability_and_respiratory_modulation
+  verdict: ok
+  checked_url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC8060635/fullTextXML
+  finding: "Per-patient and group values match Table 3 (patient e printed 'fe'; b and g handled as stated) and the breathing rate matches Table 2 (0.235 +/- 0.043, 0.163-0.308). Cohort, 4 s in/4 s out (0.125 Hz), 1 kHz, V1 and 0.5-s fits are right; simulation settings match section 2.1. The 2022 companion paper confirms fixed-rate pacing; the Husser 2004 points check."
+
+- group: af
+  name: af_rate_and_respiratory_f_frequency_variation_population_sample
+  verdict: fix
+  checked_url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC9527347/fullTextXML
+  finding: "AF rate 6.93 +/- 1.18 vs 6.94 +/- 0.66 Hz, f-frequency variation 0.130 +/- 0.042 vs 0.130 +/- 0.034 Hz, medians/ranges, -8 to +6%, respiration 0.20 vs 0.10 Hz, HR 75.5 +/- 22.9 and Table 1 all match. Two wording errors: the paper does not put baseline before deep breathing (its sentence lists deep breathing first), and the abstract does not say whether its +/- values are across participants or 1-min segments."
+  fixes:
+    population: "28 participants with AF in the Swedish CArdioPulmonary bioImage Study (SCAPIS); 60.1 +/- 4.0 y (range 50.1-64.9); 82% men; a 5-min baseline and a 1-min deep-breathing phase (5 s in, 5 s out; the order of the two phases is not clearly stated); standard 12-lead ECG at 500 Hz; f-wave signal from V1 after spatiotemporal QRST cancellation, analysed in 1-min segments"
+    units: Hz (AF rate = f-wave frequency); the abstract gives mean +/- SD without naming the unit of analysis (participants or 1-min segments); medians and ranges are across the valid 1-min segments
+
+- group: af
+  name: af_fine_vs_coarse_f_wave_threshold
+  verdict: ok
+  checked_url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=16054469&rettype=abstract&retmode=text
+  finding: "Judged on the abstract only. Fine f-waves are defined as under 1 mm, amplitude is related to AF duration, and fine waves predict thromboembolism, as stated; the 0.1 mV figure rests on the flagged standard-gain assumption. The Nault 2009 abstract (19404588) supports every number in the notes, and the Park 2019 Fig. 2B caption ties coarse/fine to rate and RMS as described."
+
+# ---------------------------------------------------------------- noise
+- group: noise
+  name: diagnostic_ecg_bandwidth_and_sampling_standard
+  verdict: ok
+  checked_url: https://www.rigacci.org/wiki/lib/exe/fetch.php/tecnica/misc/ecg90a/standardization-of-electrocardiogram.pdf
+  finding: "The mirror PDF (ahajournals stamp, Circulation March 13, 2007) gives 0.05 Hz for routine filters and up to 0.67 Hz for zero-phase linear digital filters (40 bpm), at least 150 Hz with 500 samples/s, 250 Hz in children, the 40 Hz warning, CSE 20 uV/6 ms, below 5 uV for averaged complexes, and skin abrasion. Pottala 1989 is its reference 41."
+
+- group: noise
+  name: electrocardiograph_intrinsic_noise_and_drift_limits
+  verdict: ok
+  checked_url: https://www.oiml.org/en/files/pdf_r/r090-e90.pdf
+  finding: "OIML R 90 (Edition 1990) sections 5.3.8, 5.3.9, 5.3.14 and 5.3.15 give: noise at most 35 uV peak-to-peak over 10 s with Z1 (51 kOhm parallel 47 nF) on all inputs; drift at most 5 mm in 60 s at 20 mm/mV after 1 min warm-up; time constant above 3.2 s; 90-105% from 0.5 to 60 Hz and 70-105% to 75 (or 100) Hz. Arithmetic is right."
+
+- group: noise
+  name: residual_noise_supine_resting_ecg
+  verdict: fix
+  checked_url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=11991376&rettype=abstract&retmode=text
+  finding: "Judged on the abstract only. RMSSD 6.27 +/- 0.98, 7.29 +/- 1.31 and 7.17 +/- 1.31 uV, ten healthy men aged 22-45, supine, serial 10-s 12-lead ECGs, and the sqrt(2) arithmetic all check. But the abstract labels the +/- neither as SD nor SEM and does not say whether the spread is across subjects or ECGs."
+  fixes:
+    units: uV, root mean square of successive differences of the residuum after subtracting realigned average sinus beats; mean +/- an unlabelled spread as printed in the abstract (probably SD; the abstract says neither the statistic nor whether it is across subjects or across ECGs)
+
+- group: noise
+  name: beat_noise_healthy_volunteers_10s_segments
+  verdict: fix
+  checked_url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC9011003/fullTextXML
+  finding: "16.8 +/- 3.0 vs 20.1 +/- 3.9 uV, the noise-heart rate correlations (0.464 [0.398-0.538], 0.511 [0.444-0.569]), age trends and the cohort all match; methods confirm mean +/- SD and median (IQR). But the voltage-difference SDs were taken in windows of +/-100 ms around QRS onset and T offset, i.e. 200 ms wide, not 100-ms windows."
+  fixes:
+    source.evidence: The SD of the difference between each beat and the median beat, taken in windows of +/-100 ms around QRS onset and T end, averaged over the two windows and summarised by the median over the 12 leads, averaged about 17 uV in women and 20 uV in men; it fell with age in men and rose with heart rate within subjects.
+
+- group: noise
+  name: baseline_wander_test_signal
+  verdict: ok
+  checked_url: https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=2614308&rettype=abstract&retmode=text
+  finding: "Judged on the abstract only. Artificial wander from sine and cosine waves at 0.20 and 0.45 Hz with amplitudes of 400 and 300 uV, built to mimic typical wander, as stated; the abstract does not define the amplitude convention. It is indeed reference 41 of Kligfield 2007, cited for reverse-time (zero-phase) filtering."
+
+- group: noise
+  name: resting_ecg_artifact_prevalence
+  verdict: ok
+  checked_url: https://www.ebi.ac.uk/europepmc/webservices/rest/PMC7248071/fullTextXML
+  finding: "Technical Validation gives baseline drift 7.36% (worded as share of the signal), static noise 14.94%, burst noise 2.81%, electrode problems 0.14% and 77.01% unflagged. 21,837 records from 18,885 patients, 52% male, ages 0-95 (median 62), Schiller devices Oct 1989 to Jun 1996, 400 Hz original, 1 uV/LSB all match."
