@@ -17,7 +17,7 @@ reproduced from a fresh checkout (`tools/out/` holds the working outputs).
 - `cv_r6_start.json`: the RA sub-fit's best (25 generations, loss 43.1 to 32.01 on its 24 goals): RA max 103 mL,
   total emptying 43, mean RAP 0.7 mmHg. `a_emd` is reset from the sub-fit's 0.008 to 0.055 s, since the sub-fit
   had no timing goal and round 6 adds one (P to contraction onset, 63.5 ms).
-- Round 6 (started 2026-12-11 10:34 IST): all 55 parameters, 64 goals. Beyond round 5 it adds:
+- Round 6 (started 2026-12-11 10:34 IST): all 55 parameters, 63 goals. Beyond round 5 it adds:
   - RA phasic volumes and a/v waves, with RA active emptying added after the sub-fit dropped it to 0.8 mL;
   - LA reservoir compliance, P to contraction onset, LA max and the summed heart blood-volume swing;
   - `k_avp` bounded to 0.15-0.40.
