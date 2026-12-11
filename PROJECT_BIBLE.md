@@ -34,13 +34,13 @@
     - two coronary researchers (flow regulation; ischaemia, infarction and troponin), starting build step A5.
   - Fit-tuned targets now count as same-source (75 bindings, 3e9e3f8).
   - The respiratory layer is parked after a safety stop (Blockers).
-  - Nothing on `feat/world-core` since 24b8cca is merged into `main` yet.
+  - `feat/world-core` is merged into `main` (f3360db, 61 tests passed).
 - **Phase:** A, building the world. No Claude agent is connected to the world yet (that is Phase B).
 
 ### Code
 
-- `main` holds everything up to the merge 24b8cca. `feat/world-core` head is **a381b40**. Commits not yet in `main`,
-  oldest first:
+- `main` holds everything up to the merge **f3360db** (2026-12-11, about 11:00 IST; 61 tests passed), so
+  `feat/world-core` and `main` carry the same code. Commits merged in f3360db, oldest first:
   - 33a1d15: lab layer on 48 verified values (biological variation, analyser CVs, hs-cTnI precision, haemolysis,
     turnaround).
   - 40f1cf2: hepatic-vein, infrahepatic-IVC and pulmonary-vein flows in the waveforms; named breath-phase windows.
@@ -1091,3 +1091,4 @@ blueberry/
     - 3e9e3f8: register of fit-tuned targets, scored as same-source (75 bindings).
     - a381b40: separate RA/LA activation (`a_ia`, off by default).
   - Two coronary research agents started (A5: flow regulation; ischaemia/infarction/troponin).
+  - Merged `feat/world-core` into `main` (f3360db; full suite 61 passed).
