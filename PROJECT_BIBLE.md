@@ -22,16 +22,22 @@
 
 ## 1. CURRENT STATE / NEXT ACTION  *(keep this section current)*
 
-- **Last updated:** 2026-12-11, about 10:15 IST.
-  - Fit round 5 was stopped and replaced by round 6. A right-atrial sub-fit is running first (see Running).
-  - Two verifiers are checking the LA phasic drafts. The ECG and AS-phenotype agents are still working.
+- **Last updated:** 2026-12-11, about 10:45 IST.
+  - Fit round 6 is running: all 55 parameters, 63 goals, started 10:34 (see Running). The RA sub-fit ahead of it
+    finished at loss 32.0 (from 43.1).
+  - The ECG module is committed on verified values (657935e).
+  - The LA phasic targets (38) and AV-plane/atrial-timing parameters (23) are verified, merged and bound
+    (b1da996). Round 6 has LA goals.
+  - Two agents are working:
+    - an AS-phenotype verifier (the draft has 44 entries);
+    - a heart-lung interaction researcher, on the missing left-side breathing mechanism.
   - The respiratory layer is parked after a safety stop (Blockers).
   - Nothing on `feat/world-core` since 24b8cca is merged into `main` yet.
 - **Phase:** A, building the world. No Claude agent is connected to the world yet (that is Phase B).
 
 ### Code
 
-- `main` holds everything up to the merge 24b8cca. `feat/world-core` head is **3fb4146**. Commits not yet in `main`,
+- `main` holds everything up to the merge 24b8cca. `feat/world-core` head is **ffcbc35**. Commits not yet in `main`,
   oldest first:
   - 33a1d15: lab layer on 48 verified values (biological variation, analyser CVs, hs-cTnI precision, haemolysis,
     turnaround).
@@ -69,15 +75,34 @@
     - `cv.la_pv` also reports forward vein inflow in systole and in diastole, and the systolic fraction.
     - 24 verified RV/RA compliance entries merged (`validation/params/rv_compliance.yaml`).
     - Fitter round 6: 55 parameters, 58 goals, with sub-fits through `--only`/`--goals`.
+  - de5656f: the RA sub-fit command recorded in `tools/fits/README.md`.
+  - 657935e: the 12-lead ECG module on verified values.
+    - All 38 former `pending:` values were replaced by source keys or `calibrated:` fits:
+      - VCG loop fitted to rijnbeek2014 and four other cohorts;
+      - paced template fitted to haq2021;
+      - AF f-waves fitted to park2019, cheng2013 and zink2022.
+    - It also adds the four merged ECG parameter sets and 17 source keys.
+    - tests/test_ecg.py 15 passed; provenance 0 problems; `rhythm_ecg` 8/20, unchanged.
+  - 23ba9d0: diagnostic scripts in `tools/wip/` (breathing profile/sweep, subacute tamponade, AV-node checks).
+  - b1da996: LA phasic targets and AV-plane parameters, verified and merged.
+    - New `cv.la_pv` features:
+      - `atrial_timing_features`: P onset to atrial contraction, P to A-wave peak, A-wave duration, and QRS onset to
+        mitral closure, against the times the ECG draws P and Q from;
+      - `heart_volume_features`: swing of the summed chamber blood volumes;
+      - LA x trough and Wright-style reservoir compliance.
+    - `validation/bindings/la_phasic.py` binds 24 targets.
+      - Same-source: men's LA max/min and the three P-to-A' onsets, whose sources feed round-6 goals.
+      - Interatrial delay is 0 by construction (one atrial activation), a visible structural failure.
+    - Round-6 LA goals:
+      - LA reservoir compliance 6.8 mL/mmHg (wright2024);
+      - P to contraction onset 63.5 ms;
+      - LA max 75 mL;
+      - heart blood swing 70 mL (carlsson2004).
+      `k_avp` is bounded to 0.15-0.40.
+  - 0be62e5: round-6 start (`tools/fits/cv_r6_start.json`), RA active-emptying goal, launch command.
 - **Uncommitted (main checkout):**
-  - The rhythm/ECG module (`physio/ecg.py`, `validation/experiments/ecg.py`, `validation/bindings/rhythm_ecg.py`,
-    `tests/test_ecg.py`, `tools/ecg_plot.py`, `tools/fit_ecg_vcg.py`) still holds `pending:` values, which an agent
-    is replacing.
-  - Untracked with the ECG module: the merged ECG parameter files `ecg_af_noise`, `ecg_extra`, `ecg_u_k_p` and
-    `ecg_ventricular`, and their drafts. Its new source keys sit uncommitted in `validation/sources.yaml`.
-  - LA drafts awaiting verification: `validation/targets_draft/cv_la_phasic.yaml` (38 targets) and
-    `validation/params_draft/la_avplane.yaml` (23 entries).
-  - `tools/wip/` holds diagnostics.
+  - `validation/params_draft/as_phenotype.yaml` (44 entries), awaiting its verifier.
+  - `validation/report/*` outputs.
 
 ### Scores (no-write runs)
 
@@ -89,51 +114,71 @@
 | cv_respiration | 6/11 breathing at defaults | dffc0eb |
 | renal_fluid | 36/97 (48 bound), 39.0% | run before the autoregulation fix; with it 37/48 bound pass. All 11 remaining failures are the parked sodium/saline/RAAS targets (L11) |
 | autonomic | 9/45 (16 bound), 16.2% | 1f6551c |
-| rhythm_ecg | 8/20 (11 bound) | uncommitted module |
+| rhythm_ecg | 8/20 (11 bound, 2 same-source), 41.2% | 657935e. Bound failures are rhythm behaviour: untreated AF 122/min (140-160), Mobitz I run pattern, Mobitz II PR spread (see Findings) |
 | labs_measurement | 13/15 + nibp 3/3 + temperature 1/1 | 33a1d15, 89ea566 |
-| cv_la_phasic (LA/RA phasic volumes, AV plane, vein systolic fraction) | not merged | 38 draft targets under verification. 3fb4146 defaults: LA passive emptying 3.9 mL (draft healthy value 27), RA total emptying 21.7 mL (59), vein systolic fraction 12% (draft 55%) |
+| cv_la_phasic + cv.avplane + cv.pv_flow | 12/46 (31 bound, 2 same-source), 29.9% | b1da996, defaults (round 5 not adopted: `a_emd` 0, `k_avp` 0). Failing: passive emptying 3.9 mL (14-40), vein systolic fraction 12% (39-71), biatrial systolic filling 33% (52-84), heart volume variation 16.7% (0.8-11), every atrial timing target |
 | metabolism | 2/18 | |
 | coronary | none bound | not built |
 | respiratory | none bound | parked after a safety stop (Blockers) |
 | pharmacology | parked | user decision |
 
-### Running (2026-12-11, about 10:15 IST)
+### Running (2026-12-11, about 10:45 IST)
 
-- **Fit round 5 was stopped early.** It left all but one atrial passive-curve parameter (`ra_lam`) fixed and had
-  no atrial-volume goals. Round 6 replaces it (55 parameters, 58 goals), with the atrial curves free and with RA
-  volume and a/v-wave goals.
-- **RA sub-fit before round 6.**
-  - Parameters (12): the RA passive and active curves, `k_tvp`, caval `vc_v0`/`vc_c`/`r_vc_ra`, and atrial timing
-    `tc_a`/`tr_a`/`a_emd`.
-  - Goals: 24, covering RA, RV, LA, vein flow, mitral inflow, CI, blood pressure, filling pressures and HR.
-  - No breathing runs. DE popsize 8, radius 1.0, 25 generations, 3 workers at background priority, about 95 s per
-    generation.
-  - Loss 43.1 → 35.2 by generation 5.
-  - It starts from `tools/fits/cv_r5_start.json`. Output: session scratch `atria/ra_prefit.json`.
-  - Command (`<scratch>` = any scratch folder):
-    `taskpolicy -b uv run python tools/calibrate_cv.py --start tools/fits/cv_r5_start.json --only ra_p0,ra_lam,ra_v0,ra_ees,ra_vd,k_tvp,vc_v0,vc_c,r_vc_ra,tc_a,tr_a,a_emd --goals rap_mean_mmhg,ra_max_ml,ra_total_ml,ra_passive_ml,rap_a_minus_mean,rap_v_minus_mean,rvedv_ml,rvef_pct,rv_lv_edv_ratio,lap_a_wave_mmhg,lap_v_wave_mmhg,pv_ar_cms,pv_ar_duration_ms,pv_sd_ratio,e_a,dt_ms,ci,sbp_mmhg,dbp_mmhg,msfp_mmhg,stressed_fraction,lvedp_mmhg,pcwp_mmhg,hr_bpm --no-breathing --radius 1.0 --maxiter 25 --popsize 8 -j 3 --out <scratch>/ra_prefit.json`
+- **Fit round 6** (started 10:34; `tools/out/cv_calib_r6.log`, best in `tools/out/cv_calib_r6.json`).
+  - All 55 parameters, 63 goals: round 5's goals plus RA phasic volumes and a/v waves, LA reservoir compliance,
+    P-to-contraction onset, LA max and the heart blood-volume swing.
+  - Starts from `tools/fits/cv_r6_start.json`. DE popsize 4, radius 0.35, 40 generations, 4 workers at background
+    priority. Each evaluation includes the 240-s breathing run, so expect roughly 10-12 min per generation (about
+    8 h in all).
+  - Command (`tools/fits/README.md`): `taskpolicy -b uv run python tools/calibrate_cv.py --start
+    tools/fits/cv_r6_start.json --radius 0.35 --maxiter 40 --popsize 4 -j 4 --out tools/out/cv_calib_r6.json`.
+  - If the session ends, rerun it from the start file, or from the last best (`--start tools/out/cv_calib_r6.json`).
+- **RA sub-fit: done** (loss 43.1 → 32.0, 25 generations).
+  - RA max 103 mL (goal 109), total emptying 42.7 (59), passive 41.9 (37). Active emptying fell to 0.8 mL (men 21)
+    and `a_emd` to 8 ms, because the sub-fit had goals for neither.
+  - Round 6 therefore adds an RA active-emptying goal and starts `a_emd` at 0.055 s.
 - **Agents** (each draft gets an independent verifier before merging, §8.2; relaunch from these briefs if lost):
-  1. LA phasic volumes, AV-plane motion and atrial timing: **done**, with 38 draft targets and 23 draft parameter
-     entries.
-     - Its draft notes (unverified) put the healthy LA reservoir compliance at about 6.8 mL/mmHg. The model's is
-       about 1.25 mL/mmHg at 8 mmHg, about 5 times too stiff.
+  1. LA phasic volumes, AV-plane motion and atrial timing: **done, verified, merged and bound** (b1da996). The
+     verifiers kept 38/38 targets (14 fixed) and 23/23 parameter entries (21 fixed).
+     - Verified: healthy LA reservoir compliance is 6.8 mL/mmHg (wright2024). At its resting wedge pressure, the
+       default model's passive tangent (1.27 mmHg/mL) is about 9 times stiffer.
      - The AV-plane "piston" moves about 37 mL against a 44 mL reservoir.
      - Atrial contraction starts 40-105 ms after P onset; the model starts it at 0 ms.
-     - Two independent verifiers are running: targets → `cv_la_phasic.verify.yaml`, parameters →
-       `la_avplane.verify.yaml`.
+     - Verifier notes for the parameters:
+       - `k_avp` about 0.22-0.30 with the measured atrial areas (0.37 with Maksuti's modelled 25 cm²);
+       - `k_tvp` has no source;
+       - total-heart-volume percentages include the myocardium, so compare the summed blood-volume swing in mL
+         (about 45-70 mL).
   2. RV compliance verifier: **done**; 24 entries merged in 3fb4146.
-  3. ECG: replacing the `pending:` values in `physio/ecg.py` with verified ones (running).
-  4. Older-adult and chronic severe AS phenotype → `validation/params_draft/as_phenotype.yaml` (running).
+  3. ECG `pending:` replacement: **done**, committed in 657935e.
+  4. Older-adult and chronic severe AS phenotype: **draft done** (`validation/params_draft/as_phenotype.yaml`,
+     44 entries). An independent verifier is running (→ `as_phenotype.verify.yaml`). The draft's warnings:
+     - Michail 2020 and Androshchuk feed `cv_aortic` targets, and Petersen 2017 feeds `cardiovascular` targets.
+       A preset tuned to those sources makes the matching targets same-source.
+     - Aldalati is a preprint.
+     - Ees conventions differ (V0 = 0 vs a fitted intercept).
   5. Respiratory research (gas exchange; ventilation control, lung water, oximetry): **stopped**, see Blockers.
+  6. Heart-lung interaction in quiet breathing (running) → `validation/params_draft/heart_lung.yaml` and
+     `validation/targets_draft/cv_heart_lung.yaml`. Circulation and breathing mechanics only. Its questions:
+     - how much of the pleural swing reaches the pericardial space;
+     - pulmonary blood volume and extra-alveolar capacitance with tidal breathing;
+     - pulmonary-vein flow and LA volume with respiration;
+     - the within-breath timing of caval flows and septal motion;
+     - how the inspiratory fall in left filling divides among its mechanisms.
 
 ### Findings that set the next work
 
 - **The atria are far too stiff** (3fb4146 baseline, defaults, seed 0).
-  - LA: max 64, min 36 and pre-A 60 mL; passive emptying 3.9, active 24.2 and total 28.2 mL. Draft healthy values
-    (unverified): 27, 18 and 44 mL.
+  - LA: max 64, min 36 and pre-A 60 mL; passive emptying 3.9, active 24.2 and total 28.2 mL. Verified healthy
+    values: 27, 18 and 44 mL.
   - RA: max 57.5 mL (109 +/- 15, maceira2013 men); total emptying 21.7 (59 +/- 10) and passive 6.8 (37 +/- 8).
-  - Pulmonary-vein systolic fraction 12% (draft healthy value 55% under age 50). The reservoir phase barely
+  - Pulmonary-vein systolic fraction 12% (verified healthy value 55% under age 50). The reservoir phase barely
     exists, so vein inflow is almost all diastolic.
+  - **Atrial timing against the ECG** (b1da996, defaults):
+    - atrial contraction starts 8 ms after P onset (targets 41-105);
+    - the A wave lasts 86 ms (107-159);
+    - the mitral valve closes 65 ms before QRS onset (target 20-100 ms after).
+    `a_emd` 0 is the cause. The round-5 start (`a_emd` 0.06) gives 70 ms, and round 6 has the timing goal.
   - The round-5 start structure (AV-plane coupling on) improves the volumes (RA total 41, LA max 104 mL) but drops
     mean RAP to -1.3 mmHg. The RA sub-fit is for this.
   - A full report at the round-5 start with the atrial goals gives loss 137.6. The largest terms: inspiratory
@@ -169,6 +214,41 @@
     (agent 4), not a change to the valve. Until then the bindings use the young reference heart, and their notes
     say so (L19).
   - TAVR: aortic SBP falls 3 mmHg (cohort +16.5) for the same reason.
+- **Breathing diagnosis (2026-12-11, probes on the RA sub-fit's best).**
+  - With all 58 round-6 goals the loss is 117.4, and the breathing terms make up about 51 of it:
+    - mitral VTI change 0% (goal -16%);
+    - tricuspid VTI +4.5% (+27%) and tricuspid E +0.6% (+15%);
+    - RV EDV +2% (+18%);
+    - SVC insp/exp 1.17 (1.34).
+  - Hepatic (splanchnic) outflow drains behind the abdominal IVC waterfall. Rerouting it to the thoracic IVC was
+    considered and rejected. Verified data show thoracic IVC flow falling at end-inspiration (5D flow -17%; the
+    sub-fit gives -21%, in band) and expiration-dominant on duplex.
+  - Mean RAP 0.3 mmHg against IAP 2.8 keeps the IVC in its waterfall all through the breath. Lowering IAP raises
+    inspiratory RV filling (+7%) but flips IVC flow to +26% and makes tricuspid E fall.
+  - Mitral VTI stays near 0% under every venous and pericardial variant tried. So a left-side mechanism is
+    missing. Candidates:
+    - the pericardial space receiving only part of the pleural swing (control dogs: about 60%, with the
+      vein-to-LA gradient halving in inspiration; `pericardium.yaml`);
+    - lung-volume-dependent pulmonary vascular capacitance.
+    Agent 6 is researching it. Do not tune for it with parameters until its values are verified.
+- **Pericardium too slack (L21).**
+  - The pericardial pressure-volume curve is set so pericardial pressure is about 0 at normal heart volume
+    (`peri_v0` 382 mL, `calibrated:normal pericardial pressure ~0`).
+  - Verified human balloon data (`pericardium.yaml`, interdependence group):
+    - contact pressure ≈ RA pressure (slope 1.16);
+    - RA transmural pressure about 1 mmHg over CVP 3-16;
+    - the pericardium carries 0.76-0.77 of RV diastolic pressure at CVP 5-15.
+  - A probe with `peri_v0` 270 and softer chamber walls reaches a share of 0.67 and RA transmural 1.1 mmHg, but
+    barely moves the breathing metrics (tricuspid VTI 5 → 9%).
+  - The recalibration must keep the acute-tamponade volume curve (`peri_lam`), so it belongs with the tamponade
+    work (L4), not round 6.
+- **Mobitz II binding (`rhythm_ecg.av_block.mobitz_ii`).**
+  - Over conducted beats the PR interval oscillates about ±15 ms with the breathing period: 148-179 ms, a
+    38.5 ms range against the binding's 10 ms limit. It shortens 11.5 ms after a dropped beat (limit 5 ms).
+  - Both come from the AV node's recovery dependence on the preceding interval, which sinus arrhythmia and the
+    pause change.
+  - Either the limits are stricter than real beat-to-beat PR variability, or the recovery curve is too steep at
+    long intervals. Changing the limits needs a cited PR-variability source (rule 5).
 - **Breathing (dffc0eb).** With the verified breath, the model's inspiratory right-heart filling response is about
   4 times too small (RV EDV +4% vs +18%). Early-inspiration tricuspid E/VTI and mitral VTI keep the wrong size or
   sign (L17). Round 6 includes the breathing goals, and the AV-plane coupling of the RA (`k_tvp`) may help caval
@@ -178,26 +258,26 @@
 
 ### Next action
 
-1. When the LA verifiers finish:
-   - Merge: `uv run python tools/merge_verified.py cv_la_phasic` and
-     `uv run python tools/merge_verified_params.py la_avplane`.
-   - Bind the LA phasic targets to `cv.la_pv`, which already computes the atrial volumes and the vein systolic
-     fraction.
-   - Give the fitter LA-volume and vein-systolic-fraction goals, plus the cited `a_emd` and AV-plane values.
-2. When the RA sub-fit ends:
-   - Check RA volumes, RAP and the a/v waves.
-   - Save the result as `tools/fits/cv_r6_start.json`.
-   - Launch fit round 6 from it with all 55 parameters and the LA goals (popsize 4, radius 0.35, 4 workers,
-     background priority). Record the command in `tools/fits/README.md`.
-3. After round 6:
-   - Copy the best parameters into `physio/params.py` as `calibrated:cv fit r6 (...)`.
-   - Set `pv_area` 6.03 (polaczek2019).
-   - Rescore `cardiovascular`, `cv_mitral`, `cv_aortic`, `cv_respiration` and `autonomic`. Refit HRV if reflex
-     behaviour moved.
-4. Chronic severe AS / older-adult preset from agent 4's verified values. Rebind the AS cohort targets to it and
-   rescore `cv_aortic`.
-5. ECG: when agent 3 finishes, verify and merge, commit the module, rescore `rhythm_ecg`.
-6. Tamponade: subacute protocol plus breathing effort; rescore pulsus and equalisation.
+1. When fit round 6 ends (or at a good intermediate best):
+   - Report all goals (`--report`) and check RA/LA volumes, timing, RAP and the breathing terms.
+   - Copy the best parameters into `physio/params.py` as `calibrated:cv fit r6 (...)`; set `pv_area` 6.03
+     (polaczek2019).
+   - Rescore `cardiovascular`, `cv_mitral`, `cv_aortic`, `cv_la_phasic`, `cv_respiration`, `autonomic` and
+     `rhythm_ecg`. Refit HRV if reflex behaviour moved.
+2. Same-source audit: earlier fit rounds took goals straight from scorecard targets (e.g. `cv.la.a_wave_normal`,
+   `cv.pv_flow.*`) without marking them `same_source`. Mark every target whose source feeds a fit goal (the goal
+   comments in `tools/calibrate_cv.py` name them), and report independent passes separately.
+3. Chronic severe AS / older-adult preset from the verified `as_phenotype` values. Rebind the AS cohort targets to it,
+   mark same-source where a target shares a preset source, and rescore `cv_aortic`.
+4. Breathing structure: when agent 6's drafts are verified, add the supported left-side mechanism, then refit the
+   breathing goals (round 7).
+5. Interatrial delay: give the RA and LA separate activation onsets (the ECG already has RA-then-LA P components),
+   so `cv.la_phasic.timing_interatrial_emd` can pass.
+6. Tamponade with the pericardium:
+   - recalibrate the pericardial curve to the verified constraint (L21) together with the acute-tamponade volume
+     curve;
+   - run the subacute protocol plus breathing effort;
+   - rescore pulsus and equalisation.
 7. Full `uv run pytest`, then merge `feat/world-core` into `main`.
 
 ### Blockers (Opus 5.5 safeguard, `[bio]`)
@@ -838,14 +918,15 @@ blueberry/
 | L10 | Left ventricle too stiff in diastole and filling pattern restrictive (E/A 4.8); venous return not flow-limited | Haemorrhage, pacing, fluid responsiveness | In progress (circulation recalibration) |
 | L11 | Kidney sodium handling: the renin and aldosterone response to dietary sodium is about one-seventh of observed, saline natriuresis about half, and balance is not reached at very high intake (`renal.na.heer2000_plasma_volume`, parked) | Diuresis, fluid balance, RAAS drugs | Open |
 | L12 | Drug formulary not encoded. Drug-delivered K and Mg will need additive input channels; diluent volumes are not modelled | Every drug case | Open |
-| L13 | ECG morphology parameters are provisional (`pending:`, not committed); no bundle-branch block, infarct Q waves, ST elevation or digoxin morphology yet | Every ECG read by the agent | In progress: verified `ecg.yaml` merged (7461a41); an agent is replacing the placeholders |
+| L13 | ECG morphology on verified values since 657935e; no bundle-branch block, infarct Q waves, ST elevation or digoxin morphology yet | Every ECG read by the agent | Open: morphology on verified values (657935e); abnormal morphologies still to build |
 | L14 | Lab biological variation is applied to reported values only; the simulated physiology does not see it. One turnaround distribution (ED troponin) serves every test | Lab-driven decisions, repeat testing | Open |
 | L15 | No SpO₂, respiratory-rate or monitor-alarm measurement model yet (needs the respiratory layer for true SaO₂) | Monitoring, alarm fatigue, every case with hypoxaemia (pulmonary oedema, shock) | Blocked: the respiratory layer is parked after a safety stop (2026-12-11; §1 Blockers) |
 | L16 | Valsalva late phase II: blood pressure keeps falling during the strain (about -22 mmHg) instead of recovering (at least +4.5). Fit r1 could not fix it with reflex gains, so a mechanism is missing (candidates: reflex venoconstriction of the splanchnic bed, the time course of the strain itself) | Autonomic testing, any case that uses Valsalva | Open |
-| L17 | Breathing: the verified breath (dffc0eb: Ti/Ttot 0.42, lung time constant 0.35 s, 3.8 cmH2O swing, abdominal swing) puts right-heart filling in the right phase, but the inspiratory response is about 4 times too small (RV EDV +4% vs +18%; early-inspiration tricuspid E/VTI and mitral VTI too small or wrong sign) | Pulsus paradoxus, respiratory variation of flows, RSA | In progress: fit round 5 includes the breathing goals; RV compliance values being verified |
+| L17 | Breathing: the verified breath (dffc0eb: Ti/Ttot 0.42, lung time constant 0.35 s, 3.8 cmH2O swing, abdominal swing) puts right-heart filling in the right phase, but the inspiratory response is about 4 times too small (RV EDV +4% vs +18%; early-inspiration tricuspid E/VTI and mitral VTI too small or wrong sign) | Pulsus paradoxus, respiratory variation of flows, RSA | In progress. RV compliance verified (the model RV is not too stiff). Diagnosis in §1 Findings: the abdominal IVC sits in its waterfall at rest and no left-side inspiratory mechanism exists. Agent 6 (heart-lung) is researching it; round 6 keeps the breathing goals |
 | L18 | Normal ejection pulse too early and peaked (AT 40 ms vs 57-129, peak flow/SV 7.2 vs 3.5-5.8): no aortic characteristic impedance (the valve feeds a large thoracic-aorta compliance through a tiny resistance) | Aortic flow, AS gradients, pulse contour | In progress: fit round 5 (root resistance as Zc, small proximal compliance) |
 | L19 | Chronic disease phenotypes not built: stenosis targets are simulated with the young reference heart. Without hypertrophy and arterial stiffening the jet envelope is flat (mean/peak gradient 0.73 vs 0.55-0.66), LVSP is low and aortic pressure falls after TAVR (cohorts rise). A test with Ees ×3 and halved arterial compliance fits | Aortic stenosis cases; every older patient | In progress: research agent on the older-adult and chronic-AS phenotype (`as_phenotype.yaml`) |
-| L20 | Left atrium and pulmonary veins: no atrial electromechanical delay, no AV-plane descent, linear veins and no ostial narrowing at defaults (S/D, Ar and MR v-wave targets fail) | LA pressure waves, wedge tracings, MR and diastolic-function cases | In progress. Structure built (6faf7ab, off by default). The 3fb4146 baseline shows atria far too stiff: LA passive emptying 3.9 vs 27 mL, vein systolic fraction 12% vs 55%. Next: RA sub-fit, then fit round 6 with the LA phasic goals |
+| L20 | Left atrium and pulmonary veins: no atrial electromechanical delay, no AV-plane descent, linear veins and no ostial narrowing at defaults (S/D, Ar and MR v-wave targets fail) | LA pressure waves, wedge tracings, MR and diastolic-function cases | In progress. Verified targets bound (b1da996): at defaults the LA is about 9 times too stiff (wright2024), passive emptying 3.9 vs 27 mL, vein systolic fraction 12% vs 55%, contraction 8 ms after P (41-105). Fit round 6 running with LA compliance, timing, LA size and heart-swing goals. Interatrial delay needs separate RA/LA activation |
+| L21 | Pericardium too slack at normal volumes: pericardial pressure is about 0 by calibration, while verified human balloon data put contact pressure near RA pressure (RA transmural about 1 mmHg; about 0.76 of RV diastolic pressure is pericardial). Direct ventricular interdependence is weak | Tamponade, RV overload, constriction, fluid loading, respiratory variation | Open: recalibrate with the tamponade work (L4); a probe shows the verified share is reachable |
 
 ---
 
@@ -957,3 +1038,14 @@ blueberry/
   - The safety filter stopped a main-session reply on the respiratory-layer experiments. The layer is parked and
     its two research agents stopped (§1 Blockers, §14, L15).
   - The time labels of the two earlier 2026-12-11 entries were corrected from their commit times.
+- **2026-12-11 (about 10:45 IST):**
+  - `feat/world-core` (not yet merged):
+    - de5656f: RA sub-fit command.
+    - 657935e: ECG module on verified values, no pending.
+    - 23ba9d0: diagnostic scripts.
+    - b1da996: LA phasic targets and AV-plane parameters merged and bound (24 targets), with atrial timing and
+      heart-volume features and round-6 LA goals.
+    - 0be62e5: round-6 start and command.
+  - RA sub-fit done (loss 32.0). Fit round 6 started at 10:34.
+  - Breathing diagnosis, pericardium finding (L21) and Mobitz II analysis (§1 Findings).
+  - Agents: AS-phenotype draft done and verifier running; new heart-lung interaction researcher.
