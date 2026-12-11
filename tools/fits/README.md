@@ -10,3 +10,7 @@ reproduced from a fresh checkout (`tools/out/` holds the working outputs).
   r_ao_sa 0.08, av_l 3e-4, ao_c 0.08 (sa_c raised to keep total arterial compliance). Loss 122.9 on the round-5 goals.
   Command: `taskpolicy -b uv run python tools/calibrate_cv.py --start tools/fits/cv_r5_start.json --radius 0.35
   --maxiter 40 --popsize 4 -j 4 --out tools/out/cv_calib_r5.json`
+- RA sub-fit (2026-12-11, ahead of round 6): starts from `cv_r5_start.json` and frees 12 right-atrial, caval and
+  atrial-timing parameters against 24 goals, with no breathing runs. Its output holds the full parameter set and
+  becomes the round-6 start (`cv_r6_start.json`, added when it ends). Command:
+  `taskpolicy -b uv run python tools/calibrate_cv.py --start tools/fits/cv_r5_start.json --only ra_p0,ra_lam,ra_v0,ra_ees,ra_vd,k_tvp,vc_v0,vc_c,r_vc_ra,tc_a,tr_a,a_emd --goals rap_mean_mmhg,ra_max_ml,ra_total_ml,ra_passive_ml,rap_a_minus_mean,rap_v_minus_mean,rvedv_ml,rvef_pct,rv_lv_edv_ratio,lap_a_wave_mmhg,lap_v_wave_mmhg,pv_ar_cms,pv_ar_duration_ms,pv_sd_ratio,e_a,dt_ms,ci,sbp_mmhg,dbp_mmhg,msfp_mmhg,stressed_fraction,lvedp_mmhg,pcwp_mmhg,hr_bpm --no-breathing --radius 1.0 --maxiter 25 --popsize 8 -j 3 --out tools/out/ra_prefit.json`
