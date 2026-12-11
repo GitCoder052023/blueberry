@@ -92,21 +92,19 @@ def _(ctx, t):
 
 
 # ------------------------------------------------------------------ atrial mechanical timing against the ECG
-_ONE = ("; one atrial activation drives both atria, so the model gives the same onset for the lateral and septal "
-        "mitral and the tricuspid annulus")
 # fit round 6 sets the delay with a goal drawn from the same three control groups (p_to_mitral_a_onset_inferred in
-# validation/params/la_avplane.yaml), so these are same-source checks
-for _tid in ("cv.la_phasic.timing_p_to_lateral_a_prime_onset", "cv.la_phasic.timing_p_to_septal_a_prime_onset",
-             "cv.la_phasic.timing_p_to_tricuspid_a_prime_onset"):
-    bind(_tid, note=_REST + "; P onset to the start of atrial contraction" + _ONE, same_source=True)(
-        lambda ctx, t: ctx.get(LA_PV)["p_to_a_onset_ms"])
+# validation/params/la_avplane.yaml), so these are same-source checks. The lateral and septal mitral annulus follow
+# the left atrium's activation, the tricuspid annulus the right atrium's.
+for _tid, _key, _ch in (("cv.la_phasic.timing_p_to_lateral_a_prime_onset", "p_to_a_onset_ms", "left"),
+                        ("cv.la_phasic.timing_p_to_septal_a_prime_onset", "p_to_a_onset_ms", "left"),
+                        ("cv.la_phasic.timing_p_to_tricuspid_a_prime_onset", "p_to_ra_onset_ms", "right")):
+    bind(_tid, note=_REST + f"; P onset to the start of {_ch}-atrial contraction (the model has no regional delay "
+                            "within an atrium)", same_source=True)(lambda ctx, t, _k=_key: ctx.get(LA_PV)[_k])
 
 
-@bind("cv.la_phasic.timing_interatrial_emd",
-      note="structural: the model drives both atria from one activation, so the lateral-mitral minus tricuspid "
-           "onset delay is 0 by construction (no right-to-left atrial conduction time in the mechanics)")
-def _(ctx, t):
-    return 0.0
+bind("cv.la_phasic.timing_interatrial_emd",
+     note=_REST + "; left- minus right-atrial contraction onset, set by a_ia (0 at defaults: both atria start "
+                  "together)")(lambda ctx, t: ctx.get(LA_PV)["interatrial_ms"])
 
 
 bind("cv.la_phasic.timing_p_to_peak_lateral_a_prime",

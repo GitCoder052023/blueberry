@@ -55,6 +55,8 @@ DEFAULTS: dict[str, tuple[float, str, str]] = {
     "tc_a": (0.08, "calibrated:atrial systole duration", "s"),
     "tr_a": (0.08, "calibrated:atrial systole duration", "s"),
     "a_emd": (0.0, "structural", "s, atrial electromechanical delay: P onset to the start of atrial contraction (0 = off)"),
+    "a_ia": (0.0, "structural", "s, interatrial electromechanical delay: LA contraction starts this long after RA "
+             "contraction (0 = off)"),
     "k_avp": (0.0, "structural", "fraction of the LV volume ejected since end-diastole added to LA capacity (AV-plane descent; 0 = off)"),
     "k_tvp": (0.0, "structural", "fraction of the RV volume ejected since end-diastole added to RA capacity (AV-plane descent; 0 = off)"),
     "pv_lam": (0.0, "structural", "1/mL, pulmonary-vein exponential stiffness: P = pv_p0 (exp(pv_lam (V - pv_v0)) - 1); 0 = linear with pv_c"),

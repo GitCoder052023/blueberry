@@ -245,10 +245,10 @@ def atrial_volume_features(res, atrial_on: float = 0.02) -> dict:
     atrial activation (AF)."""
     w = res.wave
     F = {n: i for i, n in enumerate(cv.WAVE_FIELDS)}
-    ea = w[:, F["e_la"]]
-    on = np.flatnonzero((ea[1:] > atrial_on) & (ea[:-1] <= atrial_on)) + 1
     out = {}
-    for ch, key in (("la", "v_la"), ("ra", "v_ra")):
+    for ch, key, act in (("la", "v_la", "e_la"), ("ra", "v_ra", "e_ra")):
+        ea = w[:, F[act]]
+        on = np.flatnonzero((ea[1:] > atrial_on) & (ea[:-1] <= atrial_on)) + 1
         v = w[:, F[key]]
         mx, mn, pre = [], [], []
         for a, b in zip(on[:-1], on[1:]):
@@ -287,7 +287,7 @@ def ra_wave_features(res, atrial_on: float = 0.02, tv_open: float = 1.0) -> dict
     Means over complete beats; mmHg, absolute (intrathoracic pressure included)."""
     F = {n: i for i, n in enumerate(cv.WAVE_FIELDS)}
     w = res.wave
-    pra, ea, qtv = w[:, F["p_ra"]], w[:, F["e_la"]], w[:, F["q_tv"]]
+    pra, ea, qtv = w[:, F["p_ra"]], w[:, F["e_ra"]], w[:, F["q_tv"]]
     atr = ea > atrial_on
     a_runs, s_runs = _runs(atr), _runs((~atr) & (qtv <= tv_open))
     a = [pra[i:j].max() for i, j in a_runs]
@@ -300,8 +300,10 @@ def ra_wave_features(res, atrial_on: float = 0.02, tv_open: float = 1.0) -> dict
 def atrial_timing_features(res, atrial_on: float = 0.02, mv_open: float = 1.0) -> dict:
     """Atrial mechanical timing as Doppler and tissue Doppler read it, against P-wave onset (`res.atrial`, the
     times the ECG layer draws P waves from) and QRS onset (beat `t_onset`, where the ECG draws Q):
-      p_to_a_onset_ms  = P onset to the start of atrial contraction (activation above `atrial_on`), the model's
-                         counterpart of the A' (annular) onset; one activation drives both atria;
+      p_to_a_onset_ms  = P onset to the start of left-atrial contraction (activation above `atrial_on`), the
+                         model's counterpart of the mitral A' (annular) onset;
+      p_to_ra_onset_ms = the same for the right atrium (tricuspid A' onset); interatrial_ms = LA minus RA onset
+                         (the right atrium is activated first; they differ by `a_ia`);
       p_to_a_peak_ms   = P onset to the peak forward mitral flow of atrial systole (A-wave peak);
       mv_a_duration_ms = start of atrial contraction to the end of forward mitral flow (A-wave duration);
       q_to_mv_close_ms = QRS onset to the end of the forward mitral flow run in progress at, or last before, it
@@ -309,17 +311,21 @@ def atrial_timing_features(res, atrial_on: float = 0.02, mv_open: float = 1.0) -
     Means over complete events; NaN when a phase never occurs."""
     F = {n: i for i, n in enumerate(cv.WAVE_FIELDS)}
     w = res.wave
-    t, ea, qmv = w[:, F["t"]], w[:, F["e_la"]], w[:, F["q_mv"]]
+    t, ea, era, qmv = w[:, F["t"]], w[:, F["e_la"]], w[:, F["e_ra"]], w[:, F["q_mv"]]
     nan = float("nan")
     if len(t) < 3:
-        return dict(p_to_a_onset_ms=nan, p_to_a_peak_ms=nan, mv_a_duration_ms=nan, q_to_mv_close_ms=nan)
+        return dict(p_to_a_onset_ms=nan, p_to_ra_onset_ms=nan, interatrial_ms=nan, p_to_a_peak_ms=nan,
+                    mv_a_duration_ms=nan, q_to_mv_close_ms=nan)
     t_lo, t_hi = float(t[0]), float(t[-1])
     fwd = _runs(qmv > mv_open)
-    on, pk, dur = [], [], []
+    on, on_ra, pk, dur = [], [], [], []
     for tp in (res.atrial if res.atrial is not None else []):
         if tp < t_lo or tp > t_hi - 0.5:
             continue
         i0 = int(np.searchsorted(t, tp))
+        act_ra = np.flatnonzero((era[i0 + 1:] > atrial_on) & (era[i0:-1] <= atrial_on))
+        if len(act_ra):
+            on_ra.append(1000.0 * (t[i0 + 1 + int(act_ra[0])] - tp))
         act = np.flatnonzero((ea[i0 + 1:] > atrial_on) & (ea[i0:-1] <= atrial_on))   # the next upward crossing
         if not len(act):
             continue
@@ -342,7 +348,8 @@ def atrial_timing_features(res, atrial_on: float = 0.02, mv_open: float = 1.0) -
 
     def m(v):
         return float(np.mean(v)) if v else nan
-    return dict(p_to_a_onset_ms=m(on), p_to_a_peak_ms=m(pk), mv_a_duration_ms=m(dur), q_to_mv_close_ms=m(qc))
+    return dict(p_to_a_onset_ms=m(on), p_to_ra_onset_ms=m(on_ra), interatrial_ms=m(on) - m(on_ra),
+                p_to_a_peak_ms=m(pk), mv_a_duration_ms=m(dur), q_to_mv_close_ms=m(qc))
 
 
 @experiment("cv.la_pv")

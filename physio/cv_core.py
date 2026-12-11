@@ -184,6 +184,9 @@ PARAM_NAMES = [
     # pulmonary-vein ostia: total ostial area (cm2; 0 = purely resistive inflow) and the fractional fall in that
     # area at peak atrial activation (the veins' myocardial sleeves narrow the ostia while the atrium contracts)
     "pv_area", "pv_orif",
+    # interatrial electromechanical delay: the left atrium starts contracting this long after the right (s; 0 = both
+    # together). The sinus impulse reaches the left atrium last, so its contraction lags the right atrium's.
+    "a_ia",
 ]
 for _i, _n in enumerate(PARAM_NAMES):
     globals()["P_" + _n.upper()] = _i
@@ -244,7 +247,9 @@ WAVE_FIELDS = ["t", "p_sa", "p_ao", "p_lv", "p_la", "p_ra", "p_rv", "p_pa", "v_l
                # of the 'other' bed); pulmonary veins to left atrium (all mL/s)
                "q_hv", "q_ivc_infra", "q_pvein",
                # left- and right-atrial volumes (mL)
-               "v_la", "v_ra"]
+               "v_la", "v_ra",
+               # right-atrial activation (e_la is the left atrium's; they differ by a_ia)
+               "e_ra"]
 N_WAVE = len(WAVE_FIELDS)
 
 MMHG_V2 = 3.98e-4  # Bernoulli coefficient (see module docstring)
@@ -907,7 +912,8 @@ def integrate_chunk(y, p, hist, u, dt, nsteps, acc, beats, wave, wave_every, bt,
             else:
                 h = 0.5 * dt
             e_v = _vact(tv + h, tcv, trv, ash, dh1, dh2, vm1, vm2, dhk) * vt_scale
-            e_a = _act(ta + h - p[P_A_EMD], p[P_TC_A], p[P_TR_A])
+            e_ra = _act(ta + h - p[P_A_EMD], p[P_TC_A], p[P_TR_A])
+            e_a = _act(ta + h - p[P_A_EMD] - p[P_A_IA], p[P_TC_A], p[P_TR_A])
             php = ph + (h / dt) * rr_dt
             php = php - 1.0 if php >= 1.0 else php
             pel = p[P_PIT_AMP] * _inflation(php, r_ti, r_taur)
@@ -915,19 +921,19 @@ def integrate_chunk(y, p, hist, u, dt, nsteps, acc, beats, wave, wave_every, bt,
             if stage == 0:
                 for i in range(N_DYN):
                     ytmp[i] = y[i]
-                _derivs(ytmp, p, eff, e_v, e_v, e_a, e_a, pit, pel, k1, pr, fl, vs_ws, v_eff)
+                _derivs(ytmp, p, eff, e_v, e_v, e_a, e_ra, pit, pel, k1, pr, fl, vs_ws, v_eff)
             elif stage == 1:
                 for i in range(N_DYN):
                     ytmp[i] = y[i] + 0.5 * dt * k1[i]
-                _derivs(ytmp, p, eff, e_v, e_v, e_a, e_a, pit, pel, k2, pr, fl, vs_ws, v_eff)
+                _derivs(ytmp, p, eff, e_v, e_v, e_a, e_ra, pit, pel, k2, pr, fl, vs_ws, v_eff)
             elif stage == 2:
                 for i in range(N_DYN):
                     ytmp[i] = y[i] + 0.5 * dt * k2[i]
-                _derivs(ytmp, p, eff, e_v, e_v, e_a, e_a, pit, pel, k3, pr, fl, vs_ws, v_eff)
+                _derivs(ytmp, p, eff, e_v, e_v, e_a, e_ra, pit, pel, k3, pr, fl, vs_ws, v_eff)
             else:
                 for i in range(N_DYN):
                     ytmp[i] = y[i] + dt * k3[i]
-                _derivs(ytmp, p, eff, e_v, e_v, e_a, e_a, pit, pel, k4, pr, fl, vs_ws, v_eff)
+                _derivs(ytmp, p, eff, e_v, e_v, e_a, e_ra, pit, pel, k4, pr, fl, vs_ws, v_eff)
         for i in range(N_DYN):
             y[i] += dt / 6.0 * (k1[i] + 2.0 * k2[i] + 2.0 * k3[i] + k4[i])
         for i in range(14, 18):
@@ -940,10 +946,11 @@ def integrate_chunk(y, p, hist, u, dt, nsteps, acc, beats, wave, wave_every, bt,
 
         # ---------------- outputs at end of step --------------------------------
         e_v = _vact(y[S_T_V], tcv, trv, ash, dh1, dh2, vm1, vm2, dhk) * vt_scale
-        e_a = _act(y[S_T_A] - p[P_A_EMD], p[P_TC_A], p[P_TR_A])
+        e_ra = _act(y[S_T_A] - p[P_A_EMD], p[P_TC_A], p[P_TR_A])
+        e_a = _act(y[S_T_A] - p[P_A_EMD] - p[P_A_IA], p[P_TC_A], p[P_TR_A])
         pel = p[P_PIT_AMP] * _inflation(y[S_RESP_PHASE], r_ti, r_taur)
         pit = p[P_PIT0] - pel - p[P_PIT_AMP] * tau_hz * _inflation_rate(y[S_RESP_PHASE], r_ti, r_taur)
-        _derivs(y, p, eff, e_v, e_v, e_a, e_a, pit, pel, k1, pr, fl, vs_ws, v_eff)
+        _derivs(y, p, eff, e_v, e_v, e_a, e_ra, pit, pel, k1, pr, fl, vs_ws, v_eff)
         y[S_V_SPT] = pr[17]
         p_la, p_lv, p_ra, p_rv = pr[0], pr[1], pr[2], pr[3]
         p_ao, p_sa = pr[4], pr[5]
@@ -1046,6 +1053,7 @@ def integrate_chunk(y, p, hist, u, dt, nsteps, acc, beats, wave, wave_every, bt,
             wave[nw, 23] = fl[16]
             wave[nw, 24] = y[S_V_LA]
             wave[nw, 25] = y[S_V_RA]
+            wave[nw, 26] = e_ra
             nw += 1
 
         # ---------------- baroreflex (explicit Euler) ---------------------------
