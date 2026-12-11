@@ -91,6 +91,21 @@ def _(ctx, t):
                 + " -> ".join(f"{x:.0f}" for x in frac) + " %")
 
 
+_HI_PCWP_STEPS = (0.15, 0.20, 0.25, 0.30, 0.35, 0.40, 0.50)
+
+
+@bind("cv.pv_flow.systolic_fraction_high_pcwp",
+      note="blood volume raised in every compartment in 5% steps from +15% until mean LA pressure (the model's "
+           "wedge pressure) first reaches 15 mmHg; vein systolic fraction read as in "
+           "cv.pv_flow.systolic_fraction_under_50")
+def _(ctx, t):
+    for f in _HI_PCWP_STEPS:
+        o = ctx.get(LA_PV, volume_frac=f)
+        if o["lap_mean_mmhg"] >= 15.0:
+            return o["pv_systolic_fraction_pct"]
+    raise RuntimeError(f"mean LA pressure stayed below 15 mmHg up to +{_HI_PCWP_STEPS[-1]:.0%} blood volume")
+
+
 @bind("cv.pv_flow.preload_change_direction",
       note="preload lowered and raised by removing or adding 10% of blood volume in every compartment (a stand-in "
            "for nitroglycerin venodilation and a fluid load); pass = mitral E falls and DT lengthens with less "

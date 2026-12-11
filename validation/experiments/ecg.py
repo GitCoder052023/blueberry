@@ -4,7 +4,7 @@ from __future__ import annotations
 import numpy as np
 
 import physio.cv_core as cv
-from physio.ecg import EcgRecorder
+from physio.ecg import LEAD_INDEX, EcgRecorder
 
 from ..registry import experiment
 from .cv import reference_sim
@@ -133,3 +133,30 @@ def af_onset(ctx, minutes: float = 5.0) -> dict:
     rr = b[:, cv.B_RR]
     return {"hr_bpm": 60.0 / float(np.mean(rr)), "rr_cv": float(np.std(rr) / np.mean(rr)),
             "n_beats": float(len(rr))}
+
+
+@experiment("ecg.potassium_low")
+def potassium_low(ctx, ks: tuple = (4.2, 3.5, 3.0, 2.6), seconds: float = 30.0) -> dict:
+    """One resting circulation record drawn at several serum K values (mmol/L), noise-free. For each K, from a
+    late beat: T-wave peak (between QRS end and T end) and U-wave peak (up to 250 ms after T end) in V2 and V3,
+    in mV, and the beat's QT (ms)."""
+    s = reference_sim(ctx.seed)
+    chunks = [s.run(10.0) for _ in range(int(round(seconds / 10.0)))]
+    out = {}
+    for k in ks:
+        rec = EcgRecorder(seed=ctx.seed)
+        for c in chunks:
+            rec.add(c, k)
+        t_q, _rr, _o, _pr, qrs, qt, _k = rec.beats[-5]
+        t, x = rec.strip(10.0, noise=False, fs=2000.0)
+        f = {"qt_ms": float(qt)}
+        for lead in ("V2", "V3"):
+            y = x[:, LEAD_INDEX[lead]]
+            w_t = (t > t_q + qrs / 1000.0) & (t <= t_q + qt / 1000.0)
+            w_u = (t > t_q + qt / 1000.0) & (t <= t_q + qt / 1000.0 + 0.25)
+            f[f"t_{lead}_mv"] = float(y[w_t].max())
+            f[f"u_{lead}_mv"] = float(y[w_u].max())
+        f["u_over_t"] = max(f["u_V2_mv"] / f["t_V2_mv"], f["u_V3_mv"] / f["t_V3_mv"])
+        out[float(k)] = f
+    return out
+

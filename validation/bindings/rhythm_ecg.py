@@ -104,3 +104,20 @@ def _(ctx, t):
       "mean ventricular rate over minute 5")
 def _(ctx, t):
     return ctx.get("ecg.af_onset")["hr_bpm"]
+
+
+@bind("rhythm_ecg.electrolyte.hypokalaemia_u_wave", same_source=True,
+      note="one resting record drawn noise-free at K 4.2, 3.5, 3.0 and 2.6 mmol/L; U/T = the larger of the U-to-T "
+           "peak ratios in V2 and V3. Pass = U/T rises and the V3 T wave shrinks at each step down, U stays below T "
+           "at 3.0 and exceeds it at 2.6. Same-source: the U growth was calibrated to this rule (physio/ecg.py)")
+def _(ctx, t):
+    o = ctx.get("ecg.potassium_low")
+    ks = sorted(o, reverse=True)
+    r = [o[k]["u_over_t"] for k in ks]
+    tv3 = [o[k]["t_V3_mv"] for k in ks]
+    ok = (all(a < b for a, b in zip(r, r[1:])) and all(a > b for a, b in zip(tv3, tv3[1:]))
+          and o[3.0]["u_over_t"] < 1.0 < o[2.6]["u_over_t"])
+    return ok, ("K " + ", ".join(f"{k:g}" for k in ks) + " mmol/L: U/T " + ", ".join(f"{x:.2f}" for x in r)
+                + "; T(V3) " + ", ".join(f"{x:.2f}" for x in tv3) + " mV; QT "
+                + ", ".join(f"{o[k]['qt_ms']:.0f}" for k in ks) + " ms")
+
